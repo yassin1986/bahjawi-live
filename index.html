@@ -53,6 +53,8 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .seat.speaking .avatar{box-shadow:0 0 0 3px #22c55e,0 0 14px #22c55e;animation:pulse 1.2s infinite}
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
 .seatName{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.seat.empty{opacity:.55}
+.emptyAvatar{width:52px;height:52px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.08)}
 .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid rgba(255,255,255,.6)}
 .avatar.big{width:80px;height:80px}
 .coins{display:inline-flex;gap:6px;align-items:center;background:rgba(245,158,11,.25);border:1px solid rgba(245,158,11,.6);border-radius:999px;padding:5px 12px;font-weight:800}
@@ -252,6 +254,11 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       var nm = p.name || p.identity; var sp = speakers.indexOf(nm) >= 0;
       html += '<div class="seat' + (sp ? ' speaking' : '') + '"><span style="font-size:32px">' + (sp ? '🎤' : '👤') + '</span><span class="seatName">' + esc(nm) + '</span></div>';
     });
+    var usedSeats = 1 + participants.length;
+    var totalSeats = 12;
+    for(var i=usedSeats; i<totalSeats; i++){
+      html += '<div class="seat empty"><span class="emptyAvatar">👤</span><span class="seatName">مقعد فارغ</span></div>';
+    }
     html += '</div>';
     if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
     html += '</div>';
