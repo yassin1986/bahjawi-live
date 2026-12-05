@@ -81,6 +81,9 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   };
   var SETTINGS_KEY = "bahjawi.settings.v1";
   var CHAT_KEY = "bahjawi.chat.v1";
+  var USERS_KEY = "bahjawi.users.v1";
+  var AGENCIES_KEY = "bahjawi.agencies.v1";
+  var SESSION_KEY = "bahjawi.session.v1";
 
   var ROOMS = [
     {id:"r1", name:"نقاش عام", category:"نقاش", host:"يوسف", members:24, isLive:true},
@@ -102,6 +105,15 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     try{ return JSON.parse(localStorage.getItem(CHAT_KEY) || '{"r1":[]}'); }catch(e){ return {"r1":[]}; }
   }
   function saveChats(c){ try{ localStorage.setItem(CHAT_KEY, JSON.stringify(c)); }catch(e){} }
+  function loadUsers(){ try{ return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); }catch(e){ return []; } }
+  function saveUsers(u){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }catch(e){} }
+  function loadAgencies(){ try{ return JSON.parse(localStorage.getItem(AGENCIES_KEY) || "[]"); }catch(e){ return []; } }
+  function saveAgencies(a){ try{ localStorage.setItem(AGENCIES_KEY, JSON.stringify(a)); }catch(e){} }
+  function getSession(){ try{ return localStorage.getItem(SESSION_KEY) || ""; }catch(e){ return ""; } }
+  function setSession(u){ try{ if(u) localStorage.setItem(SESSION_KEY, u); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
+  function hashPass(v){ var h=0; for(var i=0;i<v.length;i++){ h=((h<<5)-h+v.charCodeAt(i)); h=h&h; } return "h"+(h>>>0).toString(36); }
+  function currentUser(){ var n=getSession(); if(!n) return null; return loadUsers().filter(function(u){return u.username===n;})[0] || null; }
+  function syncSessionToSettings(){ var u=currentUser(); if(u){ settings.name=u.name||u.username; settings.coins=u.coins||0; saveSettings(settings); } }
 
   var settings = loadSettings();
   var chats = loadChats();
@@ -160,6 +172,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     if(view === "home") renderHome();
     else if(view === "room") renderRoom();
     else if(view === "profile") renderProfile();
+    else if(view === "agency") renderAgency();
     else renderSettings();
   }
 
@@ -186,7 +199,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 
   function tabs(active){
     function t(v, label){ return '<button type="button" class="tab' + (active===v?' active':'') + '" data-nav="' + v + '">' + label + '</button>'; }
-    return '<nav class="tabs">' + t("home","الرئيسية") + t("profile","الملف") + t("settings","الإعدادات") + '</nav>';
+    return '<nav class="tabs">' + t("home","الرئيسية") + t("agency","الوكالة 👑") + t("profile","الملف") + t("settings","الإعدادات") + '</nav>';
   }
   function bindTabs(){
     app.querySelectorAll("[data-nav]").forEach(function(b){
@@ -478,6 +491,96 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       connError = (e && e.message) ? e.message : String(e);
       if(view === "room") renderRoom();
     }).then(function(){ connecting = false; });
+  }
+
+  function renderAgency(){
+    var u = currentUser();
+    var agencies = loadAgencies();
+    var html = "";
+    html += '<h2>الوكالة 👑</h2>';
+    html += '<p class="note">نظام وكالات بحساب محلي فهاد الجهاز (نموذج تجريبي). ملي تخدم بBackend غادي يولي حساب حقيقي بين التيليفونات.</p>';
+    if(!u){
+      html += '<div class="card"><h3>تسجيل الدخول</h3>';
+      html += '<label>اسم المستخدم<input id="loginUser" placeholder="مثال: yassine"></label>';
+      html += '<label>كلمة السر<input id="loginPass" type="password" placeholder="••••••"></label>';
+      html += '<button type="button" class="btnPrimary" data-act="login">دخول</button> <button type="button" class="btnGhost" data-act="register">إنشاء حساب</button>';
+      html += '<p class="errorText" id="authMsg" style="display:none"></p></div>';
+      html += tabs("agency");
+      app.innerHTML = html; bindTabs();
+      app.querySelector('[data-act="login"]').addEventListener("click", function(){
+        var n=(document.getElementById("loginUser").value||"").trim();
+        var pw=document.getElementById("loginPass").value||"";
+        var found=loadUsers().filter(function(x){return x.username===n && x.pass===hashPass(pw);})[0];
+        var m=document.getElementById("authMsg");
+        if(!found){ m.style.display="block"; m.textContent="الاسم أو كلمة السر غلط"; return; }
+        setSession(n); syncSessionToSettings(); renderAgency();
+      });
+      app.querySelector('[data-act="register"]').addEventListener("click", function(){
+        var n=(document.getElementById("loginUser").value||"").trim();
+        var pw=document.getElementById("loginPass").value||"";
+        var m=document.getElementById("authMsg");
+        if(n.length<3){ m.style.display="block"; m.textContent="الاسم خاصو يكون 3 أحرف على الأقل"; return; }
+        if(pw.length<4){ m.style.display="block"; m.textContent="كلمة السر خاصها 4 أحرف على الأقل"; return; }
+        var users=loadUsers();
+        if(users.filter(function(x){return x.username===n;}).length){ m.style.display="block"; m.textContent="هاد الاسم عامر، جرب اسم آخر"; return; }
+        users.push({username:n, pass:hashPass(pw), name:n, coins:(settings.coins||0), created:Date.now()});
+        saveUsers(users); setSession(n); syncSessionToSettings(); renderAgency();
+      });
+      return;
+    }
+    var myAgency=null;
+    agencies.forEach(function(a){ if(a.members && a.members.indexOf(u.username)>=0) myAgency=a; });
+    html += '<div class="card"><div class="rowBetween"><strong>' + avatarHtml(false) + ' ' + esc(u.name||u.username) + '</strong><span class="coins">🪙 ' + (u.coins||0) + '</span></div>';
+    html += '<p class="meta">الحساب: ' + esc(u.username) + ' — مسجل ✅</p>';
+    if(myAgency){ html += '<p>وكالتك: <strong>' + esc(myAgency.name) + '</strong> • code: <code dir="ltr">' + esc(myAgency.code) + '</code> • الأعضاء: ' + myAgency.members.length + '</p>'; }
+    else { html += '<p class="meta">ما عندك حتى وكالة.</p>'; }
+    html += '<button type="button" class="btnGhost" data-act="logout">خروج</button> <button type="button" class="btnGhost" data-act="syncCoins">تحديث الكوينز</button></div>';
+    if(!myAgency){
+      html += '<div class="card"><h3>صاوب وكالة جديدة</h3>';
+      html += '<label>اسم الوكالة<input id="agencyName" placeholder="مثال: وكالة بهجاوي"></label>';
+      html += '<button type="button" class="btnPrimary" data-act="createAgency">إنشاء الوكالة</button></div>';
+      html += '<div class="card"><h3>انضم لوكالة</h3>';
+      html += '<label>كود الوكالة<input dir="ltr" id="joinCode" placeholder="الكود"></label>';
+      html += '<button type="button" class="btnPrimary" data-act="joinAgency">انضمام</button>';
+      html += '<p class="errorText" id="agencyMsg" style="display:none"></p></div>';
+    } else {
+      var total=0; myAgency.members.forEach(function(n){ var mm=loadUsers().filter(function(x){return x.username===n;})[0]; if(mm) total+=(mm.coins||0); });
+      html += '<div class="card"><h3>أعضاء وكالة ' + esc(myAgency.name) + '</h3>';
+      myAgency.members.forEach(function(n){ var mm=loadUsers().filter(function(x){return x.username===n;})[0]; html += '<p class="chip">👤 ' + esc(n) + ' • 🪙 ' + ((mm&&mm.coins)||0) + '</p>'; });
+      html += '<p class="meta">مجموع كوينز الأعضاء: ' + total + ' 🪙 — عمولة الوكيل (10% تجريبي): ' + Math.floor(total*0.1) + ' 🪙</p>';
+      if(myAgency.owner!==u.username){ html += '<button type="button" class="btnGhost" data-act="leaveAgency">خروج من الوكالة</button>'; }
+      else { html += '<p class="meta">نتا الوكيل 👑 — شارك الكود باش يانضمو ليك.</p>'; }
+      html += '</div>';
+    }
+    if(agencies.length){
+      html += '<div class="card"><h3>الوكالات المتوفرة</h3>';
+      agencies.forEach(function(a){ html += '<p class="meta">👑 ' + esc(a.name) + ' — ' + a.members.length + ' عضو — code: <code dir="ltr">' + esc(a.code) + '</code></p>'; });
+      html += '</div>';
+    }
+    html += tabs("agency");
+    app.innerHTML = html; bindTabs();
+    app.querySelector('[data-act="logout"]').addEventListener("click", function(){ setSession(""); renderAgency(); });
+    app.querySelector('[data-act="syncCoins"]').addEventListener("click", function(){
+      var users=loadUsers(); users.forEach(function(x){ if(x.username===u.username) x.coins=settings.coins||0; }); saveUsers(users); renderAgency();
+    });
+    var ca=app.querySelector('[data-act="createAgency"]'); if(ca) ca.addEventListener("click", function(){
+      var n=(document.getElementById("agencyName").value||"").trim(); var m=document.getElementById("agencyMsg");
+      var arr=loadAgencies();
+      if(!n) return;
+      var code=Math.random().toString(36).slice(2,8).toUpperCase();
+      arr.push({name:n, owner:u.username, code:code, members:[u.username], created:Date.now()});
+      saveAgencies(arr); renderAgency();
+    });
+    var ja=app.querySelector('[data-act="joinAgency"]'); if(ja) ja.addEventListener("click", function(){
+      var code=(document.getElementById("joinCode").value||"").trim().toUpperCase();
+      var m=document.getElementById("agencyMsg"); var arr=loadAgencies();
+      var found=null; arr.forEach(function(a){ if(a.code===code) found=a; });
+      if(!found){ m.style.display="block"; m.textContent="الكود غلط — تأكد"; return; }
+      found.members.push(u.username); saveAgencies(arr); renderAgency();
+    });
+    var la=app.querySelector('[data-act="leaveAgency"]'); if(la) la.addEventListener("click", function(){
+      var arr=loadAgencies(); arr.forEach(function(a){ a.members=a.members.filter(function(n){return n!==u.username;}); }); saveAgencies(arr); renderAgency();
+    });
   }
 
   function renderProfile(){
