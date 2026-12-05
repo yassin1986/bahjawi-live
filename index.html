@@ -103,6 +103,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var connStatus = "idle"; // idle | connecting | connected | error
   var connError = "";
   var participants = []; // {identity, name, isLocal} — real LiveKit participants
+  var isHost = false; var canSpeak = false; var micRequested = false; var pendingMic = []; var speakers = [];
   var needsAudioTap = false;
 
   var roomRef = null;
@@ -122,13 +123,20 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   function displayName(){ return (settings.name || "زائر").trim() || "زائر"; }
   function avatarHtml(big){ if(settings.photo) return '<img class="avatar'+(big?' big':'')+'" src="'+settings.photo+'" alt="تصور">'; return big ? '<span style="font-size:64px">👤</span>' : '👤 '; }
   var QUESTIONS=[
-    {q:"شحال من حرف فكلمة (بهجاوي)؟",o:["5","6","7","4"],a:2},
     {q:"عاصمة المغرب؟",o:["مراكش","الرباط","الدار البيضاء","طنجة"],a:1},
+    {q:"أكبر كوكب فالمجموعة الشمسية؟",o:["المريخ","الأرض","المشتري","زحل"],a:2},
     {q:"شحال فالمجموع 12+8؟",o:["18","20","22","24"],a:1},
-    {q:"لون البحر فالتسمية؟",o:["أزرق","أخضر","أحمر","أسود"],a:0},
-    {q:"أكبر كوكب؟",o:["المريخ","الأرض","المشتري","زحل"],a:2}
+    {q:"من فاز بكأس العالم 2022?",o:["فرنسا","الأرجنتين","المغرب","البرازيل"],a:1},
+    {q:"أطول نهر فالعالم؟",o:["النيل","الأمازون","الفرات","الميسيسيبي"],a:0},
+    {q:"العملة ديال المغرب؟",o:["الدولار","الدرهم","الأورو","الريال"],a:1},
+    {q:"شحال من قارة كاينة؟",o:["5","6","7","8"],a:2},
+    {q:"أسرع حيوان فالبر؟",o:["الأسد","الفهد","الذئب","الحصان"],a:1},
+    {q:"أول مرة بشحال من نقطة؟",o:["10","20","30","50"],a:2},
+    {q:"العاصمة ديال الجزائر؟",o:["وهران","قسنطينة","الجزائر العاصمة","سطيف"],a:2},
+    {q:"شكون كتب (الموطنان)؟",o:["نزار قباني","إبراهيم طوقان","محمود درويش","أحمد شوقي"],a:1},
+    {q:"فأي سنة الأسود وصل نصف نهائي المونديال؟",o:["2018","2022","2014","2010"],a:1}
   ];
-  var gameState=null;
+  var gameState=null; var gameTimer=null;
 
   function disconnectRoom(){
     var r = roomRef;
@@ -186,6 +194,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     selectedRoom = ROOMS.filter(function(r){ return r.id === id; })[0] || ROOMS[0];
     view = "room";
     micOn = false; handRaised = false; speakerOn = true; speakerOnRef = true;
+    micRequested = false; canSpeak = false; pendingMic = []; speakers = [];
     connStatus = "idle"; connError = ""; needsAudioTap = false;
     render();
     connectRealAudio();
@@ -222,14 +231,18 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       html += '<button type="button" class="btnPrimary" data-act="startAudio">تشغيل الصوت</button>';
     }
     html += '<div class="controls">' +
-      '<button type="button" class="ctl' + (micOn?' on':'') + '" data-act="mic">' + (micOn ? '🎤 الميك خدام' : '🎤 الميك مسدود') + '</button>' +
+      '<button type="button" class="ctl' + (micOn?' on':'') + '" data-act="mic">' + (canSpeak||isHost ? (micOn ? '🎤 الميك خدام' : '🎤 الميك مسدود') : '🎤 اطلب المايك') + '</button>' +
       '<button type="button" class="ctl' + (speakerOn?' on':'') + '" data-act="speaker">' + (speakerOn ? '🔊 السماعة خدام' : '🔊 السماعة مسدود') + '</button>' +
       '<button type="button" class="ctl' + (handRaised?' on':'') + '" data-act="hand">' + (handRaised ? '✋ رفعت يدك' : '✋ رفع اليد') + '</button>' +
       '</div>';
     html += '<div class="card"><h3>الأعضاء</h3>';
-    html += '<p class="chip">' + avatarHtml(false) + ' ' + esc(displayName()) + ' (أنت)' + (micOn ? ' 🎤' : ' 🔇') + '</p><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">لعبة 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="rechargeBox"></div>';
+    html += '<p class="chip">' + avatarHtml(false) + ' ' + esc(displayName()) + ' (أنت)' + (micOn ? ' 🎤' : ' 🔇') + '</p><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div>';
+    html += '<p><button type="button" class="btnGhost" data-act="toggleHost">' + (isHost ? '👑 أنت المسؤول ✅' : '👑 تولي المسؤولية') + '</button>' +
+    ' <span class="meta">' + (canSpeak||isHost ? 'مسموح ليك تهضر 🎤' : 'مستمع 🔊') + '</span></p>';
+    if(isHost && pendingMic.length>0){ html += '<p class="meta">طلبات المايك:</p>'; pendingMic.forEach(function(n){ html += '<p class="chip">' + esc(n) + ' <button type="button" data-approve="' + esc(n) + '" class="btnPrimary" style="padding:4px 10px">وافق</button> <button type="button" data-deny="' + esc(n) + '" class="btnGhost" style="padding:4px 10px">رفض</button></p>'; }); }
     participants.forEach(function(p){
-      html += '<p class="chip">' + esc(p.name || p.identity) + '</p>';
+      var nm = p.name || p.identity; var sp = speakers.indexOf(nm) >= 0;
+      html += '<p class="chip">' + (sp ? '🎤 ' : '👂 ') + esc(nm) + '</p>';
     });
     if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
     html += '</div>';
@@ -250,12 +263,16 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     if(sa) sa.addEventListener("click", function(){
       if(roomRef){ roomRef.startAudio().then(function(){ needsAudioTap = false; render(); }).catch(function(){}); }
     });
-    app.querySelector('[data-act="mic"]').addEventListener("click", toggleMic);
+    app.querySelector('[data-act="mic"]').addEventListener("click", function(){ if(!(canSpeak||isHost) && !micRequested){ requestMic(); } else if(!(canSpeak||isHost)){ connError='فانتظار موافقة المسؤول...'; renderRoom(); } else { toggleMic(); } });
+    var th = app.querySelector('[data-act="toggleHost"]'); if(th) th.addEventListener("click", function(){ isHost=!isHost; if(isHost) canSpeak=true; renderRoom(); });
+    app.querySelectorAll('[data-approve]').forEach(function(b){ b.addEventListener("click", function(){ approveMic(b.getAttribute('data-approve')); }); });
+    app.querySelectorAll('[data-deny]').forEach(function(b){ b.addEventListener("click", function(){ denyMic(b.getAttribute('data-deny')); }); });
     app.querySelector('[data-act="speaker"]').addEventListener("click", toggleSpeaker);
     app.querySelector('[data-act="hand"]').addEventListener("click", function(){ handRaised = !handRaised; render(); });
     app.querySelector('[data-act="send"]').addEventListener("click", sendChat);
     var sg = app.querySelector('[data-act="startGame"]'); if(sg) sg.addEventListener("click", startGame);
     var rc = app.querySelector('[data-act="recharge"]'); if(rc) rc.addEventListener("click", showRecharge);
+    var dc = app.querySelector('[data-act="dice"]'); if(dc) dc.addEventListener("click", showDice);
     renderGame();
     var input = document.getElementById("chatInput");
     if(input) input.addEventListener("keydown", function(e){ if(e.key === "Enter") sendChat(); });
@@ -265,13 +282,26 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 
   function startGame(){
     var q = QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
-    gameState = {q:q, answered:false};
+    gameState = {q:q, answered:false, streak: gameState&&gameState.streak||0, left:10};
     renderGame();
+    if(gameTimer) clearInterval(gameTimer);
+    gameTimer = setInterval(function(){
+      if(!gameState) { if(gameTimer){clearInterval(gameTimer); gameTimer=null;} return; }
+      gameState.left--;
+      var t = document.getElementById('gameTime');
+      if(t) t.textContent = '⏰ ' + gameState.left + ' ثانية';
+      if(gameState.left <= 0){
+        clearInterval(gameTimer); gameTimer=null;
+        if(!gameState.answered){ gameState.answered=true; var m=document.getElementById('gameMsg'); if(m) m.textContent='سالا الوقت! الجواب: '+gameState.q.o[gameState.q.a]; }
+        if(gameState){ gameState.streak=0; }
+        setTimeout(function(){ gameState=null; var b=document.getElementById('gameBox'); if(b) b.innerHTML=''; renderRoom(); }, 2500);
+      }
+    }, 1000);
   }
   function renderGame(){
     var box = document.getElementById('gameBox'); if(!box) return;
     if(!gameState){ box.innerHTML=''; return; }
-    var h = '<div class="card" style="margin-top:10px"><h3>لعبة 🎲 +10 كوينز على الجواب الصحيح</h3><p>'+esc(gameState.q.q)+'</p><div class="gameOpts">';
+    var h = '<div class="card" style="margin-top:10px"><h3>لعبة 🎲 🏆</h3><p id="gameTime">⏰ '+(gameState.left||10)+' ثانية</p><p>'+esc(gameState.q.q)+'</p><div class="gameOpts">';
     gameState.q.o.forEach(function(opt,i){ h += '<button type="button" data-gopt="'+i+'">'+esc(opt)+'</button>'; });
     h += '</div><p class="meta" id="gameMsg"></p></div>';
     box.innerHTML = h;
@@ -280,9 +310,17 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   function answerGame(i){
     if(!gameState || gameState.answered) return;
     gameState.answered = true;
+    if(gameTimer){ clearInterval(gameTimer); gameTimer=null; }
     var msg = document.getElementById('gameMsg');
-    if(i === gameState.q.a){ settings.coins = (settings.coins||0)+10; saveSettings(settings); if(msg) msg.textContent='جواب صحيح! ربحتي 10 🪙'; }
-    else { if(msg) msg.textContent='خطأ، الجواب الصحيح: '+gameState.q.o[gameState.q.a]; }
+    if(i === gameState.q.a){
+      gameState.streak = (gameState.streak||0)+1;
+      var win = 10 + (gameState.streak-1)*5;
+      settings.coins = (settings.coins||0)+win; saveSettings(settings);
+      if(msg) msg.textContent='جواب صحيح! ربحتي '+win+' 🪙 🔥 '+gameState.streak;
+    } else {
+      gameState.streak = 0;
+      if(msg) msg.textContent='خطأ، الجواب الصحيح: '+gameState.q.o[gameState.q.a];
+    }
     setTimeout(function(){ gameState=null; var box=document.getElementById('gameBox'); if(box) box.innerHTML=''; renderRoom(); }, 2500);
   }
   function showRecharge(){
@@ -293,6 +331,16 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     h += '<p class="meta" id="rechargeMsg"></p></div>';
     box.innerHTML = h;
     box.querySelectorAll('[data-pack]').forEach(function(b){ b.addEventListener('click', function(){ var pk = packs[parseInt(b.getAttribute('data-pack'),10)]; settings.coins = (settings.coins||0)+pk.n; saveSettings(settings); var m=document.getElementById('rechargeMsg'); if(m) m.textContent='تزادو '+pk.n+' كوينز (تجريبي) — رصيدك: '+settings.coins+' 🪙'; renderRoom(); }); });
+  }
+  function showDice(){
+    var box = document.getElementById('diceBox'); if(!box) return;
+    if((settings.coins||0) < 10){ box.innerHTML='<div class="card" style="margin-top:10px"><p class="meta">خاصك 10 كوينز على الأقل — العب الأسئلة ولا اشحن.</p></div>'; return; }
+    var bets=[10,20,50,100];
+    var h='<div class="card" style="margin-top:10px"><h3>نرد 🎲</h3><p class="meta">رهن كوينز، رمي جوج نردات: 7 تربح ×2، 11 تربح ×3، زوج تربح ×2.</p>';
+    bets.forEach(function(b,i){ h+='<button type="button" class="btnPrimary" style="margin:6px 0;width:100%" data-bet="'+i+'">رهن '+b+' 🪙</button>'; });
+    h+='<p id="diceMsg" style="font-size:32px;text-align:center">🎲 🎲</p><p class="meta" id="diceInfo"></p></div>';
+    box.innerHTML=h;
+    box.querySelectorAll('[data-bet]').forEach(function(b){ b.addEventListener('click', function(){ var bet=bets[parseInt(b.getAttribute('data-bet'),10)]; if((settings.coins||0)<bet) return; settings.coins-=bet; var d1=1+Math.floor(Math.random()*6); var d2=1+Math.floor(Math.random()*6); var total=d1+d2; var mult=1; if(total===11) mult=3; else if(total===7||d1===d2) mult=2; if(mult>1){ settings.coins+=bet*mult; } saveSettings(settings); renderRoom(); showDice(); var msg=document.getElementById('diceMsg'); var info=document.getElementById('diceInfo'); if(msg) msg.textContent=d1+' + '+d2+' = '+total; if(info) info.textContent = mult>1 ? 'ربحتي ×'+mult+'! الرصيد: '+settings.coins+' 🪙' : 'خسرتي '+bet+'، الرصيد: '+settings.coins+' 🪙'; }); });
   }
   function leaveRoom(){
     disconnectRoom();
@@ -310,7 +358,11 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     renderRoom();
   }
 
-  function toggleMic(){
+  function sendRoomData(obj){ var room = roomRef; if(!room) return; try{ room.localParticipant.sendData(new TextEncoder().encode(JSON.stringify(obj)), {reliable:true}); }catch(e){} }
+  function requestMic(){ micRequested = true; sendRoomData({t:'micReq', name: displayName()}); connError='تصيفط الطلب للمسؤول — تسنى الموافقة ⏳'; renderRoom(); }
+  function approveMic(name){ speakers.push(name); pendingMic = pendingMic.filter(function(n){ return n!==name; }); sendRoomData({t:'micGrant', name:name}); renderRoom(); }
+  function denyMic(name){ pendingMic = pendingMic.filter(function(n){ return n!==name; }); sendRoomData({t:'micDeny', name:name}); renderRoom(); }
+  function toggleMic(){ 
     var next = !micOn;
     var room = roomRef;
     if(!room){ connError = "تصل بالغرفة أولا"; renderRoom(); return; }
@@ -373,6 +425,15 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       roomRef = room;
       var RE = LK.RoomEvent || {};
       function count(){ return room.remoteParticipants ? room.remoteParticipants.size : 0; }
+      if(RE.DataReceived) room.on(RE.DataReceived, function(data, participant){
+        try{
+          var txt = typeof data === 'string' ? data : new TextDecoder().decode(data);
+          var msg = JSON.parse(txt);
+          if(msg.t === 'micReq' && isHost){ if(pendingMic.indexOf(msg.name)<0) pendingMic.push(msg.name); if(view==='room') renderRoom(); }
+          else if(msg.t === 'micGrant'){ if(speakers.indexOf(msg.name)<0) speakers.push(msg.name); if(msg.name === displayName() && !isHost){ canSpeak = true; micRequested=false; connError='وافق المسؤول عليك! 🎤 دابا تقدر تحل الميك'; } if(view==='room') renderRoom(); }
+          else if(msg.t === 'micDeny'){ pendingMic = pendingMic.filter(function(n){return n!==msg.name;}); if(msg.name === displayName()){ micRequested=false; connError='رفض المسؤول طلبك هاد المرة'; } if(view==='room') renderRoom(); }
+        }catch(e){}
+      });
       if(RE.ParticipantConnected) room.on(RE.ParticipantConnected, function(){ refreshParticipants(); if(view==="room") renderRoom(); });
       if(RE.ParticipantDisconnected) room.on(RE.ParticipantDisconnected, function(){ refreshParticipants(); if(view==="room") renderRoom(); });
       if(RE.TrackSubscribed) room.on(RE.TrackSubscribed, function(track, pub){
