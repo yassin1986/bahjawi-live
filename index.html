@@ -47,6 +47,12 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .statusPill.connecting{background:#facc15;color:#1a0b2e}
 .statusPill.connected{background:#22c55e;color:#06150a}
 .statusPill.mock{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.seat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.seat .avatar{width:52px;height:52px}
+.seat.speaking .avatar{box-shadow:0 0 0 3px #22c55e,0 0 14px #22c55e;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+.seatName{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid rgba(255,255,255,.6)}
 .avatar.big{width:80px;height:80px}
 .coins{display:inline-flex;gap:6px;align-items:center;background:rgba(245,158,11,.25);border:1px solid rgba(245,158,11,.6);border-radius:999px;padding:5px 12px;font-weight:800}
@@ -240,10 +246,13 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '<p><button type="button" class="btnGhost" data-act="toggleHost">' + (isHost ? '👑 أنت المسؤول ✅' : '👑 تولي المسؤولية') + '</button>' +
     ' <span class="meta">' + (canSpeak||isHost ? 'مسموح ليك تهضر 🎤' : 'مستمع 🔊') + '</span></p>';
     if(isHost && pendingMic.length>0){ html += '<p class="meta">طلبات المايك:</p>'; pendingMic.forEach(function(n){ html += '<p class="chip">' + esc(n) + ' <button type="button" data-approve="' + esc(n) + '" class="btnPrimary" style="padding:4px 10px">وافق</button> <button type="button" data-deny="' + esc(n) + '" class="btnGhost" style="padding:4px 10px">رفض</button></p>'; }); }
+    html += '<div class="seats">';
+    html += '<div class="seat' + ((canSpeak||isHost||micOn) ? ' speaking' : '') + '">' + avatarHtml(false) + '<span class="seatName">' + esc(displayName()) + (isHost||canSpeak ? ' 🎤' : ' 👂') + '</span></div>';
     participants.forEach(function(p){
       var nm = p.name || p.identity; var sp = speakers.indexOf(nm) >= 0;
-      html += '<p class="chip">' + (sp ? '🎤 ' : '👂 ') + esc(nm) + '</p>';
+      html += '<div class="seat' + (sp ? ' speaking' : '') + '"><span style="font-size:32px">' + (sp ? '🎤' : '👤') + '</span><span class="seatName">' + esc(nm) + '</span></div>';
     });
+    html += '</div>';
     if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
     html += '</div>';
     html += '<div class="card"><h3>الشات</h3><div class="chatList" id="chatList">';
