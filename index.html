@@ -134,10 +134,15 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     var m = document.getElementById("agencyMsg") || document.getElementById("authMsg");
     if(m){ m.style.display = "block"; m.textContent = text; }
   }
+  var lastSyncedCoins = null;
   function syncCoinsCloud(){
     if(!sbClient || !sbUser || !sbProfile) return;
-    sbClient.from("profiles").update({coins: settings.coins||0}).eq("id", sbUser.id).then(function(res){
-      if(res.error){ /* keep local coins, cloud will sync next time */ }
+    var target = settings.coins||0;
+    if(lastSyncedCoins === null){ lastSyncedCoins = target; return; }
+    var delta = target - lastSyncedCoins;
+    if(delta === 0) return;
+    sbClient.rpc("adjust_my_coins", {p_delta: delta}).then(function(res){
+      if(!res.error && typeof res.data === "number"){ lastSyncedCoins = res.data; settings.coins = res.data; saveSettings(settings); }
     });
   }
   function loadProfile(){
@@ -146,7 +151,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     return sbClient.from("profiles").select("*").eq("id", sbUser.id).maybeSingle().then(function(res){
       if(res.error){ sbProfileError = res.error.message; return; }
       sbProfile = res.data || null;
-      if(sbProfile){ settings.coins = sbProfile.coins; saveSettings(settings); }
+      if(sbProfile){ settings.coins = sbProfile.coins; lastSyncedCoins = sbProfile.coins; saveSettings(settings); }
     });
   }
   function fetchAgencyData(){
@@ -618,7 +623,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
         if(!sbUser){ m.style.display="block"; m.textContent="مازال كنتصل… عاود بعد ثواني"; return; }
         sbBusy = true; renderAgency();
         var initialCoins = Math.max(10, settings.coins||0);
-        sbClient.from("profiles").insert({id: sbUser.id, username: n, coins: initialCoins}).select().single().then(function(res){
+        sbClient.from("profiles").insert({id: sbUser.id, username: n}).select().single().then(function(res){
           sbBusy = false;
           if(res.error){
             var mm = document.getElementById("authMsg");
@@ -678,25 +683,18 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       var n=(document.getElementById("agencyName").value||"").trim(); var m=document.getElementById("agencyMsg");
       if(!n){ m.style.display="block"; m.textContent="كتب اسم الوكالة أولا"; return; }
       var code=Math.random().toString(36).slice(2,8).toUpperCase();
-      sbClient.from("agencies").insert({code: code, name: n, owner_id: sbUser.id}).select().single().then(function(res){
-        if(res.error){ m.style.display="block"; m.textContent=res.error.message; return; }
-        var agencyId = res.data.id;
-        sbClient.from("agency_members").insert({agency_id: agencyId, user_id: sbUser.id}).then(function(mRes){
-          if(mRes.error){ m.style.display="block"; m.textContent=mRes.error.message; return; }
-          fetchAgencyData().then(function(){ renderAgency(); });
-        });
+      sbClient.rpc("create_my_agency", {p_name: n, p_code: code}).then(function(res){
+        if(res.error || !res.data){ m.style.display="block"; m.textContent="ما قدرناش نصاوبو الوكالة — عاود"; return; }
+        fetchAgencyData().then(function(){ renderAgency(); });
       });
     });
     var ja=app.querySelector('[data-act="joinAgency"]'); if(ja) ja.addEventListener("click", function(){
       var code=(document.getElementById("joinCode").value||"").trim().toUpperCase();
       var m=document.getElementById("agencyMsg");
       if(!code){ m.style.display="block"; m.textContent="كتب الكود أولا"; return; }
-      sbClient.from("agencies").select("*").eq("code", code).maybeSingle().then(function(res){
+      sbClient.rpc("join_agency_by_code", {p_code: code}).then(function(res){
         if(res.error || !res.data){ m.style.display="block"; m.textContent="الكود غلط — تأكد"; return; }
-        sbClient.from("agency_members").insert({agency_id: res.data.id, user_id: sbUser.id}).then(function(mRes){
-          if(mRes.error){ m.style.display="block"; m.textContent=mRes.error.message; return; }
-          fetchAgencyData().then(function(){ renderAgency(); });
-        });
+        fetchAgencyData().then(function(){ renderAgency(); });
       });
     });
     var la=app.querySelector('[data-act="leaveAgency"]'); if(la) la.addEventListener("click", function(){
