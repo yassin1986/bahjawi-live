@@ -60,6 +60,9 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .coins{display:inline-flex;gap:6px;align-items:center;background:rgba(245,158,11,.25);border:1px solid rgba(245,158,11,.6);border-radius:999px;padding:5px 12px;font-weight:800}
 .gameOpts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .gameOpts button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:12px;min-height:48px;cursor:pointer;font-weight:700}
+.roomPage{min-height:100vh;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+.roomPage::before{content:'';position:fixed;inset:0;background:rgba(20,8,40,.55);z-index:0;pointer-events:none}
+.roomPage>*{position:relative;z-index:1}
 
 </style>
 </head>
@@ -270,6 +273,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   window.addEventListener("beforeunload", function(){ disconnectRoom(); });
 
   function render(){
+    if(view !== "room"){ try{ app.classList.remove("roomPage"); app.style.backgroundImage = ""; }catch(e){} }
     if(view === "home") renderHome();
     else if(view === "room") renderRoom();
     else if(view === "profile") renderProfile();
@@ -344,7 +348,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       '<span class="' + statusClass() + '">' + statusLabel() + '</span></div>';
     html += '<h2>' + esc(r.name) + '</h2>';
     html += '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • ' + (participants.length + 1) + ' عضو</p>';
-    if(roomCover) html += '<img src="' + roomCover + '" alt="صورة الروم" style="width:100%;height:180px;object-fit:cover;border-radius:14px;margin:10px 0 4px">';
+    // roomCover now shown as full background (see below)
     if(!isConnected) html += '<p class="banner">الصوت الحقيقي ينتظر الاتصال — الشات والغرف محلية دابا</p>';
     if(isConnected) html += '<p class="banner connected">متصل بالصوت الحقيقي ✓</p>';
     if(connError) html += '<p class="errorText">' + esc(connError) + '</p>';
@@ -390,6 +394,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       '<button type="button" class="btnPrimary" data-act="send">إرسال</button></div></div>';
     html += tabs("room");
     app.innerHTML = html;
+    if(roomCover){ app.classList.add("roomPage"); app.style.backgroundImage = "url('" + roomCover + "')"; } else { app.classList.remove("roomPage"); app.style.backgroundImage = ""; }
     bindTabs();
     app.querySelector('[data-act="leave"]').addEventListener("click", leaveRoom);
     var retry = app.querySelector('[data-act="retry"]');
