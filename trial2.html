@@ -143,6 +143,62 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var sbMembers = []; // [{username, coins}]
   var sbAvailableAgencies = [];
   var sbBusy = false;
+  var presenceChannels = {};
+  var presenceCounts = {};
+  var presenceReady = false;
+  var trackedRoomId = null;
+  function presenceRoomName(roomId){ return 'room-presence-' + roomId; }
+  function updatePresenceCount(roomId){
+    var ch = presenceChannels[roomId];
+    if(!ch) return;
+    var state = null;
+    try{ state = ch.presenceState(); }catch(e){ return; }
+    var n = 0;
+    if(state){ n = Object.keys(state).length; }
+    presenceCounts[roomId] = n;
+    var el = document.getElementById('count-' + roomId);
+    if(el) el.textContent = n;
+    var rh = document.getElementById('roomCountNow');
+    if(rh && view === 'room' && selectedRoom && selectedRoom.id === roomId) rh.textContent = n;
+  }
+  function updateAllPresenceCounts(){
+    ROOMS.forEach(function(r){
+      var el = document.getElementById('count-' + r.id);
+      if(el && presenceCounts[r.id] != null) el.textContent = presenceCounts[r.id];
+    });
+    var rh = document.getElementById('roomCountNow');
+    if(rh && view === 'room' && selectedRoom && presenceCounts[selectedRoom.id] != null) rh.textContent = presenceCounts[selectedRoom.id];
+  }
+  function trackRoomPresence(){
+    if(!sbClient || !sbUser || !presenceReady) return;
+    var target = (view === 'room' && selectedRoom) ? selectedRoom.id : null;
+    if(trackedRoomId === target) return;
+    if(trackedRoomId && presenceChannels[trackedRoomId]){
+      try{ var p1 = presenceChannels[trackedRoomId].untrack(); if(p1 && p1.catch) p1.catch(function(){}); }catch(e){}
+    }
+    trackedRoomId = target;
+    if(target && presenceChannels[target]){
+      try{ var p2 = presenceChannels[target].track({user_id: sbUser.id, name: displayName()}); if(p2 && p2.catch) p2.catch(function(){}); }catch(e){}
+      updatePresenceCount(target);
+    }
+  }
+  function ensurePresence(){
+    if(!sbClient || presenceReady || !sbUser) return;
+    presenceReady = true;
+    ROOMS.forEach(function(r){
+      var ch = sbClient.channel(presenceRoomName(r.id));
+      ch.on('presence', {event:'sync'}, function(){ updatePresenceCount(r.id); })
+        .on('presence', {event:'join'}, function(){ updatePresenceCount(r.id); })
+        .on('presence', {event:'leave'}, function(){ updatePresenceCount(r.id); })
+        .subscribe(function(status){
+          if(status === 'SUBSCRIBED'){
+            updatePresenceCount(r.id);
+            try{ trackRoomPresence(); }catch(e){}
+          }
+        });
+      presenceChannels[r.id] = ch;
+    });
+  }
 
   function sbMsg(text, isError){
     var m = document.getElementById("agencyMsg") || document.getElementById("authMsg");
@@ -198,6 +254,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   }
   function initSupabase(){
     try{
+      presenceReady = false; presenceChannels = {}; presenceCounts = {}; trackedRoomId = null;
       var w = window;
       if(!w.supabase || !w.supabase.createClient) throw new Error("مكتبة Supabase ما تحمّلتش — تحقق من الإنترنت وعاود");
       sbClient = w.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -211,6 +268,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
         });
       }).then(function(){
         sbReady = true;
+        try{ ensurePresence(); }catch(e){}
         return fetchAgencyData();
       }).then(function(){
         if(view === "agency" || view === "home") render();
@@ -290,6 +348,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     else if(view === "profile") renderProfile();
     else if(view === "agency") renderAgency();
     else renderSettings();
+    try{ updateAllPresenceCounts(); }catch(e){}
   }
 
   function renderHome(){
@@ -301,7 +360,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     ROOMS.forEach(function(r){
       html += '<div class="card roomCard"><div class="rowBetween"><strong>' + esc(r.name) + '</strong>' +
         (r.isLive ? '<span class="livePill">LIVE</span>' : '') + '</div>' +
-        '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • ' + r.members + ' عضو</p>' +
+        '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • <span id="count-' + r.id + '">' + (presenceCounts[r.id]!=null ? presenceCounts[r.id] : '…') + '</span> عضو</p>' +
         '<button type="button" class="btnPrimary" data-join="' + r.id + '">دخول</button></div>';
     });
     html += '</div>';
@@ -323,12 +382,14 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
         var v = b.getAttribute("data-nav");
         if(v !== "room"){ disconnectRoom(); connStatus = "idle"; connError = ""; }
         view = v; render();
+        try{ trackRoomPresence(); }catch(e){}
       });
     });
   }
 
   function joinRoom(id){
     selectedRoom = ROOMS.filter(function(r){ return r.id === id; })[0] || ROOMS[0];
+    try{ if(trackedRoomId && presenceChannels[trackedRoomId]){ try{ var _p = presenceChannels[trackedRoomId].untrack(); }catch(e){} trackedRoomId=null; } }catch(e){}
     view = "room";
     micOn = false; handRaised = false; speakerOn = true; speakerOnRef = true;
     micRequested = false; canSpeak = false; pendingMic = []; speakers = [];
@@ -337,6 +398,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     roomCover = (settings.roomPhotos && settings.roomPhotos[id]) || "";
     connStatus = "idle"; connError = ""; needsAudioTap = false;
     render();
+    try{ trackRoomPresence(); }catch(e){}
     connectRealAudio();
   }
 
@@ -359,7 +421,8 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '<div class="rowBetween"><button type="button" class="btnGhost" data-act="leave">→ خروج</button>' +
       '<span class="' + statusClass() + '">' + statusLabel() + '</span></div>';
     html += '<div class="rowBetween"><h2 style="margin:0">' + esc(r.name) + '</h2><button type="button" class="btnPrimary topSettingsBtn" data-act="openRoomSettings">⚙️ إعدادات الغرفة</button></div>';
-    html += '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • ' + (participants.length + 1) + ' عضو</p>';
+    var shownRoomCount = (typeof presenceCounts[r.id] === 'number' ? presenceCounts[r.id] : (participants.length + 1));
+    html += '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • <span id="roomCountNow">' + shownRoomCount + '</span> عضو</p>';
     // roomCover now shown as full background (see below)
     if(!isConnected) html += '<p class="banner">الصوت الحقيقي ينتظر الاتصال — الشات والغرف محلية دابا</p>';
     if(isConnected) html += '<p class="banner connected">متصل بالصوت الحقيقي ✓</p>';
@@ -534,6 +597,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     roomPanelOpen = false;
     connStatus = "idle"; connError = "";
     view = "home"; render();
+    try{ trackRoomPresence(); }catch(e){}
   }
 
   function sendChat(){
@@ -817,6 +881,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       var v = document.getElementById("nameInput").value.trim();
       if(!v) return;
       settings.name = v; saveSettings(settings);
+      try{ if(trackedRoomId && sbClient && sbUser && presenceChannels[trackedRoomId]){ presenceChannels[trackedRoomId].track({user_id: sbUser.id, name: v}); } }catch(e){}
       document.getElementById("savedMsg").style.display = "block";
     });
     var fi = document.getElementById('photoInput');
