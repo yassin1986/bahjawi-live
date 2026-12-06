@@ -684,7 +684,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       if(!n){ m.style.display="block"; m.textContent="كتب اسم الوكالة أولا"; return; }
       var code=Math.random().toString(36).slice(2,8).toUpperCase();
       sbClient.rpc("create_my_agency", {p_name: n, p_code: code}).then(function(res){
-        if(res.error || !res.data){ m.style.display="block"; m.textContent="ما قدرناش نصاوبو الوكالة — عاود"; return; }
+        if(res.error){ m.style.display="block"; m.textContent="خطأ إنشاء: "+res.error.message+" | "+res.error.code; return; } if(!res.data){ m.style.display="block"; m.textContent="الدالة رجعات null — ما جاش id"; return; }
         fetchAgencyData().then(function(){ renderAgency(); });
       });
     });
@@ -693,7 +693,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       var m=document.getElementById("agencyMsg");
       if(!code){ m.style.display="block"; m.textContent="كتب الكود أولا"; return; }
       sbClient.rpc("join_agency_by_code", {p_code: code}).then(function(res){
-        if(res.error || !res.data){ m.style.display="block"; m.textContent="الكود غلط — تأكد"; return; }
+        if(res.error){ m.style.display="block"; m.textContent="خطأ إنضمام: "+res.error.message+" | "+res.error.code; return; } if(!res.data){ m.style.display="block"; m.textContent="الدالة رجعات null — الكود ما لقاتش وكالة"; return; }
         fetchAgencyData().then(function(){ renderAgency(); });
       });
     });
