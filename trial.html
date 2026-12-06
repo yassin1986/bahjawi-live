@@ -63,6 +63,16 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .roomPage{min-height:100vh;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
 .roomPage::before{content:'';position:fixed;inset:0;background:rgba(20,8,40,.55);z-index:0;pointer-events:none}
 .roomPage>*{position:relative;z-index:1}
+.panelOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none}
+.panelOverlay.open{display:block}
+.roomPanel{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:min(380px,94vw);background:#1e1033;border:1px solid rgba(255,255,255,.22);border-right:0;border-radius:18px 0 0 18px;z-index:41;transform:translateX(108%);transition:transform .25s ease;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:-12px 0 32px rgba(0,0,0,.45)}
+.roomPanel.open{transform:translateX(0)}
+.panelGroup{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px}
+.panelGroup h3{margin:0 0 8px;font-size:16px}
+.panelGroup p{margin:6px 0}
+.panelGroup label{margin:8px 0}
+.panelNote{font-size:13px;opacity:.88;margin:6px 0;line-height:1.6}
+.topSettingsBtn{white-space:nowrap}
 
 </style>
 </head>
@@ -228,6 +238,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var needsAudioTap = false;
   var musicOn = false; var musicCtx = null; var musicEl = null; var musicSrc = null; var musicDest = null; var musicPub = null;
   var roomCover = "";
+  var roomPanelOpen = false;
 
   var roomRef = null;
   var connecting = false;
@@ -322,6 +333,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     micOn = false; handRaised = false; speakerOn = true; speakerOnRef = true;
     micRequested = false; canSpeak = false; pendingMic = []; speakers = [];
     musicOn = false;
+    roomPanelOpen = false;
     roomCover = (settings.roomPhotos && settings.roomPhotos[id]) || "";
     connStatus = "idle"; connError = ""; needsAudioTap = false;
     render();
@@ -346,7 +358,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     var html = "";
     html += '<div class="rowBetween"><button type="button" class="btnGhost" data-act="leave">→ خروج</button>' +
       '<span class="' + statusClass() + '">' + statusLabel() + '</span></div>';
-    html += '<h2>' + esc(r.name) + '</h2>';
+    html += '<div class="rowBetween"><h2 style="margin:0">' + esc(r.name) + '</h2><button type="button" class="btnPrimary topSettingsBtn" data-act="openRoomSettings">⚙️ إعدادات الغرفة</button></div>';
     html += '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • ' + (participants.length + 1) + ' عضو</p>';
     // roomCover now shown as full background (see below)
     if(!isConnected) html += '<p class="banner">الصوت الحقيقي ينتظر الاتصال — الشات والغرف محلية دابا</p>';
@@ -359,22 +371,12 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     if(isConnected && needsAudioTap){
       html += '<button type="button" class="btnPrimary" data-act="startAudio">تشغيل الصوت</button>';
     }
-    html += '<div class="controls">' +
-      '<button type="button" class="ctl' + (micOn?' on':'') + '" data-act="mic">' + (canSpeak||isHost ? (micOn ? '🎤 الميك خدام' : '🎤 الميك مسدود') : '🎤 اطلب المايك') + '</button>' +
-      '<button type="button" class="ctl' + (speakerOn?' on':'') + '" data-act="speaker">' + (speakerOn ? '🔊 السماعة خدام' : '🔊 السماعة مسدود') + '</button>' +
-      '<button type="button" class="ctl' + (handRaised?' on':'') + '" data-act="hand">' + (handRaised ? '✋ رفعت يدك' : '✋ رفع اليد') + '</button>' +
-      '</div>';
-    if(isHost){ html += '<div class="controls"><button type="button" class="ctl' + (musicOn?' on':'') + '" data-act="music">' + (musicOn ? '⏹ وقف الموسيقى' : '🎵 شغل موسيقى') + '</button></div><input type="file" id="musicFile" accept="audio/*" style="display:none">' + '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">🖼 صورة الروم<input id="roomCoverInput" type="file" accept="image/*" style="display:none"></label>' + (roomCover ? ' <button type="button" class="btnGhost" data-act="removeCover">🗑 إزالة الصورة</button>' : '') + '</p>'; }
     html += '<div class="card"><h3>الأعضاء</h3>';
-    html += '<p class="chip">' + avatarHtml(false) + ' ' + esc(displayName()) + ' (أنت)' + (micOn ? ' 🎤' : ' 🔇') + '</p><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div>';
-    html += '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">بدّل التصورة<input id="roomPhotoInput" type="file" accept="image/*" style="display:none"></label></p>';
-    html += '<p><button type="button" class="btnGhost" data-act="toggleHost">' + (isHost ? '👑 أنت المسؤول ✅' : '👑 تولي المسؤولية') + '</button>' +
-    ' <span class="meta">' + (canSpeak||isHost ? 'مسموح ليك تهضر 🎤' : 'مستمع 🔊') + '</span></p>';
-    if(isHost && pendingMic.length>0){ html += '<p class="meta">طلبات المايك:</p>'; pendingMic.forEach(function(n){ html += '<p class="chip">' + esc(n) + ' <button type="button" data-approve="' + esc(n) + '" class="btnPrimary" style="padding:4px 10px">وافق</button> <button type="button" data-deny="' + esc(n) + '" class="btnGhost" style="padding:4px 10px">رفض</button></p>'; }); }
+    html += '<p class="chip">' + avatarHtml(false) + ' ' + esc(displayName()) + ' (أنت)' + (micOn ? ' 🎤' : ' 🔇') + '</p>';
     html += '<div class="seats">';
     html += '<div class="seat' + ((canSpeak||isHost||micOn) ? ' speaking' : '') + '">' + avatarHtml(false) + '<span class="seatName">' + esc(displayName()) + (isHost||canSpeak ? ' 🎤' : ' 👂') + '</span></div>';
-    participants.forEach(function(p){
-      var nm = p.name || p.identity; var sp = speakers.indexOf(nm) >= 0;
+    participants.forEach(function(pp){
+      var nm = pp.name || pp.identity; var sp = speakers.indexOf(nm) >= 0;
       html += '<div class="seat' + (sp ? ' speaking' : '') + '"><span style="font-size:32px">' + (sp ? '🎤' : '👤') + '</span><span class="seatName">' + esc(nm) + '</span></div>';
     });
     var usedSeats = 1 + participants.length;
@@ -393,10 +395,49 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '</div><div class="chatRow"><input id="chatInput" placeholder="كتب رسالة...">' +
       '<button type="button" class="btnPrimary" data-act="send">إرسال</button></div></div>';
     html += tabs("room");
+    // --- لوحة إعدادات الغرفة على اليمين (مجموعة كلشي) ---
+    html += '<div class="panelOverlay' + (roomPanelOpen ? ' open' : '') + '" data-act="closeRoomSettings"></div>';
+    html += '<aside class="roomPanel' + (roomPanelOpen ? ' open' : '') + '" id="roomPanel">';
+    html += '<div class="rowBetween"><h3 style="margin:0">⚙️ إعدادات الغرفة</h3><button type="button" class="btnGhost" data-act="closeRoomSettings">✕ إغلاق</button></div>';
+    // المسؤولية
+    html += '<div class="panelGroup"><h3>👑 المسؤولية</h3>';
+    html += '<p><button type="button" class="btnGhost" data-act="toggleHost">' + (isHost ? '👑 أنت المسؤول ✅' : '👑 تولي المسؤولية') + '</button>' +
+    ' <span class="meta">' + (canSpeak||isHost ? 'مسموح ليك تهضر 🎤' : 'مستمع 🔊') + '</span></p>';
+    if(isHost && pendingMic.length>0){ html += '<p class="meta">طلبات المايك:</p>'; pendingMic.forEach(function(n){ html += '<p class="chip">' + esc(n) + ' <button type="button" data-approve="' + esc(n) + '" class="btnPrimary" style="padding:4px 10px">وافق</button> <button type="button" data-deny="' + esc(n) + '" class="btnGhost" style="padding:4px 10px">رفض</button></p>'; }); }
+    html += '</div>';
+    // الصوت
+    html += '<div class="panelGroup"><h3>🎤 الصوت</h3><div class="controls">' +
+      '<button type="button" class="ctl' + (micOn?' on':'') + '" data-act="mic">' + (canSpeak||isHost ? (micOn ? '🎤 الميك خدام' : '🎤 الميك مسدود') : '🎤 اطلب المايك') + '</button>' +
+      '<button type="button" class="ctl' + (speakerOn?' on':'') + '" data-act="speaker">' + (speakerOn ? '🔊 السماعة خدام' : '🔊 السماعة مسدود') + '</button>' +
+      '<button type="button" class="ctl' + (handRaised?' on':'') + '" data-act="hand">' + (handRaised ? '✋ رفعت يدك' : '✋ رفع اليد') + '</button>' +
+      '</div></div>';
+    // الموسيقى + صورة الروم
+    html += '<div class="panelGroup"><h3>🎵 الموسيقى والخلفية</h3>';
+    if(isHost){ html += '<div class="controls"><button type="button" class="ctl' + (musicOn?' on':'') + '" data-act="music">' + (musicOn ? '⏹ وقف الموسيقى' : '🎵 شغل موسيقى') + '</button></div><input type="file" id="musicFile" accept="audio/*" style="display:none">' + '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">🖼 صورة الروم<input id="roomCoverInput" type="file" accept="image/*" style="display:none"></label>' + (roomCover ? ' <button type="button" class="btnGhost" data-act="removeCover">🗑 إزالة الصورة</button>' : '') + '</p>'; }
+    else { html += '<p class="panelNote">تولي المسؤولية باش تخدم الموسيقى وصورة الروم.</p>'; }
+    html += '</div>';
+    // تصورك والكوينز والألعاب
+    html += '<div class="panelGroup"><h3>👤 تصورك والكوينز</h3>';
+    html += '<p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div>';
+    html += '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">بدّل التصورة<input id="roomPhotoInput" type="file" accept="image/*" style="display:none"></label></p>';
+    html += '</div>';
+    // LiveKit
+    html += '<div class="panelGroup"><h3>📡 إعدادات الاتصال</h3><p class="panelNote">الصوت الحقيقي يحتاج LiveKit — المفتاح السرّي كيبقى غير فـ Cloudflare.</p>';
+    html += '<label>رابط LiveKit<input dir="ltr" id="lkUrl" value="' + esc(settings.livekitUrl) + '" placeholder="wss://..."></label>';
+    html += '<label>المفتاح العام (publishable)<input dir="ltr" id="lkKey" value="' + esc(settings.livekitKey) + '" placeholder="LiveKit publishable key"></label>';
+    html += '<label>Token endpoint URL<input dir="ltr" id="tkUrl" value="' + esc(settings.tokenEndpoint) + '" placeholder="https://your-worker.workers.dev/token"></label>';
+    html += '<button type="button" class="btnPrimary" data-act="saveLiveKit" style="margin-top:8px">حفظ الإعدادات</button>';
+    html += '<p class="saved" id="livekitSaved" style="display:none">تم الحفظ ✓</p>';
+    html += '</div>';
+    // خروج
+    html += '<div class="panelGroup"><button type="button" class="btnGhost" data-act="leave" style="width:100%">→ خروج من الغرفة</button></div>';
+    html += '</aside>';
     app.innerHTML = html;
     if(roomCover){ app.classList.add("roomPage"); app.style.backgroundImage = "url('" + roomCover + "')"; } else { app.classList.remove("roomPage"); app.style.backgroundImage = ""; }
     bindTabs();
-    app.querySelector('[data-act="leave"]').addEventListener("click", leaveRoom);
+    app.querySelectorAll('[data-act="leave"]').forEach(function(b){ b.addEventListener("click", leaveRoom); });
+    app.querySelectorAll('[data-act="openRoomSettings"]').forEach(function(b){ b.addEventListener("click", function(){ roomPanelOpen = true; renderRoom(); }); });
+    app.querySelectorAll('[data-act="closeRoomSettings"]').forEach(function(b){ b.addEventListener("click", function(){ roomPanelOpen = false; renderRoom(); }); });
     var retry = app.querySelector('[data-act="retry"]');
     if(retry) retry.addEventListener("click", connectRealAudio);
     var sa = app.querySelector('[data-act="startAudio"]');
@@ -418,6 +459,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     var sg = app.querySelector('[data-act="startGame"]'); if(sg) sg.addEventListener("click", startGame);
     var rc = app.querySelector('[data-act="recharge"]'); if(rc) rc.addEventListener("click", showRecharge);
     var dc = app.querySelector('[data-act="dice"]'); if(dc) dc.addEventListener("click", showDice);
+    var sv = app.querySelector('[data-act="saveLiveKit"]'); if(sv) sv.addEventListener("click", function(){ settings.livekitUrl = document.getElementById("lkUrl").value.trim(); settings.livekitKey = document.getElementById("lkKey").value.trim(); settings.tokenEndpoint = document.getElementById("tkUrl").value.trim(); saveSettings(settings); var m=document.getElementById("livekitSaved"); if(m) m.style.display="block"; });
     renderGame();
     var input = document.getElementById("chatInput");
     if(input) input.addEventListener("keydown", function(e){ if(e.key === "Enter") sendChat(); });
@@ -489,6 +531,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   }
   function leaveRoom(){
     disconnectRoom();
+    roomPanelOpen = false;
     connStatus = "idle"; connError = "";
     view = "home"; render();
   }
