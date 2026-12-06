@@ -222,6 +222,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var participants = []; // {identity, name, isLocal} — real LiveKit participants
   var isHost = false; var canSpeak = false; var micRequested = false; var pendingMic = []; var speakers = [];
   var needsAudioTap = false;
+  var musicOn = false; var musicCtx = null; var musicEl = null; var musicSrc = null; var musicDest = null; var musicPub = null;
 
   var roomRef = null;
   var connecting = false;
@@ -256,6 +257,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var gameState=null; var gameTimer=null;
 
   function disconnectRoom(){
+    try{ stopMusic(); }catch(e){}
     var r = roomRef;
     roomRef = null;
     audioPubs = [];
@@ -313,6 +315,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     view = "room";
     micOn = false; handRaised = false; speakerOn = true; speakerOnRef = true;
     micRequested = false; canSpeak = false; pendingMic = []; speakers = [];
+    musicOn = false;
     connStatus = "idle"; connError = ""; needsAudioTap = false;
     render();
     connectRealAudio();
@@ -353,6 +356,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       '<button type="button" class="ctl' + (speakerOn?' on':'') + '" data-act="speaker">' + (speakerOn ? '🔊 السماعة خدام' : '🔊 السماعة مسدود') + '</button>' +
       '<button type="button" class="ctl' + (handRaised?' on':'') + '" data-act="hand">' + (handRaised ? '✋ رفعت يدك' : '✋ رفع اليد') + '</button>' +
       '</div>';
+    if(isHost){ html += '<div class="controls"><button type="button" class="ctl' + (musicOn?' on':'') + '" data-act="music">' + (musicOn ? '⏹ وقف الموسيقى' : '🎵 شغل موسيقى') + '</button></div><input type="file" id="musicFile" accept="audio/*" style="display:none">'; }
     html += '<div class="card"><h3>الأعضاء</h3>';
     html += '<p class="chip">' + avatarHtml(false) + ' ' + esc(displayName()) + ' (أنت)' + (micOn ? ' 🎤' : ' 🔇') + '</p><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div>';
     html += '<p><button type="button" class="btnGhost" data-act="toggleHost">' + (isHost ? '👑 أنت المسؤول ✅' : '👑 تولي المسؤولية') + '</button>' +
@@ -390,6 +394,8 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       if(roomRef){ roomRef.startAudio().then(function(){ needsAudioTap = false; render(); }).catch(function(){}); }
     });
     app.querySelector('[data-act="mic"]').addEventListener("click", function(){ if(!(canSpeak||isHost) && !micRequested){ requestMic(); } else if(!(canSpeak||isHost)){ connError='فانتظار موافقة المسؤول...'; renderRoom(); } else { toggleMic(); } });
+    var mb = app.querySelector('[data-act="music"]'); if(mb) mb.addEventListener("click", function(){ if(musicOn){ sendRoomData({t:"musicStop", name:"⏹"}); stopMusic(); renderRoom(); } else { var f = document.getElementById("musicFile"); if(f) f.click(); } });
+    var mf = document.getElementById("musicFile"); if(mf) mf.addEventListener("change", function(){ var file = mf.files && mf.files[0]; if(file) startMusic(file); mf.value = ""; });
     var th = app.querySelector('[data-act="toggleHost"]'); if(th) th.addEventListener("click", function(){ isHost=!isHost; if(isHost) canSpeak=true; renderRoom(); });
     app.querySelectorAll('[data-approve]').forEach(function(b){ b.addEventListener("click", function(){ approveMic(b.getAttribute('data-approve')); }); });
     app.querySelectorAll('[data-deny]').forEach(function(b){ b.addEventListener("click", function(){ denyMic(b.getAttribute('data-deny')); }); });
@@ -504,6 +510,39 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     speakerOnRef = speakerOn;
     audioPubs.forEach(function(pub){ try{ pub.setEnabled(speakerOn); }catch(e){} });
     renderRoom();
+  }
+
+  function stopMusic(){
+    if(musicEl){ try{ musicEl.pause(); }catch(e){} musicEl = null; }
+    if(musicPub && roomRef){ try{ roomRef.localParticipant.unpublishTrack(musicPub.track); }catch(e){} musicPub = null; }
+    if(musicPub && !roomRef){ musicPub = null; }
+    if(musicSrc){ try{ musicSrc.disconnect(); }catch(e){} musicSrc = null; }
+    if(musicDest){ try{ musicDest.disconnect(); }catch(e){} musicDest = null; }
+    if(musicCtx){ try{ musicCtx.close(); }catch(e){} musicCtx = null; }
+    musicOn = false;
+  }
+  function startMusic(file){
+    if(!roomRef || connStatus !== "connected"){ connError = "خاصك تكون متصل بالصوت الحقيقي أولا"; renderRoom(); return; }
+    stopMusic();
+    var url = URL.createObjectURL(file);
+    musicEl = new Audio(url); musicEl.loop = true; musicEl.volume = 0.8; musicEl.preload = "auto";
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC){ connError = "المتصفح ما كيدعمش تشغيل الموسيقى"; renderRoom(); return; }
+    musicCtx = new AC();
+    musicSrc = musicCtx.createMediaElementSource(musicEl);
+    musicDest = musicCtx.createMediaStreamDestination();
+    musicSrc.connect(musicDest);
+    try{ musicSrc.connect(musicCtx.destination); }catch(e){}
+    var track = musicDest.stream.getAudioTracks()[0];
+    roomRef.localParticipant.publishTrack(track, {name: "music"}).then(function(pub){
+      musicPub = pub; musicOn = true;
+      sendRoomData({t:"musicStart", name:"🎵"});
+      musicEl.play().then(function(){ if(view==="room") renderRoom(); }).catch(function(e){ connError = "الموسيقى ما خدمتش: " + (e && e.message ? e.message : "راجع الصلاحية"); renderRoom(); });
+      if(view==="room") renderRoom();
+    }).catch(function(e){
+      connError = "الموسيقى ما خدمتش: " + (e && e.message ? e.message : "راجع الاتصال");
+      renderRoom();
+    });
   }
 
   function refreshParticipants(){
