@@ -89,10 +89,17 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .panelNote{font-size:13px;opacity:.88;margin:6px 0;line-height:1.6}
 .topSettingsBtn{white-space:nowrap}
 
+.radioBar{position:fixed;bottom:76px;right:12px;left:12px;z-index:50;display:none;align-items:center;gap:10px;background:rgba(20,8,40,.95);border:1px solid #22c55e;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.radioBar.show{display:flex}
+.radioBar .rbText{flex:1;font-weight:800;font-size:14px}
+.radioBar .rbBtn{background:#22c55e;color:#06150a;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer;min-height:44px}
+
+
 </style>
 </head>
 <body>
 <main id="app" class="page"></main>
+<div id="radioBar" class="radioBar"><span class="rbText" id="radioBarText"></span><button type="button" class="rbBtn" id="radioBarBtn">■ وقف</button></div>
 <div id="audioHost" style="display:none"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.9.0/dist/livekit-client.umd.min.js"></script>
@@ -378,6 +385,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     else if(view === "agency") renderAgency();
     else renderRadios();
     try{ updateAllPresenceCounts(); }catch(e){}
+    try{ updateRadioBar(); }catch(e){}
   }
 
   function renderHome(){
@@ -424,7 +432,17 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     }
     render();
   }
-  function stopRadio(){ if(radioAudio){ radioAudio.pause(); } currentRadioId=""; }
+  function stopRadio(){ if(radioAudio){ radioAudio.pause(); } currentRadioId=""; updateRadioBar(); }
+  function updateRadioBar(){
+    var bar = document.getElementById("radioBar");
+    var txt = document.getElementById("radioBarText");
+    if(!bar || !txt) return;
+    if(currentRadioId){
+      var st = RADIOS.filter(function(x){ return x.id===currentRadioId; })[0];
+      txt.textContent = "▶ الآن: " + (st ? st.name : "");
+      bar.classList.add("show");
+    } else { bar.classList.remove("show"); }
+  }
   function renderRadios(){
     var html = "";
     html += '<header><h1>📻 إذاعات المغرب</h1><p>اختار محطة ودوس ▶ — كتخدم ديريكت فالتلفون.</p></header>';
@@ -450,7 +468,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     app.querySelectorAll("[data-nav]").forEach(function(b){
       b.addEventListener("click", function(){
         var v = b.getAttribute("data-nav");
-        if(v !== "room"){ disconnectRoom(); connStatus = "idle"; connError = ""; } try{ stopRadio(); }catch(e){}
+        if(v !== "room"){ disconnectRoom(); connStatus = "idle"; connError = ""; }
         view = v; render();
         try{ trackRoomPresence(); }catch(e){}
       });
@@ -1036,6 +1054,10 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   }
 
   render(); initSupabase();
+  (function(){
+    var btn = document.getElementById("radioBarBtn");
+    if(btn) btn.addEventListener("click", function(){ stopRadio(); render(); });
+  })();
 })();
 </script>
 </body>
