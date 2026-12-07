@@ -95,6 +95,10 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .panelNote{font-size:13px;opacity:.88;margin:6px 0;line-height:1.6}
 .topSettingsBtn{white-space:nowrap}
 
+.ad-banner-wrap{display:flex;justify-content:center;margin:14px 0}
+.ad-banner-160x300{width:160px;height:300px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);font-size:13px;overflow:hidden}
+
+
 .radioBar{position:fixed;bottom:76px;right:12px;left:12px;z-index:50;display:none;align-items:center;gap:10px;background:rgba(20,8,40,.95);border:1px solid #22c55e;border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .radioBar.show{display:flex}
 .radioBar .rbText{flex:1;font-weight:800;font-size:14px}
@@ -412,6 +416,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
         '<button type="button" class="btnPrimary" data-join="' + r.id + '">دخول</button></div>';
     });
     html += '</div>';
+    html += '<div class="ad-banner-wrap"><div class="ad-banner-160x300" id="adsterra-banner-home" aria-label="إعلان"></div></div>';
 
     html += '<h2 style="margin-top:8px">📻 إذاعات المغرب</h2><p class="radioNote">تشغيل مباشر فالرئيسية — دوس ▶ باش تسمع.</p><div class="radioGrid">';
     RADIOS.forEach(function(st){
@@ -428,6 +433,21 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     app.querySelectorAll("[data-radio]").forEach(function(b){
       b.addEventListener("click", function(){ toggleRadio(b.getAttribute("data-radio")); });
     });
+    try{ injectAdsterraBanner("adsterra-banner-home"); }catch(e){}
+  }
+
+  function injectAdsterraBanner(id){
+    var el = document.getElementById(id);
+    if(!el || el.dataset.loaded) return;
+    el.dataset.loaded = "1";
+    el.textContent = "";
+    var s1 = document.createElement("script");
+    s1.textContent = "atOptions = { 'key':'83269516cc1dd11cd384e08c23397f25','format':'iframe','height':300,'width':160,'params':{} };";
+    var s2 = document.createElement("script");
+    s2.setAttribute("data-cfasync", "false");
+    s2.src = "https://bicea.org/22/83269516cc1dd11cd384e08c23397f25";
+    el.appendChild(s1);
+    el.appendChild(s2);
   }
 
   function toggleRadio(id){
