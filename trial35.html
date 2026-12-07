@@ -985,7 +985,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     if(slotTheme === "kraken"){ b.innerHTML = krakenHTML(); krakenBind(b); return; }
     var t = SLOT_THEMES[slotTheme] || SLOT_THEMES.tiger;
     var h = '<div class="realWrap">';
-    h += '<div class="jackStrip"><div class="jackBox" style="background:#1d4ed8">GRAND<div>'+KRAKEN_JACK.GRAND+'</div></div><div class="jackBox" style="background:#7c3aed">MAJOR<div>'+KRAKEN_JACK.MAJOR+'</div></div><div class="jackBox" style="background:#059669">MINI<div>'+KRAKEN_JACK.MINI+'</div></div></div>';
+    h += '<div style="font-size:13px;color:#fff;opacity:.95">رصيدك 🪙 '+(settings.coins||0)+' • الرهان '+slotBet+' 🪙 — ربح حقيقي حسب الرهان</div>';
     if(t.img) h += '<img src="'+t.img+'" alt="" style="width:100%;max-width:320px;border-radius:14px;border:3px solid gold;display:block;margin:0 auto 8px">';
     h += '<div style="font-size:56px;text-shadow:0 4px 10px #000;animation:diceFloat 2s infinite;display:inline-block">' + t.emoji + '</div>';
     h += '<div style="color:#fff;margin:4px 0">الرصيد: 🪙 <b>' + (settings.coins||0) + '</b></div>';
