@@ -95,6 +95,13 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .panelNote{font-size:13px;opacity:.88;margin:6px 0;line-height:1.6}
 .topSettingsBtn{white-space:nowrap}
 
+.farmGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.farmPlot{min-height:84px;border-radius:12px;border:2px dashed rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:22px;cursor:pointer;padding:6px}
+.farmPlot small{font-size:11px;opacity:.9}
+.farmPlot.ready{border-color:#22c55e;background:rgba(34,197,94,.2)}
+.farmPlot.picked{border-color:#f59e0b;background:rgba(245,158,11,.25)}
+
+
 .ad-banner-wrap{display:flex;justify-content:center;margin:14px 0}
 .ad-banner-160x300{width:160px;height:300px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);font-size:13px;overflow:hidden}
 
@@ -126,7 +133,8 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     roomPhotos: {},
     roomFrontPhotos: {},
     mySeat: 0,
-    coins: 0
+    coins: 0,
+    farm: []
   };
   var SUPABASE_URL = "https://dymjhbuudfmgxedzqtbs.supabase.co";
   var SUPABASE_ANON_KEY = "sb_publishable_h9oTBCpYXVZbq-B4UVYj_g_A0sfGY6U"; // publishable (public) only — never service_role
@@ -583,7 +591,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '</div>';
     if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
     html += '</div>';
-    html += '<div class="card"><h3>🎲 الألعاب</h3><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div></div>';
+    html += '<div class="card"><h3>🎲 الألعاب</h3><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button> <button type="button" class="btnGhost" data-act="farm">🌱 مزرعة</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div><div id="farmBox"></div></div>';
     html += '<div class="card"><div class="rowBetween"><h3 style="margin:0">الشات</h3>' + (roomChats.length ? '<button type="button" class="btnGhost" data-act="clearChat">🗑 مسح الشات</button>' : '') + '</div><div class="chatList" id="chatList">';
     if(roomChats.length === 0) html += '<p class="meta">ما كاين حتى رسالة بعد. كتب أول رسالة!</p>';
     roomChats.forEach(function(m){
@@ -677,6 +685,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     var sg = app.querySelector('[data-act="startGame"]'); if(sg) sg.addEventListener("click", startGame);
     var rc = app.querySelector('[data-act="recharge"]'); if(rc) rc.addEventListener("click", showRecharge);
     var dc = app.querySelector('[data-act="dice"]'); if(dc) dc.addEventListener("click", showDice);
+    var fm = app.querySelector('[data-act="farm"]'); if(fm) fm.addEventListener("click", showFarm);
     var sv = app.querySelector('[data-act="saveLiveKit"]'); if(sv) sv.addEventListener("click", function(){ settings.livekitUrl = document.getElementById("lkUrl").value.trim(); settings.livekitKey = document.getElementById("lkKey").value.trim(); settings.tokenEndpoint = document.getElementById("tkUrl").value.trim(); saveSettings(settings); var m=document.getElementById("livekitSaved"); if(m) m.style.display="block"; });
     renderGame();
     var input = document.getElementById("chatInput");
@@ -747,6 +756,52 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     box.innerHTML=h;
     box.querySelectorAll('[data-bet]').forEach(function(b){ b.addEventListener('click', function(){ var bet=bets[parseInt(b.getAttribute('data-bet'),10)]; if((settings.coins||0)<bet) return; settings.coins-=bet; var d1=1+Math.floor(Math.random()*6); var d2=1+Math.floor(Math.random()*6); var total=d1+d2; var mult=1; if(total===11) mult=3; else if(total===7||d1===d2) mult=2; if(mult>1){ settings.coins+=bet*mult; } saveSettings(settings); syncCoinsCloud(); renderRoom(); showDice(); var msg=document.getElementById('diceMsg'); var info=document.getElementById('diceInfo'); if(msg) msg.textContent=d1+' + '+d2+' = '+total; if(info) info.textContent = mult>1 ? 'ربحتي ×'+mult+'! الرصيد: '+settings.coins+' 🪙' : 'خسرتي '+bet+'، الرصيد: '+settings.coins+' 🪙'; }); });
   }
+
+  var FARMS = [
+    {id:"wheat", name:"قمح", emoji:"🌾", cost:5, secs:30, win:25},
+    {id:"carrot", name:"جزر", emoji:"🥕", cost:10, secs:60, win:60},
+    {id:"tomato", name:"طماطم", emoji:"🍅", cost:20, secs:120, win:140}
+  ];
+  var farmCrop = "wheat";
+  var farmTimer = null;
+  function farmPlots(){ if(!settings.farm || !settings.farm.length) settings.farm = [null,null,null,null,null,null]; return settings.farm; }
+  function farmCropById(id){ for(var i=0;i<FARMS.length;i++) if(FARMS[i].id===id) return FARMS[i]; return FARMS[0]; }
+  function showFarm(){ renderFarm(); }
+  function renderFarm(){
+    var box = document.getElementById('farmBox'); if(!box) return;
+    var plots = farmPlots();
+    var h = '<div class="card" style="margin-top:10px"><h3>🌱 مزرعة بهجاوي</h3><p class="meta">اختار المحصول، دوس على قطعة خاوية باش تزرع، وخليها تكبر. ملي تولي ✨ دوس عليها باش تحصد وتربح.</p><div class="controls">';
+    FARMS.forEach(function(c){ h += '<button type="button" class="ctl' + (farmCrop===c.id?' on':'') + '" data-fcrop="'+c.id+'">'+c.emoji+' '+c.name+'<br><small>'+c.cost+' 🪙 • '+c.secs+' ث • +'+c.win+'</small></button>'; });
+    h += '</div><div class="farmGrid">';
+    var now = Date.now();
+    for(var i=0;i<6;i++){
+      var pl = plots[i];
+      if(!pl){ h += '<button type="button" class="farmPlot" data-fplot="'+i+'">🌱<small>قطعة '+(i+1)+'<br>اضغط للزرع</small></button>'; }
+      else {
+        var c = farmCropById(pl.crop); var left = Math.max(0, Math.ceil((pl.readyAt - now)/1000));
+        if(left<=0){ h += '<button type="button" class="farmPlot ready" data-fplot="'+i+'">✨ '+c.emoji+'<small>جاهز! حصاد +'+c.win+' 🪙</small></button>'; }
+        else { h += '<button type="button" class="farmPlot" data-fplot="'+i+'" disabled>'+c.emoji+'<small>'+c.name+'<br>⏰ '+left+' ث</small></button>'; }
+      }
+    }
+    h += '</div><p class="meta" id="farmMsg"></p></div>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-fcrop]').forEach(function(b){ b.addEventListener('click', function(){ farmCrop = b.getAttribute('data-fcrop'); renderFarm(); }); });
+    box.querySelectorAll('[data-fplot]').forEach(function(b){ b.addEventListener('click', function(){ farmTap(parseInt(b.getAttribute('data-fplot'),10)); }); });
+    if(farmTimer) clearInterval(farmTimer);
+    farmTimer = setInterval(function(){ if(document.getElementById('farmBox')) renderFarm(); else if(farmTimer){ clearInterval(farmTimer); farmTimer=null; } }, 1000);
+  }
+  function farmTap(i){
+    var plots = farmPlots(); var pl = plots[i]; var now = Date.now();
+    if(!pl){
+      var c = farmCropById(farmCrop);
+      if((settings.coins||0) < c.cost){ var m=document.getElementById('farmMsg'); if(m) m.textContent='خاصك '+c.cost+' كوينز — العب الأسئلة ولا اشحن.'; return; }
+      settings.coins -= c.cost; plots[i] = {crop:c.id, readyAt: now + c.secs*1000}; saveSettings(settings); syncCoinsCloud(); renderRoom(); showFarm();
+    } else {
+      var cc = farmCropById(pl.crop);
+      if(now >= pl.readyAt){ settings.coins = (settings.coins||0) + cc.win; plots[i]=null; saveSettings(settings); syncCoinsCloud(); renderRoom(); showFarm(); var m2=document.getElementById('farmMsg'); if(m2) m2.textContent='حصدتي '+cc.name+'! +'+cc.win+' 🪙 — الرصيد: '+settings.coins+' 🪙'; }
+    }
+  }
+
   function leaveRoom(){
     disconnectRoom();
     roomPanelOpen = false;
