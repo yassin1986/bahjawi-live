@@ -72,7 +72,9 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .seat.speaking .avatar{box-shadow:0 0 0 3px #22c55e,0 0 14px #22c55e;animation:pulse 1.2s infinite}
 @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
 .seatName{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.seat.empty{opacity:.55}
+.seat.empty{opacity:.55;cursor:pointer}
+.seat.empty:hover{opacity:.9}
+.seat.mine .avatar,.seat.mine .emptyAvatar{box-shadow:0 0 0 3px #a78bfa,0 0 12px #a78bfa}
 .emptyAvatar{width:52px;height:52px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.08)}
 .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid rgba(255,255,255,.6)}
 .avatar.big{width:80px;height:80px}
@@ -119,6 +121,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     photo: "",
     roomPhotos: {},
     roomFrontPhotos: {},
+    mySeat: 0,
     coins: 0
   };
   var SUPABASE_URL = "https://dymjhbuudfmgxedzqtbs.supabase.co";
@@ -335,6 +338,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var musicOn = false; var musicCtx = null; var musicEl = null; var musicSrc = null; var musicDest = null; var musicPub = null;
   var roomCover = "";
   var roomFront = "";
+  var remoteSeats = {}; // name -> seat index (broadcast t:seat)
   function roomFrontImg(r){ return (settings.roomFrontPhotos && settings.roomFrontPhotos[r.id]) || r.img || ""; }
   var roomPanelOpen = false;
   var voiceRecorder = null; var voiceStream = null; var voiceChunks = []; var voiceSeconds = 0; var voiceTimer = null; var voiceRecording = false; var voicePreview = null; var voiceReceiving = {}; var voiceError = "";
@@ -532,15 +536,27 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '<div class="card"><h3>الأعضاء</h3>';
     html += '<p class="chip">' + avatarHtml(false) + ' ' + esc(displayName()) + ' (أنت)' + (micOn ? ' 🎤' : ' 🔇') + '</p>';
     html += '<div class="seats">';
-    html += '<div class="seat' + ((canSpeak||isHost||micOn) ? ' speaking' : '') + '">' + avatarHtml(false) + '<span class="seatName">' + esc(displayName()) + (isHost||canSpeak ? ' 🎤' : ' 👂') + '</span></div>';
-    participants.forEach(function(pp){
-      var nm = pp.name || pp.identity; var sp = speakers.indexOf(nm) >= 0;
-      html += '<div class="seat' + (sp ? ' speaking' : '') + '"><span style="font-size:32px">' + (sp ? '🎤' : '👤') + '</span><span class="seatName">' + esc(nm) + '</span></div>';
-    });
-    var usedSeats = 1 + participants.length;
     var totalSeats = 12;
-    for(var i=usedSeats; i<totalSeats; i++){
-      html += '<div class="seat empty"><span class="emptyAvatar">👤</span><span class="seatName">مقعد فارغ</span></div>';
+    var mySeat = Math.max(0, Math.min(totalSeats-1, parseInt(settings.mySeat, 10) || 0));
+    var taken = {}; taken[mySeat] = "me";
+    var placedBySeat = {};
+    participants.forEach(function(pp){
+      var nm = pp.name || pp.identity;
+      var want = remoteSeats[nm];
+      if(typeof want === "number" && want >= 0 && want < totalSeats && !taken[want]){ taken[want] = nm; placedBySeat[want] = pp; }
+      else {
+        for(var k=0; k<totalSeats; k++){ if(!taken[k]){ taken[k] = nm; placedBySeat[k] = pp; break; } }
+      }
+    });
+    for(var s=0; s<totalSeats; s++){
+      if(s === mySeat){
+        html += '<div class="seat mine' + ((canSpeak||isHost||micOn) ? ' speaking' : '') + '">' + avatarHtml(false) + '<span class="seatName">' + esc(displayName()) + ' (أنت)' + (isHost||canSpeak ? ' 🎤' : ' 👂') + '</span></div>';
+      } else if(placedBySeat[s]){
+        var pp = placedBySeat[s]; var nm = pp.name || pp.identity; var sp = speakers.indexOf(nm) >= 0;
+        html += '<div class="seat' + (sp ? ' speaking' : '') + '"><span style="font-size:32px">' + (sp ? '🎤' : '👤') + '</span><span class="seatName">' + esc(nm) + '</span></div>';
+      } else {
+        html += '<button type="button" class="seat empty" data-act="moveSeat" data-seat="' + s + '" title="نقل هنا"><span class="emptyAvatar">👤</span><span class="seatName">مقعد فارغ — اضغط باش تنقل هنا</span></button>';
+      }
     }
     html += '</div>';
     if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
@@ -630,6 +646,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     app.querySelector('[data-act="hand"]').addEventListener("click", function(){ handRaised = !handRaised; render(); });
     app.querySelector('[data-act="send"]').addEventListener("click", sendChat);
     var cc = app.querySelector('[data-act="clearChat"]'); if(cc) cc.addEventListener("click", clearChat);
+    app.querySelectorAll('[data-act="moveSeat"]').forEach(function(b){ b.addEventListener("click", function(){ moveMySeat(parseInt(b.getAttribute('data-seat'), 10)); }); });
     var vBtn = app.querySelector('[data-act="voiceRec"]'); if(vBtn) vBtn.addEventListener("click", function(){ if(voiceRecording){ stopVoiceRecord(false); } else { startVoiceRecord(); } });
     var vSend = app.querySelector('[data-act="voiceSend"]'); if(vSend) vSend.addEventListener("click", sendVoiceNote);
     var vDel = app.querySelector('[data-act="voiceDelete"]'); if(vDel) vDel.addEventListener("click", deleteVoicePreview);
@@ -893,6 +910,16 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
         participants.push({identity: p.identity, name: (p.name || p.identity)});
       });
     }
+    var alive = {}; participants.forEach(function(pp){ alive[pp.name || pp.identity] = true; });
+    Object.keys(remoteSeats).forEach(function(n){ if(!alive[n]) delete remoteSeats[n]; });
+  }
+
+  function moveMySeat(i){
+    if(typeof i !== 'number' || isNaN(i)) return;
+    i = Math.max(0, Math.min(11, i));
+    settings.mySeat = i; saveSettings(settings);
+    sendRoomData({t:"seat", name: displayName(), seat: i});
+    renderRoom();
   }
 
   function connectRealAudio(){
@@ -937,6 +964,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
           if(msg.t === 'micReq' && isHost){ if(pendingMic.indexOf(msg.name)<0) pendingMic.push(msg.name); if(view==='room') renderRoom(); }
           else if(msg.t === 'roomPhoto'){ roomCover = msg.img || ""; if(!settings.roomPhotos) settings.roomPhotos={}; settings.roomPhotos[selectedRoom.id]=roomCover; saveSettings(settings); if(view==='room') renderRoom(); }
           else if(msg.t === 'roomFront'){ roomFront = msg.img || ""; if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=roomFront; saveSettings(settings); if(view==='room') renderRoom(); if(view==='home') renderHome(); }
+          else if(msg.t === 'seat'){ if(typeof msg.seat === 'number' && msg.name){ remoteSeats[msg.name] = msg.seat; } if(view==='room') renderRoom(); }
           else if(msg.t === 'micGrant'){ if(speakers.indexOf(msg.name)<0) speakers.push(msg.name); if(msg.name === displayName() && !isHost){ canSpeak = true; micRequested=false; connError='وافق المسؤول عليك! 🎤 دابا تقدر تحل الميك'; } if(view==='room') renderRoom(); }
           else if(msg.t === 'micDeny'){ pendingMic = pendingMic.filter(function(n){return n!==msg.name;}); if(msg.name === displayName()){ micRequested=false; connError='رفض المسؤول طلبك هاد المرة'; } if(view==='room') renderRoom(); }
           else if(msg.t === "voiceStart" || msg.t === "voiceChunk" || msg.t === "voiceEnd"){ handleVoiceData(msg); }
