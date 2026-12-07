@@ -28,6 +28,7 @@ h3{margin:0 0 6px;font-size:17px}
 .roomCard{display:flex;flex-direction:column;gap:8px;padding:18px;min-height:150px}
 .roomCard strong{font-size:18px;line-height:1.3}
 .roomCard .btnPrimary{width:100%;margin-top:auto}
+.roomImg{width:100%;height:110px;object-fit:cover;border-radius:12px;display:block;background:rgba(255,255,255,.12)}
 .agencyCard{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:16px;padding:18px;text-align:center;min-height:110px;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .agencyCard strong{font-size:18px;line-height:1.3}
 .agencyCard code{font-size:16px}
@@ -98,6 +99,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     name: "زائر",
     photo: "",
     roomPhotos: {},
+    roomFrontPhotos: {},
     coins: 0
   };
   var SUPABASE_URL = "https://dymjhbuudfmgxedzqtbs.supabase.co";
@@ -109,11 +111,11 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var SESSION_KEY = "bahjawi.session.v1";
 
   var ROOMS = [
-    {id:"r1", name:"نقاش عام", category:"نقاش", host:"يوسف", members:24, isLive:true},
-    {id:"r2", name:"غرفة الشعر والأدب", category:"شعر", host:"سلمى", members:18, isLive:true},
-    {id:"r3", name:"راديو بهجة", category:"راديو", host:"بهجة", members:42, isLive:true},
-    {id:"r4", name:"أخبار المغرب", category:"أخبار", host:"حمزة", members:31, isLive:true},
-    {id:"r5", name:"قهوة الصباح", category:"اجتماعي", host:"مريم", members:16, isLive:true}
+    {id:"r1", name:"نقاش عام", category:"نقاش", host:"يوسف", members:24, isLive:true, img:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80"},
+    {id:"r2", name:"غرفة الشعر والأدب", category:"شعر", host:"سلمى", members:18, isLive:true, img:"https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=600&q=80"},
+    {id:"r3", name:"راديو بهجة", category:"راديو", host:"بهجة", members:42, isLive:true, img:"https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=600&q=80"},
+    {id:"r4", name:"أخبار المغرب", category:"أخبار", host:"حمزة", members:31, isLive:true, img:"https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=600&q=80"},
+    {id:"r5", name:"قهوة الصباح", category:"اجتماعي", host:"مريم", members:16, isLive:true, img:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80"}
   ];
 
   function loadSettings(){
@@ -302,6 +304,8 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var needsAudioTap = false;
   var musicOn = false; var musicCtx = null; var musicEl = null; var musicSrc = null; var musicDest = null; var musicPub = null;
   var roomCover = "";
+  var roomFront = "";
+  function roomFrontImg(r){ return (settings.roomFrontPhotos && settings.roomFrontPhotos[r.id]) || r.img || ""; }
   var roomPanelOpen = false;
 
   var roomRef = null;
@@ -364,7 +368,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '<div class="rowBetween"><span>' + avatarHtml(false) + ' مرحبا ' + esc(displayName()) + '</span><span class="coins">🪙 ' + (settings.coins||0) + '</span></div>';
     html += '<div class="rooms">';
     ROOMS.forEach(function(r){
-      html += '<div class="card roomCard"><div class="rowBetween"><strong>' + esc(r.name) + '</strong>' +
+      html += '<div class="card roomCard"><img class="roomImg" src="' + esc(roomFrontImg(r)) + '" alt="" loading="lazy"><div class="rowBetween"><strong>' + esc(r.name) + '</strong>' +
         (r.isLive ? '<span class="livePill">LIVE</span>' : '') + '</div>' +
         '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • <span id="count-' + r.id + '">' + (presenceCounts[r.id]!=null ? presenceCounts[r.id] : '…') + '</span> عضو</p>' +
         '<button type="button" class="btnPrimary" data-join="' + r.id + '">دخول</button></div>';
@@ -402,6 +406,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     musicOn = false;
     roomPanelOpen = false;
     roomCover = (settings.roomPhotos && settings.roomPhotos[id]) || "";
+    roomFront = (settings.roomFrontPhotos && settings.roomFrontPhotos[id]) || "";
     connStatus = "idle"; connError = ""; needsAudioTap = false;
     render();
     try{ trackRoomPresence(); }catch(e){}
@@ -485,6 +490,12 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     if(isHost){ html += '<div class="controls"><button type="button" class="ctl' + (musicOn?' on':'') + '" data-act="music">' + (musicOn ? '⏹ وقف الموسيقى' : '🎵 شغل موسيقى') + '</button></div><input type="file" id="musicFile" accept="audio/*" style="display:none">' + '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">🖼 صورة الروم<input id="roomCoverInput" type="file" accept="image/*" style="display:none"></label>' + (roomCover ? ' <button type="button" class="btnGhost" data-act="removeCover">🗑 إزالة الصورة</button>' : '') + '</p>'; }
     else { html += '<p class="panelNote">تولي المسؤولية باش تخدم الموسيقى وصورة الروم.</p>'; }
     html += '</div>';
+    // صورة الواجهة (الرئيسية)
+    html += '<div class="panelGroup"><h3>🖼 صورة الواجهة</h3><p class="panelNote">هاد الصورة كتبان فالصفحة الرئيسية فبطاقة هاد الغرفة.</p>';
+    if(roomFront) html += '<img class="roomImg" src="' + esc(roomFront) + '" alt="" style="height:130px">';
+    if(isHost){ html += '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">🖼 بدّل صورة الواجهة<input id="roomFrontInput" type="file" accept="image/*" style="display:none"></label>' + (roomFront ? ' <button type="button" class="btnGhost" data-act="removeFront">🗑 إزالة الصورة</button>' : '') + '</p>'; }
+    else { html += '<p class="panelNote">تولي المسؤولية باش تبدّل صورة الواجهة.</p>'; }
+    html += '</div>';
     // تصورك والكوينز والألعاب
     html += '<div class="panelGroup"><h3>👤 تصورك والكوينز</h3>';
     html += '<p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div>';
@@ -517,6 +528,8 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     var mb = app.querySelector('[data-act="music"]'); if(mb) mb.addEventListener("click", function(){ if(musicOn){ sendRoomData({t:"musicStop", name:"⏹"}); stopMusic(); renderRoom(); } else { var f = document.getElementById("musicFile"); if(f) f.click(); } });
     var mf = document.getElementById("musicFile"); if(mf) mf.addEventListener("change", function(){ var file = mf.files && mf.files[0]; if(file) startMusic(file); mf.value = ""; });
     var cf2 = document.getElementById("roomCoverInput"); if(cf2) cf2.addEventListener("change", handleRoomCover);
+    var ff = document.getElementById("roomFrontInput"); if(ff) ff.addEventListener("change", handleRoomFront);
+    var rfv = app.querySelector('[data-act="removeFront"]'); if(rfv) rfv.addEventListener("click", function(){ roomFront=""; if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=""; saveSettings(settings); sendRoomData({t:"roomFront", img:""}); renderRoom(); });
     var rcv = app.querySelector('[data-act="removeCover"]'); if(rcv) rcv.addEventListener("click", function(){ roomCover=""; if(!settings.roomPhotos) settings.roomPhotos={}; settings.roomPhotos[selectedRoom.id]=""; saveSettings(settings); sendRoomData({t:"roomPhoto", img:""}); renderRoom(); });
     var rf = document.getElementById("roomPhotoInput"); if(rf) rf.addEventListener("change", handlePhoto);
     var th = app.querySelector('[data-act="toggleHost"]'); if(th) th.addEventListener("click", function(){ isHost=!isHost; if(isHost) canSpeak=true; renderRoom(); });
@@ -722,6 +735,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
           var msg = JSON.parse(txt);
           if(msg.t === 'micReq' && isHost){ if(pendingMic.indexOf(msg.name)<0) pendingMic.push(msg.name); if(view==='room') renderRoom(); }
           else if(msg.t === 'roomPhoto'){ roomCover = msg.img || ""; if(!settings.roomPhotos) settings.roomPhotos={}; settings.roomPhotos[selectedRoom.id]=roomCover; saveSettings(settings); if(view==='room') renderRoom(); }
+          else if(msg.t === 'roomFront'){ roomFront = msg.img || ""; if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=roomFront; saveSettings(settings); if(view==='room') renderRoom(); if(view==='home') renderHome(); }
           else if(msg.t === 'micGrant'){ if(speakers.indexOf(msg.name)<0) speakers.push(msg.name); if(msg.name === displayName() && !isHost){ canSpeak = true; micRequested=false; connError='وافق المسؤول عليك! 🎤 دابا تقدر تحل الميك'; } if(view==='room') renderRoom(); }
           else if(msg.t === 'micDeny'){ pendingMic = pendingMic.filter(function(n){return n!==msg.name;}); if(msg.name === displayName()){ micRequested=false; connError='رفض المسؤول طلبك هاد المرة'; } if(view==='room') renderRoom(); }
         }catch(e){}
@@ -918,6 +932,22 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
         c.width = Math.max(1, Math.round(img.width*k)); c.height = Math.max(1, Math.round(img.height*k));
         c.getContext('2d').drawImage(img,0,0,c.width,c.height);
         try{ roomCover = c.toDataURL('image/jpeg',0.7); if(!settings.roomPhotos) settings.roomPhotos={}; settings.roomPhotos[selectedRoom.id]=roomCover; saveSettings(settings); sendRoomData({t:"roomPhoto", img:roomCover}); renderRoom(); }catch(err){}
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  }
+
+  function handleRoomFront(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var c = document.createElement('canvas'); var max=480; var k = Math.min(1, max/Math.max(img.width, img.height));
+        c.width = Math.max(1, Math.round(img.width*k)); c.height = Math.max(1, Math.round(img.height*k));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        try{ roomFront = c.toDataURL('image/jpeg',0.7); if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=roomFront; saveSettings(settings); sendRoomData({t:"roomFront", img:roomFront}); renderRoom(); }catch(err){}
       };
       img.src = r.result;
     };

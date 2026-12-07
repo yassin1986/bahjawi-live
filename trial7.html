@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بهجاوي لايف</title>
+<meta name="description" content="بهجاوي لايف: غرف صوتية عربية حقيقية — صوت مباشر بين الناس، شات، ورفع اليد.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:linear-gradient(180deg,#2b0a4a 0%,#4c1d95 55%,#2b0a4a 100%);min-height:100%;color:#f5f3ff;font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+.page{width:100%;max-width:560px;margin:0 auto;padding:20px 16px 96px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:28px;line-height:1.2}
+h2{margin:0;font-size:22px}
+h3{margin:0 0 6px;font-size:17px}
+.latin{opacity:.85;font-size:14px;margin:4px 0 0}
+.meta{opacity:.88;margin:0;font-size:14px}
+.note{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6;margin:0}
+.proto{display:inline-block;margin-top:8px;font-size:12px;background:#f59e0b;color:#1a0b2e;font-weight:700;padding:4px 10px;border-radius:999px}
+.rowBetween{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.btnPrimary{background:#a78bfa;color:#1e1033;border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:15px;min-height:48px;cursor:pointer}
+.btnPrimary:active{transform:scale(.98)}
+.btnGhost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btnGhost:disabled{opacity:.5;cursor:default}
+.card{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.rooms{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.agencyGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.roomCard{display:flex;flex-direction:column;gap:8px;padding:18px;min-height:150px}
+.roomCard strong{font-size:18px;line-height:1.3}
+.roomCard .btnPrimary{width:100%;margin-top:auto}
+.roomImg{width:100%;height:110px;object-fit:cover;border-radius:12px;display:block;background:rgba(255,255,255,.12)}
+.agencyCard{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:16px;padding:18px;text-align:center;min-height:110px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.agencyCard strong{font-size:18px;line-height:1.3}
+.agencyCard code{font-size:16px}
+.livePill{background:#ef4444;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:.5px}
+.tabs{position:sticky;bottom:12px;display:flex;gap:8px;background:rgba(26,11,46,.92);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:8px;margin-top:10px}
+.tab{flex:1;background:transparent;color:#e9d5ff;border:0;border-radius:10px;padding:10px 8px;min-height:44px;font-weight:700;cursor:pointer}
+.tab.active{background:#a78bfa;color:#1e1033}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.96);color:#1e1033;padding:12px;min-height:44px;font-size:15px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+.ctl{flex:1 1 30%;min-width:100px;min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer}
+.ctl.on{background:#22c55e;color:#06150a;border-color:#22c55e}
+.chip{display:inline-flex;margin:4px 4px 0 0;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 10px;font-size:13px}
+.chatList{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+.msg{background:rgba(255,255,255,.10);border-radius:10px;padding:8px 10px;font-size:14px}
+.chatRow{display:flex;gap:8px;margin-top:10px}
+.chatRow input{flex:1}
+.saved{color:#86efac;font-weight:700}
+.banner{background:#f59e0b;color:#1a0b2e;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.6;margin:0}
+.banner.connected{background:#22c55e;color:#06150a}
+.errorText{background:rgba(239,68,68,.18);border:1px solid rgba(239,68,68,.5);color:#fecaca;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin:0;overflow-wrap:anywhere}
+.statusPill{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.statusPill.connecting{background:#facc15;color:#1a0b2e}
+.statusPill.connected{background:#22c55e;color:#06150a}
+.statusPill.mock{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.seat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.seat .avatar{width:52px;height:52px}
+.seat.speaking .avatar{box-shadow:0 0 0 3px #22c55e,0 0 14px #22c55e;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+.seatName{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.seat.empty{opacity:.55}
+.emptyAvatar{width:52px;height:52px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.08)}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid rgba(255,255,255,.6)}
+.avatar.big{width:80px;height:80px}
+.coins{display:inline-flex;gap:6px;align-items:center;background:rgba(245,158,11,.25);border:1px solid rgba(245,158,11,.6);border-radius:999px;padding:5px 12px;font-weight:800}
+.gameOpts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.gameOpts button{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:12px;min-height:48px;cursor:pointer;font-weight:700}
+.roomPage{min-height:100vh;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+.roomPage::before{content:'';position:fixed;inset:0;background:rgba(20,8,40,.55);z-index:0;pointer-events:none}
+.roomPage>*{position:relative;z-index:1}
+.panelOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none}
+.panelOverlay.open{display:block}
+.roomPanel{position:fixed;top:0;right:0;height:100vh;height:100dvh;width:min(380px,94vw);background:#1e1033;border:1px solid rgba(255,255,255,.22);border-right:0;border-radius:18px 0 0 18px;z-index:41;transform:translateX(108%);transition:transform .25s ease;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:-12px 0 32px rgba(0,0,0,.45)}
+.roomPanel.open{transform:translateX(0)}
+.panelGroup{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px}
+.panelGroup h3{margin:0 0 8px;font-size:16px}
+.panelGroup p{margin:6px 0}
+.panelGroup label{margin:8px 0}
+.panelNote{font-size:13px;opacity:.88;margin:6px 0;line-height:1.6}
+.topSettingsBtn{white-space:nowrap}
+
+</style>
+</head>
+<body>
+<main id="app" class="page"></main>
+<div id="audioHost" style="display:none"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.9.0/dist/livekit-client.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var DEFAULTS = {
+    livekitUrl: "wss://bahjawi-live-47ln490a.livekit.cloud",
+    livekitKey: "APIJbFxEvRihoKh",
+    tokenEndpoint: "https://lingering-snow-a8bb.karimsoultan618.workers.dev/token",
+    name: "زائر",
+    photo: "",
+    roomPhotos: {},
+    roomFrontPhotos: {},
+    coins: 0
+  };
+  var SUPABASE_URL = "https://dymjhbuudfmgxedzqtbs.supabase.co";
+  var SUPABASE_ANON_KEY = "sb_publishable_h9oTBCpYXVZbq-B4UVYj_g_A0sfGY6U"; // publishable (public) only — never service_role
+  var SETTINGS_KEY = "bahjawi.settings.v1";
+  var CHAT_KEY = "bahjawi.chat.v1";
+  var USERS_KEY = "bahjawi.users.v1";
+  var AGENCIES_KEY = "bahjawi.agencies.v1";
+  var SESSION_KEY = "bahjawi.session.v1";
+
+  var ROOMS = [
+    {id:"r1", name:"نقاش عام", category:"نقاش", host:"يوسف", members:24, isLive:true, img:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=600&q=80"},
+    {id:"r2", name:"غرفة الشعر والأدب", category:"شعر", host:"سلمى", members:18, isLive:true, img:"https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=600&q=80"},
+    {id:"r3", name:"راديو بهجة", category:"راديو", host:"بهجة", members:42, isLive:true, img:"https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=600&q=80"},
+    {id:"r4", name:"أخبار المغرب", category:"أخبار", host:"حمزة", members:31, isLive:true, img:"https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=600&q=80"},
+    {id:"r5", name:"قهوة الصباح", category:"اجتماعي", host:"مريم", members:16, isLive:true, img:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80"}
+  ];
+
+  function loadSettings(){
+    try{
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+      if(s && typeof s === "object") return Object.assign({}, DEFAULTS, s);
+    }catch(e){}
+    return Object.assign({}, DEFAULTS);
+  }
+  function saveSettings(s){ try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }catch(e){} }
+  function loadChats(){
+    try{ return JSON.parse(localStorage.getItem(CHAT_KEY) || '{"r1":[]}'); }catch(e){ return {"r1":[]}; }
+  }
+  function saveChats(c){ try{ localStorage.setItem(CHAT_KEY, JSON.stringify(c)); }catch(e){} }
+  function loadUsers(){ try{ return JSON.parse(localStorage.getItem(USERS_KEY) || "[]"); }catch(e){ return []; } }
+  function saveUsers(u){ try{ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }catch(e){} }
+  function loadAgencies(){ try{ return JSON.parse(localStorage.getItem(AGENCIES_KEY) || "[]"); }catch(e){ return []; } }
+  function saveAgencies(a){ try{ localStorage.setItem(AGENCIES_KEY, JSON.stringify(a)); }catch(e){} }
+  function getSession(){ try{ return localStorage.getItem(SESSION_KEY) || ""; }catch(e){ return ""; } }
+  function setSession(u){ try{ if(u) localStorage.setItem(SESSION_KEY, u); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
+  function hashPass(v){ var h=0; for(var i=0;i<v.length;i++){ h=((h<<5)-h+v.charCodeAt(i)); h=h&h; } return "h"+(h>>>0).toString(36); }
+  function currentUser(){ var n=getSession(); if(!n) return null; return loadUsers().filter(function(u){return u.username===n;})[0] || null; }
+  function syncSessionToSettings(){ var u=currentUser(); if(u){ settings.name=u.name||u.username; settings.coins=u.coins||0; saveSettings(settings); } }
+
+  // --- Supabase (Anonymous Auth) state ---
+  var sbClient = null;
+  var sbUser = null;
+  var sbProfile = null;
+  var sbProfileError = "";
+  var sbReady = false;
+  var sbError = "";
+  var sbMyAgency = null;
+  var sbMembers = []; // [{username, coins}]
+  var sbAvailableAgencies = [];
+  var sbBusy = false;
+  var presenceChannels = {};
+  var presenceCounts = {};
+  var presenceReady = false;
+  var trackedRoomId = null;
+  function presenceRoomName(roomId){ return 'room-presence-' + roomId; }
+  function updatePresenceCount(roomId){
+    var ch = presenceChannels[roomId];
+    if(!ch) return;
+    var state = null;
+    try{ state = ch.presenceState(); }catch(e){ return; }
+    var n = 0;
+    if(state){ n = Object.keys(state).length; }
+    presenceCounts[roomId] = n;
+    var el = document.getElementById('count-' + roomId);
+    if(el) el.textContent = n;
+    var rh = document.getElementById('roomCountNow');
+    if(rh && view === 'room' && selectedRoom && selectedRoom.id === roomId) rh.textContent = n;
+  }
+  function updateAllPresenceCounts(){
+    ROOMS.forEach(function(r){
+      var el = document.getElementById('count-' + r.id);
+      if(el && presenceCounts[r.id] != null) el.textContent = presenceCounts[r.id];
+    });
+    var rh = document.getElementById('roomCountNow');
+    if(rh && view === 'room' && selectedRoom && presenceCounts[selectedRoom.id] != null) rh.textContent = presenceCounts[selectedRoom.id];
+  }
+  function trackRoomPresence(){
+    if(!sbClient || !sbUser || !presenceReady) return;
+    var target = (view === 'room' && selectedRoom) ? selectedRoom.id : null;
+    if(trackedRoomId === target) return;
+    if(trackedRoomId && presenceChannels[trackedRoomId]){
+      try{ var p1 = presenceChannels[trackedRoomId].untrack(); if(p1 && p1.catch) p1.catch(function(){}); }catch(e){}
+    }
+    trackedRoomId = target;
+    if(target && presenceChannels[target]){
+      try{ var p2 = presenceChannels[target].track({user_id: sbUser.id, name: displayName()}); if(p2 && p2.catch) p2.catch(function(){}); }catch(e){}
+      updatePresenceCount(target);
+    }
+  }
+  function ensurePresence(){
+    if(!sbClient || presenceReady || !sbUser) return;
+    presenceReady = true;
+    ROOMS.forEach(function(r){
+      var ch = sbClient.channel(presenceRoomName(r.id));
+      ch.on('presence', {event:'sync'}, function(){ updatePresenceCount(r.id); })
+        .on('presence', {event:'join'}, function(){ updatePresenceCount(r.id); })
+        .on('presence', {event:'leave'}, function(){ updatePresenceCount(r.id); })
+        .subscribe(function(status){
+          if(status === 'SUBSCRIBED'){
+            updatePresenceCount(r.id);
+            try{ trackRoomPresence(); }catch(e){}
+          }
+        });
+      presenceChannels[r.id] = ch;
+    });
+  }
+
+  function sbMsg(text, isError){
+    var m = document.getElementById("agencyMsg") || document.getElementById("authMsg");
+    if(m){ m.style.display = "block"; m.textContent = text; }
+  }
+  var lastSyncedCoins = null;
+  function syncCoinsCloud(){
+    if(!sbClient || !sbUser || !sbProfile) return;
+    var target = settings.coins||0;
+    if(lastSyncedCoins === null){ lastSyncedCoins = target; return; }
+    var delta = target - lastSyncedCoins;
+    if(delta === 0) return;
+    sbClient.rpc("adjust_my_coins", {p_delta: delta}).then(function(res){
+      if(!res.error && typeof res.data === "number"){ lastSyncedCoins = res.data; settings.coins = res.data; saveSettings(settings); }
+    });
+  }
+  function loadProfile(){
+    sbProfile = null; sbProfileError = "";
+    if(!sbClient || !sbUser) return Promise.resolve();
+    return sbClient.from("profiles").select("*").eq("id", sbUser.id).maybeSingle().then(function(res){
+      if(res.error){ sbProfileError = res.error.message; return; }
+      sbProfile = res.data || null;
+      if(sbProfile){ settings.coins = sbProfile.coins; lastSyncedCoins = sbProfile.coins; saveSettings(settings); }
+    });
+  }
+  function fetchAgencyData(){
+    sbMyAgency = null; sbMembers = []; sbAvailableAgencies = [];
+    if(!sbClient || !sbProfile) return Promise.resolve();
+    var myId = sbUser.id;
+    return sbClient.from("agency_members").select("agency_id").eq("user_id", myId).then(function(memRes){
+      if(memRes.error || !memRes.data || memRes.data.length === 0){
+        // no membership — still load available agencies
+        return sbClient.from("agencies").select("*").order("created_at", {ascending:false}).limit(20).then(function(listRes){
+          if(!listRes.error) sbAvailableAgencies = listRes.data || [];
+        });
+      }
+      var agencyId = memRes.data[0].agency_id;
+      return sbClient.from("agencies").select("*").eq("id", agencyId).maybeSingle().then(function(agRes){
+        if(agRes.error || !agRes.data){ sbMyAgency = null; return; }
+        sbMyAgency = agRes.data;
+        return sbClient.from("agency_members").select("user_id").eq("agency_id", agencyId).then(function(allMem){
+          if(allMem.error || !allMem.data || allMem.data.length === 0){ sbMembers = []; return; }
+          var ids = allMem.data.map(function(r){ return r.user_id; });
+          return sbClient.from("profiles").select("id,username,coins").in("id", ids).then(function(profRes){
+            if(!profRes.error) sbMembers = profRes.data || [];
+            return sbClient.from("agencies").select("*").order("created_at", {ascending:false}).limit(20).then(function(listRes){
+              if(!listRes.error) sbAvailableAgencies = listRes.data || [];
+            });
+          });
+        });
+      });
+    });
+  }
+  function initSupabase(){
+    try{
+      presenceReady = false; presenceChannels = {}; presenceCounts = {}; trackedRoomId = null;
+      var w = window;
+      if(!w.supabase || !w.supabase.createClient) throw new Error("مكتبة Supabase ما تحمّلتش — تحقق من الإنترنت وعاود");
+      sbClient = w.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      return sbClient.auth.getSession().then(function(res){
+        var session = res && res.data && res.data.session;
+        if(session && session.user){ sbUser = session.user; return loadProfile(); }
+        return sbClient.auth.signInAnonymously().then(function(r){
+          if(r.error) throw r.error;
+          sbUser = r.data.user;
+          return loadProfile();
+        });
+      }).then(function(){
+        sbReady = true;
+        try{ ensurePresence(); }catch(e){}
+        return fetchAgencyData();
+      }).then(function(){
+        if(view === "agency" || view === "home") render();
+      }).catch(function(e){
+        sbError = (e && e.message) ? e.message : String(e);
+        sbReady = false;
+        if(view === "agency") renderAgency();
+      });
+    }catch(e){
+      sbError = e.message || String(e);
+      if(view === "agency") renderAgency();
+      return Promise.resolve();
+    }
+  }
+
+  var settings = loadSettings();
+  var chats = loadChats();
+  var view = "home";
+  var selectedRoom = ROOMS[0];
+  var micOn = false, speakerOn = true, handRaised = false;
+  var connStatus = "idle"; // idle | connecting | connected | error
+  var connError = "";
+  var participants = []; // {identity, name, isLocal} — real LiveKit participants
+  var isHost = false; var canSpeak = false; var micRequested = false; var pendingMic = []; var speakers = [];
+  var needsAudioTap = false;
+  var musicOn = false; var musicCtx = null; var musicEl = null; var musicSrc = null; var musicDest = null; var musicPub = null;
+  var roomCover = "";
+  var roomFront = "";
+  function roomFrontImg(r){ return (settings.roomFrontPhotos && settings.roomFrontPhotos[r.id]) || r.img || ""; }
+  var roomPanelOpen = false;
+
+  var roomRef = null;
+  var connecting = false;
+  var audioPubs = [];
+  var speakerOnRef = true;
+
+  var app = document.getElementById("app");
+  var audioHost = document.getElementById("audioHost");
+
+  function esc(s){
+    return String(s||"").replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function getLK(){ var w = window; return w.LivekitClient || w.LiveKit; }
+  function displayName(){ return (settings.name || "زائر").trim() || "زائر"; }
+  function avatarHtml(big){ if(settings.photo) return '<img class="avatar'+(big?' big':'')+'" src="'+settings.photo+'" alt="تصور">'; return big ? '<span style="font-size:64px">👤</span>' : '👤 '; }
+  var QUESTIONS=[
+    {q:"عاصمة المغرب؟",o:["مراكش","الرباط","الدار البيضاء","طنجة"],a:1},
+    {q:"أكبر كوكب فالمجموعة الشمسية؟",o:["المريخ","الأرض","المشتري","زحل"],a:2},
+    {q:"شحال فالمجموع 12+8؟",o:["18","20","22","24"],a:1},
+    {q:"من فاز بكأس العالم 2022?",o:["فرنسا","الأرجنتين","المغرب","البرازيل"],a:1},
+    {q:"أطول نهر فالعالم؟",o:["النيل","الأمازون","الفرات","الميسيسيبي"],a:0},
+    {q:"العملة ديال المغرب؟",o:["الدولار","الدرهم","الأورو","الريال"],a:1},
+    {q:"شحال من قارة كاينة؟",o:["5","6","7","8"],a:2},
+    {q:"أسرع حيوان فالبر؟",o:["الأسد","الفهد","الذئب","الحصان"],a:1},
+    {q:"أول مرة بشحال من نقطة؟",o:["10","20","30","50"],a:2},
+    {q:"العاصمة ديال الجزائر؟",o:["وهران","قسنطينة","الجزائر العاصمة","سطيف"],a:2},
+    {q:"شكون كتب (الموطنان)؟",o:["نزار قباني","إبراهيم طوقان","محمود درويش","أحمد شوقي"],a:1},
+    {q:"فأي سنة الأسود وصل نصف نهائي المونديال؟",o:["2018","2022","2014","2010"],a:1}
+  ];
+  var gameState=null; var gameTimer=null;
+
+  function disconnectRoom(){
+    try{ stopMusic(); }catch(e){}
+    var r = roomRef;
+    roomRef = null;
+    audioPubs = [];
+    participants = [];
+    needsAudioTap = false;
+    if(r){ try{ r.disconnect(); }catch(e){} }
+  }
+  window.addEventListener("beforeunload", function(){ disconnectRoom(); });
+
+  function render(){
+    if(view !== "room"){ try{ app.classList.remove("roomPage"); app.style.backgroundImage = ""; }catch(e){} }
+    if(view === "home") renderHome();
+    else if(view === "room") renderRoom();
+    else if(view === "profile") renderProfile();
+    else if(view === "agency") renderAgency();
+    else renderSettings();
+    try{ updateAllPresenceCounts(); }catch(e){}
+  }
+
+  function renderHome(){
+    var html = "";
+    html += '<header><h1>بهجاوي لايف</h1><p class="latin" dir="ltr">Bahjawi Live</p>' +
+      '<p>غرف صوتية عامة بحسابات</p><span class="proto">صوت حقيقي — LiveKit</span></header>';
+    html += '<div class="rowBetween"><span>' + avatarHtml(false) + ' مرحبا ' + esc(displayName()) + '</span><span class="coins">🪙 ' + (settings.coins||0) + '</span></div>';
+    html += '<div class="rooms">';
+    ROOMS.forEach(function(r){
+      html += '<div class="card roomCard"><img class="roomImg" src="' + esc(roomFrontImg(r)) + '" alt="" loading="lazy"><div class="rowBetween"><strong>' + esc(r.name) + '</strong>' +
+        (r.isLive ? '<span class="livePill">LIVE</span>' : '') + '</div>' +
+        '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • <span id="count-' + r.id + '">' + (presenceCounts[r.id]!=null ? presenceCounts[r.id] : '…') + '</span> عضو</p>' +
+        '<button type="button" class="btnPrimary" data-join="' + r.id + '">دخول</button></div>';
+    });
+    html += '</div>';
+    html += tabs("home");
+    app.innerHTML = html;
+    app.querySelectorAll("[data-join]").forEach(function(b){
+      b.addEventListener("click", function(){ joinRoom(b.getAttribute("data-join")); });
+    });
+    bindTabs();
+  }
+
+  function tabs(active){
+    function t(v, label){ return '<button type="button" class="tab' + (active===v?' active':'') + '" data-nav="' + v + '">' + label + '</button>'; }
+    return '<nav class="tabs">' + t("home","الرئيسية") + t("agency","الوكالة 👑") + t("profile","الملف") + t("settings","الإعدادات") + '</nav>';
+  }
+  function bindTabs(){
+    app.querySelectorAll("[data-nav]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var v = b.getAttribute("data-nav");
+        if(v !== "room"){ disconnectRoom(); connStatus = "idle"; connError = ""; }
+        view = v; render();
+        try{ trackRoomPresence(); }catch(e){}
+      });
+    });
+  }
+
+  function joinRoom(id){
+    selectedRoom = ROOMS.filter(function(r){ return r.id === id; })[0] || ROOMS[0];
+    try{ if(trackedRoomId && presenceChannels[trackedRoomId]){ try{ var _p = presenceChannels[trackedRoomId].untrack(); }catch(e){} trackedRoomId=null; } }catch(e){}
+    view = "room";
+    micOn = false; handRaised = false; speakerOn = true; speakerOnRef = true;
+    micRequested = false; canSpeak = false; pendingMic = []; speakers = [];
+    musicOn = false;
+    roomPanelOpen = false;
+    roomCover = (settings.roomPhotos && settings.roomPhotos[id]) || "";
+    roomFront = (settings.roomFrontPhotos && settings.roomFrontPhotos[id]) || "";
+    connStatus = "idle"; connError = ""; needsAudioTap = false;
+    render();
+    try{ trackRoomPresence(); }catch(e){}
+    connectRealAudio();
+  }
+
+  function statusLabel(){
+    if(connStatus === "connecting") return "يتصل...";
+    if(connStatus === "connected") return "متصل";
+    return "محلي";
+  }
+  function statusClass(){
+    if(connStatus === "connecting") return "statusPill connecting";
+    if(connStatus === "connected") return "statusPill connected";
+    return "statusPill mock";
+  }
+
+  function renderRoom(){
+    var r = selectedRoom;
+    var isConnected = connStatus === "connected";
+    var roomChats = chats[r.id] || [];
+    var html = "";
+    html += '<div class="rowBetween"><button type="button" class="btnGhost" data-act="leave">→ خروج</button>' +
+      '<span class="' + statusClass() + '">' + statusLabel() + '</span></div>';
+    html += '<div class="rowBetween"><h2 style="margin:0">' + esc(r.name) + '</h2><button type="button" class="btnPrimary topSettingsBtn" data-act="openRoomSettings">⚙️ إعدادات الغرفة</button></div>';
+    var shownRoomCount = (typeof presenceCounts[r.id] === 'number' ? presenceCounts[r.id] : (participants.length + 1));
+    html += '<p class="meta">' + esc(r.category) + ' • المضيف: ' + esc(r.host) + ' • <span id="roomCountNow">' + shownRoomCount + '</span> عضو</p>';
+    // roomCover now shown as full background (see below)
+    if(!isConnected) html += '<p class="banner">الصوت الحقيقي ينتظر الاتصال — الشات والغرف محلية دابا</p>';
+    if(isConnected) html += '<p class="banner connected">متصل بالصوت الحقيقي ✓</p>';
+    if(connError) html += '<p class="errorText">' + esc(connError) + '</p>';
+    if(!isConnected){
+      html += '<button type="button" class="btnGhost" data-act="retry"' + (connStatus==="connecting"?' disabled':'') + '>' +
+        (connStatus === "connecting" ? "كنتصلو..." : "عاود الاتصال") + '</button>';
+    }
+    if(isConnected && needsAudioTap){
+      html += '<button type="button" class="btnPrimary" data-act="startAudio">تشغيل الصوت</button>';
+    }
+    html += '<div class="card"><h3>الأعضاء</h3>';
+    html += '<p class="chip">' + avatarHtml(false) + ' ' + esc(displayName()) + ' (أنت)' + (micOn ? ' 🎤' : ' 🔇') + '</p>';
+    html += '<div class="seats">';
+    html += '<div class="seat' + ((canSpeak||isHost||micOn) ? ' speaking' : '') + '">' + avatarHtml(false) + '<span class="seatName">' + esc(displayName()) + (isHost||canSpeak ? ' 🎤' : ' 👂') + '</span></div>';
+    participants.forEach(function(pp){
+      var nm = pp.name || pp.identity; var sp = speakers.indexOf(nm) >= 0;
+      html += '<div class="seat' + (sp ? ' speaking' : '') + '"><span style="font-size:32px">' + (sp ? '🎤' : '👤') + '</span><span class="seatName">' + esc(nm) + '</span></div>';
+    });
+    var usedSeats = 1 + participants.length;
+    var totalSeats = 12;
+    for(var i=usedSeats; i<totalSeats; i++){
+      html += '<div class="seat empty"><span class="emptyAvatar">👤</span><span class="seatName">مقعد فارغ</span></div>';
+    }
+    html += '</div>';
+    if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
+    html += '</div>';
+    html += '<div class="card"><h3>الشات</h3><div class="chatList" id="chatList">';
+    if(roomChats.length === 0) html += '<p class="meta">ما كاين حتى رسالة بعد. كتب أول رسالة!</p>';
+    roomChats.forEach(function(m){
+      var mine = (m.author === displayName()); html += '<div class="msg">' + (mine ? avatarHtml(false) : '') + '<strong>' + esc(m.author) + '</strong> <span>' + esc(m.text) + '</span></div>';
+    });
+    html += '</div><div class="chatRow"><input id="chatInput" placeholder="كتب رسالة...">' +
+      '<button type="button" class="btnPrimary" data-act="send">إرسال</button></div></div>';
+    html += tabs("room");
+    // --- لوحة إعدادات الغرفة على اليمين (مجموعة كلشي) ---
+    html += '<div class="panelOverlay' + (roomPanelOpen ? ' open' : '') + '" data-act="closeRoomSettings"></div>';
+    html += '<aside class="roomPanel' + (roomPanelOpen ? ' open' : '') + '" id="roomPanel">';
+    html += '<div class="rowBetween"><h3 style="margin:0">⚙️ إعدادات الغرفة</h3><button type="button" class="btnGhost" data-act="closeRoomSettings">✕ إغلاق</button></div>';
+    // المسؤولية
+    html += '<div class="panelGroup"><h3>👑 المسؤولية</h3>';
+    html += '<p><button type="button" class="btnGhost" data-act="toggleHost">' + (isHost ? '👑 أنت المسؤول ✅' : '👑 تولي المسؤولية') + '</button>' +
+    ' <span class="meta">' + (canSpeak||isHost ? 'مسموح ليك تهضر 🎤' : 'مستمع 🔊') + '</span></p>';
+    if(isHost && pendingMic.length>0){ html += '<p class="meta">طلبات المايك:</p>'; pendingMic.forEach(function(n){ html += '<p class="chip">' + esc(n) + ' <button type="button" data-approve="' + esc(n) + '" class="btnPrimary" style="padding:4px 10px">وافق</button> <button type="button" data-deny="' + esc(n) + '" class="btnGhost" style="padding:4px 10px">رفض</button></p>'; }); }
+    html += '</div>';
+    // الصوت
+    html += '<div class="panelGroup"><h3>🎤 الصوت</h3><div class="controls">' +
+      '<button type="button" class="ctl' + (micOn?' on':'') + '" data-act="mic">' + (canSpeak||isHost ? (micOn ? '🎤 الميك خدام' : '🎤 الميك مسدود') : '🎤 اطلب المايك') + '</button>' +
+      '<button type="button" class="ctl' + (speakerOn?' on':'') + '" data-act="speaker">' + (speakerOn ? '🔊 السماعة خدام' : '🔊 السماعة مسدود') + '</button>' +
+      '<button type="button" class="ctl' + (handRaised?' on':'') + '" data-act="hand">' + (handRaised ? '✋ رفعت يدك' : '✋ رفع اليد') + '</button>' +
+      '</div></div>';
+    // الموسيقى + صورة الروم
+    html += '<div class="panelGroup"><h3>🎵 الموسيقى والخلفية</h3>';
+    if(isHost){ html += '<div class="controls"><button type="button" class="ctl' + (musicOn?' on':'') + '" data-act="music">' + (musicOn ? '⏹ وقف الموسيقى' : '🎵 شغل موسيقى') + '</button></div><input type="file" id="musicFile" accept="audio/*" style="display:none">' + '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">🖼 صورة الروم<input id="roomCoverInput" type="file" accept="image/*" style="display:none"></label>' + (roomCover ? ' <button type="button" class="btnGhost" data-act="removeCover">🗑 إزالة الصورة</button>' : '') + '</p>'; }
+    else { html += '<p class="panelNote">تولي المسؤولية باش تخدم الموسيقى وصورة الروم.</p>'; }
+    html += '</div>';
+    // صورة الواجهة (الرئيسية)
+    html += '<div class="panelGroup"><h3>🖼 صورة الواجهة</h3><p class="panelNote">هاد الصورة كتبان فالصفحة الرئيسية فبطاقة هاد الغرفة.</p>';
+    if(roomFront) html += '<img class="roomImg" src="' + esc(roomFront) + '" alt="" style="height:130px">';
+    if(isHost){ html += '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">🖼 بدّل صورة الواجهة<input id="roomFrontInput" type="file" accept="image/*" style="display:none"></label>' + (roomFront ? ' <button type="button" class="btnGhost" data-act="removeFront">🗑 إزالة الصورة</button>' : '') + '</p>'; }
+    else { html += '<p class="panelNote">تولي المسؤولية باش تبدّل صورة الواجهة.</p>'; }
+    html += '</div>';
+    // تصورك والكوينز والألعاب
+    html += '<div class="panelGroup"><h3>👤 تصورك والكوينز</h3>';
+    html += '<p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div>';
+    html += '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">بدّل التصورة<input id="roomPhotoInput" type="file" accept="image/*" style="display:none"></label></p>';
+    html += '</div>';
+    // LiveKit
+    html += '<div class="panelGroup"><h3>📡 إعدادات الاتصال</h3><p class="panelNote">الصوت الحقيقي يحتاج LiveKit — المفتاح السرّي كيبقى غير فـ Cloudflare.</p>';
+    html += '<label>رابط LiveKit<input dir="ltr" id="lkUrl" value="' + esc(settings.livekitUrl) + '" placeholder="wss://..."></label>';
+    html += '<label>المفتاح العام (publishable)<input dir="ltr" id="lkKey" value="' + esc(settings.livekitKey) + '" placeholder="LiveKit publishable key"></label>';
+    html += '<label>Token endpoint URL<input dir="ltr" id="tkUrl" value="' + esc(settings.tokenEndpoint) + '" placeholder="https://your-worker.workers.dev/token"></label>';
+    html += '<button type="button" class="btnPrimary" data-act="saveLiveKit" style="margin-top:8px">حفظ الإعدادات</button>';
+    html += '<p class="saved" id="livekitSaved" style="display:none">تم الحفظ ✓</p>';
+    html += '</div>';
+    // خروج
+    html += '<div class="panelGroup"><button type="button" class="btnGhost" data-act="leave" style="width:100%">→ خروج من الغرفة</button></div>';
+    html += '</aside>';
+    app.innerHTML = html;
+    if(roomCover){ app.classList.add("roomPage"); app.style.backgroundImage = "url('" + roomCover + "')"; } else { app.classList.remove("roomPage"); app.style.backgroundImage = ""; }
+    bindTabs();
+    app.querySelectorAll('[data-act="leave"]').forEach(function(b){ b.addEventListener("click", leaveRoom); });
+    app.querySelectorAll('[data-act="openRoomSettings"]').forEach(function(b){ b.addEventListener("click", function(){ roomPanelOpen = true; renderRoom(); }); });
+    app.querySelectorAll('[data-act="closeRoomSettings"]').forEach(function(b){ b.addEventListener("click", function(){ roomPanelOpen = false; renderRoom(); }); });
+    var retry = app.querySelector('[data-act="retry"]');
+    if(retry) retry.addEventListener("click", connectRealAudio);
+    var sa = app.querySelector('[data-act="startAudio"]');
+    if(sa) sa.addEventListener("click", function(){
+      if(roomRef){ roomRef.startAudio().then(function(){ needsAudioTap = false; render(); }).catch(function(){}); }
+    });
+    app.querySelector('[data-act="mic"]').addEventListener("click", function(){ if(!(canSpeak||isHost) && !micRequested){ requestMic(); } else if(!(canSpeak||isHost)){ connError='فانتظار موافقة المسؤول...'; renderRoom(); } else { toggleMic(); } });
+    var mb = app.querySelector('[data-act="music"]'); if(mb) mb.addEventListener("click", function(){ if(musicOn){ sendRoomData({t:"musicStop", name:"⏹"}); stopMusic(); renderRoom(); } else { var f = document.getElementById("musicFile"); if(f) f.click(); } });
+    var mf = document.getElementById("musicFile"); if(mf) mf.addEventListener("change", function(){ var file = mf.files && mf.files[0]; if(file) startMusic(file); mf.value = ""; });
+    var cf2 = document.getElementById("roomCoverInput"); if(cf2) cf2.addEventListener("change", handleRoomCover);
+    var ff = document.getElementById("roomFrontInput"); if(ff) ff.addEventListener("change", handleRoomFront);
+    var rfv = app.querySelector('[data-act="removeFront"]'); if(rfv) rfv.addEventListener("click", function(){ roomFront=""; if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=""; saveSettings(settings); sendRoomData({t:"roomFront", img:""}); renderRoom(); });
+    var rcv = app.querySelector('[data-act="removeCover"]'); if(rcv) rcv.addEventListener("click", function(){ roomCover=""; if(!settings.roomPhotos) settings.roomPhotos={}; settings.roomPhotos[selectedRoom.id]=""; saveSettings(settings); sendRoomData({t:"roomPhoto", img:""}); renderRoom(); });
+    var rf = document.getElementById("roomPhotoInput"); if(rf) rf.addEventListener("change", handlePhoto);
+    var th = app.querySelector('[data-act="toggleHost"]'); if(th) th.addEventListener("click", function(){ isHost=!isHost; if(isHost) canSpeak=true; renderRoom(); });
+    app.querySelectorAll('[data-approve]').forEach(function(b){ b.addEventListener("click", function(){ approveMic(b.getAttribute('data-approve')); }); });
+    app.querySelectorAll('[data-deny]').forEach(function(b){ b.addEventListener("click", function(){ denyMic(b.getAttribute('data-deny')); }); });
+    app.querySelector('[data-act="speaker"]').addEventListener("click", toggleSpeaker);
+    app.querySelector('[data-act="hand"]').addEventListener("click", function(){ handRaised = !handRaised; render(); });
+    app.querySelector('[data-act="send"]').addEventListener("click", sendChat);
+    var sg = app.querySelector('[data-act="startGame"]'); if(sg) sg.addEventListener("click", startGame);
+    var rc = app.querySelector('[data-act="recharge"]'); if(rc) rc.addEventListener("click", showRecharge);
+    var dc = app.querySelector('[data-act="dice"]'); if(dc) dc.addEventListener("click", showDice);
+    var sv = app.querySelector('[data-act="saveLiveKit"]'); if(sv) sv.addEventListener("click", function(){ settings.livekitUrl = document.getElementById("lkUrl").value.trim(); settings.livekitKey = document.getElementById("lkKey").value.trim(); settings.tokenEndpoint = document.getElementById("tkUrl").value.trim(); saveSettings(settings); var m=document.getElementById("livekitSaved"); if(m) m.style.display="block"; });
+    renderGame();
+    var input = document.getElementById("chatInput");
+    if(input) input.addEventListener("keydown", function(e){ if(e.key === "Enter") sendChat(); });
+    var list = document.getElementById("chatList");
+    if(list) list.scrollTop = list.scrollHeight;
+  }
+
+  function startGame(){
+    var q = QUESTIONS[Math.floor(Math.random()*QUESTIONS.length)];
+    gameState = {q:q, answered:false, streak: gameState&&gameState.streak||0, left:10};
+    renderGame();
+    if(gameTimer) clearInterval(gameTimer);
+    gameTimer = setInterval(function(){
+      if(!gameState) { if(gameTimer){clearInterval(gameTimer); gameTimer=null;} return; }
+      gameState.left--;
+      var t = document.getElementById('gameTime');
+      if(t) t.textContent = '⏰ ' + gameState.left + ' ثانية';
+      if(gameState.left <= 0){
+        clearInterval(gameTimer); gameTimer=null;
+        if(!gameState.answered){ gameState.answered=true; var m=document.getElementById('gameMsg'); if(m) m.textContent='سالا الوقت! الجواب: '+gameState.q.o[gameState.q.a]; }
+        if(gameState){ gameState.streak=0; }
+        setTimeout(function(){ gameState=null; var b=document.getElementById('gameBox'); if(b) b.innerHTML=''; renderRoom(); }, 2500);
+      }
+    }, 1000);
+  }
+  function renderGame(){
+    var box = document.getElementById('gameBox'); if(!box) return;
+    if(!gameState){ box.innerHTML=''; return; }
+    var h = '<div class="card" style="margin-top:10px"><h3>لعبة 🎲 🏆</h3><p id="gameTime">⏰ '+(gameState.left||10)+' ثانية</p><p>'+esc(gameState.q.q)+'</p><div class="gameOpts">';
+    gameState.q.o.forEach(function(opt,i){ h += '<button type="button" data-gopt="'+i+'">'+esc(opt)+'</button>'; });
+    h += '</div><p class="meta" id="gameMsg"></p></div>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-gopt]').forEach(function(b){ b.addEventListener('click', function(){ answerGame(parseInt(b.getAttribute('data-gopt'),10)); }); });
+  }
+  function answerGame(i){
+    if(!gameState || gameState.answered) return;
+    gameState.answered = true;
+    if(gameTimer){ clearInterval(gameTimer); gameTimer=null; }
+    var msg = document.getElementById('gameMsg');
+    if(i === gameState.q.a){
+      gameState.streak = (gameState.streak||0)+1;
+      var win = 10 + (gameState.streak-1)*5;
+      settings.coins = (settings.coins||0)+win; saveSettings(settings); syncCoinsCloud();
+      if(msg) msg.textContent='جواب صحيح! ربحتي '+win+' 🪙 🔥 '+gameState.streak;
+    } else {
+      gameState.streak = 0;
+      if(msg) msg.textContent='خطأ، الجواب الصحيح: '+gameState.q.o[gameState.q.a];
+    }
+    setTimeout(function(){ gameState=null; var box=document.getElementById('gameBox'); if(box) box.innerHTML=''; renderRoom(); }, 2500);
+  }
+  function showRecharge(){
+    var box = document.getElementById('rechargeBox'); if(!box) return;
+    var packs = [{n:100,price:10},{n:500,price:40},{n:1000,price:70}];
+    var h = '<div class="card" style="margin-top:10px"><h3>شحن الكوينز 💳</h3><p class="meta">تجريبي دابا — الدفع الحقيقي خاصو بوابة دفع.</p>';
+    packs.forEach(function(pk,i){ h += '<button type="button" class="btnPrimary" style="margin:6px 0;width:100%" data-pack="'+i+'">'+pk.n+' كوينز — '+pk.price+' درهم</button>'; });
+    h += '<p class="meta" id="rechargeMsg"></p></div>';
+    box.innerHTML = h;
+    box.querySelectorAll('[data-pack]').forEach(function(b){ b.addEventListener('click', function(){ var pk = packs[parseInt(b.getAttribute('data-pack'),10)]; settings.coins = (settings.coins||0)+pk.n; saveSettings(settings); syncCoinsCloud(); var m=document.getElementById('rechargeMsg'); if(m) m.textContent='تزادو '+pk.n+' كوينز (تجريبي) — رصيدك: '+settings.coins+' 🪙'; renderRoom(); }); });
+  }
+  function showDice(){
+    var box = document.getElementById('diceBox'); if(!box) return;
+    if((settings.coins||0) < 10){ box.innerHTML='<div class="card" style="margin-top:10px"><p class="meta">خاصك 10 كوينز على الأقل — العب الأسئلة ولا اشحن.</p></div>'; return; }
+    var bets=[10,20,50,100];
+    var h='<div class="card" style="margin-top:10px"><h3>نرد 🎲</h3><p class="meta">رهن كوينز، رمي جوج نردات: 7 تربح ×2، 11 تربح ×3، زوج تربح ×2.</p>';
+    bets.forEach(function(b,i){ h+='<button type="button" class="btnPrimary" style="margin:6px 0;width:100%" data-bet="'+i+'">رهن '+b+' 🪙</button>'; });
+    h+='<p id="diceMsg" style="font-size:32px;text-align:center">🎲 🎲</p><p class="meta" id="diceInfo"></p></div>';
+    box.innerHTML=h;
+    box.querySelectorAll('[data-bet]').forEach(function(b){ b.addEventListener('click', function(){ var bet=bets[parseInt(b.getAttribute('data-bet'),10)]; if((settings.coins||0)<bet) return; settings.coins-=bet; var d1=1+Math.floor(Math.random()*6); var d2=1+Math.floor(Math.random()*6); var total=d1+d2; var mult=1; if(total===11) mult=3; else if(total===7||d1===d2) mult=2; if(mult>1){ settings.coins+=bet*mult; } saveSettings(settings); syncCoinsCloud(); renderRoom(); showDice(); var msg=document.getElementById('diceMsg'); var info=document.getElementById('diceInfo'); if(msg) msg.textContent=d1+' + '+d2+' = '+total; if(info) info.textContent = mult>1 ? 'ربحتي ×'+mult+'! الرصيد: '+settings.coins+' 🪙' : 'خسرتي '+bet+'، الرصيد: '+settings.coins+' 🪙'; }); });
+  }
+  function leaveRoom(){
+    disconnectRoom();
+    roomPanelOpen = false;
+    connStatus = "idle"; connError = "";
+    view = "home"; render();
+    try{ trackRoomPresence(); }catch(e){}
+  }
+
+  function sendChat(){
+    var input = document.getElementById("chatInput");
+    if(!input || !input.value.trim()) return;
+    var id = selectedRoom.id;
+    chats[id] = chats[id] || [];
+    chats[id].push({author: displayName(), text: input.value.trim(), at: Date.now()});
+    saveChats(chats);
+    renderRoom();
+  }
+
+  function sendRoomData(obj){ var room = roomRef; if(!room) return; try{ room.localParticipant.sendData(new TextEncoder().encode(JSON.stringify(obj)), {reliable:true}); }catch(e){} }
+  function requestMic(){ micRequested = true; sendRoomData({t:'micReq', name: displayName()}); connError='تصيفط الطلب للمسؤول — تسنى الموافقة ⏳'; renderRoom(); }
+  function approveMic(name){ speakers.push(name); pendingMic = pendingMic.filter(function(n){ return n!==name; }); sendRoomData({t:'micGrant', name:name}); renderRoom(); }
+  function denyMic(name){ pendingMic = pendingMic.filter(function(n){ return n!==name; }); sendRoomData({t:'micDeny', name:name}); renderRoom(); }
+  function toggleMic(){ 
+    var next = !micOn;
+    var room = roomRef;
+    if(!room){ connError = "تصل بالغرفة أولا"; renderRoom(); return; }
+    room.localParticipant.setMicrophoneEnabled(next).then(function(){
+      micOn = next; renderRoom();
+    }).catch(function(e){
+      connError = "الميك ما خدمش: " + (e && e.message ? e.message : "راجع الصلاحية");
+      renderRoom();
+    });
+  }
+  function toggleSpeaker(){
+    speakerOn = !speakerOn;
+    speakerOnRef = speakerOn;
+    audioPubs.forEach(function(pub){ try{ pub.setEnabled(speakerOn); }catch(e){} });
+    renderRoom();
+  }
+
+  function stopMusic(){
+    if(musicEl){ try{ musicEl.pause(); }catch(e){} musicEl = null; }
+    if(musicPub && roomRef){ try{ roomRef.localParticipant.unpublishTrack(musicPub.track); }catch(e){} musicPub = null; }
+    if(musicPub && !roomRef){ musicPub = null; }
+    if(musicSrc){ try{ musicSrc.disconnect(); }catch(e){} musicSrc = null; }
+    if(musicDest){ try{ musicDest.disconnect(); }catch(e){} musicDest = null; }
+    if(musicCtx){ try{ musicCtx.close(); }catch(e){} musicCtx = null; }
+    musicOn = false;
+  }
+  function startMusic(file){
+    if(!roomRef || connStatus !== "connected"){ connError = "خاصك تكون متصل بالصوت الحقيقي أولا"; renderRoom(); return; }
+    stopMusic();
+    var url = URL.createObjectURL(file);
+    musicEl = new Audio(url); musicEl.loop = true; musicEl.volume = 0.8; musicEl.preload = "auto";
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC){ connError = "المتصفح ما كيدعمش تشغيل الموسيقى"; renderRoom(); return; }
+    musicCtx = new AC();
+    musicSrc = musicCtx.createMediaElementSource(musicEl);
+    musicDest = musicCtx.createMediaStreamDestination();
+    musicSrc.connect(musicDest);
+    try{ musicSrc.connect(musicCtx.destination); }catch(e){}
+    var track = musicDest.stream.getAudioTracks()[0];
+    roomRef.localParticipant.publishTrack(track, {name: "music"}).then(function(pub){
+      musicPub = pub; musicOn = true;
+      sendRoomData({t:"musicStart", name:"🎵"});
+      musicEl.play().then(function(){ if(view==="room") renderRoom(); }).catch(function(e){ connError = "الموسيقى ما خدمتش: " + (e && e.message ? e.message : "راجع الصلاحية"); renderRoom(); });
+      if(view==="room") renderRoom();
+    }).catch(function(e){
+      connError = "الموسيقى ما خدمتش: " + (e && e.message ? e.message : "راجع الاتصال");
+      renderRoom();
+    });
+  }
+
+  function refreshParticipants(){
+    var room = roomRef;
+    participants = [];
+    if(room && room.remoteParticipants){
+      room.remoteParticipants.forEach(function(p){
+        participants.push({identity: p.identity, name: (p.name || p.identity)});
+      });
+    }
+  }
+
+  function connectRealAudio(){
+    if(connecting) return;
+    connError = "";
+    if(!settings.livekitUrl || !settings.livekitKey || !settings.tokenEndpoint){
+      connStatus = "error";
+      connError = "معلومات ناقصة: الرابط أو المفتاح أو Token endpoint — عمّرهم فالإعدادات";
+      renderRoom(); return;
+    }
+    var LK = getLK();
+    if(!LK || !LK.Room){
+      connStatus = "error";
+      connError = "مكتبة LiveKit ما تحمّلتش — تحقق من الإنترنت وعاود";
+      renderRoom(); return;
+    }
+    connecting = true;
+    connStatus = "connecting";
+    renderRoom();
+    var roomId = selectedRoom.id, roomName = selectedRoom.name;
+    fetch(settings.tokenEndpoint, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({room: roomName || roomId, name: displayName(), key: settings.livekitKey})
+    }).then(function(res){
+      if(!res.ok) return res.text().then(function(t){ throw new Error("Token endpoint رجّع " + res.status + ": " + String(t).slice(0,120)); });
+      return res.json();
+    }).then(function(data){
+      var token = typeof data === "string" ? data : (data.token || data.accessToken);
+      if(!token) throw new Error("الخادم ما رجّعش توكن صالح");
+      return token;
+    }).then(function(token){
+      disconnectRoom();
+      var room = new LK.Room({adaptiveStream: true, dynacast: true});
+      roomRef = room;
+      var RE = LK.RoomEvent || {};
+      function count(){ return room.remoteParticipants ? room.remoteParticipants.size : 0; }
+      if(RE.DataReceived) room.on(RE.DataReceived, function(data, participant){
+        try{
+          var txt = typeof data === 'string' ? data : new TextDecoder().decode(data);
+          var msg = JSON.parse(txt);
+          if(msg.t === 'micReq' && isHost){ if(pendingMic.indexOf(msg.name)<0) pendingMic.push(msg.name); if(view==='room') renderRoom(); }
+          else if(msg.t === 'roomPhoto'){ roomCover = msg.img || ""; if(!settings.roomPhotos) settings.roomPhotos={}; settings.roomPhotos[selectedRoom.id]=roomCover; saveSettings(settings); if(view==='room') renderRoom(); }
+          else if(msg.t === 'roomFront'){ roomFront = msg.img || ""; if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=roomFront; saveSettings(settings); if(view==='room') renderRoom(); if(view==='home') renderHome(); }
+          else if(msg.t === 'micGrant'){ if(speakers.indexOf(msg.name)<0) speakers.push(msg.name); if(msg.name === displayName() && !isHost){ canSpeak = true; micRequested=false; connError='وافق المسؤول عليك! 🎤 دابا تقدر تحل الميك'; } if(view==='room') renderRoom(); }
+          else if(msg.t === 'micDeny'){ pendingMic = pendingMic.filter(function(n){return n!==msg.name;}); if(msg.name === displayName()){ micRequested=false; connError='رفض المسؤول طلبك هاد المرة'; } if(view==='room') renderRoom(); }
+        }catch(e){}
+      });
+      if(RE.ParticipantConnected) room.on(RE.ParticipantConnected, function(){ refreshParticipants(); if(view==="room") renderRoom(); });
+      if(RE.ParticipantDisconnected) room.on(RE.ParticipantDisconnected, function(){ refreshParticipants(); if(view==="room") renderRoom(); });
+      if(RE.TrackSubscribed) room.on(RE.TrackSubscribed, function(track, pub){
+        if(track.kind !== "audio") return;
+        try{
+          var el = track.attach();
+          if(el.tagName === "AUDIO"){ el.autoplay = true; el.playsInline = true; }
+          audioHost.appendChild(el);
+        }catch(e){}
+        audioPubs.push(pub);
+        try{ pub.setEnabled(speakerOnRef); }catch(e){}
+      });
+      if(RE.TrackUnsubscribed) room.on(RE.TrackUnsubscribed, function(track){ try{ track.detach(); }catch(e){} });
+      if(RE.AudioPlaybackStatusChanged) room.on(RE.AudioPlaybackStatusChanged, function(){ needsAudioTap = !room.canPlaybackAudio; if(view==="room") renderRoom(); });
+      if(RE.Disconnected) room.on(RE.Disconnected, function(){ connStatus = "error"; connError = "تقطع الاتصال"; if(view==="room") renderRoom(); });
+      return room.connect(settings.livekitUrl, token).then(function(){
+        refreshParticipants();
+        return room.startAudio().catch(function(){ needsAudioTap = true; });
+      }).then(function(){
+        connStatus = "connected";
+        needsAudioTap = room.canPlaybackAudio ? false : needsAudioTap;
+        if(view === "room") renderRoom();
+      });
+    }).catch(function(e){
+      connStatus = "error";
+      connError = (e && e.message) ? e.message : String(e);
+      if(view === "room") renderRoom();
+    }).then(function(){ connecting = false; });
+  }
+
+  function renderAgency(){
+    var html = "";
+    html += '<h2>الوكالة 👑</h2>';
+    html += '<p class="note">نظام وكالات مشترك عبر Supabase (Anonymous Auth): الحساب كيبقى فهاد التيليفون/المتصفح، والكوينز والأعضاء مشتركين بين الناس. ما كاينة لا كلمة سر ولا service_role فالواجهة.</p>';
+
+    if(sbError && !sbProfile){
+      html += '<div class="card"><h3>الربط ما خدامش</h3><p class="errorText">' + esc(sbError) + '</p><p class="meta">تأكد ف Supabase: Authentication ← Providers ← Anonymous مفعّلة، والـ SQL ديال الـ policies تشغّل. من بعد عاود حدّث الصفحة.</p><button type="button" class="btnGhost" data-act="retrySupa">عاود المحاولة</button></div>';
+      html += tabs("agency");
+      app.innerHTML = html; bindTabs();
+      app.querySelector('[data-act="retrySupa"]').addEventListener("click", function(){ sbError=""; initSupabase(); renderAgency(); });
+      return;
+    }
+    if(!sbReady){
+      html += '<div class="card"><p class="meta">كنتصل بـ Supabase…</p></div>' + tabs("agency");
+      app.innerHTML = html; bindTabs();
+      return;
+    }
+    if(!sbProfile){
+      html += '<div class="card"><h3>صاوب الحساب ديالك</h3>';
+      html += '<p class="meta">الدخول تلقائي بلا كلمة سر (Anonymous). اختار اسم مستخدم وحيد — به غادي يعرفوك فالوكالة.</p>';
+      if(sbProfileError) html += '<p class="errorText">' + esc(sbProfileError) + ' — إلا بان RLS/policy، دير SQL ديال الـ policies من Chat وعاود.</p>';
+      html += '<label>اسم المستخدم<input id="newUsername" dir="ltr" placeholder="مثال: yassine"></label>';
+      html += '<button type="button" class="btnPrimary" data-act="createProfile">إنشاء الحساب</button>';
+      html += '<p class="errorText" id="authMsg" style="display:none"></p></div>';
+      html += tabs("agency");
+      app.innerHTML = html; bindTabs();
+      app.querySelector('[data-act="createProfile"]').addEventListener("click", function(){
+        var n = (document.getElementById("newUsername").value||"").trim();
+        var m = document.getElementById("authMsg");
+        if(n.length < 3){ m.style.display="block"; m.textContent="الاسم خاصو يكون 3 أحرف على الأقل"; return; }
+        if(!sbUser){ m.style.display="block"; m.textContent="مازال كنتصل… عاود بعد ثواني"; return; }
+        sbBusy = true; renderAgency();
+        var initialCoins = Math.max(10, settings.coins||0);
+        sbClient.from("profiles").insert({id: sbUser.id, username: n}).select().single().then(function(res){
+          sbBusy = false;
+          if(res.error){
+            var mm = document.getElementById("authMsg");
+            if(mm){ mm.style.display="block"; mm.textContent = res.error.message + (res.error.code==="23505" ? " — هاد الاسم عامر" : ""); }
+            return;
+          }
+          sbProfile = res.data;
+          settings.coins = sbProfile.coins; saveSettings(settings);
+          fetchAgencyData().then(function(){ renderAgency(); });
+        });
+      });
+      return;
+    }
+
+    var u = sbProfile;
+    html += '<div class="card"><div class="rowBetween"><strong>' + avatarHtml(false) + ' ' + esc(u.username) + '</strong><span class="coins">🪙 ' + (u.coins||0) + '</span></div>';
+    html += '<p class="meta">الحساب: ' + esc(u.username) + ' — مسجل عبر Supabase ✅ • ' + esc(sbUser ? sbUser.id.slice(0,8) : "") + '…</p>';
+    if(sbMyAgency){ html += '<p>وكالتك: <strong>' + esc(sbMyAgency.name) + '</strong> • code: <code dir="ltr">' + esc(sbMyAgency.code) + '</code> • الأعضاء: ' + sbMembers.length + '</p>'; }
+    else { html += '<p class="meta">ما عندك حتى وكالة.</p>'; }
+    html += '<button type="button" class="btnGhost" data-act="logout">خروج</button> <button type="button" class="btnGhost" data-act="syncCoins">تحديث الكوينز</button></div>';
+
+    if(!sbMyAgency){
+      html += '<div class="card"><h3>صاوب وكالة جديدة</h3>';
+      html += '<label>اسم الوكالة<input id="agencyName" placeholder="مثال: وكالة بهجاوي"></label>';
+      html += '<button type="button" class="btnPrimary" data-act="createAgency">إنشاء الوكالة</button></div>';
+      html += '<div class="card"><h3>انضم لوكالة</h3>';
+      html += '<label>كود الوكالة<input dir="ltr" id="joinCode" placeholder="الكود"></label>';
+      html += '<button type="button" class="btnPrimary" data-act="joinAgency">انضمام</button>';
+      html += '<p class="errorText" id="agencyMsg" style="display:none"></p></div>';
+    } else {
+      var total=0; sbMembers.forEach(function(mm){ total += (mm.coins||0); });
+      html += '<div class="card"><h3>أعضاء وكالة ' + esc(sbMyAgency.name) + '</h3>';
+      if(sbMembers.length===0) html += '<p class="meta">ما كاين حتى عضو باين — تأكد من الـ policies.</p>';
+      sbMembers.forEach(function(mm){ html += '<p class="chip">👤 ' + esc(mm.username) + ' • 🪙 ' + (mm.coins||0) + '</p>'; });
+      html += '<p class="meta">مجموع كوينز الأعضاء: ' + total + ' 🪙 — عمولة الوكيل (10% تجريبي): ' + Math.floor(total*0.1) + ' 🪙</p>';
+      if(sbMyAgency.owner_id !== sbUser.id){ html += '<button type="button" class="btnGhost" data-act="leaveAgency">خروج من الوكالة</button>'; }
+      else { html += '<p class="meta">نتا الوكيل 👑 — شارك الكود باش يانضمو ليك.</p>'; }
+      html += '</div>';
+    }
+    if(sbAvailableAgencies.length){
+      html += '<div class="card"><h3>الوكالات المتوفرة</h3><div class="agencyGrid">';
+      sbAvailableAgencies.forEach(function(a){ html += '<div class="agencyCard"><span style="font-size:28px">👑</span><strong>' + esc(a.name) + '</strong><span class="meta">code: <code dir="ltr">' + esc(a.code) + '</code></span></div>'; });
+      html += '</div></div>';
+    }
+    html += tabs("agency");
+    app.innerHTML = html; bindTabs();
+
+    app.querySelector('[data-act="logout"]').addEventListener("click", function(){
+      sbBusy = true;
+      sbClient.auth.signOut().then(function(){ sbUser=null; sbProfile=null; sbMyAgency=null; sbMembers=[]; sbReady=false; initSupabase(); renderAgency(); });
+    });
+    app.querySelector('[data-act="syncCoins"]').addEventListener("click", function(){
+      syncCoinsCloud();
+      loadProfile().then(function(){ fetchAgencyData().then(function(){ renderAgency(); }); });
+    });
+    var ca=app.querySelector('[data-act="createAgency"]'); if(ca) ca.addEventListener("click", function(){
+      var n=(document.getElementById("agencyName").value||"").trim(); var m=document.getElementById("agencyMsg");
+      if(!n){ m.style.display="block"; m.textContent="كتب اسم الوكالة أولا"; return; }
+      var code=Math.random().toString(36).slice(2,8).toUpperCase();
+      sbClient.rpc("create_my_agency", {p_name: n, p_code: code}).then(function(res){
+        if(res.error){ m.style.display="block"; m.textContent="خطأ إنشاء: "+res.error.message+" | "+res.error.code; return; } if(!res.data){ m.style.display="block"; m.textContent="الدالة رجعات null — ما جاش id"; return; }
+        fetchAgencyData().then(function(){ renderAgency(); });
+      });
+    });
+    var ja=app.querySelector('[data-act="joinAgency"]'); if(ja) ja.addEventListener("click", function(){
+      var code=(document.getElementById("joinCode").value||"").trim().toUpperCase();
+      var m=document.getElementById("agencyMsg");
+      if(!code){ m.style.display="block"; m.textContent="كتب الكود أولا"; return; }
+      sbClient.rpc("join_agency_by_code", {p_code: code}).then(function(res){
+        if(res.error){ m.style.display="block"; m.textContent="خطأ إنضمام: "+res.error.message+" | "+res.error.code; return; } if(!res.data){ m.style.display="block"; m.textContent="الدالة رجعات null — الكود ما لقاتش وكالة"; return; }
+        fetchAgencyData().then(function(){ renderAgency(); });
+      });
+    });
+    var la=app.querySelector('[data-act="leaveAgency"]'); if(la) la.addEventListener("click", function(){
+      if(!sbMyAgency) return;
+      sbClient.from("agency_members").delete().eq("agency_id", sbMyAgency.id).eq("user_id", sbUser.id).then(function(res){
+        if(res.error){ var m=document.getElementById("agencyMsg"); if(m){ m.style.display="block"; m.textContent=res.error.message; } return; }
+        fetchAgencyData().then(function(){ renderAgency(); });
+      });
+    });
+  }
+
+  function renderProfile(){
+    var html = "";
+    html += '<h2>الملف الشخصي</h2>';
+    html += '<p class="note">محلي في هاد الجهاز فقط — ما كاين حتى حساب حقيقي وما كنصيفطو حتى بيانات. سمّيك كتبان فالغرفة.</p>';
+    html += '<label>سمية العرض<input id="nameInput" value="' + esc(settings.name) + '" placeholder="مثال: ياسين"></label>';
+    html += '<div class="card" style="margin-top:10px;text-align:center">' + avatarHtml(true) + '<p class="meta">تصورك يبان حدا سميتك فالغرفة والشات</p><label class="btnGhost" style="display:inline-block;margin-top:8px">بدّل التصورة<input id="photoInput" type="file" accept="image/*" style="display:none"></label></div>';
+    html += '<button type="button" class="btnPrimary" data-act="saveProfile">حفظ</button>';
+    html += '<p class="saved" id="savedMsg" style="display:none">تم الحفظ ✓</p>';
+    html += tabs("profile");
+    app.innerHTML = html;
+    bindTabs();
+    app.querySelector('[data-act="saveProfile"]').addEventListener("click", function(){
+      var v = document.getElementById("nameInput").value.trim();
+      if(!v) return;
+      settings.name = v; saveSettings(settings);
+      try{ if(trackedRoomId && sbClient && sbUser && presenceChannels[trackedRoomId]){ presenceChannels[trackedRoomId].track({user_id: sbUser.id, name: v}); } }catch(e){}
+      document.getElementById("savedMsg").style.display = "block";
+    });
+    var fi = document.getElementById('photoInput');
+    if(fi) fi.addEventListener('change', handlePhoto);
+  }
+  function handlePhoto(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var c = document.createElement('canvas'); var max=128; var k = Math.min(1, max/Math.max(img.width, img.height));
+        c.width = Math.max(1, Math.round(img.width*k)); c.height = Math.max(1, Math.round(img.height*k));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        try{ settings.photo = c.toDataURL('image/jpeg',0.8); saveSettings(settings); render(); }catch(err){}
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  }
+  function handleRoomCover(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var c = document.createElement('canvas'); var max=480; var k = Math.min(1, max/Math.max(img.width, img.height));
+        c.width = Math.max(1, Math.round(img.width*k)); c.height = Math.max(1, Math.round(img.height*k));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        try{ roomCover = c.toDataURL('image/jpeg',0.7); if(!settings.roomPhotos) settings.roomPhotos={}; settings.roomPhotos[selectedRoom.id]=roomCover; saveSettings(settings); sendRoomData({t:"roomPhoto", img:roomCover}); renderRoom(); }catch(err){}
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  }
+
+  function handleRoomFront(e){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var c = document.createElement('canvas'); var max=480; var k = Math.min(1, max/Math.max(img.width, img.height));
+        c.width = Math.max(1, Math.round(img.width*k)); c.height = Math.max(1, Math.round(img.height*k));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        try{ roomFront = c.toDataURL('image/jpeg',0.7); if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=roomFront; saveSettings(settings); sendRoomData({t:"roomFront", img:roomFront}); renderRoom(); }catch(err){}
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(f);
+  }
+
+  function renderSettings(){
+    var html = "";
+    html += '<h2>إعدادات LiveKit</h2>';
+    html += '<p class="note">الصوت المباشر الحقيقي يحتاج LiveKit — هنا الإعدادات جاهزة، بلا أسرار. المفتاح السرّي كيبقى غير فـ Cloudflare ما كيدخلش هنا.</p>';
+    html += '<label>رابط LiveKit<input dir="ltr" id="lkUrl" value="' + esc(settings.livekitUrl) + '" placeholder="wss://..."></label>';
+    html += '<label>المفتاح العام (publishable)<input dir="ltr" id="lkKey" value="' + esc(settings.livekitKey) + '" placeholder="LiveKit publishable key"></label>';
+    html += '<label>Token endpoint URL<input dir="ltr" id="tkUrl" value="' + esc(settings.tokenEndpoint) + '" placeholder="https://your-worker.workers.dev/token"></label>';
+    html += '<button type="button" class="btnPrimary" data-act="save">حفظ الإعدادات</button>';
+    html += '<p class="saved" id="savedMsg" style="display:none">تم الحفظ ✓</p>';
+    html += tabs("settings");
+    app.innerHTML = html;
+    bindTabs();
+    app.querySelector('[data-act="save"]').addEventListener("click", function(){
+      settings.livekitUrl = document.getElementById("lkUrl").value.trim();
+      settings.livekitKey = document.getElementById("lkKey").value.trim();
+      settings.tokenEndpoint = document.getElementById("tkUrl").value.trim();
+      saveSettings(settings);
+      document.getElementById("savedMsg").style.display = "block";
+    });
+  }
+
+  render(); initSupabase();
+})();
+</script>
+</body>
+</html>
