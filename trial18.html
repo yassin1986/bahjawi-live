@@ -101,6 +101,17 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .farmPlot.ready{border-color:#22c55e;background:rgba(34,197,94,.2)}
 .farmPlot.picked{border-color:#f59e0b;background:rgba(245,158,11,.25)}
 
+.ludoTrack{height:14px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin:4px 0;flex:1}
+.ludoFill{height:100%;background:#f59e0b;border-radius:999px}
+.ludoRow{display:flex;align-items:center;gap:8px;margin:6px 0}
+.ludoRow .ludoName{min-width:78px;font-weight:700}
+.ludoRow .ludoPos{font-size:12px;opacity:.9;min-width:44px;text-align:center}
+#ludoDice{font-size:36px;text-align:center;margin:6px 0}
+.snakesBoard{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;margin:8px 0}
+.snakesCell{font-size:10px;padding:4px 0;text-align:center;background:rgba(255,255,255,.08);border-radius:4px}
+.snakesCell.here{background:#f59e0b;color:#1a0b2e;font-weight:800}
+
+
 
 .ad-banner-wrap{display:flex;justify-content:center;margin:14px 0}
 .ad-banner-160x300{width:160px;height:300px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(255,255,255,.35);border-radius:12px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.65);font-size:13px;overflow:hidden}
@@ -591,7 +602,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '</div>';
     if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
     html += '</div>';
-    html += '<div class="card"><h3>🎲 الألعاب</h3><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button> <button type="button" class="btnGhost" data-act="farm">🌱 مزرعة</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div><div id="farmBox"></div></div>';
+    html += '<div class="card"><h3>🎲 الألعاب</h3><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button> <button type="button" class="btnGhost" data-act="farm">🌱 مزرعة</button> <button type="button" class="btnGhost" data-act="ludo">👑 لودو</button> <button type="button" class="btnGhost" data-act="snakes">🐍 سلم وثعبان</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div><div id="farmBox"></div><div id="ludoBox"></div><div id="snakesBox"></div></div>';
     html += '<div class="card"><div class="rowBetween"><h3 style="margin:0">الشات</h3>' + (roomChats.length ? '<button type="button" class="btnGhost" data-act="clearChat">🗑 مسح الشات</button>' : '') + '</div><div class="chatList" id="chatList">';
     if(roomChats.length === 0) html += '<p class="meta">ما كاين حتى رسالة بعد. كتب أول رسالة!</p>';
     roomChats.forEach(function(m){
@@ -686,6 +697,8 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     var rc = app.querySelector('[data-act="recharge"]'); if(rc) rc.addEventListener("click", showRecharge);
     var dc = app.querySelector('[data-act="dice"]'); if(dc) dc.addEventListener("click", showDice);
     var fm = app.querySelector('[data-act="farm"]'); if(fm) fm.addEventListener("click", showFarm);
+    var ld = app.querySelector('[data-act="ludo"]'); if(ld) ld.addEventListener("click", showLudo);
+    var sn = app.querySelector('[data-act="snakes"]'); if(sn) sn.addEventListener("click", showSnakes);
     var sv = app.querySelector('[data-act="saveLiveKit"]'); if(sv) sv.addEventListener("click", function(){ settings.livekitUrl = document.getElementById("lkUrl").value.trim(); settings.livekitKey = document.getElementById("lkKey").value.trim(); settings.tokenEndpoint = document.getElementById("tkUrl").value.trim(); saveSettings(settings); var m=document.getElementById("livekitSaved"); if(m) m.style.display="block"; });
     renderGame();
     var input = document.getElementById("chatInput");
@@ -800,6 +813,162 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       var cc = farmCropById(pl.crop);
       if(now >= pl.readyAt){ settings.coins = (settings.coins||0) + cc.win; plots[i]=null; saveSettings(settings); syncCoinsCloud(); renderRoom(); showFarm(); var m2=document.getElementById('farmMsg'); if(m2) m2.textContent='حصدتي '+cc.name+'! +'+cc.win+' 🪙 — الرصيد: '+settings.coins+' 🪙'; }
     }
+  }
+
+
+  var LUDO_PLAYERS = [
+    {id:"you", name:"نتا", emoji:"🔴"},
+    {id:"ai1", name:"سالم", emoji:"🟢"},
+    {id:"ai2", name:"ليلى", emoji:"🔵"},
+    {id:"ai3", name:"كريم", emoji:"🟡"}
+  ];
+  var LUDO_FEE = 20, LUDO_WIN = 50, LUDO_GOAL = 57;
+  var ludoState = null;
+  var ludoTimer = null;
+  function ludoName(id){ for(var i=0;i<LUDO_PLAYERS.length;i++) if(LUDO_PLAYERS[i].id===id) return LUDO_PLAYERS[i]; return LUDO_PLAYERS[0]; }
+  function showLudo(){ renderLudo(); }
+  function renderLudo(){
+    var box = document.getElementById('ludoBox'); if(!box) return;
+    var h = '<div class="card" style="margin-top:10px"><h3>👑 لودو بهجاوي</h3><p class="meta">4 لاعبين: نتا ضد 3. الدخول 20 🪙، خاصك 6 باش تخرج من القاعدة، ملي تطيح على خصم كترجعو للقاعدة وتربح +5 🪙. الأول يوصل 57 كيربح +50 🪙.</p>';
+    if(!ludoState || !ludoState.playing){
+      h += '<p id="ludoDice">🎲</p><button type="button" class="btnPrimary" style="margin:6px 0;width:100%" data-lstart="1">ابدأ لعبة — 20 🪙</button><p class="meta" id="ludoMsg">' + (ludoState ? esc(ludoState.msg||'') : '') + '</p></div>';
+      box.innerHTML = h;
+      var st = box.querySelector('[data-lstart]'); if(st) st.addEventListener('click', startLudo);
+      return;
+    }
+    h += '<p id="ludoDice">🎲 ' + (ludoState.dice||'') + '</p>';
+    LUDO_PLAYERS.forEach(function(pl){
+      var pos = ludoState.pos[pl.id]||0;
+      var pct = Math.round((pos/LUDO_GOAL)*100);
+      h += '<div class="ludoRow"><span class="ludoName">' + pl.emoji + ' ' + esc(pl.name) + '</span><div class="ludoTrack"><div class="ludoFill" style="width:' + pct + '%"></div></div><span class="ludoPos">' + pos + '/57</span></div>';
+    });
+    var yourTurn = (ludoState.turn === 'you');
+    h += '<button type="button" class="btnPrimary" style="margin:8px 0;width:100%" data-lroll="1"' + (yourTurn ? '' : ' disabled') + '>رمي النرد 🎲</button>';
+    h += '<p class="meta" id="ludoMsg">' + esc(ludoState.msg||'') + '</p></div>';
+    box.innerHTML = h;
+    var rb = box.querySelector('[data-lroll]'); if(rb) rb.addEventListener('click', rollLudo);
+  }
+  function startLudo(){
+    if((settings.coins||0) < LUDO_FEE){ ludoState = {playing:false, msg:'خاصك 20 كوينز — العب الأسئلة ولا اشحن.'}; renderLudo(); return; }
+    if(ludoTimer){ clearTimeout(ludoTimer); ludoTimer=null; }
+    settings.coins -= LUDO_FEE; saveSettings(settings); syncCoinsCloud();
+    ludoState = {playing:true, pos:{you:0, ai1:0, ai2:0, ai3:0}, turn:'you', dice:0, msg:'دورك! رمي النرد.'};
+    renderRoom(); showLudo();
+  }
+  function ludoMove(pid, dice){
+    var pos = ludoState.pos[pid]||0;
+    var out = {win:false, captured:false, stayed:false};
+    if(pos === 0){
+      if(dice !== 6){ out.stayed = true; return out; }
+      ludoState.pos[pid] = 1;
+    } else {
+      if(pos + dice > LUDO_GOAL){ out.stayed = true; return out; }
+      ludoState.pos[pid] = pos + dice;
+    }
+    var np = ludoState.pos[pid];
+    if(np >= LUDO_GOAL){ out.win = true; return out; }
+    for(var i=0;i<LUDO_PLAYERS.length;i++){
+      var other = LUDO_PLAYERS[i].id;
+      if(other !== pid && (ludoState.pos[other]||0) === np && np > 0){
+        ludoState.pos[other] = 0; out.captured = true;
+        if(pid === 'you'){ settings.coins = (settings.coins||0) + 5; saveSettings(settings); syncCoinsCloud(); }
+      }
+    }
+    return out;
+  }
+  function rollLudo(){
+    if(!ludoState || !ludoState.playing || ludoState.turn !== 'you') return;
+    var dice = 1 + Math.floor(Math.random()*6);
+    ludoState.dice = dice;
+    var r = ludoMove('you', dice);
+    if(r.win){
+      settings.coins = (settings.coins||0) + LUDO_WIN; saveSettings(settings); syncCoinsCloud();
+      ludoState.playing = false; ludoState.msg = 'ربحتي! وصلتي 57 🎉 +50 🪙 — الرصيد: ' + settings.coins + ' 🪙';
+      renderRoom(); showLudo(); return;
+    }
+    if(r.stayed){ ludoState.msg = (ludoState.pos.you===0 ? 'رميتي ' + dice + ' — خاصك 6 باش تخرج.' : 'رميتي ' + dice + ' — خاصك الرقم بالضبط باش توصل 57.'); }
+    else if(r.captured){ ludoState.msg = 'رميتي ' + dice + ' — قتلتي الخصم! +5 🪙'; }
+    else { ludoState.msg = 'رميتي ' + dice + ' — دور الخصوم دابا.'; }
+    if(r.captured){ renderRoom(); showLudo(); } else { renderLudo(); }
+    if(!ludoState.playing) return;
+    ludoState.turn = 'ai1'; renderLudo();
+    ludoTimer = setTimeout(function(){ ludoAiStep(1); }, 800);
+  }
+  function ludoAiStep(idx){
+    if(!ludoState || !ludoState.playing) return;
+    if(idx >= LUDO_PLAYERS.length){ ludoState.turn = 'you'; ludoState.dice = 0; ludoState.msg = 'دورك عاود! رمي النرد.'; renderLudo(); return; }
+    var pid = LUDO_PLAYERS[idx].id;
+    var dice = 1 + Math.floor(Math.random()*6);
+    ludoState.dice = dice;
+    var r = ludoMove(pid, dice);
+    var nm = ludoName(pid).name;
+    if(r.win){
+      ludoState.playing = false;
+      ludoState.msg = nm + ' ربح! وصل 57 قبلك — حاول عاود.';
+      renderLudo(); return;
+    }
+    if(r.stayed){ ludoState.msg = nm + ' رمى ' + dice + ' — ما تحركش.'; }
+    else if(r.captured){ ludoState.msg = nm + ' رمى ' + dice + ' — قتل بيدقك!'; }
+    else { ludoState.msg = nm + ' رمى ' + dice; }
+    renderLudo();
+    ludoTimer = setTimeout(function(){ ludoAiStep(idx+1); }, 800);
+  }
+
+  var SNAKES_FEE = 10, SNAKES_WIN = 30;
+  var LADDERS = {2:38, 4:14, 9:31, 21:42, 28:84, 36:44, 51:67, 71:91, 80:100};
+  var SNAKES = {16:6, 47:26, 49:11, 56:53, 62:19, 64:60, 87:24, 93:73, 95:75, 98:78};
+  var snakesState = null;
+  function showSnakes(){ renderSnakes(); }
+  function renderSnakes(){
+    var box = document.getElementById('snakesBox'); if(!box) return;
+    var h = '<div class="card" style="margin-top:10px"><h3>🐍 سلم وثعبان</h3><p class="meta">رمي النرد وتحرك من 1 إلى 100. السلم كيطلعك، الثعبان كينزلك. خاصك الرقم بالضبط باش توصل 100. الدخول 10 🪙 والفائز +30 🪙.</p>';
+    if(!snakesState || !snakesState.playing){
+      h += '<button type="button" class="btnPrimary" style="margin:6px 0;width:100%" data-sstart="1">ابدأ — 10 🪙</button><p class="meta" id="snakesMsg">' + (snakesState ? esc(snakesState.msg||'') : '') + '</p></div>';
+      box.innerHTML = h;
+      var st = box.querySelector('[data-sstart]'); if(st) st.addEventListener('click', startSnakes);
+      return;
+    }
+    h += '<div class="snakesBoard">';
+    for(var n=100;n>=1;n--){
+      var mark = '';
+      if(LADDERS[n]) mark = '🪜';
+      if(SNAKES[n]) mark = '🐍';
+      var cls = (n === snakesState.pos ? 'snakesCell here' : 'snakesCell');
+      h += '<div class="' + cls + '">' + n + (mark ? '<br>' + mark : '') + '</div>';
+    }
+    h += '</div><p style="text-align:center;font-size:28px;margin:4px 0">🎲 ' + (snakesState.dice||'') + ' — المربع: ' + snakesState.pos + '</p>';
+    h += '<button type="button" class="btnPrimary" style="margin:6px 0;width:100%" data-sroll="1">رمي النرد 🎲</button><p class="meta" id="snakesMsg">' + esc(snakesState.msg||'') + '</p></div>';
+    box.innerHTML = h;
+    var rb = box.querySelector('[data-sroll]'); if(rb) rb.addEventListener('click', rollSnakes);
+  }
+  function startSnakes(){
+    if((settings.coins||0) < SNAKES_FEE){ snakesState = {playing:false, msg:'خاصك 10 كوينز — العب الأسئلة ولا اشحن.'}; renderSnakes(); return; }
+    settings.coins -= SNAKES_FEE; saveSettings(settings); syncCoinsCloud();
+    snakesState = {playing:true, pos:0, dice:0, msg:'رمي النرد باش تبدا من 1.'};
+    renderRoom(); showSnakes();
+  }
+  function rollSnakes(){
+    if(!snakesState || !snakesState.playing) return;
+    var dice = 1 + Math.floor(Math.random()*6);
+    snakesState.dice = dice;
+    var np = snakesState.pos + dice;
+    if(np > 100){ snakesState.msg = 'رميتي ' + dice + ' — خاصك الرقم بالضبط باش توصل 100.'; renderSnakes(); return; }
+    if(np === 100){
+      settings.coins = (settings.coins||0) + SNAKES_WIN; saveSettings(settings); syncCoinsCloud();
+      snakesState.pos = 100; snakesState.playing = false;
+      snakesState.msg = 'وصلتي 100! ربحتي +30 🪙 — الرصيد: ' + settings.coins + ' 🪙';
+      renderRoom(); showSnakes(); return;
+    }
+    if(LADDERS[np]){ np = LADDERS[np]; snakesState.msg = 'رميتي ' + dice + ' — سلم! طلعتي لـ ' + np + ' 🪜'; }
+    else if(SNAKES[np]){ np = SNAKES[np]; snakesState.msg = 'رميتي ' + dice + ' — ثعبان! نزلتي لـ ' + np + ' 🐍'; }
+    else { snakesState.msg = 'رميتي ' + dice + ' — تحركتي لـ ' + np; }
+    if(np === 100){
+      settings.coins = (settings.coins||0) + SNAKES_WIN; saveSettings(settings); syncCoinsCloud();
+      snakesState.pos = 100; snakesState.playing = false;
+      snakesState.msg += ' — ربحتي +30 🪙!';
+      renderRoom(); showSnakes(); return;
+    }
+    snakesState.pos = np; renderSnakes();
   }
 
   function leaveRoom(){
