@@ -545,7 +545,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '</div>';
     if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
     html += '</div>';
-    html += '<div class="card"><h3>الشات</h3><div class="chatList" id="chatList">';
+    html += '<div class="card"><div class="rowBetween"><h3 style="margin:0">الشات</h3>' + (roomChats.length ? '<button type="button" class="btnGhost" data-act="clearChat">🗑 مسح الشات</button>' : '') + '</div><div class="chatList" id="chatList">';
     if(roomChats.length === 0) html += '<p class="meta">ما كاين حتى رسالة بعد. كتب أول رسالة!</p>';
     roomChats.forEach(function(m){
       var mine = (m.author === displayName());
@@ -629,6 +629,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     app.querySelector('[data-act="speaker"]').addEventListener("click", toggleSpeaker);
     app.querySelector('[data-act="hand"]').addEventListener("click", function(){ handRaised = !handRaised; render(); });
     app.querySelector('[data-act="send"]').addEventListener("click", sendChat);
+    var cc = app.querySelector('[data-act="clearChat"]'); if(cc) cc.addEventListener("click", clearChat);
     var vBtn = app.querySelector('[data-act="voiceRec"]'); if(vBtn) vBtn.addEventListener("click", function(){ if(voiceRecording){ stopVoiceRecord(false); } else { startVoiceRecord(); } });
     var vSend = app.querySelector('[data-act="voiceSend"]'); if(vSend) vSend.addEventListener("click", sendVoiceNote);
     var vDel = app.querySelector('[data-act="voiceDelete"]'); if(vDel) vDel.addEventListener("click", deleteVoicePreview);
@@ -720,6 +721,14 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     var id = selectedRoom.id;
     chats[id] = chats[id] || [];
     chats[id].push({author: displayName(), text: input.value.trim(), at: Date.now()});
+    saveChats(chats);
+    renderRoom();
+  }
+  function clearChat(){
+    var id = selectedRoom.id;
+    if(!chats[id] || chats[id].length === 0) return;
+    if(!window.confirm("واش متأكد؟ غادي يتمسح الشات ديال هاد الغرفة غير فتيليفونك.")) return;
+    chats[id] = [];
     saveChats(chats);
     renderRoom();
   }
