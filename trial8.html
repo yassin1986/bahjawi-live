@@ -755,6 +755,15 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       if(p && p.catch) p.catch(function(){});
     }catch(e){}
   }
+  function pushVoiceCloud(roomId, msg){
+    if(!sbClient) return;
+    try{
+      var row = {room: roomId, author_name: msg.author, text: "🎤 رسالة صوتية", voice: msg.voice, mime: msg.mime, duration: msg.duration};
+      if(sbUser && sbUser.id) row.author = sbUser.id;
+      var p = sbClient.from("room_messages").insert([row]);
+      if(p && p.catch) p.catch(function(){});
+    }catch(e){}
+  }
   function receiveChat(m){
     if(!m || !m.text) return;
     var id = selectedRoom.id;
@@ -771,11 +780,11 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   function loadCloudChat(roomId){
     if(!sbClient || chatSynced[roomId]) return;
     chatSynced[roomId] = true;
-    var cutoffTs = Date.now() - 7*24*60*60*1000; // auto-delete older than 7 days
+    var cutoffTs = Date.now() - 24*60*60*1000; // auto-delete older than 24 hours
     try{
       var del = sbClient.from("room_messages").delete().eq("room", roomId).lt("created_at", new Date(cutoffTs).toISOString());
       if(del && del.catch) del.catch(function(){});
-      var p = sbClient.from("room_messages").select("author_name, text, created_at").eq("room", roomId).order("created_at", {ascending: false}).limit(50);
+      var p = sbClient.from("room_messages").select("author_name, text, created_at, voice, mime, duration").eq("room", roomId).order("created_at", {ascending: false}).limit(50);
       if(p && p.then){
         p.then(function(res){
           if(!res || res.error || !res.data) return;
@@ -784,8 +793,13 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
           chats[roomId] = chats[roomId].filter(function(x){ return (x.at || Date.now()) >= cutoffTs; });
           rows.forEach(function(row){
             var at = Date.parse(row.created_at) || Date.now();
-            var dup = chats[roomId].some(function(x){ return x.author === row.author_name && x.text === row.text && Math.abs((x.at||0) - at) < 15000; });
-            if(!dup) chats[roomId].push({author: row.author_name || "", text: row.text || "", at: at});
+            if(row.voice){
+              var dupV = chats[roomId].some(function(x){ return (x.voice && x.voice === row.voice) || (x.author === row.author_name && x.text === "🎤 رسالة صوتية" && Math.abs((x.at||0) - at) < 15000); });
+              if(!dupV) chats[roomId].push({author: row.author_name || "", text: "🎤 رسالة صوتية", voice: row.voice, mime: row.mime || "audio/webm", duration: row.duration || 0, at: at});
+            } else {
+              var dup = chats[roomId].some(function(x){ return x.author === row.author_name && x.text === row.text && Math.abs((x.at||0) - at) < 15000; });
+              if(!dup) chats[roomId].push({author: row.author_name || "", text: row.text || "", at: at});
+            }
           });
           chats[roomId].sort(function(a,b){ return (a.at||0) - (b.at||0); });
           if(chats[roomId].length > 50) chats[roomId] = chats[roomId].slice(chats[roomId].length - 50);
@@ -855,9 +869,11 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       var dataUrl = String(reader.result || "");
       var id = selectedRoom.id;
       chats[id] = chats[id] || [];
-      chats[id].push({author: displayName(), text: "🎤 رسالة صوتية", voice: dataUrl, mime: mime, duration: duration, at: Date.now()});
+      var vmsg = {author: displayName(), text: "🎤 رسالة صوتية", voice: dataUrl, mime: mime, duration: duration, at: Date.now()};
+      chats[id].push(vmsg);
       if(chats[id].length > 50) chats[id] = chats[id].slice(chats[id].length - 50);
       saveChats(chats);
+      pushVoiceCloud(id, vmsg);
       try{ URL.revokeObjectURL(voicePreview.url); }catch(e){}
       voicePreview = null;
       if(roomRef){ broadcastVoice(dataUrl, mime, duration); } else { voiceError = "تسجل عندك غير — تصلو بالغرفة باش يوصل للآخرين"; }
