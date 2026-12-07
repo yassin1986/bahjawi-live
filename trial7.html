@@ -771,13 +771,17 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   function loadCloudChat(roomId){
     if(!sbClient || chatSynced[roomId]) return;
     chatSynced[roomId] = true;
+    var cutoffTs = Date.now() - 7*24*60*60*1000; // auto-delete older than 7 days
     try{
+      var del = sbClient.from("room_messages").delete().eq("room", roomId).lt("created_at", new Date(cutoffTs).toISOString());
+      if(del && del.catch) del.catch(function(){});
       var p = sbClient.from("room_messages").select("author_name, text, created_at").eq("room", roomId).order("created_at", {ascending: false}).limit(50);
       if(p && p.then){
         p.then(function(res){
           if(!res || res.error || !res.data) return;
           var rows = res.data.slice().reverse();
           chats[roomId] = chats[roomId] || [];
+          chats[roomId] = chats[roomId].filter(function(x){ return (x.at || Date.now()) >= cutoffTs; });
           rows.forEach(function(row){
             var at = Date.parse(row.created_at) || Date.now();
             var dup = chats[roomId].some(function(x){ return x.author === row.author_name && x.text === row.text && Math.abs((x.at||0) - at) < 15000; });
