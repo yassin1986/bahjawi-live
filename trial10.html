@@ -583,6 +583,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '</div>';
     if(participants.length === 0) html += '<p class="meta">غيرك دابا فالغرفة — فتح هاد الصفحة فتلفون آخر ودخل لنفس الغرفة باش تنشوفو بعضياتكم.</p>';
     html += '</div>';
+    html += '<div class="card"><h3>🎲 الألعاب</h3><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div></div>';
     html += '<div class="card"><div class="rowBetween"><h3 style="margin:0">الشات</h3>' + (roomChats.length ? '<button type="button" class="btnGhost" data-act="clearChat">🗑 مسح الشات</button>' : '') + '</div><div class="chatList" id="chatList">';
     if(roomChats.length === 0) html += '<p class="meta">ما كاين حتى رسالة بعد. كتب أول رسالة!</p>';
     roomChats.forEach(function(m){
@@ -627,7 +628,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '</div>';
     // تصورك والكوينز والألعاب
     html += '<div class="panelGroup"><h3>👤 تصورك والكوينز</h3>';
-    html += '<p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div>';
+    html += '<p><span class="coins">🪙 ' + (settings.coins||0) + '</span></p>';
     html += '<p><label class="btnGhost" style="display:inline-block;margin-top:6px">بدّل التصورة<input id="roomPhotoInput" type="file" accept="image/*" style="display:none"></label></p>';
     html += '</div>';
     // LiveKit
