@@ -76,7 +76,13 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .statusPill.connecting{background:#facc15;color:#1a0b2e}
 .statusPill.connected{background:#22c55e;color:#06150a}
 .statusPill.mock{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3)}
-.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 4px;margin-top:10px}
+.seatCircle{width:56px;height:56px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5);cursor:pointer;padding:0}
+.seatAvatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.seatLove{font-size:11px;color:#fda4af;font-weight:800}
+.seat.speaking .seatCircle,.seat.speaking .seatAvatar{box-shadow:0 0 0 3px #22c55e,0 0 14px #22c55e;animation:pulse 1.2s infinite}
+.seat.mine .seatCircle,.seat.mine .seatAvatar{box-shadow:0 0 0 3px #a78bfa,0 0 12px #a78bfa}
+.seatCardGalaxy{background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.35) 1px,transparent 2px),radial-gradient(circle at 80% 25%,rgba(255,255,255,.25) 1px,transparent 2px),radial-gradient(circle at 50% 75%,rgba(255,255,255,.2) 1px,transparent 2px),linear-gradient(180deg,#1e1b4b 0%,#312e81 55%,#1e1b4b 100%)}
 .seat{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .seat .avatar{width:52px;height:52px}
 .seat.speaking .avatar{box-shadow:0 0 0 3px #22c55e,0 0 14px #22c55e;animation:pulse 1.2s infinite}
@@ -85,7 +91,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .seat.empty{opacity:.55;cursor:pointer}
 .seat.empty:hover{opacity:.9}
 .seat.mine .avatar,.seat.mine .emptyAvatar{box-shadow:0 0 0 3px #a78bfa,0 0 12px #a78bfa}
-.emptyAvatar{width:52px;height:52px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.08)}
+.emptyAvatar{width:56px;height:56px;border-radius:50%;border:2px dashed rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(255,255,255,.08)}
 .avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:2px solid rgba(255,255,255,.6)}
 .avatar.big{width:80px;height:80px}
 .coins{display:inline-flex;gap:6px;align-items:center;background:rgba(245,158,11,.25);border:1px solid rgba(245,158,11,.6);border-radius:999px;padding:5px 12px;font-weight:800}
@@ -604,10 +610,10 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     if(isConnected && needsAudioTap){
       html += '<button type="button" class="btnPrimary" data-act="startAudio">تشغيل الصوت</button>';
     }
-    html += '<div class="card"><h3>الأعضاء</h3>';
+    html += '<div class="card seatCardGalaxy"><h3>👥 الأعضاء</h3>';
     html += '<p class="chip">' + avatarHtml(false) + ' ' + esc(displayName()) + ' (أنت)' + (micOn ? ' 🎤' : ' 🔇') + '</p>';
     html += '<div class="seats">';
-    var totalSeats = 12;
+    var totalSeats = 20;
     var mySeat = Math.max(0, Math.min(totalSeats-1, parseInt(settings.mySeat, 10) || 0));
     var taken = {}; taken[mySeat] = "me";
     var placedBySeat = {};
@@ -621,12 +627,20 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     });
     for(var s=0; s<totalSeats; s++){
       if(s === mySeat){
-        html += '<div class="seat mine' + ((canSpeak||isHost||micOn) ? ' speaking' : '') + '">' + avatarHtml(false) + '<span class="seatName">' + esc(displayName()) + ' (أنت)' + (isHost||canSpeak ? ' 🎤' : ' 👂') + '</span></div>';
+        var myLike = (settings.seatLikes && settings.seatLikes[displayName()]) || 0;
+        var myCircle;
+        if(settings.photo){ myCircle = '<img class="avatar seatAvatar" src="' + settings.photo + '" alt="">'; }
+        else { myCircle = '<span class="seatCircle" style="background:linear-gradient(135deg,#a78bfa,#7c3aed)">👤</span>'; }
+        html += '<div class="seat mine' + ((canSpeak||isHost||micOn) ? ' speaking' : '') + '">' + myCircle + '<span class="seatName">' + esc(displayName()) + ' (أنت)' + (isHost ? ' 👑' : ((canSpeak||micOn) ? ' 🎤' : ' 👂')) + '</span><span class="seatLove">❤️ ' + myLike + '</span></div>';
       } else if(placedBySeat[s]){
         var pp = placedBySeat[s]; var nm = pp.name || pp.identity; var sp = speakers.indexOf(nm) >= 0;
-        html += '<div class="seat' + (sp ? ' speaking' : '') + '"><span style="font-size:32px">' + (sp ? '🎤' : '👤') + '</span><span class="seatName">' + esc(nm) + '</span></div>';
+        var like = (settings.seatLikes && settings.seatLikes[nm]) || 0;
+        var initial = esc(nm.charAt(0) || '👤');
+        var hue = (s * 47) % 360;
+        var circle = '<button type="button" class="seatCircle" data-act="loveSeat" data-name="' + esc(nm) + '" title="صيفط ❤️" style="background:linear-gradient(135deg,hsl(' + hue + ',70%,55%),hsl(' + (hue+60) + ',70%,45%))">' + initial + '</button>';
+        html += '<div class="seat' + (sp ? ' speaking' : '') + '">' + circle + '<span class="seatName">' + esc(nm) + (sp ? ' 🎤' : '') + '</span><span class="seatLove">❤️ ' + like + '</span></div>';
       } else {
-        html += '<button type="button" class="seat empty" data-act="moveSeat" data-seat="' + s + '" title="نقل هنا"><span class="emptyAvatar">👤</span><span class="seatName">مقعد فارغ — اضغط باش تنقل هنا</span></button>';
+        html += '<button type="button" class="seat empty" data-act="moveSeat" data-seat="' + s + '" title="نقل هنا"><span class="emptyAvatar">👤</span><span class="seatName">مقعد ' + (s+1) + '</span></button>';
       }
     }
     html += '</div>';
@@ -719,6 +733,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     app.querySelector('[data-act="send"]').addEventListener("click", sendChat);
     var cc = app.querySelector('[data-act="clearChat"]'); if(cc) cc.addEventListener("click", clearChat);
     app.querySelectorAll('[data-act="moveSeat"]').forEach(function(b){ b.addEventListener("click", function(){ moveMySeat(parseInt(b.getAttribute('data-seat'), 10)); }); });
+    app.querySelectorAll("[data-act=loveSeat]").forEach(function(b){ b.addEventListener("click", function(){ loveSeat(b.getAttribute("data-name")); }); });
     var vBtn = app.querySelector('[data-act="voiceRec"]'); if(vBtn) vBtn.addEventListener("click", function(){ if(voiceRecording){ stopVoiceRecord(false); } else { startVoiceRecord(); } });
     var vSend = app.querySelector('[data-act="voiceSend"]'); if(vSend) vSend.addEventListener("click", sendVoiceNote);
     var vDel = app.querySelector('[data-act="voiceDelete"]'); if(vDel) vDel.addEventListener("click", deleteVoicePreview);
@@ -999,6 +1014,14 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
       renderRoom(); showSnakes(); return;
     }
     snakesState.pos = np; renderSnakes();
+  }
+
+
+  function loveSeat(name){
+    if(!name) return;
+    if(!settings.seatLikes) settings.seatLikes = {};
+    settings.seatLikes[name] = (settings.seatLikes[name]||0) + 1;
+    saveSettings(settings); renderRoom();
   }
 
   function leaveRoom(){
