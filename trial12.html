@@ -327,6 +327,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 
   var settings = loadSettings();
   var chats = loadChats();
+  var chatSynced = {}; // roomId -> cloud chat loaded (Supabase room_messages)
   var view = "home";
   var selectedRoom = ROOMS[0];
   var micOn = false, speakerOn = true, handRaised = false;
@@ -497,6 +498,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     roomFront = (settings.roomFrontPhotos && settings.roomFrontPhotos[id]) || "";
     connStatus = "idle"; connError = ""; needsAudioTap = false;
     render();
+    loadCloudChat(id);
     try{ trackRoomPresence(); }catch(e){}
     connectRealAudio();
   }
@@ -736,10 +738,58 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     var input = document.getElementById("chatInput");
     if(!input || !input.value.trim()) return;
     var id = selectedRoom.id;
+    var msg = {mid: "m" + Date.now() + Math.floor(Math.random()*1e6), author: displayName(), text: input.value.trim(), at: Date.now()};
     chats[id] = chats[id] || [];
-    chats[id].push({author: displayName(), text: input.value.trim(), at: Date.now()});
+    chats[id].push(msg);
     saveChats(chats);
+    pushChatCloud(id, msg);
+    sendRoomData({t: "chat", m: msg});
     renderRoom();
+  }
+  function pushChatCloud(roomId, msg){
+    if(!sbClient) return;
+    try{
+      var row = {room: roomId, author_name: msg.author, text: msg.text};
+      if(sbUser && sbUser.id) row.author = sbUser.id;
+      var p = sbClient.from("room_messages").insert([row]);
+      if(p && p.catch) p.catch(function(){});
+    }catch(e){}
+  }
+  function receiveChat(m){
+    if(!m || !m.text) return;
+    var id = selectedRoom.id;
+    chats[id] = chats[id] || [];
+    var dup = chats[id].some(function(x){ return x.mid && m.mid && x.mid === m.mid; });
+    if(dup) return;
+    var dup2 = chats[id].some(function(x){ return x.author === m.author && x.text === m.text && Math.abs((x.at||0) - (m.at||0)) < 15000; });
+    if(dup2) return;
+    chats[id].push({mid: m.mid || "", author: m.author, text: m.text, at: m.at || Date.now()});
+    if(chats[id].length > 50) chats[id] = chats[id].slice(chats[id].length - 50);
+    saveChats(chats);
+    if(view === "room") renderRoom();
+  }
+  function loadCloudChat(roomId){
+    if(!sbClient || chatSynced[roomId]) return;
+    chatSynced[roomId] = true;
+    try{
+      var p = sbClient.from("room_messages").select("author_name, text, created_at").eq("room", roomId).order("created_at", {ascending: false}).limit(50);
+      if(p && p.then){
+        p.then(function(res){
+          if(!res || res.error || !res.data) return;
+          var rows = res.data.slice().reverse();
+          chats[roomId] = chats[roomId] || [];
+          rows.forEach(function(row){
+            var at = Date.parse(row.created_at) || Date.now();
+            var dup = chats[roomId].some(function(x){ return x.author === row.author_name && x.text === row.text && Math.abs((x.at||0) - at) < 15000; });
+            if(!dup) chats[roomId].push({author: row.author_name || "", text: row.text || "", at: at});
+          });
+          chats[roomId].sort(function(a,b){ return (a.at||0) - (b.at||0); });
+          if(chats[roomId].length > 50) chats[roomId] = chats[roomId].slice(chats[roomId].length - 50);
+          saveChats(chats);
+          if(view === "room" && selectedRoom && selectedRoom.id === roomId) renderRoom();
+        }).catch(function(){});
+      }
+    }catch(e){}
   }
   function clearChat(){
     var id = selectedRoom.id;
@@ -965,6 +1015,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
           else if(msg.t === 'roomPhoto'){ roomCover = msg.img || ""; if(!settings.roomPhotos) settings.roomPhotos={}; settings.roomPhotos[selectedRoom.id]=roomCover; saveSettings(settings); if(view==='room') renderRoom(); }
           else if(msg.t === 'roomFront'){ roomFront = msg.img || ""; if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=roomFront; saveSettings(settings); if(view==='room') renderRoom(); if(view==='home') renderHome(); }
           else if(msg.t === 'seat'){ if(typeof msg.seat === 'number' && msg.name){ remoteSeats[msg.name] = msg.seat; } if(view==='room') renderRoom(); }
+          else if(msg.t === 'chat'){ receiveChat(msg.m); }
           else if(msg.t === 'micGrant'){ if(speakers.indexOf(msg.name)<0) speakers.push(msg.name); if(msg.name === displayName() && !isHost){ canSpeak = true; micRequested=false; connError='وافق المسؤول عليك! 🎤 دابا تقدر تحل الميك'; } if(view==='room') renderRoom(); }
           else if(msg.t === 'micDeny'){ pendingMic = pendingMic.filter(function(n){return n!==msg.name;}); if(msg.name === displayName()){ micRequested=false; connError='رفض المسؤول طلبك هاد المرة'; } if(view==='room') renderRoom(); }
           else if(msg.t === "voiceStart" || msg.t === "voiceChunk" || msg.t === "voiceEnd"){ handleVoiceData(msg); }
