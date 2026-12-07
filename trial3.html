@@ -32,6 +32,14 @@ h3{margin:0 0 6px;font-size:17px}
 .agencyCard{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:16px;padding:18px;text-align:center;min-height:110px;display:flex;flex-direction:column;gap:8px;justify-content:center}
 .agencyCard strong{font-size:18px;line-height:1.3}
 .agencyCard code{font-size:16px}
+
+.radioGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+.radioCard{display:flex;flex-direction:column;gap:8px;padding:18px;min-height:120px;text-align:center}
+.radioCard strong{font-size:18px;line-height:1.3}
+.radioCard .btnPrimary{width:100%;margin-top:auto}
+.radioCard.playing{border-color:#22c55e;box-shadow:0 0 0 2px #22c55e inset}
+.radioNote{font-size:13px;opacity:.85;margin:2px 0 0;line-height:1.6}
+
 .livePill{background:#ef4444;color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;letter-spacing:.5px}
 .tabs{position:sticky;bottom:12px;display:flex;gap:8px;background:rgba(26,11,46,.92);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:8px;margin-top:10px}
 .tab{flex:1;background:transparent;color:#e9d5ff;border:0;border-radius:10px;padding:10px 8px;min-height:44px;font-weight:700;cursor:pointer}
@@ -117,6 +125,17 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     {id:"r4", name:"أخبار المغرب", category:"أخبار", host:"حمزة", members:31, isLive:true, img:"https://images.unsplash.com/photo-1539020140153-e479b8c22e70?auto=format&fit=crop&w=600&q=80"},
     {id:"r5", name:"قهوة الصباح", category:"اجتماعي", host:"مريم", members:16, isLive:true, img:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=600&q=80"}
   ];
+
+  var RADIOS = [
+    {id:"hit", name:"Hit Radio", desc:"موسيقى وهيتس مغربية وعالمية", url:"https://hitradio-maroc.ice.infomaniak.ch/hitradio-maroc-128.mp3"},
+    {id:"mars", name:"Radio Mars", desc:"راديو الرياضة والمغرب", url:"https://radiomars.ice.infomaniak.ch/radiomars-128.mp3"},
+    {id:"medina", name:"Medina FM", desc:"أخبار وموسيقى", url:"https://medinafm.ice.infomaniak.ch/medinafm-64.mp3"},
+    {id:"mfm", name:"MFM Radio", desc:"راديو مغربي عام", url:"https://a5.asurahosting.com:7980/radio.mp3"},
+    {id:"manarat", name:"Radio Manarat", desc:"ثقافة وتربية", url:"https://listen.radioking.com/radio/252934/stream/297385"},
+    {id:"plus", name:"Radio Plus Agadir", desc:"راديو أكادير", url:"https://stream-158.zeno.fm/bqdbb6hd0neuv"}
+  ];
+  var radioAudio = null;
+  var currentRadioId = "";
 
   function loadSettings(){
     try{
@@ -357,7 +376,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     else if(view === "room") renderRoom();
     else if(view === "profile") renderProfile();
     else if(view === "agency") renderAgency();
-    else renderSettings();
+    else renderRadios();
     try{ updateAllPresenceCounts(); }catch(e){}
   }
 
@@ -374,23 +393,64 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
         '<button type="button" class="btnPrimary" data-join="' + r.id + '">دخول</button></div>';
     });
     html += '</div>';
+
+    html += '<h2 style="margin-top:8px">📻 إذاعات المغرب</h2><p class="radioNote">تشغيل مباشر فالرئيسية — دوس ▶ باش تسمع.</p><div class="radioGrid">';
+    RADIOS.forEach(function(st){
+      var playing = (currentRadioId===st.id);
+      html += '<div class="card radioCard'+(playing?' playing':'')+'"><strong>'+esc(st.name)+'</strong><p class="meta">'+esc(st.desc)+'</p><button type="button" class="btnPrimary" data-radio="'+st.id+'">'+(playing?'■ وقف':'▶ تشغيل')+'</button></div>';
+    });
+    html += '</div>';
     html += tabs("home");
     app.innerHTML = html;
     app.querySelectorAll("[data-join]").forEach(function(b){
       b.addEventListener("click", function(){ joinRoom(b.getAttribute("data-join")); });
     });
     bindTabs();
+    app.querySelectorAll("[data-radio]").forEach(function(b){
+      b.addEventListener("click", function(){ toggleRadio(b.getAttribute("data-radio")); });
+    });
+  }
+
+  function toggleRadio(id){
+    var st = RADIOS.filter(function(x){ return x.id===id; })[0];
+    if(!st) return;
+    if(currentRadioId===id && radioAudio){ radioAudio.pause(); currentRadioId=""; }
+    else {
+      if(radioAudio){ radioAudio.pause(); }
+      radioAudio = new Audio(st.url);
+      radioAudio.preload = "none";
+      radioAudio.play().catch(function(){});
+      currentRadioId = id;
+    }
+    render();
+  }
+  function stopRadio(){ if(radioAudio){ radioAudio.pause(); } currentRadioId=""; }
+  function renderRadios(){
+    var html = "";
+    html += '<header><h1>📻 إذاعات المغرب</h1><p>اختار محطة ودوس ▶ — كتخدم ديريكت فالتلفون.</p></header>';
+    html += '<div class="radioGrid">';
+    RADIOS.forEach(function(st){
+      var playing = (currentRadioId===st.id);
+      html += '<div class="card radioCard'+(playing?' playing':'')+'"><strong>'+esc(st.name)+'</strong><p class="meta">'+esc(st.desc)+'</p><button type="button" class="btnPrimary" data-radio="'+st.id+'">'+(playing?'■ وقف':'▶ تشغيل')+'</button></div>';
+    });
+    html += '</div>';
+    html += tabs("radios");
+    app.innerHTML = html;
+    bindTabs();
+    app.querySelectorAll("[data-radio]").forEach(function(b){
+      b.addEventListener("click", function(){ toggleRadio(b.getAttribute("data-radio")); });
+    });
   }
 
   function tabs(active){
     function t(v, label){ return '<button type="button" class="tab' + (active===v?' active':'') + '" data-nav="' + v + '">' + label + '</button>'; }
-    return '<nav class="tabs">' + t("home","الرئيسية") + t("agency","الوكالة 👑") + t("profile","الملف") + t("settings","الإعدادات") + '</nav>';
+    return '<nav class="tabs">' + t("home","الرئيسية") + t("agency","الوكالة 👑") + t("profile","الملف") + t("radios","📻 إذاعات") + '</nav>';
   }
   function bindTabs(){
     app.querySelectorAll("[data-nav]").forEach(function(b){
       b.addEventListener("click", function(){
         var v = b.getAttribute("data-nav");
-        if(v !== "room"){ disconnectRoom(); connStatus = "idle"; connError = ""; }
+        if(v !== "room"){ disconnectRoom(); connStatus = "idle"; connError = ""; } try{ stopRadio(); }catch(e){}
         view = v; render();
         try{ trackRoomPresence(); }catch(e){}
       });
