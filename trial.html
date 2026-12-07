@@ -54,6 +54,10 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
 .msg{background:rgba(255,255,255,.10);border-radius:10px;padding:8px 10px;font-size:14px}
 .chatRow{display:flex;gap:8px;margin-top:10px}
 .chatRow input{flex:1}
+.voicePlayer{width:100%;max-width:260px;height:36px;margin-top:4px}
+.voiceBox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);border-radius:12px;padding:8px 10px;margin-top:10px;font-size:14px;font-weight:700}
+.voiceBox.preview{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.5)}
+.voiceRecBtn{flex:0 0 auto;min-width:52px}
 .saved{color:#86efac;font-weight:700}
 .banner{background:#f59e0b;color:#1a0b2e;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;line-height:1.6;margin:0}
 .banner.connected{background:#22c55e;color:#06150a}
@@ -333,6 +337,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var roomFront = "";
   function roomFrontImg(r){ return (settings.roomFrontPhotos && settings.roomFrontPhotos[r.id]) || r.img || ""; }
   var roomPanelOpen = false;
+  var voiceRecorder = null; var voiceStream = null; var voiceChunks = []; var voiceSeconds = 0; var voiceTimer = null; var voiceRecording = false; var voicePreview = null; var voiceReceiving = {}; var voiceError = "";
 
   var roomRef = null;
   var connecting = false;
@@ -367,6 +372,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var gameState=null; var gameTimer=null;
 
   function disconnectRoom(){
+    try{ cleanupVoice(); }catch(e){}
     try{ stopMusic(); }catch(e){}
     var r = roomRef;
     roomRef = null;
@@ -542,9 +548,16 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '<div class="card"><h3>الشات</h3><div class="chatList" id="chatList">';
     if(roomChats.length === 0) html += '<p class="meta">ما كاين حتى رسالة بعد. كتب أول رسالة!</p>';
     roomChats.forEach(function(m){
-      var mine = (m.author === displayName()); html += '<div class="msg">' + (mine ? avatarHtml(false) : '') + '<strong>' + esc(m.author) + '</strong> <span>' + esc(m.text) + '</span></div>';
+      var mine = (m.author === displayName());
+      if(m.voice){ html += '<div class="msg">' + (mine ? avatarHtml(false) : '') + '<strong>' + esc(m.author) + '</strong> <span>🎤 رسالة صوتية' + (m.duration ? ' (' + m.duration + ' ث)' : '') + '</span><br><audio class="voicePlayer" controls preload="metadata" src="' + esc(m.voice) + '"></audio></div>'; }
+      else { html += '<div class="msg">' + (mine ? avatarHtml(false) : '') + '<strong>' + esc(m.author) + '</strong> <span>' + esc(m.text) + '</span></div>'; }
     });
-    html += '</div><div class="chatRow"><input id="chatInput" placeholder="كتب رسالة...">' +
+    html += '</div>';
+    if(voiceError) html += '<div class="voiceBox">⚠️ ' + esc(voiceError) + ' <button type="button" class="btnGhost" data-act="voiceDismiss">✕</button></div>';
+    if(voiceRecording) html += '<div class="voiceBox"><span>🔴 كنيسجل... <span id="voiceTimer">' + voiceSeconds + '</span> ث / 60</span><button type="button" class="btnPrimary" data-act="voiceRec">⏹ وقف</button></div>';
+    if(voicePreview) html += '<div class="voiceBox preview"><span>🎧 سمع قبل ما تصيفط (' + voicePreview.duration + ' ث)</span><audio class="voicePlayer" controls src="' + esc(voicePreview.url) + '"></audio><button type="button" class="btnPrimary" data-act="voiceSend">✅ إرسال</button><button type="button" class="btnGhost" data-act="voiceDelete">🗑 حذف</button></div>';
+    html += '<div class="chatRow"><input id="chatInput" placeholder="كتب رسالة...">' +
+      '<button type="button" class="btnGhost voiceRecBtn" data-act="voiceRec" title="رسالة صوتية">' + (voiceRecording ? '⏹' : '🎤') + '</button>' +
       '<button type="button" class="btnPrimary" data-act="send">إرسال</button></div></div>';
     html += tabs("room");
     // --- لوحة إعدادات الغرفة على اليمين (مجموعة كلشي) ---
@@ -616,6 +629,10 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     app.querySelector('[data-act="speaker"]').addEventListener("click", toggleSpeaker);
     app.querySelector('[data-act="hand"]').addEventListener("click", function(){ handRaised = !handRaised; render(); });
     app.querySelector('[data-act="send"]').addEventListener("click", sendChat);
+    var vBtn = app.querySelector('[data-act="voiceRec"]'); if(vBtn) vBtn.addEventListener("click", function(){ if(voiceRecording){ stopVoiceRecord(false); } else { startVoiceRecord(); } });
+    var vSend = app.querySelector('[data-act="voiceSend"]'); if(vSend) vSend.addEventListener("click", sendVoiceNote);
+    var vDel = app.querySelector('[data-act="voiceDelete"]'); if(vDel) vDel.addEventListener("click", deleteVoicePreview);
+    var vDis = app.querySelector('[data-act="voiceDismiss"]'); if(vDis) vDis.addEventListener("click", function(){ voiceError = ""; renderRoom(); });
     var sg = app.querySelector('[data-act="startGame"]'); if(sg) sg.addEventListener("click", startGame);
     var rc = app.querySelector('[data-act="recharge"]'); if(rc) rc.addEventListener("click", showRecharge);
     var dc = app.querySelector('[data-act="dice"]'); if(dc) dc.addEventListener("click", showDice);
@@ -708,6 +725,103 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   }
 
   function sendRoomData(obj){ var room = roomRef; if(!room) return; try{ room.localParticipant.sendData(new TextEncoder().encode(JSON.stringify(obj)), {reliable:true}); }catch(e){} }
+  function startVoiceRecord(){
+    voiceError = "";
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){ voiceError = "هاد المتصفح ما كيدعمش تسجيل الصوت"; renderRoom(); return; }
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      voiceStream = stream; voiceChunks = []; voiceSeconds = 0; voicePreview = null;
+      var mime = "";
+      var candidates = ["audio/webm;codecs=opus","audio/ogg;codecs=opus","audio/webm","audio/mp4",""];
+      for(var i=0;i<candidates.length;i++){ try{ if(!candidates[i] || MediaRecorder.isTypeSupported(candidates[i])){ mime = candidates[i]; break; } }catch(e){} }
+      try{ voiceRecorder = mime ? new MediaRecorder(stream,{mimeType:mime}) : new MediaRecorder(stream); }catch(e){ voiceRecorder = new MediaRecorder(stream); mime = (voiceRecorder && voiceRecorder.mimeType) || "audio/webm"; }
+      voiceRecorder.ondataavailable = function(ev){ if(ev && ev.data && ev.data.size>0) voiceChunks.push(ev.data); };
+      voiceRecorder.onstop = function(){
+        var type = (voiceRecorder && voiceRecorder.mimeType) || mime || "audio/webm";
+        var blob = new Blob(voiceChunks, {type:type});
+        voiceChunks = [];
+        try{ if(voiceStream){ voiceStream.getTracks().forEach(function(t){ try{t.stop();}catch(e){} }); } }catch(e){}
+        voiceStream = null; voiceRecorder = null; voiceRecording = false;
+        if(voiceTimer){ clearInterval(voiceTimer); voiceTimer = null; }
+        if(voiceSeconds < 1 || blob.size === 0){ voiceError = "التسجيل قصير بزاف — عاود"; renderRoom(); return; }
+        if(blob.size > 600*1024){ voiceError = "التسجيل كبير بزاف — نقص شوية"; renderRoom(); return; }
+        if(voicePreview && voicePreview.url) try{ URL.revokeObjectURL(voicePreview.url); }catch(e){}
+        voicePreview = {blob:blob, url: URL.createObjectURL(blob), mime:type, duration: voiceSeconds};
+        renderRoom();
+      };
+      voiceRecording = true;
+      try{ voiceRecorder.start(250); }catch(e){ voiceRecorder.start(); }
+      voiceTimer = setInterval(function(){
+        voiceSeconds++;
+        var t = document.getElementById("voiceTimer"); if(t) t.textContent = voiceSeconds;
+        if(voiceSeconds >= 60){ try{ voiceRecorder.stop(); }catch(e){} }
+      }, 1000);
+      renderRoom();
+    }).catch(function(err){
+      voiceRecording = false;
+      voiceError = "ما قدرناش نحلو الميك — وافق على الصلاحية وعاود";
+      renderRoom();
+    });
+  }
+  function stopVoiceRecord(cancel){
+    if(cancel){ voiceChunks = []; if(voiceTimer){ clearInterval(voiceTimer); voiceTimer = null; } voiceRecording = false; try{ if(voiceRecorder){ voiceRecorder.onstop = null; voiceRecorder.stop(); } }catch(e){} try{ if(voiceStream){ voiceStream.getTracks().forEach(function(t){ try{t.stop();}catch(e){}}); } }catch(e){} voiceStream = null; voiceRecorder = null; voiceSeconds = 0; renderRoom(); return; }
+    try{ if(voiceRecorder) voiceRecorder.stop(); }catch(e){}
+  }
+  function deleteVoicePreview(){ try{ if(voicePreview && voicePreview.url) URL.revokeObjectURL(voicePreview.url); }catch(e){} voicePreview = null; renderRoom(); }
+  function sendVoiceNote(){
+    if(!voicePreview) return;
+    var blob = voicePreview.blob, mime = voicePreview.mime, duration = voicePreview.duration;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var dataUrl = String(reader.result || "");
+      var id = selectedRoom.id;
+      chats[id] = chats[id] || [];
+      chats[id].push({author: displayName(), text: "🎤 رسالة صوتية", voice: dataUrl, mime: mime, duration: duration, at: Date.now()});
+      if(chats[id].length > 50) chats[id] = chats[id].slice(chats[id].length - 50);
+      saveChats(chats);
+      try{ URL.revokeObjectURL(voicePreview.url); }catch(e){}
+      voicePreview = null;
+      if(roomRef){ broadcastVoice(dataUrl, mime, duration); } else { voiceError = "تسجل عندك غير — تصلو بالغرفة باش يوصل للآخرين"; }
+      renderRoom();
+    };
+    reader.onerror = function(){ voiceError = "ما قدرناش نقراو التسجيل"; renderRoom(); };
+    reader.readAsDataURL(blob);
+  }
+  function broadcastVoice(dataUrl, mime, duration){
+    try{
+      var base = dataUrl.split(",").pop() || "";
+      var vid = "v" + Date.now() + Math.floor(Math.random()*9999);
+      var CH = 6000;
+      var total = Math.ceil(base.length / CH) || 1;
+      sendRoomData({t:"voiceStart", id: vid, author: displayName(), total: total, mime: mime, duration: duration});
+      for(var i=0;i<total;i++){ sendRoomData({t:"voiceChunk", id: vid, i: i, data: base.slice(i*CH, (i+1)*CH)}); }
+      sendRoomData({t:"voiceEnd", id: vid});
+    }catch(e){}
+  }
+  function handleVoiceData(msg){
+    if(msg.t === "voiceStart"){ voiceReceiving[msg.id] = {author: msg.author || "زائر", total: msg.total || 0, mime: msg.mime || "audio/webm", duration: msg.duration || 0, chunks: [], got: 0, at: Date.now()}; return; }
+    if(msg.t === "voiceChunk"){ var r = voiceReceiving[msg.id]; if(!r) return; r.chunks[msg.i] = msg.data; r.got++; return; }
+    if(msg.t === "voiceEnd"){
+      var r2 = voiceReceiving[msg.id]; if(!r2) return;
+      delete voiceReceiving[msg.id];
+      if(r2.got < r2.total) return;
+      var base = ""; for(var i=0;i<r2.total;i++){ base += (r2.chunks[i] || ""); }
+      var dataUrl = "data:" + r2.mime + ";base64," + base;
+      var id = selectedRoom.id;
+      chats[id] = chats[id] || [];
+      chats[id].push({author: r2.author, text: "🎤 رسالة صوتية", voice: dataUrl, mime: r2.mime, duration: r2.duration, at: Date.now()});
+      if(chats[id].length > 50) chats[id] = chats[id].slice(chats[id].length - 50);
+      saveChats(chats);
+      if(view === "room") renderRoom();
+    }
+  }
+  function cleanupVoice(){
+    try{ if(voiceTimer){ clearInterval(voiceTimer); voiceTimer = null; } }catch(e){}
+    try{ if(voiceRecorder){ voiceRecorder.onstop = null; voiceRecorder.stop(); } }catch(e){}
+    try{ if(voiceStream){ voiceStream.getTracks().forEach(function(t){ try{t.stop();}catch(e){}}); } }catch(e){}
+    voiceRecorder = null; voiceStream = null; voiceChunks = []; voiceRecording = false; voiceSeconds = 0;
+    try{ if(voicePreview && voicePreview.url) URL.revokeObjectURL(voicePreview.url); }catch(e){}
+    voicePreview = null; voiceReceiving = {};
+  }
   function requestMic(){ micRequested = true; sendRoomData({t:'micReq', name: displayName()}); connError='تصيفط الطلب للمسؤول — تسنى الموافقة ⏳'; renderRoom(); }
   function approveMic(name){ speakers.push(name); pendingMic = pendingMic.filter(function(n){ return n!==name; }); sendRoomData({t:'micGrant', name:name}); renderRoom(); }
   function denyMic(name){ pendingMic = pendingMic.filter(function(n){ return n!==name; }); sendRoomData({t:'micDeny', name:name}); renderRoom(); }
@@ -816,6 +930,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
           else if(msg.t === 'roomFront'){ roomFront = msg.img || ""; if(!settings.roomFrontPhotos) settings.roomFrontPhotos={}; settings.roomFrontPhotos[selectedRoom.id]=roomFront; saveSettings(settings); if(view==='room') renderRoom(); if(view==='home') renderHome(); }
           else if(msg.t === 'micGrant'){ if(speakers.indexOf(msg.name)<0) speakers.push(msg.name); if(msg.name === displayName() && !isHost){ canSpeak = true; micRequested=false; connError='وافق المسؤول عليك! 🎤 دابا تقدر تحل الميك'; } if(view==='room') renderRoom(); }
           else if(msg.t === 'micDeny'){ pendingMic = pendingMic.filter(function(n){return n!==msg.name;}); if(msg.name === displayName()){ micRequested=false; connError='رفض المسؤول طلبك هاد المرة'; } if(view==='room') renderRoom(); }
+          else if(msg.t === "voiceStart" || msg.t === "voiceChunk" || msg.t === "voiceEnd"){ handleVoiceData(msg); }
         }catch(e){}
       });
       if(RE.ParticipantConnected) room.on(RE.ParticipantConnected, function(){ refreshParticipants(); if(view==="room") renderRoom(); });
