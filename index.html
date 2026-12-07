@@ -648,6 +648,9 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     html += '</div>';
     html += '<div class="card"><h3>🎲 الألعاب</h3><p><span class="coins">🪙 ' + (settings.coins||0) + '</span> <button type="button" class="btnGhost" data-act="startGame">أسئلة ❓</button> <button type="button" class="btnGhost" data-act="dice">نرد 🎲</button> <button type="button" class="btnGhost" data-act="recharge">💳 شحن</button> <button type="button" class="btnGhost" data-act="farm">🌱 مزرعة</button> <button type="button" class="btnGhost" data-act="ludo">👑 لودو</button> <button type="button" class="btnGhost" data-act="snakes">🐍 سلم وثعبان</button></p><div id="gameBox"></div><div id="diceBox"></div><div id="rechargeBox"></div><div id="farmBox"></div><div id="ludoBox"></div><div id="snakesBox"></div></div>';
     html += '<div class="card"><div class="rowBetween"><h3 style="margin:0">الشات</h3>' + (roomChats.length ? '<button type="button" class="btnGhost" data-act="clearChat">🗑 مسح الشات</button>' : '') + '</div><div class="chatList" id="chatList">';
+    if(sbError){ html += '<div class="voiceBox">⚠️ الشات ما خدامش: ما قدرتش نسجل الدخول فالسيرفر — فعّل <b>Anonymous sign-ins</b> فـ Supabase (Authentication ← Providers ← Anonymous) ودوس <b>Save</b>، من بعد عاود. <button type="button" class="btnGhost" data-act="retrySupa">عاود المحاولة</button></div>'; }
+    else if(!sbUser){ html += '<p class="meta">⏳ كنتصل بالسيرفر...</p>'; }
+    else { html += '<p class="meta">✅ الشات متصل بالسيرفر — الرسائل كتوصل للكل فالغرفة</p>'; }
     if(roomChats.length === 0) html += '<p class="meta">ما كاين حتى رسالة بعد. كتب أول رسالة!</p>';
     roomChats.forEach(function(m){
       var mine = (m.author === displayName());
@@ -732,6 +735,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     app.querySelector('[data-act="hand"]').addEventListener("click", function(){ handRaised = !handRaised; render(); });
     app.querySelector('[data-act="send"]').addEventListener("click", sendChat);
     var cc = app.querySelector('[data-act="clearChat"]'); if(cc) cc.addEventListener("click", clearChat);
+    var rsu = app.querySelector('[data-act="retrySupa"]'); if(rsu) rsu.addEventListener("click", function(){ sbError=""; var pr = initSupabase(); (pr || Promise.resolve()).then(function(){ renderRoom(); }); });
     app.querySelectorAll('[data-act="moveSeat"]').forEach(function(b){ b.addEventListener("click", function(){ moveMySeat(parseInt(b.getAttribute('data-seat'), 10)); }); });
     app.querySelectorAll("[data-act=loveSeat]").forEach(function(b){ b.addEventListener("click", function(){ loveSeat(b.getAttribute("data-name")); }); });
     var vBtn = app.querySelector('[data-act="voiceRec"]'); if(vBtn) vBtn.addEventListener("click", function(){ if(voiceRecording){ stopVoiceRecord(false); } else { startVoiceRecord(); } });
