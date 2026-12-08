@@ -871,7 +871,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
   var GAME_WINDOW_BOXES = {farm:"farmBox", ludo:"ludoBox", snakes:"snakesBox", dice:"diceBox"};
   function openGameWindow(kind){
     gameWinOpen = true; gameWinKind = kind; slotMsg = "";
-    if(bgOn && kind === "slots") startMusic(slotTheme);
+    if(bgOn && kind === "slots") startBgMusic(slotTheme);
     var m = document.getElementById("gameModal"); if(!m) return;
     var tt = document.getElementById("gameModalTitle"); if(tt) tt.textContent = (kind === "slots" ? (SLOT_THEMES[slotTheme].emoji + " " + SLOT_THEMES[slotTheme].name) : (GAME_WINDOW_TITLES[kind]||"🎮"));
     m.style.display = "flex";
@@ -880,7 +880,7 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     refreshGameWindow();
   }
   function closeGameWindow(){
-    gameWinOpen = false; gameWinKind = null; stopMusic();
+    gameWinOpen = false; gameWinKind = null; stopBgMusic();
     var m = document.getElementById("gameModal"); if(m) m.style.display = "none";
     var b = document.getElementById("gameModalBody"); if(b) b.innerHTML = "";
   }
@@ -1043,15 +1043,15 @@ input,select{width:100%;box-sizing:border-box;border-radius:12px;border:1px soli
     o.connect(g); g.connect(ctx.destination);
     o.start(); o.stop(ctx.currentTime + 0.25);
   }
-  function stopMusic(){ if(bgTimer){ clearInterval(bgTimer); bgTimer = null; } bgOn = false; }
-  function startMusic(theme){
-    bgTheme = theme || slotTheme; stopMusic(); bgAudio(); bgOn = true; bgIdx = 0;
+  function stopBgMusic(){ if(bgTimer){ clearInterval(bgTimer); bgTimer = null; } bgOn = false; }
+  function startBgMusic(theme){
+    bgTheme = theme || slotTheme; stopBgMusic(); bgAudio(); bgOn = true; bgIdx = 0;
     var cfg = MUSIC[bgTheme] || MUSIC.tiger;
     bgTimer = setInterval(function(){ if(!bgOn) return; bgNote(cfg.notes[bgIdx % cfg.notes.length]); bgIdx++; }, cfg.tempo);
   }
   function toggleMusic(){
-    if(bgOn){ stopMusic(); }
-    else { startMusic(slotTheme); }
+    if(bgOn){ stopBgMusic(); }
+    else { startBgMusic(slotTheme); }
     var b = document.getElementById("gameModalBody");
     if(b) renderPlay();
   }
