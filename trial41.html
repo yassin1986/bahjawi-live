@@ -2264,7 +2264,7 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
     if(!msg || typeof msg.t !== "string") return;
     if(!mpSameRoom(msg)) return;
     if(msg.t === "hubState"){
-      if(msg.game){ hubGame = msg.game; hubState = msg.state || null; if(hubState && hubState.msg) hubMsg = hubState.msg; if(hubState && hubState.winner && !hubState._guestAwarded && hubState.winnerId && String(hubState.winnerId) === String(mpMyId())){ hubState._guestAwarded = true; hubScores[hubState.winner] = (hubScores[hubState.winner]||0)+1; hubWinners.unshift({game:msg.game, name:hubState.winner}); if(hubWinners.length>5) hubWinners = hubWinners.slice(0,5); settings.coins = (settings.coins||0)+15; saveSettings(settings); syncCoinsCloud(); hubMsg = "🏆 فاز " + hubState.winner + " فـ" + msg.game + " +15 🪙"; } renderHub(); }
+      if(msg.game){ hubGame = msg.game; hubState = msg.state || null; if(hubState && hubState.msg) hubMsg = hubState.msg; if(hubState && hubState.winner && hubState.winnerId && String(hubState.winnerId) === String(mpMyId())){ var __awKey = String(msg.game)+"|"+String(hubState.winnerId)+"|"+String(hubState.msg||""); if(window.__hubGuestAwardKey !== __awKey){ window.__hubGuestAwardKey = __awKey; hubScores[hubState.winner] = (hubScores[hubState.winner]||0)+1; hubWinners.unshift({game:msg.game, name:hubState.winner}); if(hubWinners.length>5) hubWinners = hubWinners.slice(0,5); settings.coins = (settings.coins||0)+15; saveSettings(settings); syncCoinsCloud(); hubMsg = "🏆 فاز " + hubState.winner + " فـ" + msg.game + " +15 🪙"; } } renderHub(); }
       return;
     }
     if(msg.t === "xoAction"){
@@ -2331,9 +2331,7 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
         else { s.msg = "اليد: " + a + " ضد " + b + " → تعادل"; }
         if(hand.length === 0 || (s.hands[ids[0]]||[]).length === 0){
           var top = Object.keys(s.scores).sort(function(x,y){ return s.scores[y]-s.scores[x]; })[0];
-          if(s.scores[top] > 0){ s.winner = top; s.winnerId = winPid; s.msg += " — 🏆 الفائز بالنقاط: " + top; }
-
-          var winPid = ""; for(var idv in s.names){ if(s.names[idv] === top){ winPid = idv; break; } } hubWinPoints("أوراق", top, winPid);
+          var winPid = ""; for(var idv in s.names){ if(s.names[idv] === top){ winPid = idv; break; } } if(s.scores[top] > 0){ s.winner = top; s.winnerId = winPid; s.msg += " — 🏆 الفائز بالنقاط: " + top; } hubWinPoints("أوراق", top, winPid);
         }
       } else { s.msg = msg.name + " لعب " + card + " — تسنى اللاعب الثاني"; }
       s.turnId = cardsNext(s, msg.playerId);
