@@ -2137,9 +2137,9 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
     } else {
       hubMsg = "🏆 فاز " + winnerName + " فـ" + game;
     }
-    if(hubState) hubState._guestAwarded = true;
+    /* host flag removed: guest award is guest-local, broadcast strips it */
   }
-  function hubBroadcast(){ if(hubState){ mpSend({t:"hubState", game:hubGame, state:hubState}); } }
+  function hubBroadcast(){ if(hubState){ var s = JSON.parse(JSON.stringify(hubState)); delete s._guestAwarded; mpSend({t:"hubState", game:hubGame, state:s}); } }
 
   function renderHub(){
     var box = document.getElementById("hubBox"); if(!box) return;
@@ -2290,7 +2290,7 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
       else if(msg.side === "R" && (msg.tile[0] === hubState.right || msg.tile[1] === hubState.right)) hubState.right = (msg.tile[1] === hubState.right ? msg.tile[0] : msg.tile[1]);
       else return;
       hubState.turnId = dominoNext(hubState, msg.playerId);
-      if(hand.length === 0){ hubState.winner = msg.name; hubState.msg = "الفائز: " + msg.name; hubWinPoints("دومينو", msg.name, msg.playerId); }
+      if(hand.length === 0){ hubState.winner = msg.name; hubState.winnerId = msg.playerId; hubState.msg = "الفائز: " + msg.name; hubWinPoints("دومينو", msg.name, msg.playerId); }
       if(hubIsHost()) hubBroadcast();
       renderHubGame();
       return;
@@ -2308,7 +2308,7 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
       if(word.length < 2) return;
       var first = word[0].toLowerCase();
       if(first !== String(hubState.letter || "").toLowerCase()) return;
-      hubState.winner = msg.name; hubState.word = word;
+      hubState.winner = msg.name; hubState.winnerId = msg.playerId; hubState.word = word;
       hubState.msg = msg.name + " جواب بـ«" + word + "»! +10";
       hubWinPoints("تحدي السرعة", msg.name, msg.playerId);
       hubBroadcast(); renderHubGame();
@@ -2331,7 +2331,7 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
         else { s.msg = "اليد: " + a + " ضد " + b + " → تعادل"; }
         if(hand.length === 0 || (s.hands[ids[0]]||[]).length === 0){
           var top = Object.keys(s.scores).sort(function(x,y){ return s.scores[y]-s.scores[x]; })[0];
-          if(s.scores[top] > 0){ s.winner = top; s.msg += " — 🏆 الفائز بالنقاط: " + top; }
+          if(s.scores[top] > 0){ s.winner = top; s.winnerId = winPid; s.msg += " — 🏆 الفائز بالنقاط: " + top; }
 
           var winPid = ""; for(var idv in s.names){ if(s.names[idv] === top){ winPid = idv; break; } } hubWinPoints("أوراق", top, winPid);
         }
@@ -2428,7 +2428,7 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
     if(hubIsHost()){
       var first = word[0].toLowerCase();
       if(first !== String(hubState.letter||"").toLowerCase()){ hubMsg = "الكلمة خاصها تبدا بـ«" + hubState.letter + "»"; renderHubGame(); return; }
-      hubState.winner = displayName(); hubState.word = word; hubState.msg = displayName() + " جواب بـ«" + word + "»! +10";
+      hubState.winner = displayName(); hubState.winnerId = mpMyId(); hubState.word = word; hubState.msg = displayName() + " جواب بـ«" + word + "»! +10";
       hubWinPoints("تحدي السرعة", displayName(), mpMyId());
       hubBroadcast();
     } else {
