@@ -125,3 +125,29 @@ do $$ begin
   alter publication supabase_realtime add table public.game_session_players;
 exception when duplicate_object then null;
 end $$;
+
+-- ====================================================================
+-- trial40 (documented, NOT yet run): Games Hub scores/winners.
+-- The hub plays over the LiveKit room data channel and saves points
+-- through the EXISTING adjust_my_coins RPC (no new table needed).
+-- This block is optional, for when the owner wants a dedicated
+-- per-game leaderboard. Run in Supabase SQL Editor by hand:
+--
+-- create table if not exists public.game_scores (
+--   user_id uuid not null references auth.users(id) on delete cascade,
+--   game_key text not null check (game_key in ('ludo','xo','quiz','domino','speed','cards')),
+--   points int not null default 0,
+--   updated_at timestamptz not null default now(),
+--   primary key (user_id, game_key)
+-- );
+-- alter table public.game_scores enable row level security;
+-- create policy "own scores" on public.game_scores
+--   for select to authenticated using (auth.uid() = user_id or true);
+-- create policy "insert own scores" on public.game_scores
+--   for insert to authenticated with check (auth.uid() = user_id);
+-- create policy "update own scores" on public.game_scores
+--   for update to authenticated using (auth.uid() = user_id)
+--   with check (auth.uid() = user_id);
+--
+-- Until this is run, hub points persist via adjust_my_coins only.
+-- ====================================================================
