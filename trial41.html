@@ -2131,8 +2131,13 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
     hubScores[winnerName] = (hubScores[winnerName]||0) + 1;
     hubWinners.unshift({game:game, name:winnerName});
     if(hubWinners.length > 5) hubWinners = hubWinners.slice(0,5);
-    settings.coins = (settings.coins||0) + 15; saveSettings(settings); syncCoinsCloud();
-    hubMsg = "🏆 فاز " + winnerName + " فـ" + game + " +15 🪙";
+    if(winnerId && String(winnerId) === String(mpMyId())){
+      settings.coins = (settings.coins||0) + 15; saveSettings(settings); syncCoinsCloud();
+      hubMsg = "🏆 فاز " + winnerName + " فـ" + game + " +15 🪙";
+    } else {
+      hubMsg = "🏆 فاز " + winnerName + " فـ" + game;
+    }
+    if(hubState) hubState._guestAwarded = true;
   }
   function hubBroadcast(){ if(hubState){ mpSend({t:"hubState", game:hubGame, state:hubState}); } }
 
@@ -2259,7 +2264,7 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
     if(!msg || typeof msg.t !== "string") return;
     if(!mpSameRoom(msg)) return;
     if(msg.t === "hubState"){
-      if(msg.game){ hubGame = msg.game; hubState = msg.state || null; if(hubState && hubState.msg) hubMsg = hubState.msg; renderHub(); }
+      if(msg.game){ hubGame = msg.game; hubState = msg.state || null; if(hubState && hubState.msg) hubMsg = hubState.msg; if(hubState && hubState.winner && !hubState._guestAwarded && hubState.winnerId && String(hubState.winnerId) === String(mpMyId())){ hubState._guestAwarded = true; hubScores[hubState.winner] = (hubScores[hubState.winner]||0)+1; hubWinners.unshift({game:msg.game, name:hubState.winner}); if(hubWinners.length>5) hubWinners = hubWinners.slice(0,5); settings.coins = (settings.coins||0)+15; saveSettings(settings); syncCoinsCloud(); hubMsg = "🏆 فاز " + hubState.winner + " فـ" + msg.game + " +15 🪙"; } renderHub(); }
       return;
     }
     if(msg.t === "xoAction"){
@@ -2328,7 +2333,7 @@ h2{ text-decoration-color:var(--ma-gold);text-decoration-thickness:2px;text-unde
           var top = Object.keys(s.scores).sort(function(x,y){ return s.scores[y]-s.scores[x]; })[0];
           if(s.scores[top] > 0){ s.winner = top; s.msg += " — 🏆 الفائز بالنقاط: " + top; }
 
-          hubWinPoints("أوراق", top, "");
+          var winPid = ""; for(var idv in s.names){ if(s.names[idv] === top){ winPid = idv; break; } } hubWinPoints("أوراق", top, winPid);
         }
       } else { s.msg = msg.name + " لعب " + card + " — تسنى اللاعب الثاني"; }
       s.turnId = cardsNext(s, msg.playerId);
