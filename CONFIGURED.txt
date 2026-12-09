@@ -1,0 +1,22 @@
+Bahjawi Live Pro — configured copy (2026-12-09)
+===============================================
+Filled in js/app.js (publishable ONLY, same as live a8f71f1):
+- livekitUrl: wss://bahjawi-live-47ln490a.livekit.cloud
+- livekitKey: APIJbFxEvRihoKh (public ID, not secret)
+- tokenEndpoint: https://lingering-snow-a8bb.karimsoultan618.workers.dev/token
+- SUPABASE_URL: https://dymjhbuudfmgxedzqtbs.supabase.co
+- SUPABASE_ANON_KEY: sb_publishable_... (public anon key only)
+
+Secrets (DO NOT put in js/app.js or GitHub):
+- LIVEKIT_API_SECRET -> Cloudflare Worker env only
+- Supabase service_role -> never in browser/Git
+
+Manual steps only you can do in dashboards (no password shared):
+1) Supabase SQL Editor: run database/schema.sql, then database/multiplayer-foundation.sql
+2) Authentication > Providers > Anonymous sign-ins ON -> scroll down -> Save
+3) Realtime: SQL already runs "alter publication supabase_realtime add table ..." for room_messages, gift_transactions, game_sessions, game_session_players. If an error says already in publication, ignore and check Database > Replication toggles are ON for those 4 tables.
+4) Cloudflare Worker: deploy worker/token.js (canPublishData:true is INSIDE video {...} - correct in this file). Env secrets: LIVEKIT_API_KEY_ID and LIVEKIT_API_SECRET. After deploy, test token: POST /token {"room":"test","name":"test"} then decode JWT payload video.canPublishData must be true.
+5) Publish files (no secrets) to GitHub Pages / trial branch, then test room voice + chat + Ludo from 2 different phones/devices.
+
+Checks done here: node --check js/app.js OK, js/multiplayer.js OK; no service_role / LIVEKIT_API_SECRET value in files; worker canPublishData inside video.
+Not tested here: Supabase SQL run, Realtime, Worker redeploy token decode, 2-phone voice, full Ludo win.

@@ -1,0 +1,20 @@
+Bahjawi Live — أسماء الإعدادات المطلوبة (ما تحطش القيم السرية فـ GitHub)
+======================================================================
+Supabase:
+  SUPABASE_URL
+  SUPABASE_ANON_KEY
+  + فعّل: Authentication > Anonymous sign-ins > ON ثم Save
+
+LiveKit:
+  LIVEKIT_URL            مثال wss://YOUR_PROJECT.livekit.cloud
+  LIVEKIT_API_KEY_ID     المفتاح العام (publishable) — كيتحط فـ index.html
+  LIVEKIT_API_SECRET     سرّي — كيبقى غير فـ Cloudflare Worker، ما كيدخلش للمتصفح
+
+Cloudflare Worker (توكن الصوت):
+  TOKEN_ENDPOINT         مثال https://your-worker.workers.dev/token
+  + الشفرة ديالو فـ worker/token.js
+  + الأسرار ديالو: LIVEKIT_API_KEY_ID و LIVEKIT_API_SECRET (env)
+
+داخل المتصفح (إعدادات الموقع):
+  livekitUrl / livekitKey / tokenEndpoint — كيتحفظو فـ localStorage
+  SUPABASE_URL / SUPABASE_ANON_KEY — كاينين فـ أعلى index.html (قيم تجريبية)
