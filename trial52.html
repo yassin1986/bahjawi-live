@@ -4436,6 +4436,7 @@ function updateBar(){
 }
 function organize(){
   structureRoom(); applyTheme(); injectCats(); updateBar();
+  try{ addSettingsBtn(); }catch(e){}
   try{ if(document.body.classList.contains('inRoom52')) autoScrollChat(); }catch(e){}
 }
 function orgSoon(){ try{ setTimeout(organize,350); setTimeout(organize,1400); }catch(e){} }
@@ -4450,6 +4451,7 @@ setTimeout(organize,500); setInterval(organize,2500);
 
 /* ---------- أحداث ---------- */
 document.addEventListener('click',function(e){
+  organize();
   var t=e.target&&e.target.closest?e.target.closest('[data-t52close]'):null;
   if(t){ closeSheet(); return; }
   var bs=document.getElementById('t52SheetBtn');
@@ -4525,7 +4527,6 @@ document.addEventListener('click',function(e){
 },true);
 
 /* زر إعدادات الغرفة: نزيد زر t52 و target فالجوار */
-(function(){
   function addSettingsBtn(){
     try{
       var app=document.getElementById('app'); if(!app) return;
@@ -4539,7 +4540,6 @@ document.addEventListener('click',function(e){
     }catch(e){}
   }
   setInterval(addSettingsBtn,2000); addSettingsBtn();
-})();
 organize();
 applyTheme();
 })();
