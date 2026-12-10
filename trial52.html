@@ -4091,6 +4091,19 @@ body.inRoom52 #t52Bar .t52barBtn small{font-size:10px;font-weight:800}
 'use strict';
 /* ===== trial52: حسب التعليمات المفصلة ديال المالك — طبقة Core فوق trial51 ===== */
 if(window.__trial52) return; window.__trial52 = true;
+function t52WrapRender(){
+  try{
+    var b=window.BJ; if(!b) return;
+    ['render','joinRoom'].forEach(function(k){
+      if(typeof b[k]!=='function' || b[k].__t52w) return;
+      var orig=b[k];
+      var wrapped=function(){ var out=orig.apply(b, arguments); try{ organize(); }catch(e){} return out; };
+      wrapped.__t52w=true;
+      b[k]=wrapped;
+    });
+  }catch(e){}
+}
+t52WrapRender();
 var GAMES = [
   ['slots','🎰','سلوت'],['roulette','🎡','روليت'],['dice','🎲','نرد'],['quiz','❓','أسئلة'],
   ['mpquiz','🧠','كويز'],['ludo','👑','لودو'],['mpludo','⚔️','لودو ج'],['snakes','🐍','سلم'],
@@ -4436,6 +4449,7 @@ function updateBar(){
   if(bar) bar.style.display = document.body.classList.contains('inRoom52') ? '' : 'none';
 }
 function organize(){
+  t52WrapRender();
   structureRoom(); applyTheme(); injectCats(); updateBar();
   try{ addSettingsBtn(); }catch(e){}
   try{ if(document.body.classList.contains('inRoom52')) autoScrollChat(); }catch(e){}
@@ -4559,26 +4573,8 @@ function __t52watch(){
   requestAnimationFrame(__t52watch);
 }
 requestAnimationFrame(__t52watch);
-organize();
-applyTheme();
-/* غلاف على إعادة الرسم ديال التطبيق: كل ما يعاود يرسم (غرفة/شات/حضور) كنطبقو التخطيط */
-(function t52WrapRender(){
-  try{
-    var b=window.BJ; if(!b) return;
-    ['render','joinRoom'].forEach(function(k){
-      if(typeof b[k]!=='function' || b[k].__t52w) return;
-      var orig=b[k];
-      var wrapped=function(){ var out=orig.apply(b, arguments); try{ organize(); }catch(e){} return out; };
-      wrapped.__t52w=true;
-      b[k]=wrapped;
-    });
-  }catch(e){}
-})();
-/* نعاودو الغلاف ملي يولي BJ واجد (إلا تأخر التحميل) */
-(function t52WrapRetry(){
-  var n=0;
-  (function tick(){ n++; t52WrapRender(); if(n<40) setTimeout(tick,250); })();
-})();
+try{ organize(); }catch(e){}
+try{ applyTheme(); }catch(e){}
 })();
 </script>
 
