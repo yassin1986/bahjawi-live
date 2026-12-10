@@ -3708,8 +3708,15 @@ if(window.__trial50) return; window.__trial50 = true;
 var stripLabels = {t43Slots:'ألعاب', t43Dice:'نرد', t43Gifts:'هدايا', t43Ludo:'لودو', t43Farm:'مزرعة'};
 function secTitle(text, beforeEl){
   if(!beforeEl || !beforeEl.parentNode) return;
-  var prev = beforeEl.previousElementSibling;
-  if(prev && prev.classList && prev.classList.contains('room50-sec') && prev.textContent === text) return;
+  var appEl = document.getElementById('app');
+  var existing = null;
+  if(appEl){ appEl.querySelectorAll('.room50-sec').forEach(function(s){ if(s.textContent===text) existing=s; }); }
+  if(existing){
+    if(existing.nextElementSibling !== beforeEl){
+      beforeEl.parentNode.insertBefore(existing, beforeEl);
+    }
+    return;
+  }
   var d = document.createElement('div');
   d.className = 'room50-sec';
   d.textContent = text;
@@ -3756,9 +3763,20 @@ function organize(){
     var games = document.getElementById('gamesCard');
     var chatCard = null;
     app.querySelectorAll('.card').forEach(function(c){ if(c.querySelector('#chatList')) chatCard = c; });
-    if(games && chatCard && games.parentNode === app){
-      var needMove = games.nextElementSibling !== chatCard;
-      if(needMove){
+    /* dedupe section titles (fix trial50 v1 loop) */
+    try{
+      var seen={};
+      app.querySelectorAll('.room50-sec').forEach(function(s){
+        var tx=s.textContent;
+        if(seen[tx]){ try{s.parentNode.removeChild(s);}catch(e){} } else { seen[tx]=1; }
+      });
+    }catch(e){}
+    if(games && chatCard && games.parentNode === app && chatCard.parentNode === app){
+      /* move games to after stage (t43), before chat — only once */
+      var posT = 0;
+      try{ posT = t43.compareDocumentPosition(games); }catch(e){ posT = 0; }
+      var gamesAfterStage = !!(posT & 4);
+      if(!gamesAfterStage){
         app.insertBefore(games, chatCard);
       }
     }
