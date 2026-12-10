@@ -4157,9 +4157,10 @@ function paintBadges(){
   }catch(e){}
 }
 /* ---------- Bottom Sheet: ألعاب + هدايا ---------- */
-var wrap=document.getElementById('t52Wrap'), sheet=document.getElementById('t52Sheet');
-function openSheet(html){ sheet.innerHTML=html; wrap.classList.add('open'); }
-function closeSheet(){ wrap.classList.remove('open'); }
+function t52WrapEl(){ return document.getElementById('t52Wrap'); }
+function t52SheetEl(){ return document.getElementById('t52Sheet'); }
+function openSheet(html){ var s=t52SheetEl(); if(!s) return; s.innerHTML=html; t52WrapEl().classList.add('open'); }
+function closeSheet(){ var w=t52WrapEl(); if(w) w.classList.remove('open'); }
 function openGamesSheet(){
   var g = GAMES.map(function(x){
     return '<button type="button" data-t52game="'+x[0]+'">'+x[1]+'<small>'+x[2]+'</small></button>';
@@ -4266,12 +4267,12 @@ function openSeatMenu(btn){
     (nm?'<div class="t52Row"><button type="button" class="btnPrimary" id="t52SeatProfile">👤 بطاقة الملف</button></div>':'')+
     '<p class="meta">القفلة والتحريك كيخدمو بالميزة الأصلية؛ الكتم هنا محلي فهاد الجهاز.</p>'
   );
-  sheet._seat=info;
+  t52SheetEl()._seat=info;
   var p=document.getElementById('t52SeatProfile');
   if(p) p.addEventListener('click',function(){ openProfileCard(info.name); });
 }
 function seatAction(kind){
-  var info=sheet._seat; if(!info) return;
+  var info=t52SheetEl()._seat; if(!info) return;
   var app=document.getElementById('app');
   function findSeatBtn(seatNum){
     return app?app.querySelector('[data-act="moveSeat"][data-seat="'+(seatNum-1)+'"],[data-act="lockSeat"][data-seat="'+(seatNum-1)+'"]'):null;
@@ -4311,7 +4312,7 @@ function openProfileCard(name){
     '<div class="t52Row"><button type="button" class="btnPrimary" id="t52Follow">'+(isFollowed?'✔ تتابع':'➕ متابعة')+'</button><button type="button" class="btnPrimary" id="t52Pgift">🎁 هدية</button><button type="button" class="btnGhost" id="t52Pdm">✉️ رسالة خاصة</button></div>'+
     '<p class="meta" id="t52PfMsg"></p>'
   );
-  sheet._profName=nm;
+  t52SheetEl()._profName=nm;
   var f=document.getElementById('t52Follow');
   if(f) f.addEventListener('click',function(){
     var i=follows.indexOf(nm);
@@ -4409,7 +4410,7 @@ function openRoomT52(){
   });
   var mn=document.getElementById('t52Min');
   if(mn) mn.addEventListener('click',function(){ closeSheet(); minimizeRoom(); });
-  sheet.querySelectorAll('[data-t52theme]').forEach(function(x){
+  t52SheetEl().querySelectorAll('[data-t52theme]').forEach(function(x){
     x.addEventListener('click',function(){
       themeName=x.getAttribute('data-t52theme'); storeSet('bahjawi.t52theme',themeName); applyTheme();
       toast('تبدل الثيم: '+themeName+' 🎨');
@@ -4449,6 +4450,10 @@ try{
 document.addEventListener('DOMContentLoaded',function(){ setTimeout(organize,250); });
 setTimeout(organize,500); setInterval(organize,2500);
 
+/* ---------- أحداث: ربط على الوثيقة الحالية + مراقب rAF (الوثيقة كتتبدل بعد التحميل) ---------- */
+function t52Bind(){
+  if(document.__t52bound) return;
+  document.__t52bound=true;
 /* ---------- أحداث ---------- */
 document.addEventListener('click',function(e){
   organize();
@@ -4506,7 +4511,7 @@ document.addEventListener('click',function(e){
 /* ضغط على مقعد/اسم: قائمة المقعد + بطاقة الملف */
 document.addEventListener('click',function(e){
   orgSoon();
-  if(wrap.classList.contains('open')) return;
+  if(t52WrapEl().classList.contains('open')) return;
   var sc=e.target&&e.target.closest?e.target.closest('[data-act="loveSeat"]'):null;
   if(sc){
     var info=seatInfo(sc);
@@ -4540,6 +4545,20 @@ document.addEventListener('click',function(e){
     }catch(e){}
   }
   setInterval(addSettingsBtn,2000); addSettingsBtn();
+
+}
+t52Bind();
+document.addEventListener('DOMContentLoaded', function(){ t52Bind(); organize(); });
+var __t52frames=0;
+function __t52watch(){
+  try{
+    if(!document.__t52bound) t52Bind();
+    __t52frames++;
+    if(__t52frames%15===0) organize();
+  }catch(e){}
+  requestAnimationFrame(__t52watch);
+}
+requestAnimationFrame(__t52watch);
 organize();
 applyTheme();
 })();
