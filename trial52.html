@@ -4031,8 +4031,11 @@ setInterval(organize, 2000);
 body.inRoom51 #app.page, body.inRoom52 #app.page{display:flex;flex-direction:column;height:100dvh;min-height:100dvh;overflow:hidden}
 body.inRoom52 #app.page>.rowBetween,body.inRoom52 #app.page>.t43-topbar{flex:0 0 auto}
 body.inRoom52 #app.page>.card,body.inRoom52 #app.page>.seoBox{flex:0 1 auto}
-body.inRoom52 .roomScroll{flex:1 1 auto;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:8px}
-/* مودع: ماتغطيش صفوف المايكات 21-30 — الفوتر صغير ولمايكات كيبقاو باينين */
+/* مودع CSS صافي (بلا تحريك DOM باش ما يتكسّرش مع إعادة الرسم): المسرح كيكرولي بوحدو وسط flex */
+body.inRoom52 #app.page{display:flex!important;flex-direction:column;gap:6px}
+body.inRoom52 #app.page>.t43-topbar{flex:0 0 auto}
+body.inRoom52 .t43-room{flex:1 1 auto!important;overflow-y:auto;min-height:0;max-height:none!important;margin-bottom:0}
+body.inRoom52 .t51chatCard{flex:0 0 auto}
 body.inRoom52 .t43-room{padding-bottom:170px!important}
 /* 4. الشات شفاف */
 body.inRoom52 #app.page .card:has(#chatList){background:rgba(10,5,30,.55)!important;border-color:rgba(245,197,66,.35)!important;backdrop-filter:blur(4px)}
@@ -4130,19 +4133,8 @@ function structureRoom(){
     var stage=app.querySelector('.seatCardGalaxy');
     var inRoom=!!stage;
     document.body.classList.toggle('inRoom52', inRoom);
-    if(!inRoom){ document.body.classList.remove('inRoom52'); return; }
-    var sc=app.querySelector('.roomScroll');
-    if(sc) return;
-    /* ننقل كل شيء من بعد هيدر t43-topbar داخل roomScroll */
-    var topbar=app.querySelector('.t43-topbar');
-    if(!topbar) return;
-    var sc2=document.createElement('div'); sc2.className='roomScroll';
-    var node=topbar.nextSibling;
-    var moved=0;
-    while(node){ var nx=node.nextSibling; if(node.nodeType && node.nodeType!==8){ sc2.appendChild(node); moved++; } node=nx; }
-    app.appendChild(sc2);
-    /* نضيف التسميات LV + VIP بعد الاسم */
-    paintBadges();
+    document.body.classList.toggle('inRoom51', inRoom);
+    if(inRoom) paintBadges();
   }catch(e){}
 }
 function myLV(){ try{ if(window.BJ48 && typeof window.BJ48.lvl==='function'){ var v=window.BJ48.xp?window.BJ48.xp():0; return window.BJ48.lvl(v).lv||1; } }catch(e){} return 1; }
@@ -4446,6 +4438,7 @@ function organize(){
   structureRoom(); applyTheme(); injectCats(); updateBar();
   try{ if(document.body.classList.contains('inRoom52')) autoScrollChat(); }catch(e){}
 }
+function orgSoon(){ try{ setTimeout(organize,350); setTimeout(organize,1400); }catch(e){} }
 var pending=false;
 function schedule(){ if(pending) return; pending=true; setTimeout(function(){ pending=false; organize(); },150); }
 try{
@@ -4510,6 +4503,7 @@ document.addEventListener('click',function(e){
 
 /* ضغط على مقعد/اسم: قائمة المقعد + بطاقة الملف */
 document.addEventListener('click',function(e){
+  orgSoon();
   if(wrap.classList.contains('open')) return;
   var sc=e.target&&e.target.closest?e.target.closest('[data-act="loveSeat"]'):null;
   if(sc){
@@ -4546,6 +4540,7 @@ document.addEventListener('click',function(e){
   }
   setInterval(addSettingsBtn,2000); addSettingsBtn();
 })();
+organize();
 applyTheme();
 })();
 </script>
