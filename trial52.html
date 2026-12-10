@@ -4561,6 +4561,24 @@ function __t52watch(){
 requestAnimationFrame(__t52watch);
 organize();
 applyTheme();
+/* غلاف على إعادة الرسم ديال التطبيق: كل ما يعاود يرسم (غرفة/شات/حضور) كنطبقو التخطيط */
+(function t52WrapRender(){
+  try{
+    var b=window.BJ; if(!b) return;
+    ['render','joinRoom'].forEach(function(k){
+      if(typeof b[k]!=='function' || b[k].__t52w) return;
+      var orig=b[k];
+      var wrapped=function(){ var out=orig.apply(b, arguments); try{ organize(); }catch(e){} return out; };
+      wrapped.__t52w=true;
+      b[k]=wrapped;
+    });
+  }catch(e){}
+})();
+/* نعاودو الغلاف ملي يولي BJ واجد (إلا تأخر التحميل) */
+(function t52WrapRetry(){
+  var n=0;
+  (function tick(){ n++; t52WrapRender(); if(n<40) setTimeout(tick,250); })();
+})();
 })();
 </script>
 
