@@ -4229,6 +4229,15 @@ function goAuthTab(){
   if(leave && !tryAuth()){ leave.click(); setTimeout(tryAuth,600); setTimeout(tryAuth,1400); return; }
   tryAuth();
 }
+function isGuestNow(){
+  try{
+    var n=localStorage.getItem('bahjawi.session.v1')||'';
+    if(!n) return true;
+    var dn=''; try{ dn=bj().displayName(); }catch(e){}
+    if(dn && dn.indexOf('زائر')>=0) return true;
+    return false;
+  }catch(e){ return false; }
+}
 function sendGift52(gid){
   var msg=document.getElementById('t52GiftMsg');
   var r=null;
@@ -4236,8 +4245,8 @@ function sendGift52(gid){
   if(!r){ if(msg) msg.textContent='ما قدرناش نصيفطو دابا.'; return; }
   if(!r.ok){
     var m=String(r.msg||'');
-    if(m.indexOf('الدخول')>=0){ openLoginGate(); return; }
-    if(m.indexOf('كوينز')>=0 && m.indexOf('كفاية')>=0 || m.indexOf('ما عندكش')>=0){ openRechargeGate(); return; }
+    if(m.indexOf('الدخول')>=0 || isGuestNow()){ openLoginGate(); return; }
+    if(m.indexOf('كوينز')>=0 || m.indexOf('ما عندكش')>=0){ openRechargeGate(); return; }
     if(msg) msg.textContent=m; else toast(m);
     return;
   }
