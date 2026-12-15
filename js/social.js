@@ -398,12 +398,21 @@
   });
 
   /* body.inroom باش نبدلو الشاشة كاملة */
+  var wasRoomVisible = false;
   function syncRoomBody(){
     var v = $("vRoom");
     var inRoom = v && !v.hidden;
     var inR = !!inRoom || !!app.code;
     document.body.classList.toggle("inroom", inR);
-    if(inRoom) paintRoomHead();
+    if(inRoom){
+      if(!wasRoomVisible){
+        /* دخول جديد للغرفة: رجع التمرير للفوق باش يبانو المقاعد الفوقانين كاملين */
+        try{ var ri = document.querySelector(".rwInner"); if(ri) ri.scrollTop = 0; }catch(e){}
+        try{ window.scrollTo(0,0); }catch(e){}
+      }
+      paintRoomHead();
+    }
+    wasRoomVisible = !!inRoom;
   }
 
   var seatedTried = 0;
