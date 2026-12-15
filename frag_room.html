@@ -1,0 +1,113 @@
+  <section id="vRoom" class="view" hidden>
+    <div class="wrap">
+      <div id="roomBanner"></div>
+      <div class="card">
+        <div class="roomHead">
+          <div>
+            <span class="label" data-i18n="roomCodeLabel">كود الغرفة</span>
+            <div class="codeBox"><b id="roomCode">------</b></div>
+          </div>
+          <div style="display:flex;gap:7px;flex:none">
+            <button class="btn sm" type="button" id="copyBtn" data-i18n="copy">نسخ</button>
+            <button class="btn sm ghost" type="button" id="shareBtn" data-i18n="share">شارك</button>
+          </div>
+        </div>
+        <div class="lobbyState" id="roomState" data-state="wait"><span class="dot warn" id="roomStateDot" aria-hidden="true"></span><span id="roomStateTxt" role="status" aria-live="polite" aria-atomic="true"></span></div>
+        <div class="pHead"><span class="label" data-i18n="players">اللاعبين</span><span class="label" id="pCount" style="opacity:.72"></span>
+          <button class="btn sm ghost" type="button" id="renBtn" data-i18n="renTitle" title="بدّل السميّة">✎ بدّل السميّة</button>
+        </div>
+        <div class="pList" id="pList"></div>
+        <div class="renRow" id="renRow" hidden>
+          <input type="text" id="renInput" maxlength="16" autocomplete="nickname" placeholder="سميتك" aria-label="name">
+          <button class="btn sm primary" type="button" id="renSave" data-i18n="nickSave">حفظ السميّة</button>
+          <button class="btn sm ghost" type="button" id="renCancel" data-i18n="cancel">إلغاء</button>
+        </div>
+        <div class="disc" id="roomDisc"></div>
+        <div class="switch" id="lobbyToggle" role="switch" aria-checked="true" tabindex="0">
+          <span class="lb" data-i18n="lobbyToggle">بين الغرفة فقائمة «غرف شاعلة دابا»</span>
+          <span class="tg" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="card" id="chatCard">
+        <span class="label" data-i18n="chatTitle">شات الغرفة</span>
+        <p class="hint" style="margin:6px 0 0" data-i18n="chatNote"></p>
+        <div class="chatBox">
+          <div class="chatList" id="chatList" role="log" aria-live="polite" aria-label="chat"></div>
+          <form class="chatRow" id="chatForm" autocomplete="off">
+            <input type="text" id="chatInput" class="chatIn" maxlength="140" enterkeyhint="send"
+                   data-i18n-ph="chatPh" placeholder="كتب رسالة…" aria-label="message">
+            <button class="btn sm primary" type="submit" id="chatSendBtn" data-i18n="chatSend">صيفط</button>
+          </form>
+          <p class="hint" id="chatHint" hidden></p>
+        </div>
+      </div>
+
+      <div class="card" id="voiceCard">
+        <div class="vHead">
+          <span class="label" data-i18n="stageTitle">المرحلة · مقاعد الميك</span>
+          <span class="vPill" id="vPill" data-state="idle"><span class="dot" id="vDot" aria-hidden="true"></span><span id="vPillTxt" role="status" aria-live="polite">…</span></span>
+        </div>
+        <p class="stageMeta" id="stageMeta"></p>
+        <div class="seatGrid" id="seatGrid" role="group" aria-label="mic seats"></div>
+        <div class="listeners" id="listeners"></div>
+        <div class="stageCtl">
+          <button class="btn primary" type="button" id="micBtn" aria-pressed="false">🎙️ <span id="micBtnTxt" data-i18n="micAsk">طلب الميك</span></button>
+          <button class="btn ghost" type="button" id="handBtn" aria-pressed="false">✋ <span id="handBtnTxt" data-i18n="handAsk">طلب الكلمة</span></button>
+          <button class="btn ghost sm" type="button" id="leaveSeatBtn" hidden data-i18n="leaveSeat">قف من المقعد</button>
+        </div>
+        <p class="hint" id="vHint" style="margin:9px 0 0" data-i18n="voiceBody"></p>
+        <button class="btn ghost sm" type="button" id="vRetry" hidden style="margin-top:9px;width:100%">عاود جرّب الصوت</button>
+        <div id="vAudio" hidden></div>
+      </div>
+
+      <div id="seatSheet" hidden></div>
+
+      <div class="card" id="tabBox" hidden>
+        <span class="label" data-i18n="tabBoxTitle">تجرب بوحدك؟ (لاعب 2)</span>
+        <p class="hint" style="margin:7px 0 0" id="tabBoxHintEl" data-i18n="tabBoxHint"></p>
+        <div class="gap"></div>
+        <button class="btn" type="button" id="openTabBtn" data-i18n="openTab">افتح تبويب ثاني</button>
+        <div id="joinPanel" hidden>
+          <div class="joinBox">
+            <p class="joinTitle" id="joinTitleEl"></p>
+            <textarea id="joinUrlInput" class="joinUrl" rows="3" readonly spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="join url"></textarea>
+            <div class="joinBtns">
+              <button class="btn sm" type="button" id="joinCopyBtn" data-i18n="joinCopy">نسخ الرابط</button>
+              <a class="btn sm ghost" id="joinOpenLink" href="#" target="_blank" rel="noopener" data-i18n="joinOpen">افتح الرابط</a>
+              <button class="btn sm ghost" type="button" id="joinShareBtn" data-i18n="joinShare" hidden>شارك</button>
+            </div>
+            <p class="joinHint" id="joinHint" hidden></p>
+            <ol class="joinSteps" id="joinSteps"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="hostBox">
+        <span class="label" data-i18n="pickGame">اختار لعبة</span>
+        <div class="gGrid" id="gGrid"></div>
+        <div class="gap"></div>
+        <button class="btn primary" type="button" id="startBtn" data-i18n="start">بدا اللعبة</button>
+        <div class="gap"></div>
+        <button class="btn ghost" type="button" id="resumeBtn" data-i18n="resume" hidden>رجع للعبة</button>
+        <p class="hint" id="startHint"></p>
+      </div>
+
+      <div class="card" id="soloBox" hidden>
+        <div class="banner gold" style="margin:0 0 10px"><span class="dot warn"></span><span id="soloTitleEl" data-i18n="soloTitle">الغرفة فيها غير نتا</span></div>
+        <p class="hint" style="margin:0" id="soloBodyEl" data-i18n="soloBody"></p>
+        <p class="hint" id="soloNoBotsEl" data-i18n="soloNoBots"></p>
+      </div>
+
+      <div class="card" id="giftBox" hidden></div>
+
+      <div class="card" id="roundBox" hidden></div>
+
+      <div class="card" id="guestBox" hidden>
+        <p class="hint" style="margin:0" id="guestHint"></p>
+      </div>
+
+      <div class="gap"></div>
+      <button class="btn ghost" type="button" id="leaveBtn" data-i18n="leave">خرج من الغرفة</button>
+    </div>
+  </section>

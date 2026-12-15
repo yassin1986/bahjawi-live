@@ -1,0 +1,35 @@
+  <section id="vMe" class="view" hidden>
+    <div class="appHead">
+      <h2 data-i18n="meTitle">أنا</h2>
+      <p data-i18n="meIntro">سميتك، اللغة، وشنو خدام بجد فهاد المعاينة.</p>
+    </div>
+    <div class="wrap">
+      <div class="card">
+        <span class="label" data-i18n="nickLabel">سميتك</span>
+        <input type="text" id="nickInput2" maxlength="16" autocomplete="nickname" data-i18n-ph="nickPh" placeholder="مثلا ياسين">
+        <div class="gap"></div>
+        <button class="btn" type="button" id="nickSave" data-i18n="nickSave">حفظ السميّة</button>
+      </div>
+
+      <div class="card">
+        <span class="label" data-i18n="meLang">اللغة</span>
+        <div class="langRow" id="langRow">
+          <button class="btn" type="button" data-lang="ar">العربية</button>
+          <button class="btn" type="button" data-lang="fr">Français</button>
+          <button class="btn" type="button" data-lang="en">English</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="label" data-i18n="meLimitsTitle">شنو خدام وشنو ما خدامش</span>
+        <p class="hint" style="margin:8px 0 0" data-i18n="meLimitsBody"></p>
+        <div class="gap"></div>
+        <details class="notes">
+          <summary data-i18n="notesTitle">شنو خدام وشنو باقي</summary>
+          <ul id="notesList2"></ul>
+        </details>
+      </div>
+
+      <p class="foot" data-i18n="footNote"></p>
+    </div>
+  </section>

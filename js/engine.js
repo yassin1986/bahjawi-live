@@ -1,0 +1,3781 @@
+"use strict";
+/* =========================================================
+   0. CONFIG — نفس مشروع Supabase اللي كيستعملو التطبيق.
+   المفتاح publishable (عمومي بالتصميم)، ما كاين حتى service_role.
+   ========================================================= */
+var SB_URL = "https://dymjhbuudfmgxedzqtbs.supabase.co";
+var SB_KEY = "sb_publishable_h9oTBCpYXVZbq-B4UVYj_g_A0sfGY6U";
+var WS_URL = SB_URL.replace("https://","wss://") + "/realtime/v1/websocket?apikey=" + encodeURIComponent(SB_KEY) + "&vsn=1.0.0";
+var CHAN_PREFIX = "bjmp_";        /* بادئة خاصة بهاد اللعبة، ماشي ديال الشات */
+var CODE_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var CODE_LEN = 6;
+var MAX_PLAYERS = 8;
+var PING_MS = 4000;               /* نبضة كل لاعب */
+var STALE_MS = 12000;             /* لاعب كيتحسب مقطوع من بعد 12s */
+var RECENT_MS = 6000;             /* لاعب كيتحسب حاضر فالجولة (ping كل 4s) */
+var HOST_GONE_MS = 9000;          /* بداية الشك فالمضيف */
+var QUIZ_COUNT = 5;
+var QUIZ_ANSWER_MS = 22000;
+var QUIZ_REVEAL_MS = 4200;
+/* دومينو */
+var DOM_TILES_PER = 7;            /* 7 حجار لكل لاعب (2 حتى 4 لاعبين) */
+var DOM_MAX = 4;
+/* ارسم و خمّن */
+var DRAW_MAX = 6;
+var DRAW_SECS = 90;               /* مدة جولة الرسم */
+var DRAW_REVEAL_MS = 5000;        /* كشف الكلمة قبل الجولة الجاية */
+var DRAW_MAX_PTS = 2400;          /* سقف النقط فالجولة باش ما يعماش البث */
+
+/* =========================================================
+   1. i18n
+   ========================================================= */
+var I18N = {
+  ar:{ dir:"rtl",
+    brand:"بهجاوي لايف", brandSub:"غرف صوتية حقيقية · ألعاب · إذاعة",
+    prevTag:"معاينة خاصة، ما تنشراتش", prevBody:"هاد الصفحة ماشي فالموقع الحي. الغرف كتخدم بجد بين الأجهزة فوق Supabase Realtime.",
+    heroTitle:"العب مع صحابك، كل واحد فدارو", heroSub:"أنشئ غرفة، صيفط الكود، ويلعبو من أجهزة مختلفة: XO، كويز، دومينو، وارسم و خمّن.",
+    startTitle:"كيفاش تبدا: 3 خطوات",
+    start1:"كتب سميتك ومن بعد «أنشئ غرفة» ولا دخل بكود غرفة موجودة.",
+    start2:"داخل الغرفة اضغط على مقعد فاضي 🎤 باش تطلب الميك. المسؤول كيقبل ولا كيرفض، والتسجيل كيبان على الجميع.",
+    start3:"الشات، الحضور، الهدايا والكوينز كاملين. والألعاب كتبدا من داخل الغرفة، بجوج لاعبين ولا أكثر.",
+    startSolo:"باش تجرب بوحدك: من داخل الغرفة اضغط «افتح تبويب ثاني»: لاعب 2 حقيقي، ماشي بوت.",
+    nickLabel:"سميتك", nickPh:"مثلا ياسين",
+    createBtn:"أنشئ غرفة", joinTitle:"ولا دخل بكود", codePh:"ABC123", joinBtn:"دخل للغرفة",
+    roomCodeLabel:"كود الغرفة", copy:"نسخ", copied:"تنسخ", share:"شارك", shareCopied:"تنسخ رابط الغرفة",
+    players:"اللاعبين", host:"المضيف", you:"نتا", spec:"متفرج",
+    pickGame:"اختار لعبة", xoName:"XO", xoSub:"لاعبان", qzName:"كويز", qzSub:"2 حتى 4 لاعبين",
+    start:"بدا اللعبة", startHint:"المضيف بوحدو كيبدا اللعبة.", needTwo:"خاصك على الأقل جوج لاعبين متصلين",
+    soloTitle:"الغرفة فيها غير نتا، اللعبة ما كتبداش بوحدك",
+    soloBody:"كل لعبة كتحتاج على الأقل جوج لاعبين متصلين. باش تجرب بوحدك: اضغط «افتح تبويب ثاني» فهاد الجهاز، وغادي يدخل لاعب 2 بوحدو لنفس الغرفة بسمية «2». إلا ما تحلش التبويب، غادي يبان ليك رابط جاهز تنسخو ولا تحلو. ولا صيفط الكود لصاحبك يدخل من تليفونو.",
+    openTab:"افتح تبويب ثاني (لاعب 2)", soloNoBots:"كل تبويب ولا جهاز = لاعب حقيقي. ما كاين حتى بوت ولا خصم مصطنع فهاد المعاينة.",
+    soloConnTitle:"الاتصال بالغرف مقطوع", soloConnBody:"تسنى حتى ترجع الخانة الفوقية «متصل» قبل ما تبدا. إلا بقات «كيتصل»، شوف الكونيكسيون ديالك.",
+    tabBoxTitle:"تجرب بوحدك؟ (لاعب 2)",
+    tabBoxHint:"هاد الزر كيحل تبويب ثاني فهاد الجهاز، وكيدخل بوحدو لنفس الغرفة ك«لاعب 2» بهوية مختلفة. إلا ما تحلش التبويب، غادي يبان ليك رابط تنسخو ولا تحلو بيدك.",
+    tabOpened:"تحل تبويب ثاني: بدل سميتك تما ودخل بنفس الكود",
+    joinOkTitle:"تحل تبويب ثاني. إلا ما بانسش ليك، اضغط «افتح الرابط» تحت ولا انسخو وحلو بيدك.",
+    joinFailTitle:"المتصفح منع فتح تبويب جديد. هاد الرابط كيدخّل لاعب 2 لنفس الغرفة:",
+    joinCopy:"نسخ الرابط", joinCopied:"تنسخ ✓", joinOpen:"افتح الرابط", joinShare:"شارك الرابط",
+    joinManual:"ما قدرناش ننسخو وحدنا. الرابط مظلل، اضغط عليه طويل وختار «نسخ».",
+    joinLocal:"هادي نسخة محلية (ملف فالهاتف): الرابط كيخدم غير فهاد الجهاز، ما تصيفطوش لصاحبك.",
+    joinS1:"حل الرابط فوق فتبويب جديد فهاد الجهاز (ولا لصقو فمتصفح Chrome/Safari).",
+    joinS2:"التبويب الجديد كيدخل بوحدو لنفس الغرفة بسمية «2»: لاعب حقيقي، ماشي بوت.",
+    joinS3:"رجع للتبويب الأول: غادي تشوف «اللاعبين (2/8)»، اضغط «بدا اللعبة».",
+    joinS4:"فالتليفون خلي التبويب الأول مفتوح وما تسدّوش: التبويب اللي مورا كيتجمد.",
+    seatBadge:"نتا اللاعب 2 فهاد التبويب. خلي التبويب الأول مفتوح حتى تبدا اللعبة.",
+    needRoom:"دخل لغرفة قبل.",
+    inviteHint:"الكود تعمر وحدو. كتب سميتك فوق ودخل للغرفة.",
+    waitHost:"تسنى المضيف يبدا اللعبة", lobby:"رجع للغرفة", leave:"خرج من الغرفة",
+    turnYou:"دورك", turnOf:"دور {n}", turnSpectate:"متفرج، تسنى الدور الجاي",
+    xoTaken:"هاد الخانة معمورة", notTurn:"ماشي دورك دابا", cellAria:"خانة {i}",
+    domName:"دومينو", domSub:"2 حتى 4 لاعبين", drawName:"ارسم و خمّن", drawSub:"2 حتى 6 لاعبين",
+    domBoard:"الطابلة", domHand:"الحجار ديالك", domBoneyard:"السوق", domPass:"سحب ولا پاس",
+    domNoPlay:"ما عندكش حجرة كتلعب، سحب ولا پاس", domPickEnd:"فين تلعبها؟", domLeft:"يسار", domRight:"يمين", domCancel:"لا",
+    domMine:"الحجار ديالك كتبان ليك بوحدك، ما كيشوفهاش حتى واحد", domWinEmpty:"{n} كمّل الحجار", domWinLow:"{n} عندو أقل نقط",
+    domBlocked:"الطابلة تسدت", domSizes:"{a} فاليد · {b} فالسوق", domNotYourTurn:"ماشي دورك", domDrew:"سحبت حجرة", domDrawBtn:"سحب من السوق", domPassBtn:"تجاوز الدور",
+    turnTimeout:"تجاوزنا الدور، اللاعب ما جاوش", domNoTile:"ما عندكش حجرة كتصلح", domPickTile:"ختار حجرة من يدك",
+    domStarter:"{n} كيبدا", domPts:"+{n}",
+    domNoDraw:"السوق خاوي", domLeft2:"يسار", drawYouDraw:"نتا كترسم", drawWordIs:"الكلمة ديالك", drawGuessPh:"كتب تخمينك…",
+    drawSend:"صيفط", drawGuessed:"{n} لقاها!", drawMask:"{n} حروف", drawTimeLeft:"باقي {n} ثانية", drawWrong:"ماشي هي",
+    drawLog:"التخمينات", drawNoGuesses:"مازال حتى تخمين", drawReveal:"الكلمة كانت", drawRoundOf:"الجولة {a} من {b}",
+    drawClear:"مسح الرسم", drawSpectator:"متفرج", drawTimeout:"الوقت سالا", drawSolved:"تحلات", drawGuessLog:"{n}: {g}",
+    onlineLabel:"متصل", connectingLabel:"كيتصل…", offlineLabel:"مقطوع", playersCount:"اللاعبين ({a}/{b})",
+    stateConnecting:"كنتصلو بالغرفة…", stateOffline:"ما كاينش اتصال بالغرفة، كنعاودو الاتصال…",
+    stateAlone:"الغرفة محلولة، نتا بوحدك دابا. زيد لاعب (ولا تبويب ثاني) باش تبدا.",
+    stateLobby:"جاهزين: {n} لاعبين متصلين. المضيف يقدر يبدا اللعبة.",
+    stateLobbyHost:"جاهزين: {n} لاعبين متصلين. تقدر تبدا اللعبة من هنا.",
+    statePlaying:"اللعبة دايرة دابا: {g}",
+    connAria:"حالة الاتصال: {s}", cellWin:"فايزة",
+    humansNote:"كل اللاعبين بشر حقيقيين. ما كاين حتى بوت ولا لاعب مصطنع فهاد المعاينة.",
+    fairNote:"تنبيه: المضيف (المتصفح اللي بدا الغرفة) هو الحكم فهاد المعاينة، يعني شي واحد عندو جافاسكريبت معدل يقدر يغش. الحماية الكاملة كتحتاج خادم فالخلفية، ومازال ما تنشراتش.",
+    roundAborted:"المضيف خرج وضاعت معطيات الجولة، رجعنا للوبي",
+    winTitle:"{n} ربح", drawTitle:"تعادل", drawSub:"حتى واحد ما ربح", winSub:"جولة {n}",
+    rematch:"عاود جولة", onlyHostRematch:"المضيف هو اللي كيعاود",
+    resume:"رجع للعبة", roundLive:"جولة خدامة دابا…", startNew:"بدا لعبة جديدة",
+    qProg:"السؤال {a} من {b}", answered:"جاوبت", waitOthers:"تسنى الباقي…",
+    correct:"صحيح", wrong:"غلط", scoreTag:"النقط", qWaiting:"تسنى السؤال…",
+    hostGone:"المضيف خرج، كنتسناو واحد ياخد الغرفة…", claimNote:"وليت أنا المضيف",
+    connIdle:"بلا اتصال", connConnecting:"كنتصلو…", connLive:"متصل", connReconnect:"كنعاودو الاتصال…", connOffline:"ما كاينش اتصال",
+    joinBad:"الكود ماشي صحيح (6 حروف وأرقام)", roomFull:"الغرفة عامرة (8 لاعبين)",
+    specNote:"اللعبة بدات، نتا متفرج حتى تخلص الجولة.",
+    needNick:"كتب سميتك قبل", errNet:"ما قدرناش نتصلو بالخادم. عاود المحاولة.",
+    notesTitle:"شنو خدام وشنو باقي",
+    notesWork:"خدام دابا بجد: غرف بكود، دخول من أجهزة مختلفة، 4 ألعاب (XO، كويز، دومينو، وارسم و خمّن)، لائحة اللاعبين بحالتهم (متصل/كيتصل/مقطوع)، تحديث فوري، رفض الحركات الغالطة، رجوع بعد قطع الاتصال أو إعادة تحميل الصفحة، وأخذ الغرفة إلا خرج المضيف.",
+    notesSolo:"باش تجرب بوحدك: اللعبة ما كتبداش بلاعب واحد، فحل تبويب ثاني بنفس الكود (زر «افتح تبويب ثاني») ولا دخّل صاحبك من تليفونو. كل تبويب/جهاز = لاعب حقيقي، بلا بوتات.",
+    notesPend:"باقي ما كاينش: خادم كيتحقق من كل حركة (دابا المضيف هو الحكم، يعني الغش ممكن)، rate limit على قناة الغرف، تسجيل النقط فقاعدة البيانات، ألعاب صوتية/فيديو، ونشر فالموقع الحي.",
+    footNote:"الغرف والشات فوق Supabase Realtime، والصوت فوق LiveKit. ما كاين حتى مفتاح سري فهاد الصفحة: غير مفاتيح عمومية (publishable) نفس اللي فالموقع الحي."
+  },
+  fr:{ dir:"ltr",
+    brand:"Bahjawi Live", brandSub:"Salles vocales · Jeux · Radio",
+    prevTag:"Aperçu privé, non publié", prevBody:"Cette page n'est pas sur le site en ligne. Les salles fonctionnent vraiment entre appareils via Supabase Realtime.",
+    heroTitle:"Joue avec tes potes, chacun chez soi", heroSub:"Crée une salle, partage le code, et jouez depuis des appareils différents : XO, quiz, dominos, dessine et devine.",
+    startTitle:"Comment démarrer en 3 étapes",
+    start1:"Écris ton nom, puis tape « Créer une salle ».",
+    start2:"Envoie le code ou le lien à tes potes, chacun entre depuis son appareil (jusqu'à 8 joueurs).",
+    start3:"Le chat, la présence, les cadeaux et les coins marchent. Les jeux se lancent depuis la salle, à 2 joueurs ou plus.",
+    startSolo:"Pour tester seul : dans la salle, tape « Ouvrir un 2e onglet » : un vrai joueur 2, pas un bot.",
+    nickLabel:"Ton nom", nickPh:"Ex. Yassine",
+    createBtn:"Créer une salle", joinTitle:"Ou entre avec un code", codePh:"ABC123", joinBtn:"Entrer",
+    roomCodeLabel:"Code de la salle", copy:"Copier", copied:"Copié", share:"Partager", shareCopied:"Lien de la salle copié",
+    players:"Joueurs", host:"Hôte", you:"Toi", spec:"Spectateur",
+    pickGame:"Choisis un jeu", xoName:"XO", xoSub:"2 joueurs", qzName:"Quiz", qzSub:"2 à 4 joueurs",
+    start:"Lancer la partie", startHint:"Seul l'hôte lance la partie.", needTwo:"Il faut au moins 2 joueurs connectés",
+    soloTitle:"Tu es seul dans la salle, la partie ne peut pas démarrer",
+    soloBody:"Chaque jeu demande au moins 2 joueurs connectés. Pour tester seul : clique « Ouvrir un 2e onglet » sur cet appareil, le joueur 2 entre tout seul dans la même salle sous le nom « 2 ». Si l'onglet ne s'ouvre pas, un lien prêt à copier s'affiche. Ou envoie le code à un pote.",
+    openTab:"Ouvrir un 2e onglet (joueur 2)", soloNoBots:"Chaque onglet ou appareil = un vrai joueur. Aucun bot ni adversaire simulé dans cet aperçu.",
+    soloConnTitle:"Connexion aux salles coupée", soloConnBody:"Attends que la pastille en haut affiche « en ligne » avant de lancer. Si elle reste sur « connexion », vérifie ta connexion.",
+    tabBoxTitle:"Tester seul ? (joueur 2)",
+    tabBoxHint:"Ce bouton ouvre un 2e onglet sur cet appareil, qui entre tout seul dans la même salle comme « joueur 2 » avec une identité différente. Si l'onglet ne s'ouvre pas, un lien à copier apparaît.",
+    tabOpened:"2e onglet ouvert : change ton nom là-bas et entre avec le même code",
+    joinOkTitle:"2e onglet ouvert. Si tu ne le vois pas, tape « Ouvrir le lien » ci-dessous.",
+    joinFailTitle:"Le navigateur a bloqué le nouvel onglet. Ce lien fait entrer le joueur 2 dans la même salle :",
+    joinCopy:"Copier le lien", joinCopied:"Copié ✓", joinOpen:"Ouvrir le lien", joinShare:"Partager",
+    joinManual:"Copie impossible automatiquement. Le lien est sélectionné : appui long puis « Copier ».",
+    joinLocal:"Ceci est une copie locale (fichier sur le téléphone) : le lien ne marche que sur cet appareil, ne l'envoie pas à un ami.",
+    joinS1:"Ouvre le lien ci-dessus dans un nouvel onglet sur cet appareil (ou colle-le dans Chrome/Safari).",
+    joinS2:"Le nouvel onglet entre tout seul dans la même salle sous le nom « 2 » : un vrai joueur, pas un bot.",
+    joinS3:"Reviens au 1er onglet : tu verras « Joueurs (2/8) », puis « Lancer la partie ».",
+    joinS4:"Sur téléphone, garde le 1er onglet ouvert : l'onglet en arrière-plan se met en veille.",
+    inviteHint:"Le code est déjà rempli. Mets ton nom en haut puis entre dans la salle.",
+    waitHost:"Attends que l'hôte lance la partie", lobby:"Retour à la salle", leave:"Quitter la salle",
+    turnYou:"À toi", turnOf:"Au tour de {n}", turnSpectate:"Spectateur, attends la prochaine manche",
+    xoTaken:"Cette case est prise", notTurn:"Ce n'est pas ton tour", cellAria:"Case {i}",
+    domName:"Dominos", domSub:"2 à 4 joueurs", drawName:"Dessine et devine", drawSub:"2 à 6 joueurs",
+    domBoard:"Le plateau", domHand:"Tes dominos", domBoneyard:"La pioche", domPass:"Piocher / passer",
+    domNoPlay:"Aucun domino jouable, pioche ou passe", domPickEnd:"Où la poser ?", domLeft:"Gauche", domRight:"Droite", domCancel:"Non",
+    domMine:"Tes dominos ne sont visibles que par toi", domWinEmpty:"{n} a posé tous ses dominos", domWinLow:"{n} a le moins de points",
+    domBlocked:"Plateau bloqué", domSizes:"{a} en main · {b} à la pioche", domNotYourTurn:"Pas ton tour", domDrew:"Tu as pioché un domino", domDrawBtn:"Piocher", domPassBtn:"Passer",
+    turnTimeout:"Tour passé, personne n'a répondu", domNoTile:"Aucun domino jouable", domPickTile:"Choisis un domino",
+    domStarter:"{n} commence", domPts:"+{n}",
+    domNoDraw:"La pioche est vide", domLeft2:"Gauche",
+    drawYouDraw:"C'est toi qui dessines", drawWordIs:"Ton mot", drawGuessPh:"Écris ta réponse…",
+    drawSend:"Envoyer", drawGuessed:"{n} a trouvé !", drawMask:"{n} lettres", drawTimeLeft:"{n} s restantes", drawWrong:"Ce n'est pas ça",
+    drawLog:"Réponses", drawNoGuesses:"Pas encore de réponse", drawReveal:"Le mot était", drawRoundOf:"Manche {a} sur {b}",
+    drawClear:"Effacer", drawSpectator:"Spectateur", drawTimeout:"Temps écoulé", drawSolved:"Trouvé", drawGuessLog:"{n} : {g}",
+    onlineLabel:"En ligne", connectingLabel:"Connexion…", offlineLabel:"Hors ligne", playersCount:"Joueurs ({a}/{b})",
+    stateConnecting:"Connexion à la salle…", stateOffline:"Pas de connexion à la salle, on réessaie…",
+    stateAlone:"Salle ouverte, tu es seul. Ajoute un joueur (ou un 2e onglet) pour lancer.",
+    stateLobby:"Prêts : {n} joueurs en ligne. L'hôte peut lancer la partie.",
+    stateLobbyHost:"Prêts : {n} joueurs en ligne. Tu peux lancer d'ici.",
+    statePlaying:"Partie en cours : {g}",
+    connAria:"État de la connexion : {s}", cellWin:"gagnante",
+    humansNote:"Tous les joueurs sont de vraies personnes. Aucun bot ni joueur simulé dans cet aperçu.",
+    fairNote:"À savoir : l'hôte (le navigateur qui a créé la salle) arbitre dans cet aperçu, donc quelqu'un qui modifie son JavaScript peut tricher. Une vraie protection demande un serveur, pas encore déployé.",
+    roundAborted:"L'hôte est parti, la manche est perdue, retour au salon",
+    winTitle:"{n} gagne", drawTitle:"Match nul", drawSub:"Personne ne gagne", winSub:"Manche {n}",
+    rematch:"Rejouer", onlyHostRematch:"C'est l'hôte qui relance",
+    resume:"Reprendre la partie", roundLive:"Manche en cours…", startNew:"Nouvelle partie",
+    qProg:"Question {a} sur {b}", answered:"Répondu", waitOthers:"Attends les autres…",
+    correct:"Juste", wrong:"Faux", scoreTag:"Points", qWaiting:"Attends la question…",
+    hostGone:"L'hôte est parti, on attend une reprise…", claimNote:"Je reprends la salle",
+    connIdle:"Hors ligne", connConnecting:"Connexion…", connLive:"Connecté", connReconnect:"Reconnexion…", connOffline:"Pas de connexion",
+    joinBad:"Code invalide (6 lettres/chiffres)", roomFull:"Salle pleine (8 joueurs)",
+    specNote:"La partie a commencé, tu es spectateur jusqu'à la fin de la manche.",
+    needNick:"Écris ton nom d'abord", errNet:"Connexion au serveur impossible. Réessaie.",
+    notesTitle:"Ce qui marche et ce qui reste",
+    notesWork:"Fonctionne vraiment : salles par code, entrée depuis des appareils différents, 4 jeux (XO, quiz, dominos, dessine et devine), liste des joueurs avec leur état (en ligne / connexion / hors ligne), mise à jour instantanée, coups invalides refusés, retour après coupure ou rechargement, reprise de la salle si l'hôte part.",
+    notesSolo:"Pour tester seul : la partie ne démarre pas à un seul joueur, alors ouvre un 2e onglet avec le même code (bouton « Ouvrir un 2e onglet ») ou fais entrer un pote depuis son téléphone. Chaque onglet/appareil = un vrai joueur, sans bots.",
+    notesPend:"Pas encore : serveur qui valide chaque coup (l'hôte arbitre, donc triche possible), limite de débit sur le canal des salles, scores en base de données, jeux audio/vidéo, et publication sur le site en ligne.",
+    footNote:"Salles et chat via Supabase Realtime, voix via LiveKit. Aucune clé secrète dans cette page : seulement des clés publiques, comme sur le site en ligne."
+  },
+  en:{ dir:"ltr",
+    brand:"Bahjawi Live", brandSub:"Voice rooms · Games · Radio",
+    prevTag:"Private preview, not published", prevBody:"This page is not on the live site. Rooms really work across devices through Supabase Realtime.",
+    heroTitle:"Play with your crew, each on your own phone", heroSub:"Create a room, send the code, and play from different devices: XO, quiz, dominoes, draw & guess.",
+    startTitle:"How to start in 3 steps",
+    start1:"Type your name, then tap \"Create a room\".",
+    start2:"Send the code or the link to your crew, each one joins from their own device (up to 8 players).",
+    start3:"Chat, presence, gifts and coins all work. Games start from inside the room, with 2 players or more.",
+    startSolo:"To test alone: inside the room tap \"Open a 2nd tab\": a real player 2, not a bot.",
+    nickLabel:"Your name", nickPh:"e.g. Yassine",
+    createBtn:"Create a room", joinTitle:"Or join with a code", codePh:"ABC123", joinBtn:"Join room",
+    roomCodeLabel:"Room code", copy:"Copy", copied:"Copied", share:"Share", shareCopied:"Room link copied",
+    players:"Players", host:"Host", you:"You", spec:"Spectator",
+    pickGame:"Pick a game", xoName:"XO", xoSub:"2 players", qzName:"Quiz", qzSub:"2 to 4 players",
+    start:"Start game", startHint:"Only the host starts the game.", needTwo:"You need at least 2 connected players",
+    soloTitle:"You are alone in the room, the game cannot start",
+    soloBody:"Every game needs at least 2 connected players. To test alone: tap \"Open a 2nd tab\" on this device and player 2 joins the same room by itself as \"2\". If the tab doesn't open, a ready-to-copy link appears. Or send the code to a friend.",
+    openTab:"Open a 2nd tab (player 2)", soloNoBots:"Each tab or device = one real player. There are no bots or fake opponents in this preview.",
+    soloConnTitle:"Room connection is down", soloConnBody:"Wait for the top pill to read \"live\" before starting. If it stays on \"connecting\", check your connection.",
+    tabBoxTitle:"Testing alone? (player 2)",
+    tabBoxHint:"This button opens a 2nd tab on this device that joins the same room by itself as \"player 2\" with a different identity. If the tab does not open, a copyable link appears below.",
+    tabOpened:"2nd tab opened: change your name there and join with the same code",
+    joinOkTitle:"2nd tab opened. If you don't see it, tap \"Open the link\" below.",
+    joinFailTitle:"The browser blocked the new tab. This link puts player 2 in the same room:",
+    joinCopy:"Copy link", joinCopied:"Copied ✓", joinOpen:"Open the link", joinShare:"Share",
+    joinManual:"Couldn't copy automatically. The link is selected: long press then \"Copy\".",
+    joinLocal:"This is a local copy (a file on the phone): the link only works on this device, don't send it to a friend.",
+    joinS1:"Open the link above in a new tab on this device (or paste it into Chrome/Safari).",
+    joinS2:"The new tab joins the same room by itself as \"2\", a real player, not a bot.",
+    joinS3:"Go back to the 1st tab: you'll see \"Players (2/8)\", then tap \"Start game\".",
+    joinS4:"On a phone keep the 1st tab open: the background tab gets frozen by the browser.",
+    inviteHint:"The code is already filled in. Type your name above, then join the room.",
+    waitHost:"Waiting for the host to start", lobby:"Back to room", leave:"Leave room",
+    turnYou:"Your turn", turnOf:"{n}'s turn", turnSpectate:"Spectating, wait for the next round",
+    xoTaken:"That square is taken", notTurn:"Not your turn", cellAria:"Square {i}",
+    domName:"Dominoes", domSub:"2 to 4 players", drawName:"Draw & Guess", drawSub:"2 to 6 players",
+    domBoard:"The board", domHand:"Your tiles", domBoneyard:"The pile", domPass:"Draw / pass",
+    domNoPlay:"No playable tile, draw or pass", domPickEnd:"Which end?", domLeft:"Left", domRight:"Right", domCancel:"No",
+    domMine:"Your tiles are visible only to you", domWinEmpty:"{n} played every tile", domWinLow:"{n} has the fewest points",
+    domBlocked:"Board blocked", domSizes:"{a} in hand · {b} in the pile", domNotYourTurn:"Not your turn", domDrew:"You drew a tile", domDrawBtn:"Draw tile", domPassBtn:"Pass",
+    turnTimeout:"Turn skipped, the player did not answer", domNoTile:"No playable tile", domPickTile:"Pick a tile from your hand",
+    domStarter:"{n} starts", domPts:"+{n}",
+    domNoDraw:"The pile is empty", domLeft2:"Left",
+    drawYouDraw:"You are drawing", drawWordIs:"Your word", drawGuessPh:"Type your guess…",
+    drawSend:"Send", drawGuessed:"{n} got it!", drawMask:"{n} letters", drawTimeLeft:"{n}s left", drawWrong:"Not it",
+    drawLog:"Guesses", drawNoGuesses:"No guesses yet", drawReveal:"The word was", drawRoundOf:"Round {a} of {b}",
+    drawClear:"Clear", drawSpectator:"Spectator", drawTimeout:"Time is up", drawSolved:"Solved", drawGuessLog:"{n}: {g}",
+    onlineLabel:"Online", connectingLabel:"Connecting…", offlineLabel:"Offline", playersCount:"Players ({a}/{b})",
+    stateConnecting:"Joining the room…", stateOffline:"Room connection lost, retrying…",
+    stateAlone:"Room is open and you are alone. Add a player (or a 2nd tab) to start.",
+    stateLobby:"Ready: {n} players online. The host can start the game.",
+    stateLobbyHost:"Ready: {n} players online. You can start from here.",
+    statePlaying:"Game live: {g}",
+    connAria:"Connection state: {s}", cellWin:"winning",
+    humansNote:"Every player is a real person. No bots or simulated players in this preview.",
+    fairNote:"Heads up: the host (the browser that created the room) is the referee in this preview, so anyone who edits their JavaScript can cheat. Real protection needs a backend server, not deployed yet.",
+    roundAborted:"The host left and the round state was lost, back to the lobby",
+    winTitle:"{n} wins", drawTitle:"Draw", drawSub:"Nobody wins", winSub:"Round {n}",
+    rematch:"Play again", onlyHostRematch:"Only the host restarts",
+    resume:"Back to the round", roundLive:"A round is live…", startNew:"Start a new game",
+    qProg:"Question {a} of {b}", answered:"Answered", waitOthers:"Waiting for the others…",
+    correct:"Correct", wrong:"Wrong", scoreTag:"Score", qWaiting:"Waiting for the question…",
+    hostGone:"The host left, waiting for someone to take over…", claimNote:"I took over the room",
+    connIdle:"Idle", connConnecting:"Connecting…", connLive:"Live", connReconnect:"Reconnecting…", connOffline:"Offline",
+    joinBad:"Invalid code (6 letters/numbers)", roomFull:"Room is full (8 players)",
+    specNote:"The game already started, you spectate until this round ends.",
+    needNick:"Type your name first", errNet:"Could not reach the server. Try again.",
+    notesTitle:"What works and what is pending",
+    notesWork:"Really working: room codes, joining from different devices, 4 games (XO, quiz, dominoes, draw & guess), player list with live state (online / connecting / offline), instant updates, invalid moves rejected, reconnect after a drop or a page reload, and room takeover when the host leaves.",
+    notesSolo:"To test alone: a game will not start with one player, so open a 2nd tab with the same code (the \"Open a 2nd tab\" button) or have a friend join from their phone. Each tab/device = one real player, no bots.",
+    notesPend:"Not yet: a server validating every move (the host is the referee, so cheating is possible), rate limiting on the room channel, scores in the database, audio/video games, and publishing on the live site.",
+    footNote:"Rooms and chat on Supabase Realtime, voice on LiveKit. No secret key in this page, only public (publishable) keys, same as the live site."
+  }
+};
+/* =========================================================
+   إضافات اللغة: الشات، الصوت، وإصلاحات النصوص الناقصة
+   (كتتزاد هنا باش ما نلمسوش البلوكات الكبار لفوق)
+   ========================================================= */
+var I18N_EXTRA = {
+  ar: {
+    chatTitle: "شات الغرفة",
+    chatPh: "كتب رسالة…",
+    chatSend: "صيفط",
+    chatEmpty: "ما كاين حتى رسالة دابا. كتب شي حاجة وسير.",
+    chatOff: "الشات كيخدم غير ملي تكون متصل بالغرفة.",
+    chatNote: "نص فقط، كيدوز فوق نفس قناة الغرفة. ما كيتسجلش: ملي كتخرج كيمشي.",
+    chatAria: "رسائل الشات",
+    voiceTitle: "الصوت فالغرفة",
+    voiceBody: "الصوت مباشر عبر LiveKit، بنفس مشروع التطبيق. الميك ما كيتشعلش بوحدو: اضغط «شعل الميك» وسمح للمتصفح. بلا ميك تقدر تسمع ويلعب.",
+    voiceReady: "متصل", voiceConnecting: "كينتصل…", voiceError: "الصوت ما قدرش يتصل", voiceIdle: "مطفي",
+    micOn: "شعل الميك", micOff: "طفي الميك", seatEmpty: "مازال حتى واحد ما دخل للصوت. إلا تسنى شوية وكيبان.",
+    drawCardSub: "حتى 6 لاعبين",
+    notesWork: "خدام دابا بجد: غرف بكود، دخول من أجهزة مختلفة، 4 ألعاب (XO، كويز، دومينو، وارسم و خمّن)، شات كتابي فالغرفة، لائحة اللاعبين بحالتهم (متصل/كيتصل/مقطوع)، تحديث فوري، رفض الحركات الغالطة، رجوع بعد قطع الاتصال ولا إعادة تحميل الصفحة، وأخذ الغرفة إلا خرج المضيف.",
+    notesPend: "باقي ما كاينش: صوت ولا فيديو (خاص سيرفر صوت وتوكن)، خادم كيتحقق من كل حركة (دابا المضيف هو الحكم، يعني الغش ممكن)، rate limit على قناة الغرف، تسجيل الشات والنقط فقاعدة البيانات (الشات كيمشي ملي كتخرج)، ونشر فالموقع الحي."
+  },
+  fr: {
+    chatTitle: "Chat de la salle",
+    chatPh: "Écris un message…",
+    chatSend: "Envoyer",
+    chatEmpty: "Aucun message pour l'instant. Écris quelque chose.",
+    chatOff: "Le chat marche seulement quand tu es connecté à la salle.",
+    chatNote: "Texte seulement, sur le même canal que la salle. Rien n'est enregistré : ça disparaît quand tu sors.",
+    chatAria: "Messages du chat",
+    voiceTitle: "Voix dans la salle",
+    voiceBody: "La voix passe en direct par LiveKit, même projet que l'app. Le micro ne s'active pas seul : touche « Activer le micro » et autorise le navigateur. Sans micro tu peux écouter et jouer.",
+    voiceReady: "connecté", voiceConnecting: "connexion…", voiceError: "la voix n'a pas pu se connecter", voiceIdle: "inactif",
+    micOn: "Activer le micro", micOff: "Couper le micro", seatEmpty: "Personne n'a encore rejoint la voix. Ça apparaît dès que quelqu'un arrive.",
+    drawCardSub: "jusqu'à 6 joueurs",
+    seatBadge: "Tu es le joueur 2 dans cet onglet. Garde le premier onglet ouvert jusqu'au début de la partie.",
+    needRoom: "Entre dans une salle d'abord.",
+    notesWork: "Vraiment fonctionnel : salles par code, entrée depuis des appareils différents, 4 jeux (XO, quiz, dominos, dessine et devine), chat écrit dans la salle, liste des joueurs avec leur état (en ligne / connexion / hors ligne), mise à jour instantanée, coups invalides refusés, retour après coupure ou rechargement, reprise de la salle si l'hôte part.",
+    notesPend: "Pas encore : voix ou vidéo (il faut un serveur audio et un jeton), serveur qui valide chaque coup (l'hôte arbitre, donc triche possible), limite de débit sur le canal des salles, sauvegarde du chat et des scores en base (le chat disparaît quand tu sors), et publication sur le site en ligne."
+  },
+  en: {
+    chatTitle: "Room chat",
+    chatPh: "Type a message…",
+    chatSend: "Send",
+    chatEmpty: "No messages yet. Say something.",
+    chatOff: "Chat works only while you are connected to the room.",
+    chatNote: "Text only, over the same room channel. Nothing is stored: it disappears when you leave.",
+    chatAria: "Chat messages",
+    voiceTitle: "Voice in the room",
+    voiceBody: "Voice runs live over LiveKit, same project as the app. The mic never opens by itself: tap \"Turn mic on\" and allow the browser. Without a mic you can still listen and play.",
+    voiceReady: "connected", voiceConnecting: "connecting…", voiceError: "voice could not connect", voiceIdle: "off",
+    micOn: "Turn mic on", micOff: "Turn mic off", seatEmpty: "Nobody has joined voice yet. Seats appear as people arrive.",
+    drawCardSub: "up to 6 players",
+    seatBadge: "You are player 2 in this tab. Keep the first tab open until the game starts.",
+    needRoom: "Join a room first.",
+    notesWork: "Really working: room codes, joining from different devices, 4 games (XO, quiz, dominoes, draw and guess), written room chat, player list with live state (online / connecting / offline), instant updates, invalid moves rejected, reconnect after a drop or a page reload, and room takeover when the host leaves.",
+    notesPend: "Not yet: voice or video (needs an audio server and a token), a server validating every move (the host is the referee, so cheating is possible), rate limiting on the room channel, chat and scores saved in a database (chat disappears when you leave), and publishing on the live site."
+  }
+};
+Object.keys(I18N_EXTRA).forEach(function(l){
+  if(!I18N[l]) I18N[l] = {};
+  var src = I18N_EXTRA[l];
+  Object.keys(src).forEach(function(k){ I18N[l][k] = src[k]; });
+});
+
+
+
+/* =========================================================
+   ترجمة إضافية: شاشات التطبيق الكاملة (غرف/ألعاب/إذاعة/أنا)
+   ========================================================= */
+var I18N_APP = {
+  ar: {
+    navHome:"الرئيسية", navRooms:"الغرف", navGames:"الألعاب", navRadio:"الإذاعة", navMe:"أنا",
+    brandSub:"غرف · ألعاب · إذاعة",
+    heroTitle:"غرف صوتية حقيقية، مايك، وناس كيهدرو",
+    heroSub:"دخل غرفة، خود مقعد فالميك، هدر مع اللي كيسمعو. الشات والحضور والهدايا والكوينز كاملين، والألعاب كتلعب من داخل الغرفة.",
+    browseRooms:"تصفح الغرف", browseGames:"شوف الألعاب", seeAll:"شوف الكل", refresh:"حدّث",
+    homeLiveTitle:"غرف شاعلة دابا",
+    homeLiveEmpty:"ما كاين حتى غرفة شاعلة دابا. أنشئ وحدة وصيفط الكود لصحابك.",
+    roomsAvailTitle:"الغرف المتوفرة دابا",
+    roomsAvailSub:"هاد اللائحة مباشرة: كتبيّن غير الغرف اللي ناس آخرين فاتحينها دابا. ما كايناش غرف جاهزة ولا تجريبية مسجلة فالتطبيق.",
+    roomsAvailEmpty:"ما كاينة حتى غرفة محلولة دابا",
+    roomsAvailEmptySub:"الغرف كيتخلقو غير ملي كتنشئ وحدة ولا كيدخل ناس بكود عندهم. بدا وحدة دابا ولا دخل بكود صاحبك.",
+    roomsMore:"غرف أخرى ف«الغرف»", joinCodeBtn:"دخل بكود",
+    roomsTitle:"الغرف", roomsLiveTitle:"غرف شاعلة دابا", roomsLiveWord:"غرفة شاعلة",
+    roomsIntro:"الغرف اللي كتبان هنا حقيقية: كل واحدة واحد فاتحها دابا من جهازو، واللائحة كتتحدث وحدها.",
+    roomsNote:"اللائحة كتبنى من إعلان الغرف على نفس السيرفر (Supabase Realtime). الغرفة كتطيح من اللائحة ف 20 ثانية إلا ما بقاش حد فيها. الكود وحدو كافي باش تدخل.",
+    roomsEmpty:"ما لقيناش غرفة شاعلة دابا",
+    roomsEmptySub:"تقدر تبدا وحدة ف دقيقة، ولا تكتب كود غرفة عندك.",
+    roomsStartTitle:"ما لقيتيش غرفة؟", roomsStartBody:"أنشئ غرفة جديدة، سمّي روحك، وشارك الكود ولا الرابط. أول واحد كيدخل كيولي المضيف وكيختار اللعبة.",
+    roomsFree:"فارغة", roomsPlayers:"لاعب", roomsGame:"اللعبة:", roomsJoin:"دخل", roomsMine:"غرفتك", roomsHost:"المضيف",
+    roomsHiddenMine:"مخفية من اللائحة", roomsFull:"عامرة", roomsJustNow:"دابا",
+    gamesTitle:"الألعاب", gamesPickTitle:"اختار لعبة وبدا غرفة",
+    gamesIntro:"كل لعبة كتلعب داخل غرفة بين لاعبين حقيقيين. الكويز والدومينو كيحتاجو 2 حتى 4، وارسم و خمّن 2 حتى 6.",
+    gamesNote:"اللعبة كتبدا من داخل الغرفة بعد ما تدخل 2 لاعبين موصولين. المضيف وحدو كيقدر يبدا ويدير جولة جديدة.",
+    gamesPlayThis:"بدا غرفة بهاد اللعبة", gamesInRoom:"كتلعب داخل غرفة", gamesMinTwo:"2 لاعبين على الأقل",
+    radioTitle:"الإذاعة", radioIntro:"إذاعات مغربية حقيقية كتسمعها من المتصفح. الصوت ديال الغرف عندو بلاصة خاصة فوق فالغرفة.",
+    radioNowTitle:"بث مباشر", radioNote:"هادو روابط بث عمومية ديال الإذاعات. إلا ما بغاتش تشعل، يمكن الإذاعة تكون واقفة ولا المتصفح حبس الصوت.", radioStop:"وقّف", radioPlay:"سمع", radioPlaying:"كتسمع دابا",
+    meTitle:"أنا", meIntro:"سميتك، اللغة، وشنو خدام بجد فهاد المعاينة.",
+    nickSave:"حفظ السميّة", nickSaved:"تسجلت السميّة", nickEmpty:"كتب سميتك عاد", renTitle:"بدّل السميّة", cancel:"إلغاء",
+    meLang:"اللغة", meLimitsTitle:"شنو خدام وشنو ما خدامش",
+    meLimitsBody:"خدام بجد: الغرف، اللاعبين وحالتهم، الشات الكتابي، الألعاب الأربعة، والصوت داخل الغرف عبر LiveKit. ما خدامش: الفيديو، والحساب/المحفظة، والنشر فالموقع الحي.",
+    lobbyToggle:"بين الغرفة فقائمة «غرف شاعلة دابا»",
+    playerWord:"لاعب", nickAuto:"عطيناك سميّة مؤقتة، بدلها من «أنا»",
+    prevBody:"هاد الصفحة ماشي فالموقع الحي. الغرف والشات والألعاب كتخدم بجد بين الأجهزة فوق Supabase Realtime. الصوت داخل الغرف خدام عبر LiveKit، والميك كيتفعّل غير إلا ضغطتي عليه وسمحتي للمتصفح.",
+    rdHit:"أغاني وبوب مغربي", rdMars:"رياضة وتعليق", rdMedina:"أغاني وأخبار", rdMfm:"موسيقى مغربية", rdManarat:"قرآن وبرامج", rdPlus:"أغاني سوس",
+    navAria:"التنقل الرئيسي"
+  },
+  fr: {
+    navHome:"Accueil", navRooms:"Salles", navGames:"Jeux", navRadio:"Radio", navMe:"Moi",
+    brandSub:"Salles · Jeux · Radio",
+    heroTitle:"Une salle vocale, un micro, et du monde qui parle",
+    heroSub:"Entre dans une salle, prends un siège micro, parle aux gens qui écoutent. Chat, présence, cadeaux et coins : tout y est, et les jeux se lancent depuis la salle.",
+    browseRooms:"Voir les salles", browseGames:"Voir les jeux", seeAll:"Tout voir", refresh:"Actualiser",
+    homeLiveTitle:"Salles ouvertes",
+    homeLiveEmpty:"Aucune salle ouverte. Crée-en une et envoie le code à tes amis.",
+    roomsAvailTitle:"Salles disponibles maintenant",
+    roomsAvailSub:"Liste en direct: elle montre seulement les salles que d'autres personnes ont ouvertes à l'instant. Aucune salle de démo n'est préchargée.",
+    roomsAvailEmpty:"Aucune salle ouverte pour le moment",
+    roomsAvailEmptySub:"Les salles n'existent que quand quelqu'un en crée une ou rejoint avec un code. Crée la tienne ou saisis le code d'un ami.",
+    roomsMore:"autres salles dans « Salles »", joinCodeBtn:"Rejoindre avec un code",
+    roomsTitle:"Salles", roomsLiveTitle:"Salles ouvertes", roomsLiveWord:"salle(s)",
+    roomsIntro:"Ces salles sont réelles : quelqu'un les a ouvertes maintenant depuis son appareil, et la liste se met à jour toute seule.",
+    roomsNote:"La liste se construit sur le même serveur (Supabase Realtime). Une salle disparaît après 20 s d'inactivité. Le code suffit pour entrer.",
+    roomsEmpty:"Aucune salle ouverte pour l'instant",
+    roomsEmptySub:"Tu peux en créer une en une minute, ou saisir un code que tu as reçu.",
+    roomsStartTitle:"Pas de salle ?", roomsStartBody:"Crée une salle, mets ton nom et partage le code ou le lien. Le premier arrivé devient hôte et choisit le jeu.",
+    roomsFree:"libre", roomsPlayers:"joueur(s)", roomsGame:"Jeu :", roomsJoin:"Entrer", roomsMine:"Ta salle", roomsHost:"Hôte",
+    roomsHiddenMine:"masquée de la liste", roomsFull:"complète", roomsJustNow:"maintenant",
+    gamesTitle:"Jeux", gamesPickTitle:"Choisis un jeu et crée une salle",
+    gamesIntro:"Chaque jeu se joue dans une salle, entre vrais joueurs sur des appareils différents. Quiz et dominos : 2 à 4. Dessine et devine : 2 à 6.",
+    gamesNote:"La partie démarre dans la salle quand 2 joueurs sont connectés. Seul l'hôte lance et relance une manche.",
+    gamesPlayThis:"Créer une salle avec ce jeu", gamesInRoom:"se joue dans une salle", gamesMinTwo:"2 joueurs minimum",
+    radioTitle:"Radio", radioIntro:"De vraies radios marocaines dans le navigateur. La voix des salles a sa propre section, en haut de la salle.",
+    radioNowTitle:"En direct", radioNote:"Ce sont des flux publics. Si ça ne démarre pas, la radio est peut-être coupée ou le navigateur bloque l'audio.", radioStop:"Stop", radioPlay:"Écouter", radioPlaying:"En écoute",
+    meTitle:"Moi", meIntro:"Ton nom, la langue, et ce qui marche vraiment dans cette prévisualisation.",
+    nickSave:"Enregistrer le nom", nickSaved:"Nom enregistré", nickEmpty:"Écris ton nom d'abord", renTitle:"Changer le nom", cancel:"Annuler",
+    meLang:"Langue", meLimitsTitle:"Ce qui marche et ce qui ne marche pas",
+    meLimitsBody:"Ça marche : salles, joueurs et leur état, chat écrit, les 4 jeux, et la voix dans les salles via LiveKit. Pas encore : la vidéo, le compte/portefeuille, et la publication sur le site en ligne.",
+    lobbyToggle:"Afficher ma salle dans « Salles ouvertes »",
+    playerWord:"Joueur", nickAuto:"Nom temporaire donné, change-le dans « Moi »",
+    prevBody:"Cette page n'est pas le site en ligne. Salles, chat et jeux fonctionnent vraiment entre appareils via Supabase Realtime. La voix passe par LiveKit, et le micro ne s'ouvre que si tu le touches et autorises le navigateur.",
+    rdHit:"Pop et tubes marocains", rdMars:"Sport et commentaire", rdMedina:"Musique et infos", rdMfm:"Musique marocaine", rdManarat:"Coran et émissions", rdPlus:"Musique du Souss",
+    navAria:"Navigation principale"
+  },
+  en: {
+    navHome:"Home", navRooms:"Rooms", navGames:"Games", navRadio:"Radio", navMe:"Me",
+    brandSub:"Rooms · Games · Radio",
+    heroTitle:"A voice room, a mic, and people talking",
+    heroSub:"Join a room, take a mic seat, talk to the people listening. Chat, presence, gifts and coins are all in, and games start from inside the room.",
+    browseRooms:"Browse rooms", browseGames:"See games", seeAll:"See all", refresh:"Refresh",
+    homeLiveTitle:"Rooms open now",
+    homeLiveEmpty:"No room open right now. Create one and send the code to your friends.",
+    roomsAvailTitle:"Rooms available now",
+    roomsAvailSub:"Live list: it only shows rooms other people have open right now. No seeded or demo rooms exist in this app.",
+    roomsAvailEmpty:"No room open right now",
+    roomsAvailEmptySub:"Rooms only exist once someone creates one or joins with a code. Start one now, or enter a friend's code.",
+    roomsMore:"more rooms in Rooms", joinCodeBtn:"Join with a code",
+    roomsTitle:"Rooms", roomsLiveTitle:"Rooms open now", roomsLiveWord:"room(s)",
+    roomsIntro:"These rooms are real: someone opened them right now from their device, and the list updates itself.",
+    roomsNote:"The list is built from room announcements on the same server (Supabase Realtime). A room drops off after 20 s of silence. The code alone is enough to join.",
+    roomsEmpty:"No open room right now",
+    roomsEmptySub:"You can start one in a minute, or type a code you were given.",
+    roomsStartTitle:"No room?", roomsStartBody:"Create one, set your name and share the code or link. The first one in becomes host and picks the game.",
+    roomsFree:"free", roomsPlayers:"player(s)", roomsGame:"Game:", roomsJoin:"Join", roomsMine:"Your room", roomsHost:"Host",
+    roomsHiddenMine:"hidden from list", roomsFull:"full", roomsJustNow:"now",
+    gamesTitle:"Games", gamesPickTitle:"Pick a game and start a room",
+    gamesIntro:"Every game is played inside a room, between real players on different devices. Quiz and dominoes: 2 to 4. Draw and guess: 2 to 6.",
+    gamesNote:"A game starts inside the room once 2 players are connected. Only the host starts or restarts a round.",
+    gamesPlayThis:"Start a room with this game", gamesInRoom:"played inside a room", gamesMinTwo:"2 players minimum",
+    radioTitle:"Radio", radioIntro:"Real Moroccan radio in the browser. Room voice has its own panel at the top of the room.",
+    radioNowTitle:"Live", radioNote:"These are public streams. If one does not start, the station may be down or the browser blocked the audio.", radioStop:"Stop", radioPlay:"Listen", radioPlaying:"Playing",
+    meTitle:"Me", meIntro:"Your name, the language, and what really works in this preview.",
+    nickSave:"Save name", nickSaved:"Name saved", nickEmpty:"Type your name first", renTitle:"Change name", cancel:"Cancel",
+    meLang:"Language", meLimitsTitle:"What works and what does not",
+    meLimitsBody:"Working: rooms, players and their live state, written chat, the 4 games, and voice inside rooms over LiveKit. Not yet: video, the account/wallet, and publishing on the live site.",
+    lobbyToggle:"Show my room in \"Rooms open now\"",
+    playerWord:"Player", nickAuto:"Temporary name given, change it in \"Me\"",
+    prevBody:"This page is not the live site. Rooms, chat and games really work across devices through Supabase Realtime. Voice runs over LiveKit, and the mic only opens when you tap it and allow the browser.",
+    rdHit:"Moroccan pop", rdMars:"Sport and commentary", rdMedina:"Music and news", rdMfm:"Moroccan music", rdManarat:"Quran and shows", rdPlus:"Souss music",
+    navAria:"Main navigation"
+  }
+};
+Object.keys(I18N_APP).forEach(function(l){
+  if(!I18N[l]) I18N[l] = {};
+  Object.keys(I18N_APP[l]).forEach(function(k){ I18N[l][k] = I18N_APP[l][k]; });
+/* ===== v3: نصوص المرحلة ===== */
+var I18N_STAGE = {
+  ar: {
+    stageTitle:"المرحلة · مقاعد الميك", micAsk:"طلب الميك", handAsk:"طلب الكلمة", leaveSeat:"قف من المقعد",
+    seatFreeShort:"مقعد", seatLockedShort:"مغلق", seatTaken:"هاد المقعد معمور، خود واحد آخر.",
+    seatLocked:"المقعد مسدود من المسؤول.", seatAsked:"طلبك وصل للمسؤول، تسنى شوية.",
+    seatHere:"نتا فهاد المقعد.", listening:"كيسمعو", speaking:"فالمايك", pending:"طلبات",
+    shEmptyTitle:"مقعد فاضي", shLockedTitle:"مقعد مسدود", shMineTitle:"المقعد ديالك", shOtherTitle:"مقعد",
+    shSit:"قف فهاد المقعد", shLock:"سد هاد المقعد", shUnlock:"فتح هاد المقعد",
+    shGrant:"سمح بالصوت 🎙️", shRevoke:"قطع الصوت 🔇", shKick:"خرج من المقعد", shLove:"صيفط ❤️", shClose:"سد",
+    micNoSeat:"خاصك مقعد فالمرحلة قبل الميك.", micPending:"طلب الميك ديالك كيتسنى الموافقة.",
+    micGranted:"المسؤول سمح ليك بالصوت. هدر دابا.", micRevoked:"الصوت تقطع من المسؤول.",
+    handOn:"طلب الكلمة وصل.", handOff:"طلب الكلمة تحيد.",
+    stageMeta:"{a} فالمايك · {b} كيسمعو", micOn:"طفي الميك", micOff:"شعل الميك", micOn2:"الميك شاعل"
+  },
+  fr: {
+    stageTitle:"Scène · sièges micro", micAsk:"Demander le micro", handAsk:"Demander la parole", leaveSeat:"Quitter le siège",
+    seatFreeShort:"siège", seatLockedShort:"fermé", seatTaken:"Siège déjà pris, prends-en un autre.",
+    seatLocked:"Siège fermé par l'hôte.", seatAsked:"Demande envoyée à l'hôte.",
+    seatHere:"Tu es sur ce siège.", listening:"à l'écoute", speaking:"au micro", pending:"demandes",
+    shEmptyTitle:"Siège libre", shLockedTitle:"Siège fermé", shMineTitle:"Ton siège", shOtherTitle:"Siège",
+    shSit:"Prendre ce siège", shLock:"Fermer ce siège", shUnlock:"Ouvrir ce siège",
+    shGrant:"Autoriser le micro 🎙️", shRevoke:"Couper le micro 🔇", shKick:"Retirer du siège", shLove:"Envoyer ❤️", shClose:"Fermer",
+    micNoSeat:"Prends un siège avant le micro.", micPending:"Ta demande de micro attend l'hôte.",
+    micGranted:"L'hôte t'a autorisé. Parle.", micRevoked:"Le micro a été coupé par l'hôte.",
+    handOn:"Demande de parole envoyée.", handOff:"Demande retirée.",
+    stageMeta:"{a} au micro · {b} à l'écoute", micOn:"Couper le micro", micOff:"Activer le micro", micOn2:"Micro actif"
+  },
+  en: {
+    stageTitle:"Stage · mic seats", micAsk:"Ask for mic", handAsk:"Raise hand", leaveSeat:"Leave seat",
+    seatFreeShort:"seat", seatLockedShort:"closed", seatTaken:"Seat taken, grab another one.",
+    seatLocked:"Seat closed by the host.", seatAsked:"Request sent to the host.",
+    seatHere:"You are on this seat.", listening:"listening", speaking:"on mic", pending:"requests",
+    shEmptyTitle:"Free seat", shLockedTitle:"Closed seat", shMineTitle:"Your seat", shOtherTitle:"Seat",
+    shSit:"Take this seat", shLock:"Close this seat", shUnlock:"Open this seat",
+    shGrant:"Allow mic 🎙️", shRevoke:"Mute 🔇", shKick:"Remove from seat", shLove:"Send ❤️", shClose:"Close",
+    micNoSeat:"Take a seat first.", micPending:"Your mic request is waiting for the host.",
+    micGranted:"The host allowed your mic. Talk.", micRevoked:"The host muted you.",
+    handOn:"Hand raised.", handOff:"Hand lowered.",
+    stageMeta:"{a} on mic · {b} listening", micOn:"Mute", micOff:"Unmute", micOn2:"Mic on"
+  }
+};
+Object.keys(I18N_STAGE).forEach(function(l){
+  if(!I18N[l]) I18N[l] = {};
+  Object.keys(I18N_STAGE[l]).forEach(function(k){ I18N[l][k] = I18N_STAGE[l][k]; });
+});
+
+});
+
+
+var I18N_G3 = {
+  ar: {
+    ludoName:"لودو المسار", ludoSub:"مسار واحد سريع، 2-4 لاعبين. زهر واحد وكيدوزو",
+    hcName:"كارت كبير", hcSub:"كوتشينة سريعة: أكبر كارطة كتاخد النقطة",
+    spName:"شكون أسرع", spSub:"سباق إدقاق: شكون كيلقط أول واحد",
+    rollDice:"دوز الزهر", ludoYou:"دورك، دوز الزهر", ludoTurn:"دور {n}…",
+    youAre:"نتا", ludoCap:"فرقو 3 خطوات لور",
+    hcWait:"كل واحد كيسحب كارطة…", hcWin:"{n} خدا الجولة", hcTap:"سحب كارطة",
+    hcDrew:"سحبتي، تسنى الباقي…", hcRoundDone:"الجولة سالات",
+    spGo:"لقط!", spWait:"تسناك…", spWin:"{n} كان أسرع", spWrong:"ماشي هي",
+    nextRound:"الجولة الجاية",
+    giftTitle:"هدايا الغرفة", giftCoin:"الكوينز", giftDemo:"كوينز تجريبية محلية، ماشي فلوس حقيقية ولا شراء.",
+    gRose:"وردة", gDrum:"دقة", gCrown:"تاج", giftSent:"صيفطتي {g} لـ{n}", giftNoCoins:"الكوينز ما كفاوش",
+    dakkaBtn:"دقة مراكشية", dakkaOff:"وقف الدقة", dakkaNote:"كتسمعها عندك غير، ماشي فالغرفة."
+  },
+  fr: {
+    ludoName:"Ludo express", ludoSub:"Une piste rapide, 2 à 4 joueurs, un dé",
+    hcName:"Haute carte", hcSub:"Cartes rapides: la plus haute carte gagne le point",
+    spName:"Le plus rapide", spSub:"Duels de réflexes: le premier à taper",
+    rollDice:"Lancer le dé", ludoYou:"À toi, lance le dé", ludoTurn:"Tour de {n}…",
+    youAre:"toi", ludoCap:"renvoyé 3 cases en arrière",
+    hcWait:"Chacun tire une carte…", hcWin:"{n} gagne la manche", hcTap:"Tirer une carte",
+    hcDrew:"Carte tirée, attends les autres…", hcRoundDone:"Manche terminée",
+    spGo:"Tape !", spWait:"En attente…", spWin:"{n} a été plus rapide", spWrong:"Raté",
+    nextRound:"Manche suivante",
+    giftTitle:"Cadeaux du salon", giftCoin:"Coins", giftDemo:"Coins de démo locaux, pas d'argent réel.",
+    gRose:"Rose", gDrum:"Darbouka", gCrown:"Couronne", giftSent:"{g} envoyé à {n}", giftNoCoins:"Pas assez de coins",
+    dakkaBtn:"Dakka marrakchie", dakkaOff:"Stop dakka", dakkaNote:"Tu l'entends seulement chez toi."
+  },
+  en: {
+    ludoName:"Ludo track", ludoSub:"One fast track, 2 to 4 players, one die",
+    hcName:"High card", hcSub:"Fast cards: the highest card takes the point",
+    spName:"Fastest tap", spSub:"Reflex duels: first correct tap wins",
+    rollDice:"Roll the die", ludoYou:"Your turn, roll", ludoTurn:"{n}'s turn…",
+    youAre:"you", ludoCap:"kicked back 3 steps",
+    hcWait:"Everyone draws a card…", hcWin:"{n} takes the round", hcTap:"Draw a card",
+    hcDrew:"Drawn, waiting for the rest…", hcRoundDone:"Round done",
+    spGo:"Tap!", spWait:"Waiting…", spWin:"{n} was faster", spWrong:"Not that one",
+    nextRound:"Next round",
+    giftTitle:"Room gifts", giftCoin:"Coins", giftDemo:"Local demo coins, not real money, no purchases.",
+    gRose:"Rose", gDrum:"Darbouka", gCrown:"Crown", giftSent:"{g} sent to {n}", giftNoCoins:"Not enough coins",
+    dakkaBtn:"Marrakech dakka", dakkaOff:"Stop dakka", dakkaNote:"You only hear it on your device."
+  }
+};
+Object.keys(I18N_G3).forEach(function(l){
+  if(!I18N[l]) I18N[l] = {};
+  Object.keys(I18N_G3[l]).forEach(function(k){ I18N[l][k] = I18N_G3[l][k]; });
+});
+
+/* =========================================================
+   ترجمة إضافية: كروت الألعاب + جدول اللعب + الحالة الصوتية
+   ========================================================= */
+var I18N_G2 = {
+  ar: {
+    gamesLibTitle:"اختار لعبة ودخل", gamesLibSub:"كل لعبة كتلعب فغرفة بين بشر حقيقيين. اللعب كيبدا غير ملي يكونو جوج داخلين.",
+    glPlayers:"{n} لاعبين", glFast:"سريع", glParty:"جماعي",
+    glEnter:"دخل اللعبة", glSeeRooms:"شوف الغرف",
+    rbTitle:"جدول اللعب", roundWord:"الجولة",
+    rbHint:"اللي ماشي فاللعبة كيتفرج. التبديل كيطبق مع الجولة الجاية.",
+    rbHintLive:"الجولة خدامة. إلا بغيت تلعب، دخل فليستة الجولة الجاية.",
+    rbIn:"فاللعبة", rbWatch:"كيتفرج",
+    rbJoin:"دخل الجولة الجاية", rbQueued:"نتا فليستة الجولة الجاية…", rbQueueNote:"غير تسالي هاد الجولة، كتدخل مع الجماعة.",
+    rbOut:"تفرّج غير هاد الجولة", rbInBtn:"رجع نلعب",
+    rbQueueOk:"دخلتي فليستة الجولة الجاية",
+    specTitle:"نتا كتفرج فهاد الجولة", specHint:"اللعبة خدامة دابا. إلا بغيت تلعب، سجل راسك فالجولة الجاية.",
+    rbOutOk:"وليتي كتفرج غير", rbBackOk:"رجعتي تلعب",
+    leaveGame:"خرج من اللعبة", youShort:"نتا",
+    voiceMicOffHint:"الميك مطفي. شعلو باش يسمعوك الناس فالغرفة.",
+    voiceConnectingNote:"كينتصل بالصوت… خاصك تسمح للمتصفح بالميك.",
+    voiceRetry:"عاود جرّب الصوت",
+    joinToast:"{n} دخل الغرفة", leaveToast:"{n} خرج من الغرفة"
+  },
+  fr: {
+    gamesLibTitle:"Choisis un jeu et entre", gamesLibSub:"Chaque jeu se joue dans un salon entre vraies personnes. Ça démarre dès qu'il y a deux joueurs.",
+    glPlayers:"{n} joueurs", glFast:"rapide", glParty:"à plusieurs",
+    glEnter:"Entrer dans le jeu", glSeeRooms:"Voir les salons",
+    rbTitle:"Table de jeu", roundWord:"Manche",
+    rbHint:"Ceux qui ne jouent pas regardent. Le changement s'applique à la manche suivante.",
+    rbHintLive:"Manche en cours. Pour jouer, inscris-toi pour la suivante.",
+    rbIn:"En jeu", rbWatch:"Spectateur",
+    rbJoin:"Entrer à la manche suivante", rbQueued:"Tu es sur la liste…", rbQueueNote:"Tu entres dès la fin de cette manche.",
+    rbOut:"Regarder seulement cette manche", rbInBtn:"Rejouer",
+    rbQueueOk:"Inscrit pour la manche suivante",
+    specTitle:"Tu regardes cette manche", specHint:"La partie est en cours. Inscris-toi pour la manche suivante.",
+    rbOutOk:"Tu es en spectateur", rbBackOk:"Tu rejoues",
+    leaveGame:"Quitter le jeu", youShort:"toi",
+    voiceMicOffHint:"Micro coupé. Active-le pour qu'on t'entende.",
+    voiceConnectingNote:"Connexion audio… autorise le micro dans le navigateur.",
+    voiceRetry:"Réessayer l'audio",
+    joinToast:"{n} a rejoint", leaveToast:"{n} est parti"
+  },
+  en: {
+    gamesLibTitle:"Pick a game and jump in", gamesLibSub:"Every game runs in a room between real people. It starts once two players are in.",
+    glPlayers:"{n} players", glFast:"quick", glParty:"party",
+    glEnter:"Enter the game", glSeeRooms:"See rooms",
+    rbTitle:"Game table", roundWord:"Round",
+    rbHint:"Anyone not playing watches. Changes apply from the next round.",
+    rbHintLive:"Round in progress. Want in? Join the queue for the next one.",
+    rbIn:"Playing", rbWatch:"Watching",
+    rbJoin:"Join next round", rbQueued:"You're on the list…", rbQueueNote:"You're in as soon as this round ends.",
+    rbOut:"Watch this round only", rbInBtn:"Play again",
+    rbQueueOk:"You're queued for the next round",
+    specTitle:"You are watching this round", specHint:"The round is live. Put yourself in for the next one.",
+    rbOutOk:"You're watching now", rbBackOk:"You're back in",
+    leaveGame:"Leave the game", youShort:"you",
+    voiceMicOffHint:"Mic is off. Turn it on so the room hears you.",
+    voiceConnectingNote:"Connecting audio… allow the mic in your browser.",
+    voiceRetry:"Retry audio",
+    joinToast:"{n} joined the room", leaveToast:"{n} left the room"
+  }
+};
+Object.keys(I18N_G2).forEach(function(l){
+  if(!I18N[l]) I18N[l] = {};
+  Object.keys(I18N_G2[l]).forEach(function(k){ I18N[l][k] = I18N_G2[l][k]; });
+});
+
+
+var CONTENT = {
+  ar:[
+    {q:"شنو هي عاصمة المغرب؟", a:["الرباط","الدار البيضاء","مراكش"], c:0},
+    {q:"شحال من قارة فالعالم؟", a:["5","6","7"], c:2},
+    {q:"شنو أكبر محيط فالعالام؟", a:["المحيط الأطلسي","المحيط الهادي","المحيط الهندي"], c:1},
+    {q:"شكون كتب رواية «الخبز الحافي»؟", a:["محمد شكري","الطاهر بن جلون","عبد الله العروي"], c:0},
+    {q:"شحال من يوم فالسنة الكبيسة؟", a:["365","366","364"], c:1},
+    {q:"شنو أطول نهر فإفريقيا؟", a:["الكونغو","النيل","النيجر"], c:1},
+    {q:"أشمن حيوان معروف بـ«سفينة الصحراء»؟", a:["الجمل","الحصان","الفيل"], c:0},
+    {q:"فين كاين جامع الكتبية؟", a:["مراكش","فاس","طنجة"], c:0}
+  ],
+  fr:[
+    {q:"Quelle est la capitale du Maroc ?", a:["Rabat","Casablanca","Marrakech"], c:0},
+    {q:"Combien y a-t-il de continents ?", a:["5","6","7"], c:2},
+    {q:"Quel est le plus grand océan ?", a:["L'Atlantique","Le Pacifique","L'Indien"], c:1},
+    {q:"Qui a écrit « Le Pain nu » ?", a:["Mohamed Choukri","Tahar Ben Jelloun","Abdellah Laroui"], c:0},
+    {q:"Combien de jours dans une année bissextile ?", a:["365","366","364"], c:1},
+    {q:"Quel est le plus long fleuve d'Afrique ?", a:["Le Congo","Le Nil","Le Niger"], c:1},
+    {q:"Quel animal est le « vaisseau du désert » ?", a:["Le chameau","Le cheval","L'éléphant"], c:0},
+    {q:"Où se trouve la Koutoubia ?", a:["Marrakech","Fès","Tanger"], c:0}
+  ],
+  en:[
+    {q:"What is the capital of Morocco?", a:["Rabat","Casablanca","Marrakech"], c:0},
+    {q:"How many continents are there?", a:["5","6","7"], c:2},
+    {q:"Which is the largest ocean?", a:["Atlantic","Pacific","Indian"], c:1},
+    {q:"Who wrote “For Bread Alone”?", a:["Mohamed Choukri","Tahar Ben Jelloun","Abdellah Laroui"], c:0},
+    {q:"How many days are in a leap year?", a:["365","366","364"], c:1},
+    {q:"What is Africa's longest river?", a:["Congo","Nile","Niger"], c:1},
+    {q:"Which animal is called the “ship of the desert”?", a:["Camel","Horse","Elephant"], c:0},
+    {q:"Where is the Koutoubia mosque?", a:["Marrakech","Fes","Tangier"], c:0}
+  ]
+};
+
+/* =========================================================
+   2. حالة التطبيق
+   ========================================================= */
+var LS_LANG = "bjmp.lang", LS_NICK = "bjmp.nick", SS_PEER = "bjmp.peer", SS_JOIN = "bjmp.joined";
+function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+function sstore(k, v){ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v); }catch(e){ return null; } }
+function uid(){
+  var a = new Uint8Array(9); (window.crypto || window.msCrypto).getRandomValues(a);
+  return Array.prototype.map.call(a, function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+}
+function now(){ return Date.now(); }
+
+/* ===== هوية التبويب =====
+   ملي كتحل تبويب جديد بـwindow.open ولا «نسخ التبويب»، المتصفح كينسخ sessionStorage،
+   فالتبويبين كيوليو عندهم نفس الـpeerId وكل واحد كيطنش رسائل الآخر → الغرفة كتبقى 1 لاعب.
+   هنا كنعطيو هوية جديدة لأي تبويب غير الأصل. */
+function rotateIdentity(){
+  app.peerId = uid();
+  sstore(SS_PEER, app.peerId);
+  app.joined = false; app.hostId = null; app.version = 0; app.seen = {}; app.st = app.st;
+  return app.peerId;
+}
+function dedupeIdentity(){
+  var key = "bjmp.tab." + app.peerId;
+  var wasUnload = sstore("bjmp.unloading");
+  var prev = null;
+  try{ prev = JSON.parse(store(key) || "null"); }catch(e){}
+  if(wasUnload){ sstore("bjmp.unloading", ""); }
+  else if(prev && prev.inst && prev.inst !== app.inst){
+    rotateIdentity();
+    key = "bjmp.tab." + app.peerId;
+  }
+  try{ store(key, JSON.stringify({ inst: app.inst, at: now() })); }catch(e){}
+}
+window.addEventListener("pagehide", function(){ try{ sstore("bjmp.unloading", "1"); }catch(e){} });
+window.addEventListener("beforeunload", function(){ try{ sstore("bjmp.unloading", "1"); }catch(e){} });
+
+var app = {
+  lang: (store(LS_LANG) || "ar"),
+  nick: (store(LS_NICK) || ""),
+  screen: "home",
+  peerId: sstore(SS_PEER) || (function(){ var id = uid(); sstore(SS_PEER, id); return id; })(),
+  joinedAt: Number(sstore(SS_JOIN) || 0) || (function(){ var t = now(); sstore(SS_JOIN, String(t)); return t; })(),
+  code: null,
+  isHost: false,
+  seat: false,       /* تبويب ثاني لنفس الجهاز (?seat=2) */
+  inst: uid(),       /* هوية هاد التحميل للصفحة (كشف التبويب المنسوخ) */
+  hostId: null,
+  hostSeen: 0,
+  st: null,          /* آخر snapshot رسمي */
+  version: 0,
+  selGame: "xo",
+  seen: {},          /* peerId -> آخر مرة سمعناه */
+  ws: null,
+  conn: "idle",
+  joined: false,
+  ref: 0,
+  retry: 0,
+  helloTimer: null,
+  claimedAt: 0,
+  dismissRound: null,  /* شاشة اللعبة مخفية بيد اللاعب */
+  lastStateAt: 0,
+  lastPingAt: 0,
+  lastToastKey: "",
+  lastToastAt: 0,
+  sec: null,          /* أسرار الحكم: حجار الدومينو، كلمة الرسم (ماشي فالsnapshot) */
+  myHand: null,       /* الحجار ديالي (خاصة) */
+  myWord: "",         /* الكلمة إلا كنت أنا كترسم */
+  canvas: [],         /* خطوط الرسم اللي وصلوني */
+  domSel: null,       /* حجرة مختارة كتستنى اختيار الجهة */
+  handReqAt: 0, wordReqAt: 0, cvReqAt: 0,
+  chat: []            /* رسائل الشات فهاد الغرفة: فالذاكرة فقط، ما كتتسجلش */
+};
+if(!I18N[app.lang]) app.lang = "ar";
+
+function t(key, vars){
+  var d = I18N[app.lang] || I18N.ar;
+  var s = (d[key] !== undefined) ? d[key] : (I18N.ar[key] !== undefined ? I18N.ar[key] : key);
+  if(vars) for(var k in vars) s = s.split("{"+k+"}").join(vars[k]);
+  return s;
+}
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function $(id){ return document.getElementById(id); }
+function showToast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(showToast._t); showToast._t = setTimeout(function(){ el.classList.remove("on"); }, 2400);
+}
+
+/* =========================================================
+   3. اللغة والاتجاه
+   ========================================================= */
+function applyLang(){
+  var d = I18N[app.lang];
+  document.documentElement.lang = app.lang;
+  document.documentElement.dir = d.dir;
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.dataset.i18nPh); });
+  var _lb = $("langBtn"); if(_lb) _lb.textContent = app.lang.toUpperCase();
+  renderChat._sig = null;
+  if($("joinPanel") && !$("joinPanel").hidden) renderJoinPanel();
+  var list = $("notesList");
+  if(list) list.innerHTML = '<li><span class="k">✓</span> ' + esc(t("notesWork")) + '</li>' +
+                   '<li><span class="k">👥</span> ' + esc(t("notesSolo")) + '</li>' +
+                   '<li><span class="k">…</span> ' + esc(t("notesPend")) + '</li>';
+  paintConn();
+  if(app.screen === "room"){ renderRoom(); try{ renderVoice(); }catch(e){} }
+  if(app.screen === "game") renderGame();
+  var nl2 = $("notesList2"); if(nl2) nl2.innerHTML = "";
+  lastHomeHtml = null; lastRoomsHtml = null;
+  if(app.screen === "rooms") renderRoomsTab();
+  if(app.screen === "games") renderGamesTab();
+  if(app.screen === "radio") renderRadioTab();
+  if(app.screen === "me") renderMeTab();
+  renderHomeRooms(); paintLobbyUi();
+}
+(function(){ var _lb2 = $("langBtn"); if(!_lb2) return; _lb2.addEventListener("click", function(){
+  var order = ["ar","fr","en"];
+  app.lang = order[(order.indexOf(app.lang)+1) % 3];
+  store(LS_LANG, app.lang);
+  applyLang();
+}); })();
+
+/* =========================================================
+   4. الشبكة — Supabase Realtime Broadcast (بدون مكتبة)
+   ========================================================= */
+function topicFor(code){ return "realtime:" + CHAN_PREFIX + code; }
+
+function send(obj){
+  if(!app.ws || app.ws.readyState !== 1 || !app.joined) return false;
+  try{
+    app.ws.send(JSON.stringify({
+      topic: topicFor(app.code), event: "broadcast",
+      payload: { type: "broadcast", event: "m", payload: obj }, ref: String(++app.ref)
+    }));
+    return true;
+  }catch(e){ return false; }
+}
+
+function setConn(s){
+  app.conn = s; paintConn();
+  if(app.screen === "room"){ renderRoom(); try{ renderVoice(); }catch(e){} }
+  if(app.screen === "game") renderGame();
+}
+
+function paintConn(){
+  var map = { idle:["", "connIdle"], connecting:["warn","connConnecting"], live:["live","connLive"],
+              reconnecting:["warn","connReconnect"], offline:["dead","connOffline"] };
+  var m = map[app.conn] || map.idle;
+  var dot = $("connDot"), txt = $("connTxt"), pill = $("connPill");
+  if(!dot || !txt || !pill) return;   /* العناصر ماشي فالصفحة: ما نطيحوش */
+  dot.className = "dot " + m[0];
+  txt.textContent = t(m[1]);
+  pill.setAttribute("data-conn", app.conn);
+  /* نفس الحالة كتتقرا كجملة كاملة للقارئ الصوتي، ماشي غير «متصل» */
+  pill.setAttribute("aria-label", t("connAria", { s: t(m[1]) }));
+  pill.setAttribute("title", t("connAria", { s: t(m[1]) }));
+}
+
+function netConnect(code){
+  netClose();
+  app.code = code;
+  setConn("connecting");
+  var ws;
+  try{ ws = new WebSocket(WS_URL); }catch(e){ setConn("offline"); return; }
+  app.ws = ws;
+  var done = false;
+  var openTimer = setTimeout(function(){ if(!done && app.ws === ws){ setConn("offline"); try{ ws.close(); }catch(e){} } }, 9000);
+
+  ws.onopen = function(){
+    done = true; clearTimeout(openTimer);
+    try{
+      ws.send(JSON.stringify({
+        topic: topicFor(code), event: "phx_join",
+        payload: { config: { broadcast: { self: false, ack: false }, presence: { key: app.peerId }, private: false } },
+        ref: "join"
+      }));
+    }catch(e){ setConn("offline"); return; }
+    /* إيلا ما جاش رد على join، نعاودو نحاولو */
+    clearTimeout(app.helloTimer);
+    app.helloTimer = setTimeout(function(){
+      if(app.ws === ws && !app.joined) setConn("reconnecting");
+    }, 8000);
+  };
+  ws.onmessage = function(ev){
+    var msg; try{ msg = JSON.parse(ev.data); }catch(e){ return; }
+    if(msg.event === "phx_reply" && msg.ref === "join"){
+      var ok = msg.payload && msg.payload.status === "ok";
+      if(ok){
+        app.joined = true; app.retry = 0;
+        clearTimeout(app.helloTimer);
+        setConn("live");
+        hello();
+        try{ voiceEnter(code); }catch(e){}
+      }else{
+        setConn("offline");
+      }
+      return;
+    }
+    if(msg.event === "broadcast" && msg.payload && msg.payload.event === "m"){
+      onMsg(msg.payload.payload || {});
+      return;
+    }
+    if(msg.event === "phx_error" || msg.event === "phx_close"){
+      onDrop();
+    }
+  };
+  ws.onerror = function(){ /* onclose كيتكلف */ };
+  ws.onclose = function(){ if(app.ws === ws) onDrop(); };
+}
+
+function netClose(){
+  clearTimeout(app.helloTimer);
+  app.joined = false;
+  if(app.ws){ try{ app.ws.onclose = null; app.ws.close(); }catch(e){} app.ws = null; }
+}
+
+function onDrop(){
+  app.joined = false;
+  if(!app.code) { setConn("idle"); return; }
+  setConn(navigator.onLine === false ? "offline" : "reconnecting");
+  app.retry = Math.min(app.retry + 1, 6);
+  var wait = Math.min(1000 * Math.pow(1.7, app.retry), 12000);
+  clearTimeout(onDrop._t);
+  onDrop._t = setTimeout(function(){ if(app.code) netConnect(app.code); }, wait);
+}
+
+/* دخول / رجوع */
+function hello(){
+  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang });
+  clearTimeout(hello._t);
+  hello._t = setTimeout(function(){
+    if(!app.joined || app.isHost || app.screen === "home" || !app.code) return;
+    if(!app.st){
+      /* ما كاين حتى حالة: الغرفة خاوية، ناخدوها */
+      becomeHost();
+    }else{
+      maybeTakeover(true);
+    }
+  }, 3200);
+}
+
+/* =========================================================
+   5. بروتوكول الغرفة — المضيف هو الحكم
+   ========================================================= */
+function players(){ return (app.st && app.st.players) || []; }
+function meIsOnline(){ return app.conn === "live"; }
+function isOnline(p){ return (now() - (app.seen[p.id] || 0)) < STALE_MS || p.id === app.peerId; }
+function isRecent(p){ return p.id === app.peerId || (now() - (app.seen[p.id] || 0)) < RECENT_MS; }
+function recentIds(st){
+  return ((st && st.order) || []).filter(function(id){
+    return id === app.peerId || (now() - (app.seen[id] || 0)) < RECENT_MS;
+  });
+}
+function sortedPlayers(){
+  return players().slice().sort(function(a,b){ return (a.joinedAt||0) - (b.joinedAt||0); });
+}
+function findPlayer(id){ return players().filter(function(p){ return p.id === id; })[0] || null; }
+function myIndexInOrder(){
+  if(!app.st || !app.st.order) return -1;
+  return app.st.order.indexOf(app.peerId);
+}
+
+function emptyState(hostId){
+  return {
+    v: 1, hostId: hostId, phase: "lobby", game: null,
+    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0 }],
+    order: [], turn: 0, round: 0,
+    xo: null, quiz: null, dom: null, draw: null, result: null, scores: {}
+  };
+}
+
+function snapshot(){
+  var s = app.st || emptyState(app.peerId);
+  s.v = app.version;
+  s.hostId = app.peerId;
+  s.players = players().map(function(p){
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p) };
+  });
+  return s;
+}
+
+function broadcastState(){
+  if(!app.isHost) return;
+  app.version++;
+  var s = snapshot();
+  app.st = s; app.lastStateAt = now();
+  send({ t:"state", from:app.peerId, st:s });
+  persistHost();
+  paint();
+}
+
+/* المضيف كيحفظ الحالة فالجهاز: إعادة تحميل الصفحة ما كتضيّعش الجولة */
+function persistHost(){
+  if(!app.code || !app.isHost || !app.st) return;
+  try{
+    var sec = app.sec;
+    if(sec && sec.draw && sec.draw.strokes && sec.draw.strokes.length > 400){
+      sec = { dom: sec.dom, draw: { word: sec.draw.word, used: sec.draw.used, strokes: sec.draw.strokes.slice(-400) } };
+    }
+    sstore("bjmp.host." + app.code, JSON.stringify({ st: app.st, sec: sec, v: app.version }));
+  }catch(e){}
+}
+
+function onMsg(m){
+  if(!m || m.from === app.peerId) return;
+  app.seen[m.from] = now();
+  if(m.t === "seatReq"){ if(app.isHost) hostOnSeatReq(m); return; }
+  if(m.t === "seatLeave"){ if(app.isHost) hostOnSeatLeave(m); return; }
+  if(m.t === "micAsk"){ if(m.to === app.peerId) { app.micAskSentAt = now(); } if(app.isHost) hostOnGrant({ id:m.from, on:true }); return; }
+  if(m.t === "micAns"){ if(m.to === app.peerId){ LK_CFG.mutedByMe = false; renderVoice(); } return; }
+  if(m.t === "seatAns"){ if(m.to === app.peerId) showToast(m.ok ? t("seatAsked") : t(m.why === "locked" ? "seatLocked" : "seatTaken")); return; }
+  if(m.t === "hand"){ if(app.isHost) hostOnHand(m); return; }
+  if(m.t === "love"){ loveFxAt(m.idx); return; }
+  if(m.t === "gift"){ giftShow(m.from, m.id); return; }
+  if(m.t === "ping"){
+    touchPeer(m);
+    if(app.isHost && now() - app.lastStateAt > 4500) broadcastState();
+    return;
+  }
+  if(m.t === "hello"){
+    touchPeer(m);
+    if(app.isHost) handleHello(m);
+    return;
+  }
+  if(m.t === "claim"){
+    /* واحد كيدعي الغرفة */
+    if(app.isHost){
+      /* أنا حي: نعاود نعلن راسي، هو كيتنازل */
+      app.hostSeen = now(); broadcastState();
+    }else if(m.joinedAt < app.joinedAt){
+      /* هو أقدم مني: كنخليه */
+      app.hostId = m.from;
+    }
+    return;
+  }
+  if(m.t === "welcome" && m.to === app.peerId){
+    clearTimeout(app.helloTimer);
+    adoptState(m.st);
+    return;
+  }
+  if(m.t === "state"){
+    if(!m.st) return;
+    if(app.isHost && m.from !== app.peerId){
+      /* جوج مضيفين: الأقدم (joinedAt) كيربح، والآخر كيتنازل */
+      var otherAt = 0;
+      (m.st.players || []).forEach(function(p){ if(p.id === m.from) otherAt = p.joinedAt || 0; });
+      if(!otherAt) otherAt = Number.MAX_SAFE_INTEGER;
+      if(app.joinedAt < otherAt){
+        /* أنا الأقدم: نعاود نعلن راسي ونطنش حالته */
+        broadcastState();
+        return;
+      }
+      app.isHost = false;
+    }
+    if(app.hostId && m.st.hostId && m.st.hostId !== app.hostId && app.hostId !== app.peerId){
+      /* مضيف جديد معلن: نقبلوه */
+    }
+    adoptState(m.st);
+    return;
+  }
+  if(m.t === "toast" && m.to === app.peerId){ showToast(m.msg || ""); return; }
+  if(m.t === "bye"){
+    var bp = findPlayer(m.from);
+    delete app.seen[m.from]; paint();
+    if(bp) showToast(t("leaveToast", { n: bp.name || "?" }));
+    return;
+  }
+  if(m.t === "chat"){
+    /* شات نصي فوق نفس القناة: كناخدو النص كما هو وكنقصوه، بلا أي تنفيذ */
+    var cb = String(m.body == null ? "" : m.body).replace(/\s+/g, " ").trim().slice(0, CHAT_LEN);
+    if(!cb) return;
+    var cn = String(m.name || (findPlayer(m.from) || {}).name || "?").slice(0, 16);
+    pushChat({ from: m.from, name: cn, body: cb, at: m.at || now() });
+    return;
+  }
+
+  /* ===== رسائل اللعبتين الجديدتين (كلها بشر، بلا بوتات) ===== */
+  if(m.t === "domhand" && m.to === app.peerId){
+    app.myHand = m.hand || [];
+    try{ sstore("bjmp.hand." + (app.code||""), JSON.stringify(app.myHand)); }catch(e){}
+    try{ sstore("bjmp.hand." + (app.code || ""), JSON.stringify(app.myHand)); }catch(e){}
+    paint(); return;
+  }
+  if(m.t === "dword" && m.to === app.peerId){ app.myWord = m.word || ""; paint(); return; }
+  if(m.t === "dcanvas" && m.to === app.peerId){
+    app.canvas = m.strokes || [];
+    dwReplay(); return;
+  }
+  if(m.t === "dclear"){ app.canvas = []; dwReplay(); return; }
+  if(m.t === "dstroke"){
+    var sd = app.st;
+    if(!sd || sd.game !== "draw" || !sd.draw) return;
+    if(m.from !== sd.draw.drawer) return;          /* غير اللي كيرسم */
+    (m.segs || []).forEach(function(s){ app.canvas.push(s); if(dwCanvasEl) dwDrawSeg(s); });
+    if(app.isHost && app.sec && app.sec.draw){
+      (m.segs || []).forEach(function(s){ app.sec.draw.strokes.push(s); });
+      if(app.sec.draw.strokes.length > 2400) app.sec.draw.strokes = app.sec.draw.strokes.slice(-1600);
+    }
+    return;
+  }
+
+  /* أوامر اللعبة: غير المضيف كيخدمها */
+  if(app.isHost){
+    if(m.t === "xo")     return hostXO(m);
+    if(m.t === "ludo")   return hostLudo(m);
+    if(m.t === "hc")     return hostHC(m);
+    if(m.t === "sp")     return hostSP(m);
+    if(m.t === "gift")   return hostGift(m);
+    if(m.t === "ans")    return hostAnswer(m);
+    if(m.t === "start")  return hostStart(m);
+    if(m.t === "rematch")return hostRematch(m);
+    if(m.t === "domplay")return hostDomPlay(m);
+    if(m.t === "domdraw")return hostDomDraw(m);
+    if(m.t === "dompass")return hostDomPass(m);
+    if(m.t === "domhandreq"){ sendHand(m.from); return; }
+    if(m.t === "dguess") return hostDrawGuess(m);
+    if(m.t === "dwordreq" && app.sec && app.sec.draw){
+      return send({ t:"dword", from:app.peerId, to:m.from, word: app.sec.draw.word });
+    }
+    if(m.t === "dcanvasreq" && app.sec && app.sec.draw){
+      return send({ t:"dcanvas", from:app.peerId, to:m.from, strokes: app.sec.draw.strokes || [] });
+    }
+    if(m.t === "wantin"){
+      var sq = app.st; if(!sq) return;
+      if(!findIn(sq.players, m.from)) return;
+      sq.out = (sq.out || []).filter(function(x){ return x !== m.from; });
+      sq.queue = (sq.queue || []).filter(function(x){ return x !== m.from; });
+      if((sq.order || []).indexOf(m.from) === -1) sq.queue.push(m.from);
+      app.version++; sq.v = app.version;
+      broadcastState();
+      send({ t:"toast", to:m.from, msg:t("rbQueueOk") });
+      return;
+    }
+    if(m.t === "wantout"){
+      var so = app.st; if(!so) return;
+      if(!findIn(so.players, m.from)) return;
+      so.out = (so.out || []).filter(function(x){ return x !== m.from; });
+      so.queue = (so.queue || []).filter(function(x){ return x !== m.from; });
+      if(m.on) so.out.push(m.from);
+      app.version++; so.v = app.version;
+      broadcastState();
+      send({ t:"toast", to:m.from, msg:t(m.on ? "rbOutOk" : "rbBackOk") });
+      return;
+    }
+    if(m.t === "req")    { app.hostSeen = now(); return sendWelcome(m.from); }
+  }
+}
+
+/* لاعبين قدام مقطوعين: كيتنحاو باش الغرفة ما تتعمرش بالشباح (غير فاللوبي) */
+var GHOST_MS = 90000;
+function pruneGone(){
+  if(!app.st || !app.st.players) return false;
+  if(app.st.phase === "play") return false;   /* فاللعبة ما كنمسحوش حتى لاعب */
+  var t0 = now(), changed = false;
+  app.st.players = app.st.players.filter(function(p){
+    if(p.id === app.peerId) return true;
+    if((t0 - (app.seen[p.id] || 0)) > GHOST_MS){ changed = true; return false; }
+    return true;
+  });
+  if(changed){ app.version++; app.st.v = app.version; }
+  return changed;
+}
+
+function touchPeer(m){
+  if(!app.st) return;
+  var p = findPlayer(m.from);
+  if(!p && app.isHost){
+    pruneGone();
+    if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true });
+    broadcastState();
+    showToast(t("joinToast", { n: String(m.name || "?").slice(0,16) }));
+  }else if(p && m.name && p.name !== m.name){
+    p.name = String(m.name).slice(0,16);
+    if(app.isHost) broadcastState(); else paint();
+  }
+}
+
+function handleHello(m){
+  if(m.from === app.peerId) return;
+  /* غير المضيف كيجاوب على الترحيب. لاعب عادي ما كيغتصبش الدور
+     (كان كيوقع ملي المضيف كيعاود يحمّل الصفحة) */
+  if(!app.isHost){
+    if(app.hostId && (now() - app.hostSeen) < HOST_GONE_MS) return;
+    maybeTakeover(true);
+    return;
+  }
+  if(!app.st){ app.st = emptyState(app.peerId); }
+  var p = findPlayer(m.from);
+  if(!p){
+    pruneGone();
+    if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true });
+  }else{
+    p.name = (m.name || p.name || "?").slice(0,16);
+    p.online = true;
+  }
+  app.version++;
+  app.st.v = app.version;
+  app.st.hostId = app.peerId;
+  app.lastStateAt = now();
+  sendWelcome(m.from);
+  send({ t:"state", from:app.peerId, st:app.st });
+  paint();
+}
+
+function sendWelcome(to){
+  if(!app.isHost) return;
+  send({ t:"welcome", from:app.peerId, to:to, st: app.st });
+}
+
+function adoptState(st){
+  if(!st) return;
+  if(app.st && st.hostId === app.hostId && st.v < app.version) return;  /* حالة قديمة */
+  var prevGame = app.st ? app.st.game : null;
+  if(prevGame !== st.game){
+    app.myWord = ""; app.canvas = []; app.domSel = null;
+    app.myHand = null;
+    if(st.game === "dom"){
+      /* إلا تعاود تحمّل الصفحة، الحجار ديالك محفوظين محلياً */
+      try{ var raw = sstore("bjmp.hand." + (app.code || "")); if(raw) app.myHand = JSON.parse(raw); }catch(e){ app.myHand = null; }
+    }
+    if(dwCanvasEl){ dwCanvasEl = null; }
+  }
+  if(!st.out) st.out = [];
+  if(!st.queue) st.queue = [];
+  try{ normSeats(st); }catch(e){}
+  app.st = st;
+  app.version = st.v || 0;
+  app.hostId = st.hostId;
+  if(app.hostId === app.peerId) { app.isHost = true; }
+  else app.isHost = false;
+  app.hostSeen = now();
+  paint();
+  resyncPrivate();
+}
+
+/* طلب الأسرار الخاصة (اليد/الكلمة/الرسم) بعد إعادة الاتصال — بحد زمني */
+function resyncPrivate(){
+  var st = app.st;
+  if(!st || !st.game || !app.joined) return;
+  var tn = now();
+  if(st.game === "dom" && st.phase === "play"){
+    if(!app.myHand && tn - app.handReqAt > 3000){ app.handReqAt = tn; send({ t:"domhandreq", from:app.peerId }); }
+  }
+  if(st.game === "draw" && st.draw && st.phase === "play"){
+    if(st.draw.drawer === app.peerId && !app.myWord && tn - app.wordReqAt > 3000){ app.wordReqAt = tn; send({ t:"dwordreq", from:app.peerId }); }
+    if(st.draw.drawer !== app.peerId && !app.canvas.length && tn - app.cvReqAt > 3000){ app.cvReqAt = tn; send({ t:"dcanvasreq", from:app.peerId }); }
+  }
+}
+
+/* ===== اختيار مضيف جديد إلا خرج ===== */
+function maybeTakeover(force){
+  if(!app.code || !app.joined) return;
+  if(app.isHost) return;
+  if(!app.hostId) return;
+  var silent = now() - app.hostSeen;
+  if(!force && silent < HOST_GONE_MS) return;
+  if(now() - app.claimedAt < 12000) return;
+  /* كنتاكدو واش أنا أقدم واحد حي */
+  var candidates = players().filter(function(p){
+    return p.id !== app.hostId && (isOnline(p) || p.id === app.peerId);
+  });
+  candidates.sort(function(a,b){ return (a.joinedAt||0) - (b.joinedAt||0); });
+  var first = candidates[0];
+  if(!first || first.id !== app.peerId) return;
+  app.claimedAt = now();
+  send({ t:"claim", from:app.peerId, joinedAt:app.joinedAt });
+  setTimeout(function(){
+    if(app.isHost) return;
+    if(now() - app.hostSeen < 2500) return;   /* المضيف رجع */
+    becomeHost();
+  }, 900);
+}
+
+function becomeHost(){
+  if(app.isHost) return;
+  var base = app.st || emptyState(app.peerId);
+  var aborted = false;
+  /* واش عندي الحالة الكاملة محفوظة (نفس الجهاز)؟ */
+  try{
+    var raw = sstore("bjmp.host." + app.code);
+    if(raw){
+      var saved = JSON.parse(raw);
+      if(saved && saved.st && saved.st.hostId === app.peerId){
+        base = saved.st;
+        app.sec = saved.sec || null;
+        app.version = saved.v || 0;
+      }
+    }
+  }catch(e){}
+  /* لعبة محتاجة أسرار الحكم وماعنديش: ما نكذبش على اللاعبين، كنوقفو الجولة */
+  if(base.phase === "play" && (base.game === "dom" || base.game === "draw") && !(app.sec && app.sec[base.game])){
+    base.phase = "lobby"; base.game = null; base.dom = null; base.draw = null;
+    base.result = null; base.turn = 0; base.round = 0;
+    aborted = true;
+  }
+  base.hostId = app.peerId;
+  base.players = (base.players || []).map(function(p){
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p) };
+  });
+  if(!findIn(base.players, app.peerId)){
+    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true });
+  }
+  app.st = base;
+  app.isHost = true;
+  app.hostId = app.peerId;
+  app.hostSeen = now();
+  broadcastState();
+  showToast(aborted ? t("roundAborted") : t("claimNote"));
+  paint();
+}
+function findIn(arr, id){ return arr.filter(function(p){ return p.id === id; })[0] || null; }
+
+/* =========================================================
+   6. الحكم (المضيف): XO
+   ========================================================= */
+var XO_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+
+function hostStart(m){
+  if(["xo","quiz","dom","draw","ludo","hc","sp"].indexOf(m.game) === -1) return;
+  var on = players().filter(function(p){ return isOnline(p) && isRecent(p); }).sort(function(a,b){ return (a.joinedAt||0)-(b.joinedAt||0); });
+  if(on.length < 2){ send({t:"toast", to:m.from, msg:t("needTwo")}); return; }
+  var cap = m.game === "xo" ? 2 : (m.game === "dom" ? DOM_MAX : (m.game === "draw" ? DRAW_MAX : 4));
+  if(m.game === "hc" || m.game === "sp") cap = 4;
+  /* اللي قال «تفرّج غير» ما كندخلوهش، واللي فليستة الجولة الجاية كيتقدم */
+  var outIds = (app.st && app.st.out) || [];
+  var queueIds = (app.st && app.st.queue) || [];
+  var elig = on.filter(function(p){ return outIds.indexOf(p.id) === -1; });
+  var head = queueIds.map(function(id){ return findIn(elig, id); }).filter(Boolean);
+  var tail = elig.filter(function(p){ return head.indexOf(p) === -1; });
+  var order = head.concat(tail).slice(0, cap).map(function(p){ return p.id; });
+  var st = app.st;
+  st.game = m.game;
+  st.phase = "play";
+  st.order = order;
+  st.turn = 0;
+  st.round = 1;
+  st.result = null;
+  st.scores = {};
+  order.forEach(function(id){ st.scores[id] = 0; });
+  st.dom = null; st.draw = null; st.ludo = null; st.hc = null; st.sp = null;
+  app.myHand = null; app.myWord = ""; app.canvas = []; app.domSel = null;
+  if(m.game === "xo"){
+    st.xo = { board:["","","","","","","","",""], win:null, draw:false, starter:0 };
+    st.quiz = null;
+  }else if(m.game === "dom"){
+    st.xo = null; st.quiz = null;
+    hostStartDom(order);
+    return;
+  }else if(m.game === "draw"){
+    st.xo = null; st.quiz = null;
+    hostStartDraw(order);
+    return;
+  }else if(m.game === "ludo"){
+    st.xo = null; st.quiz = null;
+    hostStartLudo(order);
+    return;
+  }else if(m.game === "hc"){
+    st.xo = null; st.quiz = null;
+    hostStartHC(order);
+    return;
+  }else if(m.game === "sp"){
+    st.xo = null; st.quiz = null;
+    hostStartSP(order);
+    return;
+  }else{
+    var pool = ((typeof quizPoolFor === "function") ? quizPoolFor(app) : (CONTENT[app.lang] || CONTENT.ar)).slice();
+    /* خلط */
+    for(var i = pool.length - 1; i > 0; i--){ var j = Math.floor(Math.random()*(i+1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+    st.quiz = { qids: pool.slice(0, QUIZ_COUNT).map(function(q){ return q.q; }), qi:0,
+                answers:{}, reveal:false, deadline: now() + QUIZ_ANSWER_MS, revealAt:0, pool: pool.slice(0, QUIZ_COUNT) };
+    st.xo = null;
+  }
+  broadcastState();
+}
+
+function hostXO(m){
+  var st = app.st;
+  if(!st || st.game !== "xo" || st.phase !== "play") return;
+  var cell = m.cell;
+  if(typeof cell !== "number" || cell < 0 || cell > 8) return;
+  var turnId = st.order[st.turn];
+  if(m.from !== turnId){ send({t:"toast", to:m.from, msg:t("notTurn")}); return; }
+  if(st.xo.board[cell] !== ""){ send({t:"toast", to:m.from, msg:t("xoTaken")}); return; }
+
+  st.xo.board[cell] = (st.turn === 0) ? "X" : "O";
+  var win = null;
+  for(var i=0;i<XO_LINES.length;i++){
+    var L = XO_LINES[i];
+    if(st.xo.board[L[0]] && st.xo.board[L[0]] === st.xo.board[L[1]] && st.xo.board[L[0]] === st.xo.board[L[2]]){ win = L; break; }
+  }
+  if(win){
+    st.xo.win = win;
+    st.phase = "over";
+    var wid = st.order[st.turn];
+    st.scores[wid] = (st.scores[wid] || 0) + 1;
+    st.result = { kind:"win", winnerId: wid, line: win };
+  }else if(st.xo.board.every(function(c){ return c !== ""; })){
+    st.xo.draw = true; st.phase = "over"; st.result = { kind:"draw" };
+  }else{
+    st.turn = (st.turn + 1) % 2;
+  }
+  broadcastState();
+}
+
+/* =========================================================
+   7. الحكم (المضيف): الكويز
+   ========================================================= */
+function hostAnswer(m){
+  var st = app.st;
+  if(!st || st.game !== "quiz" || st.phase !== "play" || !st.quiz) return;
+  if(st.quiz.reveal) return;
+  if(st.order.indexOf(m.from) === -1) return;
+  if(st.quiz.answers[m.from] !== undefined) return;
+  var q = st.quiz.pool[st.quiz.qi];
+  if(!q) return;
+  if(typeof m.i !== "number" || m.i < 0 || m.i >= q.a.length) return;
+  st.quiz.answers[m.from] = m.i;
+  /* ما كنتسناوش لاعب خرج: غير الحاضرين دابا */
+  var act = recentIds(st);
+  var all = act.length > 0 && act.every(function(id){ return st.quiz.answers[id] !== undefined; });
+  if(all) revealQuiz();
+  else broadcastState();
+}
+
+function revealQuiz(){
+  var st = app.st, q = st.quiz.pool[st.quiz.qi];
+  st.quiz.reveal = true;
+  st.quiz.revealAt = now() + QUIZ_REVEAL_MS;
+  st.order.forEach(function(id){
+    if(st.quiz.answers[id] === q.c) st.scores[id] = (st.scores[id]||0) + 1;
+  });
+  broadcastState();
+}
+
+function hostQuizTick(){
+  var st = app.st;
+  if(!st || st.game !== "quiz" || st.phase !== "play" || !st.quiz) return;
+  if(!st.quiz.reveal){
+    var act = recentIds(st);
+    var everyone = act.length > 0 && act.every(function(id){ return st.quiz.answers[id] !== undefined; });
+    if(everyone || now() >= st.quiz.deadline) revealQuiz();
+    return;
+  }
+  if(now() >= st.quiz.revealAt){
+    if(st.quiz.qi + 1 >= QUIZ_COUNT){
+      st.phase = "over";
+      var best = null, bestScore = -1, tie = false;
+      st.order.forEach(function(id){
+        var s = st.scores[id] || 0;
+        if(s > bestScore){ bestScore = s; best = id; tie = false; }
+        else if(s === bestScore){ tie = true; }
+      });
+      st.result = tie ? { kind:"draw" } : { kind:"win", winnerId: best };
+      broadcastState();
+    }else{
+      st.quiz.qi++;
+      st.quiz.answers = {};
+      st.quiz.reveal = false;
+      st.quiz.deadline = now() + QUIZ_ANSWER_MS;
+      st.quiz.revealAt = 0;
+      broadcastState();
+    }
+  }
+}
+
+function hostRematch(m){
+  var st = app.st;
+  if(!st || st.phase !== "over") return;
+  if(st.game === "xo"){
+    st.xo = { board:["","","","","","","","",""], win:null, draw:false };
+    st.turn = 0; st.phase = "play"; st.round++; st.result = null;
+    broadcastState();
+  }else{
+    /* كويز، دومينو، رسم: كنبداو جولة جديدة بنفس اللعبة */
+    hostStart({ game: st.game || "quiz", from: m.from });
+  }
+}
+
+
+/* =========================================================
+   7.5 الحكم (المضيف): دومينو — 2 حتى 4 لاعبين
+   الحجار ديال كل لاعب كتصيفط ليه برسالة موجهة، ماشي فالـsnapshot
+   العمومي، باش اللعبة تبقى معقولة. (المضيف هو الحكم، والكانال مفتوح.)
+   ========================================================= */
+var DOM_PIPS = [[], [4], [0,8], [0,4,8], [0,2,6,8], [0,2,4,6,8], [0,2,3,5,6,8]];
+var DOM_TURN_MS = 45000;
+
+function domHalfHTML(v){
+  var on = DOM_PIPS[v] || [];
+  var s = '<span class="domHalf">';
+  for(var i=0;i<9;i++) s += '<i' + (on.indexOf(i) !== -1 ? ' class="on"' : '') + '></i>';
+  return s + '</span>';
+}
+function domTileHTML(a, b, cls){
+  return '<span class="domTile ' + (cls || "h") + '">' + domHalfHTML(a) + domHalfHTML(b) + '</span>';
+}
+function domDeck(){
+  var d = [];
+  for(var a=0;a<=6;a++) for(var b=a;b<=6;b++) d.push({a:a, b:b});
+  return d;
+}
+function domShuffle(arr){
+  for(var i=arr.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+  return arr;
+}
+function domSum(h){
+  var s = 0; (h||[]).forEach(function(t){ s += t.a + t.b; }); return s;
+}
+function domKey(t){ return t.a + "-" + t.b; }
+function domEnds(st){
+  var c = st.dom.chain;
+  if(!c.length) return { l:null, r:null };
+  return { l:c[0].a, r:c[c.length-1].b };
+}
+function domPlayable(tile, ends){
+  if(ends.l === null) return { ok:true, ends:["R"] };
+  var e = [];
+  if(tile.b === ends.r || tile.a === ends.r) e.push("R");
+  if(tile.b === ends.l || tile.a === ends.l) e.push("L");
+  return { ok:e.length > 0, ends:e };
+}
+function domHandOf(id){
+  return (app.sec && app.sec.dom && app.sec.dom.hands && app.sec.dom.hands[id]) || [];
+}
+function sendHand(id){
+  if(!app.isHost || !app.sec || !app.sec.dom) return;
+  send({ t:"domhand", from:app.peerId, to:id, hand: domHandOf(id) });
+}
+function toastAll(msg){
+  players().forEach(function(p){ if(p.id !== app.peerId) send({ t:"toast", to:p.id, msg:msg }); });
+}
+
+function hostStartDom(order){
+  var st = app.st;
+  var deck = domShuffle(domDeck());
+  var hands = {}, pile = [], i;
+  order.forEach(function(id){ hands[id] = deck.splice(0, DOM_TILES_PER); });
+  pile = deck;
+  /* البداية: صاحب أعلى دوبل، وإلا أعلى مجموع نقط */
+  var starter = 0, bestD = -1, hasD = false;
+  order.forEach(function(id, idx){
+    hands[id].forEach(function(t){
+      if(t.a === t.b && t.a > bestD){ bestD = t.a; hasD = true; starter = idx; }
+    });
+  });
+  if(!hasD){
+    var bestS = -1;
+    order.forEach(function(id, idx){
+      hands[id].forEach(function(t){ if(t.a + t.b > bestS){ bestS = t.a + t.b; starter = idx; } });
+    });
+  }
+  app.sec = { dom:{ hands:hands, pile:pile, turnAt:now() }, draw:null };
+  /* المضيف عندو حجرو دغيا (البث ما كيرجعش لصاحبو) */
+  app.myHand = hands[app.peerId] || [];
+  try{ sstore("bjmp.hand." + (app.code||""), JSON.stringify(app.myHand)); }catch(e){}
+  st.dom = { chain:[], counts:{}, pile:pile.length, passes:0, starter:starter, last:null, reveal:null };
+  order.forEach(function(id){ st.dom.counts[id] = hands[id].length; });
+  st.turn = starter;
+  broadcastState();
+  /* صيفط الحجار موجهة، وحدة بوحدة، باش ما يتلاشو فالبث */
+  order.forEach(function(id, k){
+    setTimeout(function(){ sendHand(id); }, 120 * (k + 1));
+  });
+  if(starter === st.order.indexOf(app.peerId)) showToast(t("turnYou"));
+}
+
+function hostDomPlay(m){
+  var st = app.st;
+  if(!st || st.game !== "dom" || st.phase !== "play" || !st.dom) return;
+  if(!app.sec || !app.sec.dom){ send({ t:"toast", to:m.from, msg:t("roundAborted") }); return; }
+  var idx = st.order.indexOf(m.from);
+  if(idx === -1) return;
+  if(st.turn !== idx){ send({ t:"toast", to:m.from, msg:t("domNotYourTurn") }); return; }
+  var hand = domHandOf(m.from);
+  var mt = m.tile || {};
+  var key = (mt && typeof mt === "object") ? domKey({ a:Number(mt.a), b:Number(mt.b) }) : String(mt);
+  var ti = -1;
+  for(var i=0;i<hand.length;i++){ if(domKey(hand[i]) === key){ ti = i; break; } }
+  if(ti === -1) return;
+  var tile = hand[ti];
+  var ends = domEnds(st);
+  var pl = domPlayable(tile, ends);
+  if(!pl.ok){ send({ t:"toast", to:m.from, msg:t("domNoTile") }); return; }
+  var wantSide = m.side || m.end;
+  var end = (wantSide === "L" || wantSide === "R") ? wantSide : pl.ends[0];
+  if(pl.ends.indexOf(end) === -1) end = pl.ends[0];
+  var placed;
+  if(!st.dom.chain.length){ placed = { a:tile.a, b:tile.b }; }
+  else if(end === "R"){ placed = (tile.a === ends.r) ? { a:tile.a, b:tile.b } : { a:tile.b, b:tile.a }; }
+  else { placed = (tile.b === ends.l) ? { a:tile.a, b:tile.b } : { a:tile.b, b:tile.a }; }
+  hand.splice(ti, 1);
+  st.dom.chain.push(placed);
+  st.dom.counts[m.from] = hand.length;
+  st.dom.passes = 0;
+  st.dom.last = { id:m.from, a:placed.a, b:placed.b, end: st.dom.chain.length === 1 ? "S" : end };
+  app.sec.dom.turnAt = now();
+
+  if(hand.length === 0){
+    var pts = 0;
+    st.order.forEach(function(id){ if(id !== m.from) pts += domSum(domHandOf(id)); });
+    st.scores[m.from] = (st.scores[m.from] || 0) + pts;
+    st.dom.reveal = domRevealHands();
+    st.phase = "over";
+    st.result = { kind:"win", winnerId:m.from, why:"empty", pts:pts };
+    broadcastState();
+    st.order.forEach(function(id){ sendHand(id); });
+    return;
+  }
+  st.turn = (st.turn + 1) % st.order.length;
+  broadcastState();
+  sendHand(m.from);
+}
+
+function domRevealHands(){
+  var out = {};
+  app.st.order.forEach(function(id){ out[id] = domHandOf(id).slice(); });
+  return out;
+}
+
+function hostDomDraw(m){
+  var st = app.st;
+  if(!st || st.game !== "dom" || st.phase !== "play" || !st.dom) return;
+  if(!app.sec || !app.sec.dom) return;
+  var idx = st.order.indexOf(m.from);
+  if(idx === -1) return;
+  if(st.turn !== idx){ send({ t:"toast", to:m.from, msg:t("domNotYourTurn") }); return; }
+  var hand = domHandOf(m.from);
+  var ends = domEnds(st);
+  var hasPlay = hand.some(function(x){ return domPlayable(x, ends).ok; });
+  if(hasPlay){ send({ t:"toast", to:m.from, msg:t("domPickTile") }); return; }
+  if(!app.sec.dom.pile.length){ send({ t:"toast", to:m.from, msg:t("domNoDraw") }); return; }
+  hand.push(app.sec.dom.pile.pop());
+  st.dom.counts[m.from] = hand.length;
+  st.dom.pile = app.sec.dom.pile.length;
+  app.sec.dom.turnAt = now();
+  broadcastState();
+  sendHand(m.from);
+}
+
+function hostDomPass(m){
+  var st = app.st;
+  if(!st || st.game !== "dom" || st.phase !== "play" || !st.dom) return;
+  if(!app.sec || !app.sec.dom) return;
+  var idx = st.order.indexOf(m.from);
+  if(idx === -1) return;
+  if(st.turn !== idx){ send({ t:"toast", to:m.from, msg:t("domNotYourTurn") }); return; }
+  var ends = domEnds(st);
+  var hasPlay = domHandOf(m.from).some(function(x){ return domPlayable(x, ends).ok; });
+  if(hasPlay){ send({ t:"toast", to:m.from, msg:t("domPickTile") }); return; }
+  st.dom.passes = (st.dom.passes || 0) + 1;
+  app.sec.dom.turnAt = now();
+  if(st.dom.passes >= st.order.length){ domBlockedEnd(); return; }
+  st.turn = (st.turn + 1) % st.order.length;
+  broadcastState();
+}
+
+function domBlockedEnd(){
+  var st = app.st;
+  var best = null, bestSum = 1e9, tie = false, pips = {};
+  st.order.forEach(function(id){
+    var s = domSum(domHandOf(id));
+    pips[id] = s;
+    if(s < bestSum){ bestSum = s; best = id; tie = false; }
+    else if(s === bestSum){ tie = true; }
+  });
+  st.dom.pips = pips;
+  st.dom.reveal = domRevealHands();
+  st.phase = "over";
+  if(tie){
+    st.result = { kind:"draw", why:"blocked", pips:pips };
+  }else{
+    var pts = 0;
+    st.order.forEach(function(id){ if(id !== best) pts += domSum(domHandOf(id)); });
+    st.scores[best] = (st.scores[best] || 0) + pts;
+    st.result = { kind:"win", winnerId:best, why:"blocked", pts:pts, pips:pips };
+  }
+  broadcastState();
+  st.order.forEach(function(id){ sendHand(id); });
+}
+
+function domSkipTurn(){
+  var st = app.st;
+  var id = st.order[st.turn];
+  var hand = domHandOf(id);
+  var ends = domEnds(st);
+  var hasPlay = hand.some(function(x){ return domPlayable(x, ends).ok; });
+  if(!hasPlay && app.sec.dom.pile.length){
+    hand.push(app.sec.dom.pile.pop());
+    st.dom.counts[id] = hand.length;
+    st.dom.pile = app.sec.dom.pile.length;
+    sendHand(id);
+  }
+  st.dom.passes = (st.dom.passes || 0) + 1;
+  app.sec.dom.turnAt = now();
+  if(st.dom.passes >= st.order.length){ domBlockedEnd(); return; }
+  st.turn = (st.turn + 1) % st.order.length;
+  broadcastState();
+}
+
+function hostDomTick(){
+  var st = app.st;
+  if(!st || st.game !== "dom" || st.phase !== "play" || !st.dom) return;
+  if(!app.sec || !app.sec.dom) return;
+  if(now() - (app.sec.dom.turnAt || now()) < DOM_TURN_MS) return;
+  toastAll(t("turnTimeout"));
+  domSkipTurn();
+}
+
+/* =========================================================
+   7.6 الحكم (المضيف): ارسم و خمّن — 2 حتى 6 لاعبين
+   الكلمة كتصيفط غير للرسام. الخطوط كتنتاشر على القناة،
+   والمضيف كيخزنها باش اللي كيرجع يلقى اللوحة كاملة.
+   ========================================================= */
+var DRAW_WORDS = {
+  ar: ["شمس","قمر","بيت","شجرة","طوموبيل","كتاب","قهوة","سمكة","طير","جبل","بحر","مفتاح","ساعة","قلم","حوت","فيل","جاجة","خبز","موز","تفاحة","كورة","باب","كرسي","تيليفون","شمسية","قط","كلب","مقص","حمار","برج","سفينة","طيارة","أتاي","نخلة","عصفور","خيمة","صباط","عين","يد","سحابة","قوس","فانوس","طاجين","حلزون","مغزل"],
+  fr: ["soleil","lune","maison","arbre","voiture","livre","café","poisson","oiseau","montagne","mer","clé","montre","stylo","baleine","éléphant","poule","pain","banane","pomme","ballon","porte","chaise","téléphone","parapluie","chat","chien","ciseaux","âne","tour","bateau","avion","thé","palmier","moineau","tente","chaussure","oeil","main","nuage","arc","lampe","tajine","escargot","fuseau"],
+  en: ["sun","moon","house","tree","car","book","coffee","fish","bird","mountain","sea","key","watch","pen","whale","elephant","hen","bread","banana","apple","ball","door","chair","phone","umbrella","cat","dog","scissors","donkey","tower","ship","plane","tea","palm","sparrow","tent","shoe","eye","hand","cloud","bow","lamp","tagine","snail","spindle"]
+};
+var DW_COLORS = ["#1d2b26","#c0392b","#1f6feb","#2e9e5b","#d09a34","#7d3fc4"];
+var dwColor = "#1d2b26", dwWidth = 4, dwCanvasEl = null;
+
+function dwNorm(s){
+  return String(s || "").toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[\u0623\u0625\u0622]/g, "\u0627").replace(/\u0629/g, "\u0647").replace(/\u0649/g, "\u064A")
+    .replace(/[\u00C0-\u00C5]/g, "a").replace(/[\u00C7]/g, "c").replace(/[\u00C8-\u00CB]/g, "e")
+    .replace(/[\u00CC-\u00CF]/g, "i").replace(/[\u00D1]/g, "n").replace(/[\u00D2-\u00D6]/g, "o")
+    .replace(/[\u00D9-\u00DC]/g, "u").replace(/[\u0152]/g, "oe").replace(/[\u00E6]/g, "ae")
+    .replace(/[\s\-\_\.,!?؟،]/g, "");
+}
+function dwMask(w){
+  var out = "";
+  for(var i=0;i<w.length;i++){ out += /\s/.test(w.charAt(i)) ? "\u00A0" : "_"; }
+  return out;
+}
+
+function hostStartDraw(order){
+  var st = app.st;
+  app.sec = { dom:null, draw:{ word:"", strokes:[], used:[] } };
+  st.draw = { drawer:"", mask:"", len:0, round:1, total:order.length, deadline:0, revealAt:0, guessed:{}, log:[], reveal:false, word:"", reason:"" };
+  drawBeginRound(0);
+}
+
+function drawBeginRound(ri){
+  var st = app.st;
+  if(!app.sec || !app.sec.draw) return;
+  var drawer = st.order[ri % st.order.length];
+  var pool = DRAW_WORDS[app.lang] || DRAW_WORDS.ar;
+  var avail = pool.filter(function(w){ return app.sec.draw.used.indexOf(w) === -1; });
+  if(!avail.length){ app.sec.draw.used = []; avail = pool.slice(); }
+  var w = avail[Math.floor(Math.random()*avail.length)];
+  app.sec.draw.used.push(w);
+  app.sec.draw.word = w;
+  app.sec.draw.strokes = [];
+  st.draw = { drawer:drawer, mask:dwMask(w), len:w.length, round:ri+1, total:st.order.length,
+              deadline: now() + DRAW_SECS*1000, revealAt:0, guessed:{}, log:[], reveal:false, word:"", reason:"" };
+  st.round = ri + 1;
+  broadcastState();
+  send({ t:"dclear", from:app.peerId });
+  app.canvas = [];
+  if(drawer === app.peerId){ app.myWord = w; }
+  else { app.myWord = ""; send({ t:"dword", from:app.peerId, to:drawer, word:w }); }
+  paint();
+}
+
+function hostDrawGuess(m){
+  var st = app.st;
+  if(!st || st.game !== "draw" || st.phase !== "play" || !st.draw) return;
+  if(!app.sec || !app.sec.draw) return;
+  if(m.from === st.draw.drawer) return;
+  if(st.order.indexOf(m.from) === -1) return;
+  if(st.draw.guessed[m.from]) return;
+  if(st.draw.reveal) return;
+  var text = String(m.text || "").slice(0, 40);
+  if(!text.trim()) return;
+  var name = (findPlayer(m.from) || {}).name || "?";
+  var ok = dwNorm(text) === dwNorm(app.sec.draw.word);
+  if(ok){
+    var left = Math.max(0, st.draw.deadline - now());
+    var frac = Math.max(0, Math.min(1, left / (DRAW_SECS*1000)));
+    var pts = 20 + Math.round(180 * frac);
+    st.scores[m.from] = Math.min(DRAW_MAX_PTS, (st.scores[m.from] || 0) + pts);
+    st.scores[st.draw.drawer] = Math.min(DRAW_MAX_PTS, (st.scores[st.draw.drawer] || 0) + 60);
+    st.draw.guessed[m.from] = true;
+    st.draw.log.push({ n:name, g:null, hit:true });
+    send({ t:"toast", to:m.from, msg:t("domPts", { n:pts }) });
+  }else{
+    st.draw.log.push({ n:name, g:text, hit:false });
+  }
+  if(st.draw.log.length > 10) st.draw.log = st.draw.log.slice(-10);
+  var others = st.order.filter(function(id){ return id !== st.draw.drawer; });
+  var allGuessed = others.length > 0 && others.every(function(id){ return st.draw.guessed[id]; });
+  if(allGuessed) drawReveal("solved");
+  else broadcastState();
+}
+
+function drawReveal(reason){
+  var st = app.st;
+  if(!st || !st.draw || !app.sec || !app.sec.draw) return;
+  st.draw.reveal = true;
+  st.draw.reason = reason;
+  st.draw.word = app.sec.draw.word;
+  st.draw.revealAt = now() + DRAW_REVEAL_MS;
+  broadcastState();
+}
+
+function hostDrawTick(){
+  var st = app.st;
+  if(!st || st.game !== "draw" || !st.draw || !app.sec || !app.sec.draw) return;
+  if(st.phase === "play" && !st.draw.reveal){
+    var drawerGone = st.draw.drawer !== app.peerId && (now() - (app.seen[st.draw.drawer] || 0) > 22000);
+    if(now() >= st.draw.deadline || drawerGone) drawReveal("timeout");
+    return;
+  }
+  if(st.draw.reveal && now() >= st.draw.revealAt){
+    if(st.draw.round >= st.draw.total){
+      var best = null, bs = -1, tie = false;
+      st.order.forEach(function(id){
+        var s = st.scores[id] || 0;
+        if(s > bs){ bs = s; best = id; tie = false; } else if(s === bs){ tie = true; }
+      });
+      st.phase = "over";
+      st.result = tie ? { kind:"draw" } : { kind:"win", winnerId:best };
+      broadcastState();
+    }else{
+      drawBeginRound(st.draw.round);
+    }
+  }
+}
+
+/* ===== الرسم على الكانفاس ===== */
+function dwReplay(){
+  var c = dwCanvasEl;
+  if(!c) return;
+  var g = c.getContext("2d");
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = "#fff8e9"; g.fillRect(0, 0, c.width, c.height);
+  (app.canvas || []).forEach(function(s){ dwDrawSeg(s); });
+}
+function dwDrawSeg(s){
+  var c = dwCanvasEl;
+  if(!c || !s || !s.p || !s.p.length) return;
+  var g = c.getContext("2d");
+  g.strokeStyle = s.c || "#1d2b26";
+  g.lineWidth = s.w || 4;
+  g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath();
+  g.moveTo(s.p[0][0]*c.width, s.p[0][1]*c.height);
+  for(var i=1;i<s.p.length;i++) g.lineTo(s.p[i][0]*c.width, s.p[i][1]*c.height);
+  if(s.p.length === 1) g.lineTo(s.p[0][0]*c.width + 0.4, s.p[0][1]*c.height + 0.4);
+  g.stroke();
+}
+function dwBind(){
+  var c = $("dwCanvas");
+  if(!c) return;
+  dwCanvasEl = c;
+  dwReplay();
+  var st = app.st;
+  if(!st || !st.draw || st.phase !== "play" || st.draw.reveal) return;
+  if(st.draw.drawer !== app.peerId) return;
+  var cur = null, sent = 0, drawing = false, last = null, flushT = null;
+  function pos(ev){
+    var r = c.getBoundingClientRect();
+    return [ (ev.clientX - r.left) / Math.max(1, r.width), (ev.clientY - r.top) / Math.max(1, r.height) ];
+  }
+  function flush(){
+    flushT = null;
+    if(!cur || sent >= cur.p.length) return;
+    var from = Math.max(0, sent - 1);
+    var segs = [{ c:cur.c, w:cur.w, p: cur.p.slice(from) }];
+    sent = cur.p.length;
+    send({ t:"dstroke", from:app.peerId, segs:segs });
+    if(app.isHost && app.sec && app.sec.draw){
+      segs.forEach(function(s){ app.sec.draw.strokes.push(s); });
+      if(app.sec.draw.strokes.length > 3000) app.sec.draw.strokes = app.sec.draw.strokes.slice(-2000);
+    }
+  }
+  c.addEventListener("pointerdown", function(ev){
+    if(ev.button !== undefined && ev.button !== 0) return;
+    ev.preventDefault();
+    try{ c.setPointerCapture(ev.pointerId); }catch(e){}
+    drawing = true;
+    last = pos(ev);
+    cur = { c:dwColor, w:dwWidth, p:[last] };
+    sent = 0;
+    app.canvas.push(cur);
+    dwDrawSeg(cur);
+    if(flushT) clearTimeout(flushT);
+    flushT = setTimeout(flush, 90);
+  });
+  c.addEventListener("pointermove", function(ev){
+    if(!drawing || !cur) return;
+    ev.preventDefault();
+    var p = pos(ev);
+    cur.p.push(p);
+    dwDrawSeg({ c:cur.c, w:cur.w, p:[last, p] });
+    last = p;
+    if(flushT) clearTimeout(flushT);
+    flushT = setTimeout(flush, 90);
+  });
+  function stop(){
+    if(!drawing) return;
+    drawing = false;
+    if(flushT){ clearTimeout(flushT); flush(); }
+    else flush();
+  }
+  c.addEventListener("pointerup", stop);
+  c.addEventListener("pointercancel", stop);
+  c.addEventListener("pointerleave", function(){ if(drawing) stop(); });
+}
+function dwClearLocal(){
+  app.canvas = [];
+  dwReplay();
+}
+
+/* =========================================================
+   7.7 واجهة اللعبتين الجديدتين
+   ========================================================= */
+function renderDom(){
+  var st = app.st, d = st.dom;
+  if(!d) return '<p class="hint">' + esc(t("connReconnect")) + '</p>';
+  var ends = domEnds(st);
+  var myIdx = st.order.indexOf(app.peerId);
+  var iAmIn = myIdx !== -1;
+  var myTurn = iAmIn && st.turn === myIdx && st.phase === "play";
+  var h = "";
+
+  if(st.phase === "over"){
+    var r = st.result || { kind:"draw" };
+    var wn = r.winnerId ? (((findPlayer(r.winnerId)) || {}).name || "?") : "";
+    var sub = r.kind === "draw" ? t("drawSub")
+      : (r.why === "blocked" ? t("domWinLow", { n:wn }) : t("domWinEmpty", { n:wn }));
+    h += '<div class="result"><div class="bigE">' + (r.kind === "win" ? "🏆" : "🤝") + '</div>' +
+      '<h3>' + esc(r.kind === "win" ? t("winTitle", { n:wn }) : t("drawTitle")) + '</h3>' +
+      '<p>' + esc(sub) + (r.why === "blocked" ? ' · ' + esc(t("domBlocked")) : '') + '</p></div>';
+  }else{
+    var tn = ((findPlayer(st.order[st.turn]) || {}).name) || "?";
+    h += '<div class="turnBar"><span class="dot ' + (myTurn ? "live" : "") + '"></span><div class="who">' +
+      esc(myTurn ? t("turnYou") : t("turnOf", { n:tn })) + '</div>' +
+      (iAmIn ? '' : '<span class="tag spec">' + esc(t("spec")) + '</span>') + '</div>';
+  }
+
+  h += '<span class="label" style="margin-top:10px">' + esc(t("domBoard")) + '</span>';
+  h += '<div class="domBoard' + (d.chain.length ? '' : ' empty') + '">';
+  if(!d.chain.length){
+    var sn = ((findPlayer(st.order[d.starter || 0]) || {}).name) || "?";
+    h += esc(t("domStarter", { n:sn }));
+  }else{
+    d.chain.forEach(function(x){ h += domTileHTML(x.a, x.b, "h"); });
+  }
+  h += '</div>';
+
+  if(d.chain.length){
+    h += '<div class="domEnds">' +
+      '<span class="endPip">' + domHalfHTML(ends.l) + esc(t("domLeft")) + '</span>' +
+      '<span class="endPip">' + esc(t("domRight")) + domHalfHTML(ends.r) + '</span></div>';
+  }
+
+  var myHand = app.myHand || [];
+  h += '<span class="label" style="margin-top:12px">' + esc(t("domHand")) +
+       (myHand.length ? ' <span class="pips">' + myHand.length + '</span>' : '') + '</span>';
+  if(!iAmIn){
+    h += '<p class="hint">' + esc(t("specNote")) + '</p>';
+  }else if(!myHand.length && st.phase === "play"){
+    h += '<p class="hint">' + esc(t("connReconnect")) + '</p>';
+  }else{
+    h += '<div class="domHand">';
+    myHand.forEach(function(tile){
+      var pl = domPlayable(tile, ends);
+      var k = domKey(tile);
+      var cls = "domPick" + (pl.ok ? "" : " no") + (app.domSel === k ? " sel" : "");
+      var dis = (!myTurn || !pl.ok) ? " disabled" : "";
+      h += '<button class="' + cls + '" type="button" data-dom="' + k + '"' + dis + ' aria-label="' + k + '">' +
+        domTileHTML(tile.a, tile.b, "h") + '</button>';
+    });
+    h += '</div>';
+  }
+
+  if(st.phase === "play" && iAmIn && myTurn){
+    if(app.domSel){
+      var _sp = String(app.domSel).split("-");
+      var _pl = domPlayable({ a: Number(_sp[0]), b: Number(_sp[1]) }, ends);
+      var _disL = (_pl.ends.indexOf("L") === -1) ? " disabled" : "";
+      var _disR = (_pl.ends.indexOf("R") === -1) ? " disabled" : "";
+      h += '<div class="domBtns">' +
+        '<button class="btn primary" type="button" data-domend="L"' + _disL + '>' + esc(t("domLeft")) + '</button>' +
+        '<button class="btn primary" type="button" data-domend="R"' + _disR + '>' + esc(t("domRight")) + '</button>' +
+        '<button class="btn ghost" type="button" data-domcancel="1">' + esc(t("domCancel")) + '</button></div>';
+    }else{
+      h += '<div class="domBtns">' +
+        '<button class="btn" type="button" data-domdraw="1">' + esc(t("domDrawBtn")) + ' (' + (d.pile || 0) + ')</button>' +
+        '<button class="btn ghost" type="button" data-dompass="1">' + esc(t("domPassBtn")) + '</button></div>';
+    }
+  }
+
+  h += '<div class="scores">';
+  st.order.forEach(function(id){
+    var p = findPlayer(id) || { name:"?" };
+    h += '<span class="sChip">' + esc(p.name) + ' <b>' + ((d.counts && d.counts[id]) || 0) + '</b>' +
+      ' <span style="opacity:.7">+' + (st.scores[id] || 0) + '</span></span>';
+  });
+  h += '</div>';
+
+  if(st.phase === "over" && d.reveal){
+    st.order.forEach(function(id){
+      var hh = d.reveal[id] || [];
+      if(!hh.length) return;
+      h += '<div class="pips" style="margin-top:8px">' + esc(((findPlayer(id)) || {}).name || "?") + ' · ' + hh.length + '</div>';
+      h += '<div class="miniHand">';
+      hh.forEach(function(x){ h += domTileHTML(x.a, x.b, "h"); });
+      h += '</div>';
+    });
+  }
+
+  if(st.phase === "over"){
+    h += '<div class="gap"></div>';
+    if(app.isHost) h += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
+    else h += '<p class="hint" style="text-align:center">' + esc(t("onlyHostRematch")) + '</p>';
+  }
+  return h;
+}
+
+function renderDraw(){
+  var st = app.st, d = st.draw;
+  if(!d) return '<p class="hint">' + esc(t("connReconnect")) + '</p>';
+  var isDrawer = d.drawer === app.peerId;
+  var iAmIn = st.order.indexOf(app.peerId) !== -1;
+  var h = "";
+
+  h += '<div class="qProg"><span>' + esc(t("drawRoundOf", { a:d.round, b:d.total })) + '</span>' +
+    '<span>' + esc(t("scoreTag")) + ': ' + (st.scores[app.peerId] || 0) + '</span></div>';
+
+  if(st.phase === "over"){
+    var r = st.result || { kind:"draw" };
+    var wn = r.winnerId ? (((findPlayer(r.winnerId)) || {}).name || "?") : "";
+    h += '<div class="result"><div class="bigE">' + (r.kind === "win" ? "🏆" : "🤝") + '</div>' +
+      '<h3>' + esc(r.kind === "win" ? t("winTitle", { n:wn }) : t("drawTitle")) + '</h3>' +
+      '<p>' + esc(r.kind === "win" ? t("scoreTag") + ": " + (st.scores[r.winnerId] || 0) : t("drawSub")) + '</p></div>';
+    h += '<div class="scores">';
+    st.order.forEach(function(id){
+      var p = findPlayer(id) || { name:"?" };
+      h += '<span class="sChip">' + esc(p.name) + ' <b>' + (st.scores[id] || 0) + '</b></span>';
+    });
+    h += '</div>';
+    h += '<div class="gap"></div>';
+    if(app.isHost) h += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
+    else h += '<p class="hint" style="text-align:center">' + esc(t("onlyHostRematch")) + '</p>';
+    return h;
+  }
+
+  if(d.reveal){
+    h += '<div class="dwWord"><span class="w">' + esc(t("drawReveal")) + ': ' + esc(d.word || "") + '</span>' +
+      '<span class="m">' + esc(t(d.reason === "timeout" ? "drawTimeout" : "drawSolved")) + '</span></div>';
+  }else if(isDrawer){
+    h += '<div class="dwWord"><span class="w">' + esc(app.myWord || t("drawYouDraw")) + '</span>' +
+      '<span class="m">' + esc(t("drawWordIs")) + '</span></div>';
+  }else{
+    h += '<div class="dwWord"><span class="m">' + esc(d.mask || "") + '</span>' +
+      '<span class="m" style="letter-spacing:0;font-size:11.5px">' + esc(t("drawMask", { n:d.len || 0 })) + '</span></div>';
+  }
+
+  var live = st.phase === "play" && !d.reveal;
+  h += '<div class="dwWrap' + ((isDrawer && live) ? '' : ' ro') + '">' +
+    '<canvas class="dwCanvas" id="dwCanvas" width="640" height="420"></canvas></div>';
+
+  if(isDrawer && live){
+    h += '<div class="dwTools">';
+    DW_COLORS.forEach(function(c){
+      h += '<button class="sw' + (dwColor === c ? ' on' : '') + '" type="button" data-dwcolor="' + c +
+        '" style="background:' + c + '" aria-label="' + c + '"></button>';
+    });
+    h += '<button class="btn sm ghost" type="button" data-dwclear="1">' + esc(t("drawClear")) + '</button>';
+    h += '</div>';
+  }
+
+  var pct = 0;
+  if(d.deadline && live){ pct = Math.max(0, Math.min(100, Math.round(((d.deadline - now()) / (DRAW_SECS*1000)) * 100))); }
+  h += '<div class="timerBar"><i id="dwBar" style="width:' + pct + '%"></i></div>';
+
+  if(live){
+    if(!iAmIn){
+      h += '<p class="hint" style="margin-top:8px">' + esc(t("drawSpectator")) + '</p>';
+    }else if(isDrawer){
+      h += '<div class="qStatus"><span class="dot live"></span>' + esc(t("drawYouDraw")) + '</div>';
+    }else if(d.guessed && d.guessed[app.peerId]){
+      h += '<div class="qStatus"><span class="dot live"></span>' + esc(t("drawSolved")) + '</div>';
+    }else{
+      h += '<div class="dwGuess"><input type="text" id="dwInput" maxlength="40" autocomplete="off" ' +
+        'placeholder="' + esc(t("drawGuessPh")) + '" aria-label="' + esc(t("drawGuessPh")) + '">' +
+        '<button class="btn primary" type="button" data-dwsend="1">' + esc(t("drawSend")) + '</button></div>';
+    }
+  }
+
+  h += '<span class="label" style="margin-top:12px">' + esc(t("drawLog")) + '</span>';
+  if(!(d.log || []).length){
+    h += '<p class="hint">' + esc(t("drawNoGuesses")) + '</p>';
+  }else{
+    h += '<div class="dwLog">';
+    d.log.slice().reverse().forEach(function(g){
+      if(g.hit) h += '<div class="g hit">' + esc(t("drawGuessed", { n:g.n })) + '</div>';
+      else h += '<div class="g"><b>' + esc(g.n) + '</b> ' + esc(g.g) + '</div>';
+    });
+    h += '</div>';
+  }
+  return h;
+}
+
+function dwTimerUI(){
+  var st = app.st;
+  if(!st || st.game !== "draw" || !st.draw) return;
+  var bar = $("dwBar");
+  if(!bar) return;
+  if(st.draw.reveal || st.phase !== "play"){ bar.style.width = "0%"; return; }
+  var pct = Math.max(0, Math.min(100, Math.round(((st.draw.deadline - now()) / (DRAW_SECS*1000)) * 100)));
+  bar.style.width = pct + "%";
+}
+
+/* =========================================================
+   8. واجهة
+   ========================================================= */
+/* =========================================================
+   9ب. شات الغرفة — نص فقط، فوق نفس قناة الغرفة
+   ما كاين حتى تخزين: الرسائل كتعيش فالذاكرة حتى تخرج من الغرفة.
+   ========================================================= */
+var CHAT_MAX = 60, CHAT_LEN = 140;
+
+function pushChat(m){
+  if(!m || !m.body) return;
+  app.chat.push({
+    from: m.from || "?",
+    name: String(m.name || "?").slice(0, 16),
+    body: String(m.body).slice(0, CHAT_LEN),
+    at: m.at || now(),
+    me: m.from === app.peerId
+  });
+  if(app.chat.length > CHAT_MAX) app.chat = app.chat.slice(-CHAT_MAX);
+  renderChat();
+}
+
+function sendChat(){
+  var el = $("chatInput"); if(!el) return false;
+  var body = String(el.value || "").replace(/\s+/g, " ").trim().slice(0, CHAT_LEN);
+  if(!body) return false;
+  if(app.conn !== "live" || !app.joined){
+    var h = $("chatHint");
+    if(h){ h.hidden = false; h.textContent = t("chatOff"); }
+    return false;
+  }
+  var h2 = $("chatHint"); if(h2) h2.hidden = true;
+  var nm = String(app.nick || "?").slice(0, 16);
+  var at = now();
+  pushChat({ from: app.peerId, name: nm, body: body, at: at });
+  send({ t: "chat", from: app.peerId, name: nm, body: body, at: at });
+  el.value = "";
+  return true;
+}
+
+function renderChat(){
+  var box = $("chatList"); if(!box) return;
+  var sig = app.chat.length + ":" + (app.chat.length ? app.chat[app.chat.length - 1].at : 0);
+  if(renderChat._sig === sig) return;
+  renderChat._sig = sig;
+  if(!app.chat.length){
+    box.innerHTML = '<div class="chatEmpty">' + esc(t("chatEmpty")) + '</div>';
+    return;
+  }
+  var h = "";
+  app.chat.forEach(function(m){
+    h += '<div class="chatMsg' + (m.me ? " me" : "") + '"><b>' + esc(m.name) + '</b>' + esc(m.body) + '</div>';
+  });
+  box.innerHTML = h;
+  box.scrollTop = box.scrollHeight;
+}
+
+function paint(){
+  if(!app.code && TABS.indexOf(app.screen) === -1) app.screen = "home";
+  /* بعد كل تحديث للحالة: نطبقو قرار الصوت ديال المضيف (سماح/قطع) */
+  try{ if(LK_CFG.room) applyMicPolicy(); }catch(e){}
+  if(app.st && app.st.phase === "play" && app.st.round !== app.dismissRound){ if(app.code) app.screen = "game"; }
+  else if(app.code && app.screen !== "game"){ app.screen = "room"; }
+  Object.keys(VIEW_IDS).forEach(function(k){ var el = $(VIEW_IDS[k]); if(el) el.hidden = app.screen !== k; });
+  document.body.classList.toggle("inroom", !!app.code);
+  paintNav();
+  if(app.screen === "room"){ renderRoom(); try{ renderVoice(); }catch(e){} }
+  if(app.screen === "game") renderGame();
+  if(app.screen === "rooms") renderRoomsTab();
+  if(app.screen === "games") renderGamesTab();
+  if(app.screen === "radio") renderRadioTab();
+  if(app.screen === "me") renderMeTab();
+  renderHomeRooms();
+  paintLobbyToggle();
+}
+
+function goHome(){
+  netClose();
+  try{ voiceLeave(); }catch(e){}
+  app.code = null; app.st = null; app.isHost = false; app.hostId = null;
+  app.version = 0; app.seen = {}; app.joined = false;
+  app.chat = []; renderChat._sig = null;
+  setConn("idle");
+  app.screen = "home"; paint();
+  lobbyAnnounce(); paintLobbyUi();
+  try{ history.replaceState(null, "", location.pathname); }catch(e){}
+}
+
+/* مفتاح سميات الألعاب — مستعمل فشريط الحالة وفاللوبي */
+var GAME_NAME_KEY = { xo:"xoName", quiz:"qzName", dom:"domName", draw:"drawName", ludo:"ludoName", hc:"hcName", sp:"spName" };
+
+/* شريط حالة الغرفة — جملة وحدة واضحة كتبدل مع الاتصال وعدد اللاعبين والمرحلة */
+function paintRoomState(){
+  var box = $("roomState"); if(!box) return;
+  var txt = $("roomStateTxt"), dot = $("roomStateDot");
+  var online = players().filter(isOnline).length;
+  var phase = app.st ? app.st.phase : "lobby";
+  var game = app.st ? app.st.game : null;
+  var state, msg;
+  if(app.conn !== "live"){
+    state = "wait";
+    msg = t(app.conn === "offline" ? "stateOffline" : "stateConnecting");
+  }else if(phase === "play"){
+    state = "live";
+    msg = t("statePlaying", { g: t(GAME_NAME_KEY[game] || "pickGame") });
+  }else if(online < 2){
+    state = "alone";
+    msg = t("stateAlone");
+  }else{
+    state = "live";
+    msg = t(app.isHost ? "stateLobbyHost" : "stateLobby", { n: online });
+  }
+  if(box.getAttribute("data-state") !== state) box.setAttribute("data-state", state);
+  if(dot) dot.className = "dot " + (state === "live" ? "live" : "warn");
+  if(txt && txt.textContent !== msg) txt.textContent = msg;
+}
+
+/* ================= الصوت الحقيقي (LiveKit) =================
+   الصوت كيدوز عبر LiveKit. التوكن كيجي من الـWorker اللي كيستعملو
+   التطبيق الحي (نفس المشروع). ما كاين حتى سر فهاد الملف:
+   المفتاح اللي لتحت منشور أصلاً فالصفحة الحية. */
+var LK_CFG = {
+  url: "wss://bahjawi-live-47ln490a.livekit.cloud",
+  endpoint: "https://lingering-snow-a8bb.karimsoultan618.workers.dev/token",
+  key: "APIJbFxEvRihoKh",
+  cdn: "https://cdn.jsdelivr.net/npm/livekit-client@2.9.0/dist/livekit-client.umd.min.js",
+  lib: null, room: null, state: "idle", err: "", mic: false, code: null, speakers: []
+};
+
+function lkLoadLib(){
+  if(LK_CFG.lib) return Promise.resolve(LK_CFG.lib);
+  if(window.LivekitClient){ LK_CFG.lib = window.LivekitClient; return Promise.resolve(LK_CFG.lib); }
+  return new Promise(function(res, rej){
+    var s = document.createElement("script");
+    s.src = LK_CFG.cdn; s.async = true;
+    s.onload = function(){ if(window.LivekitClient){ LK_CFG.lib = window.LivekitClient; res(LK_CFG.lib); } else rej(new Error("lib")); };
+    s.onerror = function(){ rej(new Error("cdn")); };
+    document.head.appendChild(s);
+  });
+}
+
+function lkSetState(s, err){ LK_CFG.state = s; LK_CFG.err = err || ""; renderVoice(); }
+
+/* =========================================================
+   v3 — المرحلة: مقاعد الميك الحقيقية (30 مقعد، متزامنة)
+   الحالة كتعيش ف st.seats / st.locked عند المضيف،
+   والصوت كيدوز عبر LiveKit: المقعد كيعطي الحق فالمايك.
+   ========================================================= */
+var SEAT_N = 30;
+
+function normSeats(st){
+  if(!st) return;
+  if(!st.seats || st.seats.length !== SEAT_N){
+    var a = [], old = st.seats || [];
+    for(var i=0;i<SEAT_N;i++) a.push(old[i] || null);
+    st.seats = a;
+  }
+  if(!st.locked || typeof st.locked !== "object") st.locked = {};
+  return st.seats;
+}
+function mySeatIdx(){
+  var st = app.st; if(!st || !st.seats) return -1;
+  for(var i=0;i<st.seats.length;i++){ if(st.seats[i] && st.seats[i].id === app.peerId) return i; }
+  return -1;
+}
+function seatAt(i){ var st=app.st; normSeats(st); return (st && st.seats[i]) || null; }
+function firstFreeSeat(){
+  var st=app.st; if(!st) return -1; normSeats(st);
+  for(var i=0;i<SEAT_N;i++){ if(!st.seats[i] && !st.locked[i]) return i; }
+  return -1;
+}
+function seatedIds(){
+  var out=[], st=app.st; if(!st||!st.seats) return out;
+  for(var i=0;i<st.seats.length;i++) if(st.seats[i]) out.push(st.seats[i].id);
+  return out;
+}
+
+/* --- المضيف: كتابة المقاعد --- */
+function hostSeatSet(i, rec){
+  if(!app.isHost || !app.st) return;
+  normSeats(app.st); app.st.seats[i] = rec; broadcastState();
+}
+function hostSeatClear(i){
+  if(!app.isHost || !app.st) return;
+  normSeats(app.st); app.st.seats[i] = null; broadcastState();
+}
+function hostLock(i, on){
+  if(!app.isHost || !app.st) return;
+  normSeats(app.st);
+  if(on) app.st.locked[i] = 1; else delete app.st.locked[i];
+  broadcastState();
+}
+function hostOnSeatReq(m){
+  var st = app.st; if(!st) return;
+  normSeats(st);
+  var i = Number(m.idx);
+  if(!(i >= 0 && i < SEAT_N)) return;
+  if(st.locked[i]){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"locked" }); return; }
+  if(st.seats[i] && st.seats[i].id !== m.from){
+    var already = mySeatIdxOf(m.from, st);
+    if(already >= 0) st.seats[already] = null;
+    send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"taken" });
+    broadcastState(); return;
+  }
+  var prev = mySeatIdxOf(m.from, st);
+  if(prev >= 0) st.seats[prev] = null;
+  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false };
+  send({ t:"seatAns", from:app.peerId, to:m.from, ok:true, idx:i });
+  broadcastState();
+}
+function mySeatIdxOf(id, st){
+  if(!st || !st.seats) return -1;
+  for(var i=0;i<st.seats.length;i++){ if(st.seats[i] && st.seats[i].id === id) return i; }
+  return -1;
+}
+function hostOnSeatLeave(m){
+  var st = app.st; if(!st) return;
+  var i = mySeatIdxOf(m.from, st);
+  if(i < 0) return;
+  st.seats[i] = null; broadcastState();
+}
+function hostOnGrant(m){
+  var st = app.st; if(!st) return;
+  normSeats(st);
+  var i = mySeatIdxOf(m.id, st);
+  if(i < 0) return;
+  st.seats[i].mic = !!m.on;
+  send({ t:"micAns", from:app.peerId, to:m.id, on:!!m.on });
+  broadcastState();
+}
+function hostOnHand(m){
+  var st = app.st; if(!st) return;
+  var i = mySeatIdxOf(m.from, st);
+  if(i < 0) return;
+  st.seats[i].hand = !!m.up;
+  broadcastState();
+}
+
+/* --- اللاعب: الطلبات --- */
+function lkWarm(){
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({ audio:true }).then(function(st){
+      st.getTracks().forEach(function(tr){ try{ tr.stop(); }catch(e){} });
+    }).catch(function(){ /* المستخدم رفض ولا ما كاينش ميك */ });
+  }catch(e){}
+}
+
+function seatTap(i){
+  var st = app.st;
+  if(!st){ showToast(t("voiceBody")); return; }
+  normSeats(st);
+  var rec = st.seats[i];
+  if(rec && rec.id === app.peerId){ openSeatSheet(i); return; }
+  if(app.isHost){ openSeatSheet(i); return; }
+  if(rec){ showToast(t("seatTaken")); return; }
+  if(st.locked[i]){ showToast(t("seatLocked")); return; }
+  lkWarm();
+  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick });
+  showToast(t("seatAsked"));
+}
+
+function leaveSeat(){
+  if(mySeatIdx() < 0) return;
+  send({ t:"seatLeave", from:app.peerId });
+  if(LK_CFG.room && LK_CFG.room.localParticipant && LK_CFG.room.localParticipant.isMicrophoneEnabled){
+    LK_CFG.room.localParticipant.setMicrophoneEnabled(false).catch(function(){});
+  }
+  closeSeatSheet();
+}
+
+function askMic(){
+  if(!app.st){ showToast(t("voiceBody")); return; }
+  var i = mySeatIdx();
+  if(i < 0){
+    var free = firstFreeSeat();
+    if(free < 0){ showToast(t("micNoSeat")); return; }
+    lkWarm();
+    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick });
+    send({ t:"micAsk", from:app.peerId, want:true });
+    showToast(t("seatAsked"));
+    return;
+  }
+  var rec = seatAt(i);
+  if(rec && rec.mic){
+    toggleMyMic();
+  }else{
+    lkWarm();
+    send({ t:"micAsk", from:app.peerId, want:true });
+    showToast(t("micPending"));
+  }
+}
+function toggleMyMic(){
+  var room = LK_CFG.room, lp = room && room.localParticipant;
+  if(!lp) return;
+  LK_CFG.mutedByMe = !!lp.isMicrophoneEnabled;
+  lp.setMicrophoneEnabled(!lp.isMicrophoneEnabled).then(renderVoice).catch(function(e){
+    LK_CFG.err = String((e && e.message) || e); renderVoice();
+  });
+}
+function toggleHand(){
+  var i = mySeatIdx();
+  if(i < 0){ showToast(t("micNoSeat")); return; }
+  var rec = seatAt(i);
+  var up = !(rec && rec.hand);
+  send({ t:"hand", from:app.peerId, up:up });
+  showToast(t(up ? "handOn" : "handOff"));
+}
+
+/* --- الصوت: كيتطبق حسب قرار المضيف --- */
+function applyMicPolicy(){
+  var room = LK_CFG.room, lp = room && room.localParticipant;
+  if(!lp) return;
+  var i = mySeatIdx();
+  var rec = i >= 0 ? seatAt(i) : null;
+  var allowedNow = !!(rec && rec.mic);
+  if(allowedNow && !rec._notified){
+    rec._notified = true;
+    if(app.micAskSentAt && now() - app.micAskSentAt < 20000){ showToast(t("micGranted")); app.micAskSentAt = 0; }
+  }
+  if(allowedNow){
+    if(!lp.isMicrophoneEnabled && !LK_CFG.mutedByMe){
+      lp.setMicrophoneEnabled(true).then(renderVoice).catch(function(e){
+        LK_CFG.err = String((e && e.message) || e); renderVoice();
+      });
+    }
+  }else{
+    LK_CFG.mutedByMe = false;
+    if(lp.isMicrophoneEnabled) lp.setMicrophoneEnabled(false).catch(function(){});
+  }
+}
+
+/* --- الشيت السفلي للمقعد --- */
+function openSeatSheet(i){
+  var box = $("seatSheet"); if(!box) return;
+  var st = app.st; normSeats(st);
+  var rec = st.seats[i], locked = !!st.locked[i];
+  var mine = rec && rec.id === app.peerId;
+  var h = '<div class="sh">' + esc((rec ? (rec.name || "?") : (locked ? t("shLockedTitle") : t("shEmptyTitle"))) + " · #" + (i + 1)) + '</div>';
+  if(app.isHost){
+    if(rec && !mine) h += '<button class="btn primary" type="button" data-sh="grant">' + esc(t(rec.mic ? "shRevoke" : "shGrant")) + '</button>';
+    if(rec) h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
+    if(rec && !mine) h += '<button class="btn ghost" type="button" data-sh="kick">' + esc(t("shKick")) + '</button>';
+    if(!rec && !mine) h += '<button class="btn" type="button" data-sh="sit">' + esc(t("shSit")) + '</button>';
+    if(!rec) h += '<button class="btn ghost" type="button" data-sh="' + (locked ? "unlock" : "lock") + '">' + esc(t(locked ? "shUnlock" : "shLock")) + '</button>';
+  }else if(mine){
+    h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
+    h += '<button class="btn ghost" type="button" data-sh="stand">' + esc(t("leaveSeat")) + '</button>';
+  }
+  h += '<button class="btn ghost sm" type="button" data-sh="close">' + esc(t("shClose")) + '</button>';
+  box.innerHTML = h; box.hidden = false;
+  box.onclick = function(ev){
+    var b = ev.target.closest("[data-sh]"); if(!b) return;
+    var a = b.getAttribute("data-sh");
+    if(a === "close"){ closeSeatSheet(); return; }
+    if(a === "grant"){
+      var on = !(rec && rec.mic);
+      hostSeatSet(i, { id:rec.id, name:rec.name, mic:on, hand:false });
+      send({ t:"micAns", from:app.peerId, to:rec.id, on:on });
+    }
+    if(a === "kick"){ hostSeatClear(i); }
+    if(a === "lock"){ hostLock(i, true); }
+    if(a === "unlock"){ hostLock(i, false); }
+    if(a === "sit"){
+      hostSeatSet(i, { id:app.peerId, name:(app.nick || "?"), mic:true, hand:false });
+      lkWarm();
+    }
+    if(a === "love"){ send({ t:"love", from:app.peerId, idx:i }); loveFxAt(i); }
+    if(a === "stand"){ leaveSeat(); }
+    closeSeatSheet();
+  };
+}
+function closeSeatSheet(){ var b = $("seatSheet"); if(b){ b.hidden = true; b.innerHTML = ""; } }
+
+function loveFxAt(i){
+  var el = document.querySelector('[data-seat="' + i + '"]');
+  if(!el) return;
+  var r = el.getBoundingClientRect();
+  var d = document.createElement("div");
+  d.className = "loveFx"; d.textContent = "❤️";
+  d.style.left = (r.left + r.width / 2 - 10) + "px";
+  d.style.top = (r.top - 6) + "px";
+  document.body.appendChild(d);
+  setTimeout(function(){ try{ d.remove(); }catch(e){} }, 1400);
+}
+
+/* --- الرسم ديال المرحلة --- */
+function renderVoice(){
+  var st = app.st;
+  if(st) normSeats(st);
+  var grid = $("seatGrid");
+  if(grid){
+    var seats = (st && st.seats) || [], locked = (st && st.locked) || {};
+    var mine = mySeatIdx(), spk = LK_CFG.speakers || [];
+    var h = "";
+    for(var i=0;i<SEAT_N;i++){
+      var r = seats[i];
+      if(r){
+        var isMe = r.id === app.peerId;
+        var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
+        h += '<button class="seatBtn on' + (isMe ? " mine" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
+             '" type="button" data-seat="' + i + '" aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "")) + '">' +
+             (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
+             '<span class="mi2" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
+             '<span class="av2" aria-hidden="true">' + esc((r.name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
+             '<span class="nm2">' + esc(r.name || "?") + '</span></button>';
+      }else if(locked[i]){
+        h += '<button class="seatBtn locked" type="button" data-seat="' + i + '"><span class="si" aria-hidden="true">🔒</span><span class="lb">' + esc(t("seatLockedShort")) + '</span></button>';
+      }else{
+        h += '<button class="seatBtn free" type="button" data-seat="' + i + '"><span class="si" aria-hidden="true">🎤</span><span class="lb">' + esc(t("seatFreeShort")) + '</span></button>';
+      }
+    }
+    if(h !== renderVoice._g){ grid.innerHTML = h; renderVoice._g = h; }
+
+    var meta = $("stageMeta");
+    if(meta){
+      var onMic = 0, pending = 0;
+      for(var j2=0;j2<SEAT_N;j2++){ if(seats[j2]){ if(seats[j2].mic) onMic++; if(seats[j2].hand) pending++; } }
+      var listen = players().filter(function(p){ return isOnline(p) && seatedIds().indexOf(p.id) === -1; }).length;
+      var mtxt = t("stageMeta", { a:onMic, b:listen });
+      if(pending) mtxt += " · " + pending + " " + t("pending");
+      if(meta.textContent !== mtxt) meta.textContent = mtxt;
+    }
+    var lbox = $("listeners");
+    if(lbox){
+      var chips = '<span class="lChip">👂 ' + esc(t("listening")) + '</span>';
+      players().filter(function(p){ return isOnline(p) && seatedIds().indexOf(p.id) === -1; }).forEach(function(p){
+        chips += '<span class="lChip">' + esc(p.name || "?") + '</span>';
+      });
+      if(lbox.innerHTML !== chips) lbox.innerHTML = chips;
+    }
+  }
+
+  var pill = $("vPill"), pt = $("vPillTxt"), dot = $("vDot");
+  var key = LK_CFG.state === "ready" ? "voiceReady" : LK_CFG.state === "connecting" ? "voiceConnecting" : LK_CFG.state === "error" ? "voiceError" : "voiceIdle";
+  if(pill) pill.setAttribute("data-state", LK_CFG.state);
+  if(pt) pt.textContent = t(key);
+  if(dot) dot.className = "dot " + (LK_CFG.state === "ready" ? "live" : LK_CFG.state === "error" ? "bad" : "warn");
+
+  var i2 = mySeatIdx(), rec2 = i2 >= 0 ? seatAt(i2) : null;
+  var liveOn = !!(LK_CFG.room && LK_CFG.room.localParticipant && LK_CFG.room.localParticipant.isMicrophoneEnabled);
+  var mb = $("micBtn"), mt = $("micBtnTxt");
+  if(mb){
+    mb.disabled = LK_CFG.state !== "ready" && LK_CFG.state !== "idle";
+    mb.setAttribute("aria-pressed", liveOn ? "true" : "false");
+    mb.textContent = "🎙️ ";
+    var span = document.createElement("span"); span.id = "micBtnTxt";
+    span.textContent = rec2 && rec2.mic ? t(liveOn ? "micOn" : "micOff") : t("micAsk");
+    mb.appendChild(span);
+  }
+  var hb = $("handBtn"), ht = $("handBtnTxt");
+  if(hb){
+    hb.hidden = !(rec2);
+    hb.setAttribute("aria-pressed", rec2 && rec2.hand ? "true" : "false");
+  }
+  var lsb = $("leaveSeatBtn"); if(lsb) lsb.hidden = !(rec2);
+
+  var hint = $("vHint");
+  var hintTxt = t("voiceBody");
+  if(LK_CFG.state === "error" && LK_CFG.err) hintTxt = t("voiceError") + ": " + LK_CFG.err;
+  else if(LK_CFG.state === "connecting") hintTxt = t("voiceConnectingNote");
+  else if(rec2 && !rec2.mic) hintTxt = t("micPending");
+  else if(rec2 && rec2.mic && !liveOn) hintTxt = t("micOff2extra") || t("voiceMicOffHint");
+  if(hint) hint.textContent = hintTxt;
+  var rb = $("vRetry");
+  if(rb){
+    rb.hidden = LK_CFG.state !== "error";
+    rb.textContent = t("voiceRetry");
+    rb.onclick = function(){ LK_CFG.err = ""; lkSetState("connecting"); try{ voiceEnter(app.code); }catch(e){} };
+  }
+  try{ applyMicPolicy(); }catch(e){}
+}
+
+function voiceLeave(silent){
+  LK_CFG.speakers = [];
+  var room = LK_CFG.room; LK_CFG.room = null; LK_CFG.mic = false; LK_CFG.code = null;
+  if(room){ try{ room.disconnect(); }catch(e){} }
+  var box = $("vAudio"); if(box) box.innerHTML = "";
+  if(!silent){ LK_CFG.err = ""; lkSetState("idle"); }
+  else renderVoice();
+}
+
+function voiceEnter(code){
+  if(!code) return;
+  if(LK_CFG.room && LK_CFG.code === code) return;
+  voiceLeave(true);
+  LK_CFG.code = code; LK_CFG.err = "";
+  lkSetState("connecting");
+  var LK;
+  lkLoadLib().then(function(lib){
+    LK = lib;
+    return fetch(LK_CFG.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ room: code, name: (app.nick || "guest"), key: LK_CFG.key })
+    }).then(function(r){ if(!r.ok) throw new Error("token " + r.status); return r.json(); })
+      .then(function(j){ if(!j || !j.token) throw new Error("token missing"); return j.token; });
+  }).then(function(token){
+    if(LK_CFG.code !== code) throw new Error("left");
+    var room = new LK.Room({ adaptiveStream: true, dynacast: true });
+    room.on(LK.RoomEvent.TrackSubscribed, function(track){
+      if(track.kind !== "audio") return;
+      var box = $("vAudio"); if(!box) return;
+      var el = track.attach(); el.autoplay = true; el.setAttribute("playsinline", ""); box.appendChild(el);
+      try{ el.play().catch(function(){}); }catch(e){}
+      renderVoice();
+    });
+    room.on(LK.RoomEvent.TrackUnsubscribed, function(track){ try{ track.detach().forEach(function(el){ el.remove(); }); }catch(e){} renderVoice(); });
+    room.on(LK.RoomEvent.ParticipantConnected, function(){ renderVoice(); });
+    room.on(LK.RoomEvent.ParticipantDisconnected, function(){ renderVoice(); });
+    room.on(LK.RoomEvent.TrackMuted, function(){ renderVoice(); });
+    room.on(LK.RoomEvent.TrackUnmuted, function(){ renderVoice(); });
+    room.on(LK.RoomEvent.ActiveSpeakersChanged, function(speakers){
+      LK_CFG.speakers = (speakers || []).map(function(p){ return p.identity; });
+      renderVoice();
+    });
+    room.on(LK.RoomEvent.Disconnected, function(){ if(LK_CFG.room === room){ LK_CFG.room = null; lkSetState("idle"); } });
+    return room.connect(LK_CFG.url, token).then(function(){ return room; });
+  }).then(function(room){
+    if(LK_CFG.code !== code){ try{ room.disconnect(); }catch(e){} return; }
+    LK_CFG.room = room;
+    lkSetState("ready");
+  }).catch(function(e){
+    if(LK_CFG.code === code){
+      LK_CFG.room = null;
+      lkSetState("error", String((e && e.message) || e));
+    }
+  });
+}
+
+function micToggle(){ askMic(); }
+function _unusedMicToggle(){
+  var room = LK_CFG.room;
+  if(!room){ voiceEnter(app.code); return; }
+  var lp = room.localParticipant;
+  var on = !!lp.isMicrophoneEnabled;
+  lp.setMicrophoneEnabled(!on).then(function(){
+    LK_CFG.mic = !on; renderVoice();
+  }).catch(function(e){
+    LK_CFG.err = String((e && e.message) || e);
+    LK_CFG.state = "error"; renderVoice();
+  });
+}
+
+function renderRoom(){
+  /* حالة احتياطية: اللاعب العادي ممكن يكون بلا st (المضيف مازال ما وصلش)،
+     وبلا هاد السطر الصفحة كتطيح فالفراغ */
+  var st = app.st || { players: [], phase: "lobby", scores: {}, order: [], game: null, hostId: null, round: 0 };
+  $("roomCode").textContent = app.code || "------";
+  var banner = "";
+  if(app.conn !== "live") banner = '<div class="banner"><span class="dot warn"></span>' + esc(t(app.conn === "offline" ? "connOffline" : "connReconnect")) + '</div>';
+  else if(app.isHost) banner = '<div class="banner ok"><span class="dot live"></span>' + esc(t("host")) + ' · ' + esc(t("connLive")) + '</div>';
+  if(app.seat) banner += '<div class="banner gold" style="margin-top:8px"><span class="dot warn"></span>' + esc(t("seatBadge")) + '</div>';
+  $("roomBanner").innerHTML = banner;
+
+  var list = sortedPlayers();
+  var html = "";
+  if(!list.length){
+    html = '<div class="pRow"><div class="pMeta"><div class="pName" style="opacity:.6">' + esc(t("connConnecting")) + '</div></div></div>';
+  }
+  list.forEach(function(p){
+    var on = isOnline(p);
+    var stt, scls;
+    if(p.id === app.peerId){
+      if(app.conn === "live"){ stt = t("onlineLabel"); scls = "on"; }
+      else if(app.conn === "offline"){ stt = t("offlineLabel"); scls = "off"; }
+      else { stt = t("connectingLabel"); scls = "wait"; }
+    }else if(on){ stt = t("onlineLabel"); scls = "on"; }
+    else { stt = t("offlineLabel"); scls = "off"; }
+    var tags = "";
+    if(p.id === st.hostId) tags += '<span class="tag host">' + esc(t("host")) + '</span>';
+    if(p.id === app.peerId) tags += '<span class="tag you">' + esc(t("you")) + '</span>';
+    if(st.order && st.order.length && st.order.indexOf(p.id) === -1 && st.phase !== "lobby")
+      tags += '<span class="tag spec">' + esc(t("spec")) + '</span>';
+    var sc = (st.scores && st.scores[p.id]) || 0;
+    html += '<div class="pRow ' + (p.id === app.peerId ? "me " : "") + (on ? "" : "off") + '">' +
+      '<div class="pAv">' + esc((p.name || "?").trim().charAt(0).toUpperCase()) + '</div>' +
+      '<div class="pMeta"><div class="pName">' + esc(p.name || "?") + '</div>' +
+      '<div class="pState ' + scls + '"><span class="dot ' + (scls === "on" ? "live" : (scls === "wait" ? "warn" : "dead")) + '"></span>' + esc(stt) + '</div>' +
+      '<div class="pTags">' + tags + '</div></div>' +
+      (st.game ? '<span class="pScore">' + sc + '</span>' : '') +
+      '</div>';
+  });
+  $("pList").innerHTML = html;
+  $("pCount").textContent = t("playersCount", { a: list.length, b: MAX_PLAYERS });
+  paintRoomState();
+  renderChat();
+  $("roomDisc").innerHTML = '<b>' + esc(t("humansNote")) + '</b><br>' + esc(t("fairNote"));
+
+  $("hostBox").hidden = !app.isHost;
+  $("guestBox").hidden = app.isHost;
+  $("guestHint").textContent = t("waitHost");
+  /* وضع التجربة الفردية: بان صريح بلا أي بوت */
+  var aloneCount = players().filter(isOnline).length;
+  var showSolo = aloneCount < 2 && (app.st ? st.phase !== "play" : true);
+  $("soloBox").hidden = !showSolo;
+  if(showSolo){
+    var connBad = app.conn !== "live";
+    $("soloTitleEl").textContent = t(connBad ? "soloConnTitle" : "soloTitle");
+    $("soloBodyEl").textContent = t(connBad ? "soloConnBody" : "soloBody");
+  }
+  /* زر «افتح تبويب ثاني»: متاح دايماً داخل الغرفة (ماشي غير ملي تكون بوحدك) */
+  $("tabBox").hidden = !app.code;
+  $("tabBoxHintEl").textContent = t("tabBoxHint");
+  if(app.code && !$("joinPanel").hidden){
+    $("joinUrlInput").value = joinUrl(2);
+    $("joinOpenLink").setAttribute("href", joinUrl(2));
+    if(typeof sizeJoinUrl === "function") sizeJoinUrl();
+  }
+  if(app.isHost){
+    var gg = "";
+    APP_GAMES.map(function(x){ return [x.key, x.nameKey, x.subKey, x.ico]; }).forEach(function(g){
+      gg += '<button class="gCard ' + (app.selGame === g[0] ? "on" : "") + '" type="button" data-pick="' + g[0] + '">' +
+        '<span class="gIcon">' + g[3] + '</span><b>' + esc(t(g[1])) + '</b><span>' + esc(t(g[2])) + '</span></button>';
+    });
+    $("gGrid").innerHTML = gg;
+    var onlineCount = players().filter(isOnline).length;
+    var readyCount = players().filter(function(p){ return isOnline(p) && isRecent(p); }).length;
+    var playing = st.phase === "play";
+    $("startBtn").disabled = readyCount < 2 || app.conn !== "live";
+    $("startBtn").textContent = playing ? t("startNew") : t("start");
+    $("startHint").textContent = playing ? t("roundLive") : (readyCount < 2 ? t("needTwo") : t("startHint"));
+    $("resumeBtn").hidden = !playing;
+  }
+  try{ renderRoundBox(); }catch(e){}
+  try{ renderGifts(); }catch(e){}
+}
+
+/* جدول اللعب: شكون داخل وشكون كيتفرج، مع دخول/خروج واضح */
+function renderRoundBox(){
+  var box = $("roundBox"); if(!box) return;
+  var st = app.st;
+  if(!app.code || !st){ box.hidden = true; return; }
+  var list = players().filter(isOnline);
+  if(!list.length) list = players();   /* احتياط: اللاعب اللي دخل متأخر */
+  if(!list.length){ box.hidden = true; return; }
+  box.hidden = false;
+  var playing = st.phase === "play";
+  var order = st.order || [], outIds = st.out || [], queueIds = st.queue || [];
+  var h = '<div class="rbHead"><span class="label">' + esc(t("rbTitle")) + '</span>' +
+    (playing ? '<span class="chip gold">' + esc(t("roundWord")) + " " + st.round + '</span>' : '') + '</div>';
+  h += '<p class="hint" style="margin:6px 0 0">' + esc(t(playing ? "rbHintLive" : "rbHint")) + '</p>';
+  list.forEach(function(p){
+    var inn = playing ? order.indexOf(p.id) !== -1 : outIds.indexOf(p.id) === -1;
+    var q = !inn && queueIds.indexOf(p.id) !== -1;
+    var word = inn ? t("rbIn") : (q ? t("rbQueued") : t("rbWatch"));
+    h += '<div class="rbRow ' + (inn ? "in" : "watch") + '"><span class="nm">' + esc(p.name || "?") +
+      (p.id === app.peerId ? ' · ' + esc(t("youShort")) : '') + '</span><span class="st">' + esc(word) + '</span></div>';
+  });
+  var iAmIn = playing ? order.indexOf(app.peerId) !== -1 : outIds.indexOf(app.peerId) === -1;
+  if(!app.isHost){
+    if(playing && !iAmIn){
+      var queued = queueIds.indexOf(app.peerId) !== -1;
+      h += '<div class="gap"></div><button class="btn ' + (queued ? "" : "primary") + '" type="button" id="rbQueueBtn"' +
+        (queued ? " disabled" : "") + '>' + esc(t(queued ? "rbQueued" : "rbJoin")) + '</button>';
+      if(queued) h += '<p class="hint" style="margin:6px 0 0">' + esc(t("rbQueueNote")) + '</p>';
+    }else if(!playing){
+      var amOut = outIds.indexOf(app.peerId) !== -1;
+      h += '<div class="gap"></div><button class="btn ' + (amOut ? "primary" : "ghost") + '" type="button" id="rbOutBtn">' +
+        esc(t(amOut ? "rbInBtn" : "rbOut")) + '</button>';
+    }
+  }
+  box.innerHTML = h;
+  var qb = $("rbQueueBtn");
+  if(qb) qb.onclick = function(){ this.disabled = true; this.textContent = t("rbQueued"); send({ t:"wantin", from:app.peerId }); };
+  var ob = $("rbOutBtn");
+  if(ob) ob.onclick = function(){
+    var amOut = (app.st.out || []).indexOf(app.peerId) !== -1;
+    send({ t:"wantout", from:app.peerId, on: amOut ? false : true });
+  };
+}
+
+/* شريط النقط: باين دايماً فوق اللعبة، وكيتحرك ملي كيتزاد النقط */
+function renderGameTop(){
+  var el = $("gameTop"); if(!el) return;
+  var st = app.st;
+  if(!st || !st.game){ el.innerHTML = ""; return; }
+  var meta = { xo:["⭕","xoName"], quiz:["❓","qzName"], dom:["🁫","domName"], draw:["🎨","drawName"], ludo:["🎲","ludoName"], hc:["🃏","hcName"], sp:["⚡","spName"] }[st.game] || ["🎮","gamesTitle"];
+  var ids = (st.order && st.order.length ? st.order : (st.players||[]).map(function(p){ return p.id; }));
+  var rows = ids.map(function(id){
+    var p = findPlayer(id) || { name:"?" };
+    return { id:id, name:p.name || "?", sc:(st.scores && st.scores[id]) || 0 };
+  }).sort(function(a,b){ return b.sc - a.sc; });
+  app.lastScores = app.lastScores || {};
+  var changed = {};
+  rows.forEach(function(r){
+    var prev = app.lastScores[r.id];
+    if(prev !== undefined && r.sc > prev) changed[r.id] = true;
+    app.lastScores[r.id] = r.sc;
+  });
+  var chips = rows.map(function(r){
+    return '<span class="sChip2' + (r.id === app.peerId ? " me" : "") + (changed[r.id] ? " bump" : "") + '">' +
+      esc(r.name) + ' <b>' + r.sc + '</b></span>';
+  }).join("");
+  el.innerHTML = '<div class="gtCard"><div class="gtHead"><b><span class="ico">' + meta[0] + '</span>' + esc(t(meta[1])) + '</b>' +
+    '<span class="chip gold">' + esc(t("roundWord")) + (st.round ? " " + st.round : "") + '</span></div>' +
+    (chips ? '<div class="scoreStrip">' + chips + '</div>' : '') + '</div>';
+}
+
+/* تأثير الفوز: قصاصات وردية وذهبية فوق الشاشة (بلا صوت مفاجئ) */
+function fxConfetti(){
+  var c = document.getElementById("confetti");
+  if(!c){ c = document.createElement("canvas"); c.id = "confetti"; document.body.appendChild(c); }
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
+  c.style.width = innerWidth + "px"; c.style.height = innerHeight + "px";
+  var g = c.getContext("2d"); g.scale(dpr, dpr);
+  var cols = ["#e9bd58", "#fff8e9", "#c8323e", "#8fd3ae", "#f0c66f"];
+  var ps = [];
+  for(var i = 0; i < 90; i++){
+    ps.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * 0.4,
+      vx: (Math.random() - 0.5) * 2.2, vy: 2 + Math.random() * 3.2,
+      s: 3 + Math.random() * 4, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.25,
+      col: cols[(Math.random() * cols.length) | 0] });
+  }
+  var t0 = performance.now();
+  function frame(t){
+    var dt = Math.min(34, t - t0 > 0 ? 16 : 16);
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach(function(p){
+      p.x += p.vx; p.y += p.vy; p.vy += 0.045; p.r += p.vr;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.col;
+      g.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6); g.restore();
+    });
+    if(t - t0 < 2600) requestAnimationFrame(frame);
+    else { g.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* شريط المتفرج داخل شاشة اللعبة: باين، ومعه سجل مباشر للجولة الجاية */
+function renderSpecBar(){
+  var el = $("specBar"); if(!el) return;
+  var st = app.st;
+  if(!st || !st.game || st.phase !== "play"){
+    el.hidden = true; el.innerHTML = ""; return;
+  }
+  var inOrder = (st.order || []).indexOf(app.peerId) !== -1;
+  if(inOrder){ app.specQueued = false; el.hidden = true; el.innerHTML = ""; return; }
+  var queued = ((st.queue || []).indexOf(app.peerId) !== -1) || !!app.specQueued;
+  el.hidden = false;
+  el.innerHTML = '<div class="sbRow"><div class="sbTx"><b>' + esc(t("specTitle")) + '</b><span>' +
+    esc(queued ? t("rbQueueNote") : t("specHint")) + '</span></div>' +
+    '<button class="btn ' + (queued ? "" : "primary") + '" type="button" id="specQueueBtn"' +
+    (queued ? " disabled" : "") + '>' + esc(queued ? t("rbQueued") : t("rbJoin")) + '</button></div>';
+  var b = $("specQueueBtn");
+  if(b) b.onclick = function(){
+    if(!app.code) return;
+    app.specQueued = true;
+    this.disabled = true; this.textContent = t("rbQueued");
+    send({ t:"wantin", from:app.peerId });
+  };
+}
+
+function renderGame(){
+  var st = app.st;
+  if(!st || !st.game){ app.screen = "room"; paint(); return; }
+  $("gameBanner").innerHTML = app.conn !== "live"
+    ? '<div class="banner"><span class="dot warn"></span>' + esc(t("connReconnect")) + '</div>' : '';
+  try{ renderSpecBar(); }catch(e){}
+
+  var iAmIn = st.order.indexOf(app.peerId) !== -1;
+  var myTurn = iAmIn && st.turn === st.order.indexOf(app.peerId);
+  try{ renderGameTop(); }catch(e){}
+  if(st.phase === "over" && st.result && st.result.kind === "win" && app.fxFor !== (st.round + "-" + st.result.winnerId)){
+    app.fxFor = st.round + "-" + st.result.winnerId;
+    try{ fxConfetti(); }catch(e){}
+  }
+  var html = "";
+
+  if(st.game === "ludo" || st.game === "hc" || st.game === "sp"){
+    html += renderNewGame(st, iAmIn, myTurn);
+  } else if(st.game === "xo"){
+    var board = st.xo.board, win = st.xo.win;
+    if(st.phase === "over"){
+      var r = st.result || { kind:"draw" };
+      var wname = r.winnerId ? (findPlayer(r.winnerId) || {}).name : "";
+      html += '<div class="result"><div class="bigE">' + (r.kind === "win" ? "🏆" : "🤝") + '</div>' +
+        '<h3>' + esc(r.kind === "win" ? t("winTitle", {n: wname || "?"}) : t("drawTitle")) + '</h3>' +
+        '<p>' + esc(r.kind === "win" ? t("winSub", {n: st.round}) : t("drawSub")) + '</p></div>';
+    }else{
+      var turnId = st.order[st.turn];
+      var tname = (findPlayer(turnId) || {}).name || "?";
+      html += '<div class="turnBar"><span class="dot ' + (myTurn ? "live" : "") + '"></span><div class="who">' +
+        esc(myTurn ? t("turnYou") : t("turnOf", {n: tname})) + '</div>' +
+        (iAmIn ? '' : '<span class="tag spec">' + esc(t("spec")) + '</span>') + '</div>';
+    }
+    html += '<div class="xoBoard" id="xoBoard">';
+    for(var i=0;i<9;i++){
+      var v = board[i] || "";
+      var cls = "xoCell" + (v ? " " + v.toLowerCase() : "") + (win && win.indexOf(i) !== -1 ? " win" : "");
+      var dis = (!myTurn || v || st.phase !== "play") ? " disabled" : "";
+      /* الخانة اللي فسطر الفوز كتعرف روحها للقارئ الصوتي */
+      var lab = t("cellAria", {i:i+1}) + (win && win.indexOf(i) !== -1 ? " · " + t("cellWin") : "");
+      html += '<button class="' + cls + '" type="button" data-cell="' + i + '" aria-label="' + esc(lab) + '"' + dis + '>' + (v || "") + '</button>';
+    }
+    html += '</div>';
+    /* النقط */
+    html += '<div class="scores">';
+    st.order.forEach(function(id){
+      var p = findPlayer(id) || { name:"?" };
+      html += '<span class="sChip">' + esc(p.name) + ' <b>' + (st.scores[id] || 0) + '</b></span>';
+    });
+    html += '</div>';
+    if(st.phase === "over"){
+      html += '<div class="gap"></div>';
+      if(app.isHost) html += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
+      else html += '<p class="hint" style="text-align:center">' + esc(t("onlyHostRematch")) + '</p>';
+    }
+  }
+
+  if(st.game === "quiz"){
+    var q = st.quiz.pool[st.quiz.qi];
+    var mine = st.quiz.answers[app.peerId];
+    html += '<div class="qProg"><span>' + esc(t("qProg", {a: Math.min(st.quiz.qi+1, QUIZ_COUNT), b: QUIZ_COUNT})) + '</span>' +
+      '<span>' + esc(t("scoreTag")) + ': ' + (st.scores[app.peerId] || 0) + '</span></div>';
+    if(st.phase === "over"){
+      var r2 = st.result || {kind:"draw"};
+      var wn = r2.winnerId ? ((findPlayer(r2.winnerId) || {}).name) : "";
+      html += '<div class="result"><div class="bigE">' + (r2.kind === "win" ? "🏆" : "🤝") + '</div>' +
+        '<h3>' + esc(r2.kind === "win" ? t("winTitle", {n: wn || "?"}) : t("drawTitle")) + '</h3>' +
+        '<p>' + esc(r2.kind === "win" ? t("scoreTag") + ": " + (st.scores[r2.winnerId] || 0) : t("drawSub")) + '</p></div>';
+      html += '<div class="scores">';
+      st.order.forEach(function(id){
+        var p = findPlayer(id) || {name:"?"};
+        html += '<span class="sChip">' + esc(p.name) + ' <b>' + (st.scores[id]||0) + '</b></span>';
+      });
+      html += '</div>';
+      html += '<div class="gap"></div>';
+      if(app.isHost) html += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
+      else html += '<p class="hint" style="text-align:center">' + esc(t("onlyHostRematch")) + '</p>';
+    }else{
+      html += '<p class="qText">' + esc(q.q) + '</p><div class="qOpts">';
+      for(var k=0;k<q.a.length;k++){
+        var cls = "qOpt";
+        if(st.quiz.reveal){
+          if(k === q.c) cls += " correct";
+          else if(mine === k) cls += " wrong";
+        }else if(mine === k) cls += " picked";
+        var dis = (mine !== undefined || st.quiz.reveal || !iAmIn) ? " disabled" : "";
+        html += '<button class="' + cls + '" type="button" data-opt="' + k + '"' + dis + '>' +
+          '<span class="k">' + String.fromCharCode(65+k) + '</span><span>' + esc(q.a[k]) + '</span></button>';
+      }
+      html += '</div>';
+      var stt = "";
+      if(!iAmIn) stt = t("specNote");
+      else if(st.quiz.reveal) stt = mine === q.c ? t("correct") : t("wrong");
+      else if(mine !== undefined) stt = t("waitOthers");
+      else stt = t("qWaiting");
+      html += '<div class="qStatus"><span class="dot ' + (st.quiz.reveal ? "live" : "warn") + '"></span>' + esc(stt) + '</div>';
+    }
+  }
+
+  if(st.game === "dom")  html += renderDom();
+  if(st.game === "draw") html += renderDraw();
+
+  $("gameCard").innerHTML = html;
+  if(st.game === "draw"){
+    dwBind();
+    dwTimerUI();
+    var gi = $("dwInput");
+    if(gi && app.st.draw && !app.st.draw.reveal && app.st.draw.drawer !== app.peerId){
+      gi.addEventListener("keydown", function(ev){
+        if(ev.key === "Enter"){ ev.preventDefault(); dwSubmitGuess(); }
+      });
+    }
+  }
+  var gd = $("gameDisc");
+  if(gd){ gd.hidden = false; gd.innerHTML = '<b>' + esc(t("fairNote")) + '</b>'; }
+}
+
+function dwSubmitGuess(){
+  var inp = $("dwInput");
+  if(!inp) return;
+  var v = (inp.value || "").trim();
+  if(!v) return;
+  inp.value = "";
+  if(app.isHost) hostDrawGuess({ from: app.peerId, text: v });
+  else send({ t:"dguess", from: app.peerId, text: v });
+}
+
+/* =========================================================
+   9. أحداث الواجهة
+   ========================================================= */
+function nick(){
+  var v = ($("nickInput").value || "").trim();
+  return v;
+}
+function requireNick(){
+  var v = nick();
+  if(!v){ showToast(t("needNick")); $("nickInput").focus(); return null; }
+  app.nick = v.slice(0,16);
+  if(!app.seat) store(LS_NICK, app.nick);
+  return app.nick;
+}
+function randCode(){
+  var s = "";
+  var a = new Uint8Array(CODE_LEN); (window.crypto || window.msCrypto).getRandomValues(a);
+  for(var i=0;i<CODE_LEN;i++) s += CODE_ALPHA[a[i] % CODE_ALPHA.length];
+  return s;
+}
+
+$("createBtn").addEventListener("click", function(){ doCreateRoom(); });
+
+$("joinBtn").addEventListener("click", function(){
+  if(!requireNick()) return;
+  var ok = doJoinByCode($("codeInput").value);
+  if(!ok){ $("homeErr").textContent = t("joinBad"); return; }
+  $("homeErr").textContent = "";
+});
+$("codeInput").addEventListener("input", function(){
+  this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,CODE_LEN);
+  $("homeErr").textContent = "";
+});
+
+$("copyBtn").addEventListener("click", function(){
+  var txt = app.code || "";
+  copyText(txt, function(ok){ showToast(ok ? t("copied") : txt); });
+});
+$("shareBtn").addEventListener("click", function(){
+  var url = location.origin + location.pathname + "?room=" + (app.code || "");
+  if(navigator.share){ navigator.share({ title:"Bahjawi Live", text: app.code, url: url }).catch(function(){}); return; }
+  copyText(url, function(ok){ showToast(ok ? t("shareCopied") : url); });
+});
+function copyText(txt, cb){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ cb(true); }, function(){ cb(false); });
+      return;
+    }
+  }catch(e){}
+  try{
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var ok = document.execCommand("copy"); document.body.removeChild(ta); cb(ok);
+  }catch(e){ cb(false); }
+}
+
+/* ===== زر «افتح تبويب ثاني (لاعب 2)» =====
+   المشكل اللي كان: فتيليغرام/السفاري/كروم فالتليفون window.open كيرجع null (ولا نافذة
+   about:blank فارغة)، والكود كان كيعتبرها نجاح ولا كيبان غير toast كيطير من بعد 2.4 ثانية.
+   دابا: كنكشفو الحجب بجد، وكنبينو لوحة فيها الرابط كامل + زر نسخ + رابط حقيقي كيتفتح. */
+function joinUrl(seat){
+  var base = location.href.split("?")[0].split("#")[0];
+  return base + "?room=" + encodeURIComponent(app.code || "") + "&seat=" + (seat || 2);
+}
+function tryOpenTab(url){
+  var w = null;
+  try{ w = window.open(url, "_blank"); }catch(e){ return { ok:false, why:"threw", w:null }; }
+  if(!w) return { ok:false, why:"null", w:null };
+  /* مهم: فبعض المتصفحات النافذة كترجع فالحين وهي مازال about:blank
+     (النافيغاسيون ما كملاتش)، فما نقدروش نحكمو دغيا. كنتأكدو من بعد. */
+  return { ok:true, why:"pending", w:w };
+}
+function verifyTabLater(res){
+  if(!res || !res.ok || !res.w) return;
+  var w = res.w;
+  setTimeout(function(){
+    var closed = false;
+    try{ closed = w.closed; }catch(e){ closed = false; }
+    if(closed){ showJoinPanel("fail"); return; }
+    var href = null, crossOrigin = false;
+    try{ href = w.location ? w.location.href : null; }catch(e){ crossOrigin = true; }
+    if(!crossOrigin && (href === null || href === "" || href === "about:blank")){
+      try{ w.close(); }catch(e){}
+      showJoinPanel("fail");
+    }
+  }, 1500);
+}
+var joinPanelMode = "fail";
+function renderJoinPanel(){
+  if(!$("joinTitleEl")) return;
+  $("joinTitleEl").textContent = t(joinPanelMode === "ok" ? "joinOkTitle" : "joinFailTitle");
+  $("joinSteps").innerHTML = ["joinS1","joinS2","joinS3","joinS4"].map(function(k){
+    return "<li>" + esc(t(k)) + "</li>";
+  }).join("");
+  $("joinCopyBtn").textContent = t("joinCopy");
+  $("joinOpenLink").textContent = t("joinOpen");
+  $("joinShareBtn").textContent = t("joinShare");
+  $("joinShareBtn").hidden = !(navigator.share || navigator.clipboard);
+  /* كل مرة كيتبدل النص كنخبيو التنبيه ديال النسخ اليدوي */
+  if($("joinHint")) $("joinHint").hidden = true;
+}
+function sizeJoinUrl(){
+  var el = $("joinUrlInput");
+  if(!el) return;
+  /* textarea: لازم نصفر الطول قبل ما نقراو scrollHeight، وإلا كيرجع طول الصفوف فقط.
+     وكنستعملو important حيت قواعد الـCSS فيها !important على height. */
+  el.style.setProperty("height", "0px", "important");
+  var h = el.scrollHeight;
+  el.style.setProperty("height", Math.max(46, h + 2) + "px", "important");
+}
+function showJoinPanel(mode){
+  joinPanelMode = (mode === "ok") ? "ok" : "fail";
+  var url = joinUrl(2);
+  $("joinUrlInput").value = url;
+  $("joinOpenLink").setAttribute("href", url);
+  renderJoinPanel();
+  $("joinPanel").hidden = false;
+  /* ملف محلي (file://): الرابط ماشي صالح لجهاز آخر، فنوضحوها دغيا */
+  if(location.protocol === "file:" && $("joinHint")){
+    $("joinHint").textContent = t("joinLocal");
+    $("joinHint").hidden = false;
+  }
+  sizeJoinUrl();
+  try{ $("joinPanel").scrollIntoView({ block:"nearest", behavior:"smooth" }); }catch(e){}
+  if(joinPanelMode === "fail"){
+    try{ $("joinUrlInput").focus({ preventScroll:true }); $("joinUrlInput").select(); }catch(e){}
+  }
+}
+function hideJoinPanel(){ $("joinPanel").hidden = true; }
+if($("joinUrlInput")){
+  ["click","focus","select"].forEach(function(ev){
+    $("joinUrlInput").addEventListener(ev, function(){ try{ this.select(); }catch(e){} });
+  });
+  $("joinCopyBtn").addEventListener("click", function(){
+    var btn = this;
+    copyText($("joinUrlInput").value, function(ok){
+      if(ok){
+        btn.textContent = t("joinCopied");
+        setTimeout(function(){ btn.textContent = t("joinCopy"); }, 1900);
+        showToast(t("joinCopied"));
+      }else{
+        /* النسخ كيتحجب فملف محلي (file://) ولا فصفحة ماشي https:
+           كنخليو تنبيه ثابت (ماشي toast كيطير) + كنختارو النص باش ينسخو بيدو. */
+        try{ $("joinUrlInput").focus(); $("joinUrlInput").select(); }catch(e){}
+        if($("joinHint")){
+          $("joinHint").textContent = t("joinManual");
+          $("joinHint").hidden = false;
+        }
+        showToast(t("joinManual"));
+      }
+    });
+  });
+  $("joinShareBtn").addEventListener("click", function(){
+    var url = $("joinUrlInput").value || joinUrl(2);
+    if(navigator.share){
+      navigator.share({ title:"Bahjawi Live", text: app.code || "", url: url }).catch(function(){});
+      return;
+    }
+    copyText(url, function(ok){ showToast(ok ? t("joinCopied") : t("joinManual")); });
+  });
+  $("joinOpenLink").addEventListener("click", function(){
+    /* رابط حقيقي: الضغط عليه إيماءة مستعمل، كيتفتح حتى ملي window.open كيتحجب */
+    if(!this.getAttribute("href") || this.getAttribute("href") === "#"){
+      this.setAttribute("href", joinUrl(2));
+    }
+  });
+}
+$("openTabBtn").addEventListener("click", function(){
+  if(!app.code){ showToast(t("needRoom")); return; }
+  var res = tryOpenTab(joinUrl(2));
+  if(!res.ok){
+    /* الحجب بان فوراً: null ولا exception. اللوحة هي الرسالة، بلا toast باش ما يغطيهاش */
+    showJoinPanel("fail");
+    return;
+  }
+  showJoinPanel("ok");
+  verifyTabLater(res);
+});
+
+$("startBtn").addEventListener("click", function(){
+  if(!app.isHost) return;
+  app.dismissRound = null;
+  send({ t:"start", from:app.peerId, game: app.selGame });
+  hostStart({ game: app.selGame, from: app.peerId });
+});
+$("resumeBtn").addEventListener("click", function(){
+  if(!app.st) return;
+  app.dismissRound = null;
+  app.screen = "game"; paint();
+});
+if($("micBtn")) $("micBtn").addEventListener("click", micToggle);
+$("leaveBtn").addEventListener("click", function(){
+  send({ t:"bye", from:app.peerId });
+  goHome();
+});
+$("backBtn").addEventListener("click", function(){
+  /* الرجوع للغرفة: إلا كانت اللعبة خدامة كتبقى خدامة، غير نتا كتخرج من الشاشة */
+  if(app.st && (app.st.phase === "play" || app.st.phase === "over")){
+    app.dismissRound = app.st.round;
+    app.screen = "room"; paint();
+  }
+  else showToast(app.isHost ? t("startHint") : t("waitHost"));
+});
+
+$("chatForm").addEventListener("submit", function(ev){ ev.preventDefault(); sendChat(); });
+$("chatInput").addEventListener("keydown", function(ev){
+  if(ev.key === "Enter"){ ev.preventDefault(); sendChat(); }
+});
+
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest ? ev.target.closest("[data-cell],[data-opt],[data-pick],[data-ld],[data-hc],[data-hcnext],[data-sp],[data-gift],[data-dakka],[id=rematchBtn],[data-dom],[data-domend],[data-domdraw],[data-dompass],[data-domcancel],[data-dwcolor],[data-dwwidth],[data-dwclear],[data-dwsend]") : null;
+  if(!el) return;
+  /* ===== ألعاب جديدة ===== */
+  if(el.dataset.ld){
+    if(app.isHost) hostLudo({ from: app.peerId });
+    else send({ t:"ludo", from: app.peerId });
+    return;
+  }
+  if(el.dataset.hc){
+    if(app.isHost) hostHC({ from: app.peerId });
+    else send({ t:"hc", from: app.peerId });
+    return;
+  }
+  if(el.dataset.hcnext){ hostHCNext(); return; }
+  if(el.dataset.sp !== undefined){
+    var spi = Number(el.dataset.sp);
+    if(app.isHost) hostSP({ from: app.peerId, i: spi });
+    else send({ t:"sp", from: app.peerId, i: spi });
+    return;
+  }
+  if(el.dataset.gift){
+    sendGift(el.dataset.gift);
+    return;
+  }
+  if(el.dataset.dakka){ dkToggle(); return; }
+
+  /* ===== دومينو ===== */
+  if(el.dataset.dom){
+    app.domSel = app.domSel === el.dataset.dom ? null : el.dataset.dom;
+    renderGame(); return;
+  }
+  if(el.dataset.domend){
+    var kk = app.domSel; app.domSel = null;
+    if(!kk) return;
+    var parts = kk.split("-");
+    var tile = { a: Number(parts[0]), b: Number(parts[1]) };
+    if(app.isHost) hostDomPlay({ from: app.peerId, tile: tile, side: el.dataset.domend });
+    else send({ t:"domplay", from: app.peerId, tile: tile, side: el.dataset.domend });
+    renderGame(); return;
+  }
+  if(el.dataset.domdraw){
+    if(app.isHost) hostDomDraw({ from: app.peerId });
+    else send({ t:"domdraw", from: app.peerId });
+    return;
+  }
+  if(el.dataset.dompass){
+    if(app.isHost) hostDomPass({ from: app.peerId });
+    else send({ t:"dompass", from: app.peerId });
+    return;
+  }
+  if(el.dataset.domcancel){ app.domSel = null; renderGame(); return; }
+  /* ===== ارسم و خمّن ===== */
+  if(el.dataset.dwcolor){ dwColor = el.dataset.dwcolor; renderGame(); return; }
+  if(el.dataset.dwwidth){ dwWidth = Number(el.dataset.dwwidth); renderGame(); return; }
+  if(el.dataset.dwclear){
+    app.canvas = [];
+    if(app.isHost && app.sec && app.sec.draw){ app.sec.draw.strokes = []; }
+    send({ t:"dclear", from: app.peerId });
+    dwReplay();
+    return;
+  }
+  if(el.dataset.dwsend){ dwSubmitGuess(); return; }
+  if(el.dataset.cell !== undefined && el.dataset.cell !== ""){
+    var cell = Number(el.dataset.cell);
+    if(app.isHost){ hostXO({ from: app.peerId, cell: cell }); }
+    else send({ t:"xo", from: app.peerId, cell: cell });
+    return;
+  }
+  if(el.dataset.opt !== undefined && el.dataset.opt !== ""){
+    var i = Number(el.dataset.opt);
+    if(app.isHost){ hostAnswer({ from: app.peerId, i: i }); }
+    else send({ t:"ans", from: app.peerId, i: i });
+    return;
+  }
+  if(el.dataset.pick){
+    app.selGame = el.dataset.pick;
+    renderRoom();
+    return;
+  }
+  if(el.id === "rematchBtn"){
+    if(app.isHost){ hostRematch({ from: app.peerId }); }
+    else send({ t:"rematch", from: app.peerId });
+  }
+});
+
+
+/* =========================================================
+   PART 2b — ربط عناصر التطبيق الجديدة
+   ========================================================= */
+if($("homeSeeAll")) $("homeSeeAll").addEventListener("click", function(){ goTab("rooms"); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
+  b.addEventListener("click", function(){ goTab(b.dataset.tab); });
+});
+if($("homeCreate")) $("homeCreate").addEventListener("click", function(){ doCreateRoom(); });
+if($("homeJoinCode")) $("homeJoinCode").addEventListener("click", function(){
+  var c = $("homeJoinCard"); var f = $("codeInput");
+  try{ if(c && c.scrollIntoView) c.scrollIntoView({ behavior:"smooth", block:"center" }); }catch(e){}
+  setTimeout(function(){ try{ if(f){ f.focus(); f.select && f.select(); } }catch(e){} }, 120);
+});
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest ? ev.target.closest("[data-joincode],[data-newgame],[data-radio],[data-radio-stop],[data-lang]") : null;
+  if(!el) return;
+  if(el.dataset.joincode){
+    doJoinByCode(el.dataset.joincode);
+    return;
+  }
+  if(el.dataset.newgame){
+    doCreateRoom(el.dataset.newgame);
+    return;
+  }
+  if(el.dataset.radio){ radioPlay(el.dataset.radio); return; }
+  if(el.dataset.radioStop !== undefined && el.dataset.radioStop !== null && el.hasAttribute("data-radio-stop")){ radioStop(); return; }
+  if(el.dataset.lang){
+    app.lang = el.dataset.lang;
+    store(LS_LANG, app.lang);
+    applyLang(); renderMeTab(); renderGamesTab(); renderRoomsTab(); renderHomeRooms(); renderRadioTab();
+    return;
+  }
+});
+
+$("joinBtn2").addEventListener("click", function(){
+  var ok = doJoinByCode($("codeInput2").value);
+  if(!ok){ $("roomsErr").textContent = t("joinBad"); return; }
+  $("roomsErr").textContent = "";
+});
+$("codeInput2").addEventListener("input", function(){
+  this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,CODE_LEN);
+  $("roomsErr").textContent = "";
+});
+$("roomsRefresh").addEventListener("click", function(){
+  lobbyConnect();
+  lobbyAnnounce();
+  paintLobbyUi();
+  showToast(t("refresh"));
+});
+$("roomsCreate").addEventListener("click", function(){ goTab("home"); setTimeout(function(){ try{ $("nickInput").focus(); }catch(e){} }, 80); });
+$("radioStopBtn").addEventListener("click", function(){ radioStop(); });
+/* بدّل السميّة من داخل الغرفة (اللاعب اللي دخل برابط ما كيلقاش النافبار) */
+(function(){
+  var rb = $("renBtn"), row = $("renRow"), inp = $("renInput"),
+      sv = $("renSave"), cn = $("renCancel");
+  if(!rb || !row) return;
+  rb.addEventListener("click", function(){
+    row.hidden = !row.hidden;
+    if(!row.hidden){ inp.value = app.nick || ""; setTimeout(function(){ try{ inp.focus(); inp.select(); }catch(e){} }, 60); }
+  });
+  cn.addEventListener("click", function(){ row.hidden = true; });
+  sv.addEventListener("click", function(){
+    var v = (inp.value || "").trim().slice(0,16);
+    if(!v){ showToast(t("nickEmpty")); return; }
+    app.nick = v;
+    store(LS_NICK, app.nick);
+    if($("nickInput")) $("nickInput").value = app.nick;
+    if($("nickInput2")) $("nickInput2").value = app.nick;
+    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang });
+    lobbyAnnounce();
+    renderHomeRooms();
+    row.hidden = true;
+    showToast(t("nickSaved"));
+    try{ paint(); }catch(e){}
+  });
+})();
+
+$("nickSave").addEventListener("click", function(){
+  var v = ($("nickInput2").value || "").trim();
+  if(!v){ showToast(t("nickEmpty")); return; }
+  app.nick = v.slice(0,16);
+  store(LS_NICK, app.nick);
+  if($("nickInput")) $("nickInput").value = app.nick;
+  showToast(t("nickSaved"));
+  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang });
+  lobbyAnnounce();
+  renderHomeRooms();
+  try{ paint(); }catch(e){}
+});
+$("nickInput2").addEventListener("input", function(){
+  var v = this.value.trim().slice(0,16);
+  if(v && $("nickInput")) $("nickInput").value = v;
+});
+/* مفتاح إظهار الغرفة فاللائحة */
+function paintLobbyToggle(){
+  var sw = $("lobbyToggle"); if(!sw) return;
+  /* shell.js كيتحمّل من بعد هاد الملف: نستناو حتى تكون lobbyHidden معرّفة */
+  if(typeof lobbyHidden !== "function") return;
+  sw.setAttribute("aria-checked", lobbyHidden() ? "false" : "true");
+}
+(function(){
+  var sw = $("lobbyToggle");
+  if(!sw || typeof lobbyHidden !== "function") return;
+  function flip(){
+    setLobbyHidden(!lobbyHidden());
+    paintLobbyToggle();
+    paintLobbyUi();
+  }
+  sw.addEventListener("click", flip);
+  sw.addEventListener("keydown", function(ev){ if(ev.key === " " || ev.key === "Enter"){ ev.preventDefault(); flip(); } });
+  paintLobbyToggle();
+})();
+
+
+/* =========================================================
+   ألعاب جديدة: لودو المسار، كارت كبير، شكون أسرع
+   كلها كيديرها المضيف (مصدر واحد للحقيقة) وكتمشي بالرسائل
+   ========================================================= */
+var LUDO_N = 24, HC_ROUNDS = 5, SP_ROUNDS = 5;
+var CARD_R = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+var CARD_S = [{s:"♠",red:false},{s:"♥",red:true},{s:"♦",red:true},{s:"♣",red:false}];
+var SP_POOL = ["🍅","🍊","🍋","🍈","🥁","🫖","🌴","🐪","🕌","🌶️"];
+
+function mirror(o){ return JSON.parse(JSON.stringify(o)); }
+function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+function cardLabel(c){ return { r: CARD_R[c.r-1], s: CARD_S[c.s].s, red: CARD_S[c.s].red }; }
+
+/* ---------- لودو المسار ---------- */
+function hostStartLudo(order){
+  var st = app.st;
+  st.ludo = { pos:{}, turn:0, dice:0, last:null, msg:"" };
+  order.forEach(function(id){ st.ludo.pos[id] = 0; });
+  st.turn = 0;
+  broadcastState();
+}
+function hostLudo(m){
+  var st = app.st;
+  if(!st || st.game !== "ludo" || st.phase !== "play" || !st.ludo) return;
+  st.ludo = st.ludo || {};
+  var L = st.ludo;
+  var turnId = st.order[st.turn];
+  if(m.from !== turnId){ send({t:"toast", to:m.from, msg:t("notTurn")}); return; }
+  var d = 1 + Math.floor(Math.random()*6);
+  L.dice = d;
+  L.rollSeq = (L.rollSeq || 0) + 1;
+  var id = m.from;
+  var from = L.pos[id] || 0;
+  var to = Math.min(LUDO_N, from + d);
+  L.pos[id] = to;
+  L.last = { id: id, from: from, to: to, d: d, kicked: null };
+  /* شكون كان فهاد البلاصة؟ كيرجع 3 خطوات */
+  st.order.forEach(function(o){
+    if(o !== id && L.pos[o] === to && to < LUDO_N){ L.pos[o] = Math.max(0, to - 3); L.last.kicked = o; }
+  });
+  if(to >= LUDO_N){
+    st.phase = "over";
+    st.scores[id] = (st.scores[id] || 0) + 2;
+    st.result = { kind:"win", winnerId: id };
+    broadcastState();
+    return;
+  }
+  st.turn = (st.turn + 1) % st.order.length;
+  broadcastState();
+}
+
+/* ---------- كارت كبير ---------- */
+function hostStartHC(order){
+  var st = app.st;
+  st.hc = { cards:{}, round:1, revealed:false, last:null };
+  st.turn = 0;
+  broadcastState();
+}
+function dealHC(){ 
+  var st = app.st; if(!st || !st.hc) return;
+  st.hc.cards = {}; st.hc.revealed = false; st.hc.last = null;
+}
+function hostHC(m){
+  var st = app.st;
+  if(!st || st.game !== "hc" || st.phase !== "play" || !st.hc) return;
+  var H = st.hc;
+  if(H.revealed) return;
+  if(st.order.indexOf(m.from) === -1) return;
+  if(H.cards[m.from]) return;
+  /* خلط بذرة عادلة: كل واحد كيسحب من رقعة مخدومة */
+  var seed = (H.round * 37 + app.version * 7);
+  var c = { r: 1 + Math.floor(Math.random()*13), s: Math.floor(Math.random()*4) };
+  H.cards[m.from] = c;
+  var all = st.order.every(function(id){ return H.cards[id]; });
+  if(all){
+    H.revealed = true;
+    var best = null, bid = null, tie = false;
+    st.order.forEach(function(id){
+      var cc = H.cards[id];
+      var val = cc.r === 1 ? 14 : cc.r;
+      if(!best || val > best){ best = val; bid = id; tie = false; }
+      else if(val === best){ tie = true; }
+    });
+    if(tie){ H.last = { tie:true }; }
+    else {
+      H.last = { winner: bid, tie:false };
+      st.scores[bid] = (st.scores[bid] || 0) + 1;
+    }
+    if(H.round >= HC_ROUNDS){
+      st.phase = "over";
+      var bestId = null, bestSc = -1;
+      st.order.forEach(function(id){ if((st.scores[id]||0) > bestSc){ bestSc = (st.scores[id]||0); bestId = id; } });
+      st.result = { kind:"win", winnerId: bestId };
+    }
+  }
+  broadcastState();
+}
+function hostHCNext(){
+  var st = app.st;
+  if(!st || st.game !== "hc" || st.phase !== "play" || !st.hc || !st.hc.revealed) return;
+  st.hc.round++; st.hc.cards = {}; st.hc.revealed = false; st.hc.last = null;
+  broadcastState();
+}
+
+/* ---------- شكون أسرع ---------- */
+function hostStartSP(order){
+  var st = app.st;
+  st.sp = { round:1, opts:[], target:0, live:false, winner:null, at:0, roundOver:false };
+  spNewRound();
+  broadcastState();
+}
+function spNewRound(){
+  var st = app.st; if(!st || !st.sp) return;
+  var S = st.sp;
+  var opts = shuffle(SP_POOL).slice(0, 6);
+  S.opts = opts;
+  S.target = Math.floor(Math.random()*opts.length);
+  S.live = true; S.winner = null; S.roundOver = false; S.at = now();
+}
+function hostSP(m){
+  var st = app.st;
+  if(!st || st.game !== "sp" || st.phase !== "play" || !st.sp) return;
+  var S = st.sp;
+  if(!S.live || S.roundOver) return;
+  if(st.order.indexOf(m.from) === -1) return;
+  if(m.i !== S.target){ send({t:"toast", to:m.from, msg:t("spWrong")}); return; }
+  S.live = false; S.roundOver = true; S.winner = m.from;
+  st.scores[m.from] = (st.scores[m.from] || 0) + 1;
+  if(S.round >= SP_ROUNDS){
+    st.phase = "over";
+    var bestId = null, bestSc = -1;
+    st.order.forEach(function(id){ if((st.scores[id]||0) > bestSc){ bestSc = (st.scores[id]||0); bestId = id; } });
+    st.result = { kind:"win", winnerId: bestId };
+    broadcastState();
+    return;
+  }
+  broadcastState();
+  setTimeout(function(){
+    var st2 = app.st;
+    if(!st2 || !st2.sp || st2.phase !== "play" || !st2.sp.roundOver) return;
+    st2.sp.round++; spNewRound();
+    broadcastState();
+  }, 2200);
+}
+
+/* ---------- الرسم ---------- */
+function newGameResult(st){
+  var r = st.result || {};
+  var wname = r.winnerId ? ((findPlayer(r.winnerId) || {}).name || "?") : "";
+  return '<div class="result"><div class="bigE">' + (r.kind === "win" ? "🏆" : "🤝") + '</div>' +
+    '<h3>' + esc(r.kind === "win" ? t("winTitle", { n: wname }) : t("drawTitle")) + '</h3>' +
+    '<p>' + esc(t("winSub", { n: st.round || 1 })) + '</p></div>';
+}
+
+function renderNewGame(st, iAmIn, myTurn){
+  var html = "";
+  var over = st.phase === "over";
+
+  /* ===== لودو المسار ===== */
+  if(st.game === "ludo"){
+    var L = st.ludo || { pos:{}, turn:0, dice:0 };
+    if(over) html += newGameResult(st);
+    else{
+      var turnId = st.order[st.turn];
+      var tname = (findPlayer(turnId) || {}).name || "?";
+      html += '<div class="turnBar"><span class="dot ' + (myTurn ? "live" : "") + '"></span><div class="who">' +
+        esc(myTurn ? t("ludoYou") : t("ludoTurn", { n: tname })) + '</div>' +
+        (iAmIn ? '' : '<span class="tag spec">' + esc(t("spec")) + '</span>') + '</div>';
+    }
+    /* المسار */
+    var cells = [];
+    var cellMap = {};
+    for(var i = 0; i <= LUDO_N; i++){
+      cellMap[i] = [];
+      st.order.forEach(function(id, idx){
+        if((L.pos[id] || 0) === i) cellMap[i].push({ id: id, idx: idx });
+      });
+    }
+    for(var c = 0; c <= LUDO_N; c++){
+      var toks = cellMap[c];
+      var th = '<div class="ludoCell' + (c === LUDO_N ? " fin" : "") + '">' + (c === LUDO_N ? "🏁" : c);
+      toks.forEach(function(tk){
+        var nm = (findPlayer(tk.id) || {}).name || "?";
+        th += '<span class="tk p' + (tk.idx % 4) + '" title="' + esc(nm) + '">' + esc(nm.slice(0,1)) + '</span>';
+      });
+      th += '</div>';
+      cells.push(th);
+    }
+    html += '<div class="ludoTrack">' + cells.join("") + '</div>';
+    if(!over){
+      var dis = (!myTurn) ? " disabled" : "";
+      html += '<div class="diceBox"><div class="diceFace' + (L.rollSeq ? " roll" : "") + '">' + (L.dice || "🎲") + '</div>' +
+        '<div class="ludoWho">' + esc(L.last ? ((findPlayer(L.last.id)||{}).name || "?") + " " + L.last.d + " → " + L.last.to +
+          (L.last.kicked ? " · " + t("ludoCap") : "") : t("ludoSub")) + '</div></div>';
+      html += '<div class="gap"></div><button class="btn primary" type="button" data-ld="1"' + dis + '>' + esc(t("rollDice")) + '</button>';
+    }
+    return html;
+  }
+
+  /* ===== كارت كبير ===== */
+  if(st.game === "hc"){
+    var H = st.hc || { cards:{}, round:1 };
+    if(over) html += newGameResult(st);
+    else html += '<div class="turnBar"><span class="dot ' + (H.revealed ? "" : "live") + '"></span><div class="who">' +
+      esc(t("hcWait")) + '</div><span class="tag">' + esc(t("nextRound") + " " + H.round + "/" + HC_ROUNDS) + '</span></div>';
+
+    html += '<div class="czRow">';
+    st.order.forEach(function(id){
+      var nm = (findPlayer(id) || {}).name || "?";
+      var cc = H.cards[id];
+      if(cc){
+        var cl = cardLabel(cc);
+        html += '<div class="czCard' + (cl.red ? " red" : "") + '"><small>' + esc(nm) + '</small>' +
+          '<span class="big">' + cl.r + '</span><span>' + cl.s + '</span></div>';
+      }else{
+        html += '<div class="czCard"><small>' + esc(nm) + '</small><span class="big">?</span><span>·</span></div>';
+      }
+    });
+    html += '</div>';
+
+    if(H.revealed && H.last){
+      html += '<p class="czNote">' + (H.last.tie ? esc(t("drawSub")) :
+        esc(t("hcWin", { n: (findPlayer(H.last.winner) || {}).name || "?" }))) + '</p>';
+    }
+    if(!over){
+      var mine = !!(H.cards[app.peerId]);
+      if(!H.revealed && iAmIn){
+        html += '<div class="gap"></div><button class="btn primary" type="button" data-hc="1"' + (mine ? " disabled" : "") + '>' +
+          esc(t(mine ? "hcDrew" : "hcTap")) + '</button>';
+      }
+      if(H.revealed && app.isHost && H.round < HC_ROUNDS){
+        html += '<div class="gap"></div><button class="btn" type="button" data-hcnext="1">' + esc(t("nextRound")) + '</button>';
+      }
+      if(H.revealed && !app.isHost && H.round < HC_ROUNDS){
+        html += '<p class="czNote">' + esc(t("waitHost")) + '</p>';
+      }
+    }
+    return html;
+  }
+
+  /* ===== شكون أسرع ===== */
+  if(st.game === "sp"){
+    var S = st.sp || { round:1, opts:[], target:0, roundOver:false };
+    if(over) html += newGameResult(st);
+    else html += '<div class="turnBar"><span class="dot ' + (S.roundOver ? "" : "live") + '"></span><div class="who">' +
+      esc(S.roundOver ? t("hcRoundDone") : t("spGo")) + '</div><span class="tag">' + S.round + "/" + SP_ROUNDS + '</span></div>';
+
+    if(!over){
+      var tgt = S.opts[S.target] || "?";
+      html += '<div class="spTarget"><span class="tt">' + tgt + '</span><div class="who">' + esc(t("spSub")) + '</div></div>';
+      html += '<div class="spGrid">';
+      S.opts.forEach(function(o, i){
+        var cls = "spBtn";
+        if(S.roundOver && i === S.target) cls += " ok";
+        if(S.roundOver && i !== S.target) cls += " no";
+        html += '<button class="' + cls + '" type="button" data-sp="' + i + '"' + (S.roundOver || !iAmIn ? " disabled" : "") + '>' + o + '</button>';
+      });
+      html += '</div>';
+      if(S.roundOver && S.winner){
+        html += '<p class="czNote">' + esc(t("spWin", { n: (findPlayer(S.winner) || {}).name || "?" })) + '</p>';
+      }
+      if(!iAmIn) html += '<p class="czNote">' + esc(t("spec")) + '</p>';
+    }
+    return html;
+  }
+  return html;
+}
+
+
+/* =========================================================
+   الهدايا والكوينز + الدقة المراكشية
+   الكوينز تجريبية ومحلية (localStorage) — ما كاين حتى شراء
+   ولا فلوس حقيقية. الهدية كتنتاشر فالحال لجميع اللاعبين.
+   ========================================================= */
+var GIFTS = [
+  { id:"rose",  ico:"🌹", cost:10,  key:"gRose"  },
+  { id:"drum",  ico:"🥁", cost:50,  key:"gDrum"  },
+  { id:"crown", ico:"👑", cost:120, key:"gCrown" }
+];
+var COIN_KEY = "bh_coins_v1";
+function coinsGet(){
+  try{ var v = parseInt(localStorage.getItem(COIN_KEY) || "", 10); return isNaN(v) ? 500 : v; }catch(e){ return 500; }
+}
+function coinsSet(v){ try{ localStorage.setItem(COIN_KEY, String(Math.max(0, v))); }catch(e){} }
+
+function renderGifts(){
+  var box = $("giftBox"); if(!box) return;
+  if(!app.code || !app.st){ box.hidden = true; return; }
+  box.hidden = false;
+  var coins = coinsGet();
+  var h = '<div class="row" style="justify-content:space-between;align-items:center">' +
+    '<span class="label">' + esc(t("giftTitle")) + '</span>' +
+    '<span class="coinPill" id="coinPill">🪙 ' + esc(t("giftCoin")) + ' ' + coins + '</span></div>';
+  h += '<div class="giftBar">';
+  GIFTS.forEach(function(g){
+    h += '<button class="giftBtn" type="button" data-gift="' + g.id + '"' + (coins < g.cost ? " disabled" : "") + '>' +
+      '<span class="gi">' + g.ico + '</span>' + esc(t(g.key)) + '<small>' + g.cost + ' 🪙</small></button>';
+  });
+  h += '</div>';
+  h += '<p class="hint" style="margin:8px 0 0">' + esc(t("giftDemo")) + '</p>';
+  h += '<div class="gap"></div><button class="btn ghost sm" type="button" data-dakka="1" id="dakkaBtn" style="width:100%">' +
+    esc(t(DK.on ? "dakkaOff" : "dakkaBtn")) + '</button>' +
+    '<p class="hint" style="margin:6px 0 0">' + esc(t("dakkaNote")) + '</p>';
+  if(h !== renderGifts._sig){ box.innerHTML = h; renderGifts._sig = h; }
+}
+
+function sendGift(id){
+  var g = GIFTS.filter(function(x){ return x.id === id; })[0];
+  if(!g) return;
+  if(coinsGet() < g.cost){ showToast(t("giftNoCoins")); return; }
+  coinsSet(coinsGet() - g.cost);
+  send({ t:"gift", from:app.peerId, id:g.id });
+  giftShow(app.peerId, g.id);
+  renderGifts();
+}
+function hostGift(m){ giftShow(m.from, m.id); }
+
+function giftShow(fromId, id){
+  var g = GIFTS.filter(function(x){ return x.id === id; })[0];
+  if(!g) return;
+  var nm = (findPlayer(fromId) || {}).name || (fromId === app.peerId ? (app.nick || t("youAre")) : "?");
+  var box = $("giftFx"); if(!box) return;
+  box.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center">' +
+    '<div class="giftPop">' + g.ico + '</div>' +
+    '<div class="giftPopLbl">' + esc(nm + " · " + t(g.key)) + '</div></div>';
+  clearTimeout(giftShow._t);
+  giftShow._t = setTimeout(function(){ if(box) box.innerHTML = ""; }, 1700);
+}
+
+/* ---------- الدقة المراكشية (WebAudio، عند اللاعب بوحدو) ---------- */
+var DK = { ctx:null, on:false, timer:null, step:0 };
+function dkInit(){
+  if(DK.ctx) return DK.ctx;
+  var C = window.AudioContext || window.webkitAudioContext;
+  if(!C) return null;
+  DK.ctx = new C();
+  return DK.ctx;
+}
+function dkKick(at){
+  var c = DK.ctx, o = c.createOscillator(), g = c.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(120, at);
+  o.frequency.exponentialRampToValueAtTime(48, at + 0.12);
+  g.gain.setValueAtTime(0.55, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.2);
+  o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + 0.22);
+}
+function dkClap(at){
+  var c = DK.ctx, len = Math.floor(c.sampleRate * 0.09);
+  var buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
+  for(var i=0;i<len;i++){ ch[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 3); }
+  var src = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+  f.type = "bandpass"; f.frequency.value = 1600; f.Q.value = 0.9;
+  g.gain.value = 0.35;
+  src.buffer = buf; src.connect(f); f.connect(g); g.connect(c.destination); src.start(at);
+}
+function dkToggle(){
+  var c = dkInit();
+  if(!c) return;
+  if(DK.on){
+    DK.on = false; clearInterval(DK.timer); DK.timer = null;
+    renderGifts(); return;
+  }
+  if(c.state === "suspended"){ try{ c.resume(); }catch(e){} }
+  DK.on = true; DK.step = 0;
+  DK.timer = setInterval(function(){
+    var at = DK.ctx.currentTime + 0.02, st = DK.step % 8;
+    if(st === 0 || st === 3 || st === 4) dkKick(at);
+    if(st === 2 || st === 6) dkClap(at);
+    if(st === 7) dkKick(at + 0.01);
+    DK.step++;
+  }, 190);
+  renderGifts();
+}
+
+var hbSync = 0;
+setInterval(function(){
+  if(app.isHost && app.st && app.code){
+    hbSync = (hbSync + 1) % 3;
+    if(hbSync === 0){ try{ broadcastState(); }catch(e){} }
+  }
+}, 1000);
+
+/* =========================================================
+   10. نبضات + مراقبة المضيف
+   ========================================================= */
+setInterval(function(){
+  if(app.joined && app.conn === "live"){
+    send({ t:"ping", from:app.peerId, name:app.nick, joinedAt:app.joinedAt });
+  }
+}, PING_MS);
+
+setInterval(function(){
+  if(!app.code) return;
+  if(app.isHost){
+    hostQuizTick();
+    hostDomTick();
+    hostDrawTick();
+    if(now() - app.lastStateAt > 5000) broadcastState();
+    return;
+  }
+  maybeTakeover(false);
+  if(app.conn === "live" && app.st){
+    renderRoomOrGameSoft();
+    if(app.st.game === "draw" && app.st.phase === "play" && app.st.draw) dwTimerUI();
+  }
+}, 1000);
+
+function renderRoomOrGameSoft(){
+  if(app.screen === "room"){ renderRoom(); try{ renderVoice(); }catch(e){} }
+  else if(app.screen === "game"){
+    /* تحديث الحالة/النقط بلا ما نعاود نبني كلشي إلا تبدل شي حاجة */
+    var sig = JSON.stringify([app.st.v, Object.keys(app.seen).length, players().map(function(p){ return p.id + isOnline(p); }).join(),
+      app.st.game, app.st.turn, app.st.phase, app.myHand ? app.myHand.length : -1,
+      app.st.dom ? app.st.dom.chain.length + ":" + (app.st.dom.pile || 0) : "",
+      app.st.draw ? (app.st.draw.reveal ? "R" : "") + (app.st.draw.log || []).length : "",
+      app.st.ludo ? JSON.stringify(app.st.ludo.pos) + ":" + app.st.ludo.dice + ":" + (app.st.ludo.rollSeq || 0) : "",
+      app.st.hc ? app.st.hc.round + ":" + Object.keys(app.st.hc.cards || {}).length + ":" + (app.st.hc.revealed ? "R" : "") : "",
+      app.st.sp ? app.st.sp.round + ":" + (app.st.sp.roundOver ? "D" : "L") + ":" + app.st.sp.target : ""]);
+    if(sig !== renderRoomOrGameSoft._sig){ renderRoomOrGameSoft._sig = sig; renderGame(); }
+  }
+}
+
+window.addEventListener("online", function(){
+  if(app.code && !app.joined) netConnect(app.code);
+});
+window.addEventListener("offline", function(){ if(app.code) setConn("offline"); });
+window.addEventListener("beforeunload", function(){ if(app.code) send({ t:"bye", from:app.peerId }); });
+
