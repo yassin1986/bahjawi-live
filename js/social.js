@@ -97,10 +97,10 @@
   }
 
   /* ---------- بطاقة غرفة ---------- */
-  function liveCard(r, mine, ghost){
+  function liveCard(r, mine, ghost, feat){
     if(r.ready){
       var rtags = (r.tags || []).map(function(tg){ return '<span class="tg">' + E(tg) + '</span>'; }).join("");
-      return '<button class="liveCard ready" type="button" data-joincode="' + E(r.code) + '">' +
+      return '<button class="liveCard ready' + (feat ? " feat" : "") + '" type="button" data-joincode="' + E(r.code) + '">' +
         '<span class="cov"><img src="' + E(r.img) + '" alt="" loading="lazy">' +
           '<span class="lvBadge ready"><i></i>غرفة جاهزة</span>' +
           '<span class="ears">' + E(catLabel(r.cat)) + '</span>' +
@@ -120,7 +120,7 @@
     var cov = ghost
       ? "linear-gradient(150deg,#221a26,#140e18)"
       : "linear-gradient(140deg,rgba(233,189,88,.34),rgba(255,77,109,.22) 55%,rgba(53,208,192,.18))";
-    return '<button class="liveCard' + (ghost ? " ghost" : "") + '" type="button" data-joincode="' + E(r.code) + '">' +
+    return '<button class="liveCard' + (ghost ? " ghost" : "") + (feat ? " feat" : "") + '" type="button" data-joincode="' + E(r.code) + '">' +
       '<span class="cov" style="background:' + cov + '">' +
         '<span class="lvBadge"><i></i>LIVE</span>' +
         '<span class="ears">👂 ' + n + '</span>' +
@@ -152,10 +152,10 @@
     var ready = readyFiltered(seen).map(function(r){
       var c = {}; for(var k in r) c[k] = r[k]; c.ready = true; return c;
     });
-    var h = "";
-    if(mine) h += liveCard(mine, true, false);
-    list.slice(0, 6).forEach(function(r){ h += liveCard(r, false, false); });
-    ready.forEach(function(r){ h += liveCard(r, false, false); });
+    var h = "", fi = 0;
+    if(mine){ h += liveCard(mine, true, false, fi === 0); fi++; }
+    list.slice(0, 6).forEach(function(r){ h += liveCard(r, false, false, fi === 0); fi++; });
+    ready.forEach(function(r){ h += liveCard(r, false, false, fi === 0); fi++; });
     if(!h) h = homeEmpty();
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
     var c = $("homeRoomsCount"); if(c) c.textContent = String(list.length + (mine ? 1 : 0));
@@ -235,9 +235,17 @@
         '<span class="hc" style="background:' + grad(nm) + '">' + E(initial(nm)) +
         '<em class="n" style="font-style:normal">👂 ' + (Number(r.n)||1) + '</em></span><b>' + E(nm) + '</b></button>';
     });
+    var pseen = {}; list.forEach(function(r){ pseen[r.code] = 1; });
+    if(app.code) pseen[app.code] = 1;
+    readyFiltered(pseen).slice(0, 6).forEach(function(r){
+      h += '<button class="house readyHouse" type="button" data-joincode="' + E(r.code) + '">' +
+        '<span class="hc photo"><img src="' + E(r.img) + '" alt="" loading="lazy">' +
+        '<em class="n readyN" style="font-style:normal">جاهزة</em></span><b>' + E(r.title) + '</b>' +
+        '<i class="hmeta">' + E(r.code) + ' · ' + E(catLabel(r.cat)) + '</i></button>';
+    });
     if(!h){
-      h = '<div class="empty" style="padding:16px"><b>ما كاين حتى غرفة نشيطة</b>' +
-          '<span>غير الغرف الحقيقية اللي فيها ناس كتظهر هنا.</span></div>';
+      h = '<div class="empty" style="padding:16px"><b>ما كاين حتى غرفة فهاد التصنيف</b>' +
+          '<span>جرب تصنيف آخر، ولا دير غرفة جديدة.</span></div>';
     }
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
   }
@@ -262,6 +270,9 @@
     var sub = $("homeSub"); if(sub) sub.textContent = alive().length + " غرفة شاعلة دابا · ناس مراكش";
     var chip = $("homeCoinsChip");
     if(chip && typeof coinsGet === "function") chip.innerHTML = '<span>🪙</span><b>' + coinsGet() + '</b>';
+    var mn = $("meName"); if(mn) mn.textContent = app.nick || "ضيف بهجاوي";
+    var ma = $("meAv"); if(ma) ma.textContent = initial(app.nick || "ب");
+    var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " كوينز تجريبية";
   }
 
   function refreshAll(){

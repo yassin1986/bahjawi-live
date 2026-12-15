@@ -75,7 +75,7 @@
       <div class="liveRail" id="homeRooms"></div>
 
       <div class="secHead">
-        <h2>الأكثر نشاطاً</h2>
+        <h2>غرف مشهورة وجاهزة</h2>
         <span class="secPill"><span class="dot live" id="homeRoomsDot" aria-hidden="true"></span><span id="homeRoomsCount">0</span> شاعلة</span>
       </div>
       <div class="popHouses" id="homeTop"></div>
@@ -183,6 +183,10 @@
   <section id="vMe" class="view" hidden>
     <div class="wrap">
       <div class="roomsHead"><h2>حسابي</h2></div>
+      <div class="card meHead">
+        <span class="meAv" id="meAv">ب</span>
+        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز تجريبية</i></span>
+      </div>
       <div class="card">
         <span class="label">سميتك فالغرف</span>
         <div class="joinRow" style="margin-top:8px">
@@ -194,6 +198,15 @@
           <button type="button" data-lang="ar">العربية</button>
           <button type="button" data-lang="fr">Français</button>
           <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+      <div class="card">
+        <span class="label">تنقل سريع</span>
+        <div class="meGrid">
+          <button class="meLink" type="button" data-tab="home"><span aria-hidden="true">🏠</span><span>الرئيسية</span></button>
+          <button class="meLink" type="button" data-tab="rooms"><span aria-hidden="true">🎙️</span><span>الغرف</span></button>
+          <button class="meLink" type="button" data-tab="games"><span aria-hidden="true">🎲</span><span>الألعاب</span></button>
+          <button class="meLink" type="button" data-tab="radio"><span aria-hidden="true">📻</span><span>الإذاعة</span></button>
         </div>
       </div>
       <div class="card">
@@ -382,6 +395,10 @@
     </button>
     <button class="navMic" type="button" id="navMic" aria-label="دير غرفة">
       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+    </button>
+    <button class="navBtn" type="button" data-tab="games" aria-label="الألعاب">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="8.2" cy="8.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="8.2" cy="15.8" r="1.4" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.8" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span>الألعاب</span>
     </button>
     <button class="navBtn" type="button" data-tab="radio" aria-label="الإذاعة">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3.5 14.5a9 9 0 0 1 17 0"/><path d="M6.8 16.8a5.4 5.4 0 0 1 10.4 0"/><circle cx="12" cy="19.5" r="1.4" fill="currentColor"/></svg>

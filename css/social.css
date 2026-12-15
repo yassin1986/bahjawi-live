@@ -588,16 +588,51 @@ input[type=text]:focus,.codeInput:focus,.chatIn:focus{border-color:rgba(233,189,
   body.inroom .seatBtn .av2,body.inroom .seatBtn.free .si,body.inroom .seatBtn.locked .si{width:42px;height:42px;}
 }
 
-/* 30 مقعد: 6 أعمدة فالموبايل و8 فالديسكتوب باش الكل يبان بلا سكرول */
-body.inroom .seatGrid{grid-template-columns:repeat(6,1fr) !important;gap:9px 2px !important;}
-@media(min-width:760px){body.inroom .seatGrid{grid-template-columns:repeat(8,1fr) !important;gap:14px 6px !important;}}
-body.inroom .seatBtn .av2,body.inroom .seatBtn.free .si,body.inroom .seatBtn.locked .si{width:38px !important;height:38px !important;font-size:13px !important;}
-body.inroom .seatBtn .nm2{font-size:8.5px !important;max-width:46px !important;}
-body.inroom .seatBtn .lb{font-size:8px !important;}
-body.inroom .seatBtn .mi2{top:24px !important;inset-inline-end:calc(50% - 22px) !important;width:15px !important;height:15px !important;font-size:8px !important;}
+/* 30 مقعد: 5 أعمدة بأفاتار كبير بحال الصورة المرجعية (شبكة مقاعد الغرفة) */
+body.inroom .seatGrid{grid-template-columns:repeat(5,1fr) !important;gap:12px 4px !important;}
+@media(min-width:760px){body.inroom .seatGrid{grid-template-columns:repeat(5,1fr) !important;gap:16px 10px !important;}}
+body.inroom .seatBtn .av2,body.inroom .seatBtn.free .si,body.inroom .seatBtn.locked .si{width:48px !important;height:48px !important;font-size:16px !important;}
+body.inroom .seatBtn .nm2{font-size:9.5px !important;max-width:60px !important;}
+body.inroom .seatBtn .lb{font-size:9px !important;}
+body.inroom .seatBtn .mi2{top:31px !important;inset-inline-end:calc(50% - 27px) !important;width:17px !important;height:17px !important;font-size:9px !important;}
+body.inroom .seatBtn .hd2{inset-inline-start:calc(50% - 27px) !important;}
+@media(max-height:700px){body.inroom .seatBtn .av2,body.inroom .seatBtn.free .si,body.inroom .seatBtn.locked .si{width:44px !important;height:44px !important;}}
 @media(min-width:760px){
   body.inroom .seatBtn .av2,body.inroom .seatBtn.free .si,body.inroom .seatBtn.locked .si{width:56px !important;height:56px !important;font-size:17px !important;}
   body.inroom .seatBtn .nm2{font-size:10px !important;max-width:64px !important;}
   body.inroom .rwInner{max-width:760px !important;}
   body.inroom{overflow:auto;}
+}
+
+/* ===== مطابقة الصور: شبكة الرئيسية 2 أعمدة + بطاقة مميزة + صور الغرف المشهورة + بروفايل ===== */
+@media(max-width:899px){
+  #vHome .liveRail{flex-wrap:wrap;overflow:visible;gap:12px;}
+  #vHome .liveCard{flex:1 1 calc(50% - 6px);width:auto;min-width:0;}
+  #vHome .liveCard .cov{height:104px;}
+  #vHome .liveCard.feat{flex:1 1 100%;}
+  #vHome .liveCard.feat .cov{height:158px;}
+  #vHome .liveCard.feat .title{font-size:15px;}
+}
+@media(min-width:900px){
+  #vHome .liveCard.feat{flex:1 1 100%;width:auto;}
+  #vHome .liveCard.feat .cov{height:150px;}
+}
+.house .hc.photo{overflow:hidden;padding:0;}
+.house .hc.photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.house .hc .n.readyN{background:rgba(34,140,84,.95);border-color:rgba(255,255,255,.3);}
+.house .hmeta{font-style:normal;font-size:9px;color:var(--muted2);max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.meHead{display:flex;align-items:center;gap:12px;}
+.meAv{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;background:linear-gradient(150deg,#4a3566,#241536);border:2px solid rgba(233,189,88,.5);flex:0 0 56px;}
+.meTx{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.meTx b{color:#fff8ef;font-size:15px;}
+.meTx i{font-style:normal;font-size:11.5px;color:var(--gold2);font-weight:700;}
+.meGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;}
+.meLink{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 2px;border-radius:14px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:#e6dbd7;font-family:inherit;font-size:10.5px;font-weight:700;cursor:pointer;}
+.meLink:active{border-color:var(--gold);}
+
+/* إصلاح تجاوز المقاعد لحاوية المرحلة فالغرفة: الارتفاع طبيعي + تمرير داخل الغرفة */
+@media(max-width:900px){
+  body.inroom .rwInner{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  body.inroom .rwStage{flex:0 0 auto;justify-content:flex-start;}
+  body.inroom .rwCtl{margin-top:12px;}
 }
