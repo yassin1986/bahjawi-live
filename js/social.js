@@ -47,6 +47,32 @@
     { id:"night",lb:"سهرات", kw:["سهرة","سهرات","ليل","night"] },
     { id:"quiz", lb:"مسابقات", kw:["مسابقة","كويز","quiz"] }
   ];
+  /* ---------- غرف جاهزة بمواضيع: الدردشة هي الموضوع، واللعب اختياري داخل الغرفة ---------- */
+  var READY_ROOMS = [
+    { code:"ATAY01", title:"أتاي وسوالف", cat:"chat", img:"assets/rooms/atay.jpg", desc:"دردشة خفيفة مع كيسان أتاي", tags:["☕ دردشة","🎙️ ميك مباشر"] },
+    { code:"DAHK01", title:"ضحك وصحاب", cat:"meet", img:"assets/rooms/dahk.jpg", desc:"تلاقي ناس جداد وتبادل الضحك", tags:["👋 تعارف","🎙️ ميك مباشر"] },
+    { code:"GNAWA1", title:"طرب وكناوة", cat:"music", img:"assets/rooms/gnawa.jpg", desc:"موسيقى وطرب مغربي على المباشر", tags:["🎶 موسيقى","🎙️ ميك مباشر"] },
+    { code:"SAHRA1", title:"سهرة تحت النجوم", cat:"night", img:"assets/rooms/sahra.jpg", desc:"سمرة وحكايات حدا العافية فالصحراء", tags:["🌙 سهرات","🎙️ ميك مباشر"] },
+    { code:"HAKAYA", title:"حكايات الساحة", cat:"night", img:"assets/rooms/saha.jpg", desc:"حكايات ونقاش ليلة فمراكش", tags:["📖 حكايات","🎙️ ميك مباشر"] },
+    { code:"QUIZ01", title:"كويز وتحديات", cat:"quiz", img:"assets/rooms/quiz.jpg", desc:"أسئلة وتحديات خفيفة بين الصحاب", tags:["🧠 مسابقات","🎲 اللعب داخل الغرفة"] }
+  ];
+  function catLabel(id){
+    var c = CATS.filter(function(x){ return x.id === id; })[0];
+    return c ? c.lb : "";
+  }
+  function readyFiltered(exclude){
+    var c = CATS.filter(function(x){ return x.id === curCat; })[0] || CATS[0];
+    return READY_ROOMS.filter(function(r){
+      if(exclude && exclude[r.code]) return false;
+      if(c.id !== "all" && r.cat !== c.id) return false;
+      if(curQuery){
+        var hay = (r.title + " " + r.desc + " " + r.code + " " + catLabel(r.cat)).toLowerCase();
+        if(hay.indexOf(curQuery.toLowerCase()) === -1) return false;
+      }
+      return true;
+    });
+  }
+
   var curCat = "all", curQuery = "";
 
   function roomsFiltered(){
@@ -72,6 +98,22 @@
 
   /* ---------- بطاقة غرفة ---------- */
   function liveCard(r, mine, ghost){
+    if(r.ready){
+      var rtags = (r.tags || []).map(function(tg){ return '<span class="tg">' + E(tg) + '</span>'; }).join("");
+      return '<button class="liveCard ready" type="button" data-joincode="' + E(r.code) + '">' +
+        '<span class="cov"><img src="' + E(r.img) + '" alt="" loading="lazy">' +
+          '<span class="lvBadge ready"><i></i>غرفة جاهزة</span>' +
+          '<span class="ears">' + E(catLabel(r.cat)) + '</span>' +
+        '</span>' +
+        '<span class="body">' +
+          '<span class="host"><span class="hAv" style="background:' + grad(r.title) + '">' + E(initial(r.title)) + '</span>' +
+            '<span class="hTx"><b>بهجاوي لايف</b><span>كود الغرفة · ' + E(r.code) + '</span></span></span>' +
+          '<span class="title">' + E(r.title) + '</span>' +
+          '<span class="desc">' + E(r.desc) + '</span>' +
+          '<span class="tags">' + rtags + '</span>' +
+          '<span class="cta">🎧 دخل وسولف</span>' +
+        '</span></button>';
+    }
     var nm = r.name || TT("roomsFree", "غرفة فاتحة");
     var n = Number(r.n) || 1;
     var g = r.game ? (GAME_AR[r.game] || r.game) : "";
@@ -86,16 +128,16 @@
       '<span class="body">' +
         '<span class="host"><span class="hAv" style="background:' + grad(nm) + '">' + E(initial(nm)) + '</span>' +
           '<span class="hTx"><b>' + E(nm) + '</b><span>مضيف · ' + E(r.code) + '</span></span></span>' +
-        '<span class="title">' + (g ? E(g) + ' فالغرفة' : 'غرفة صوتية مفتوحة') + '</span>' +
-        '<span class="tags"><span class="tg">🎙️ ميك مباشر</span>' + (g ? '<span class="tg">🎲 ' + E(g) + '</span>' : '') + '</span>' +
+        '<span class="title">غرفة صوتية مفتوحة</span>' +
+        '<span class="tags"><span class="tg">🎙️ ميك مباشر</span>' + (g ? '<span class="tg">🎲 ' + E(g) + ' داخل الغرفة</span>' : '') + '</span>' +
         '<span class="cta">🎧 دخل للغرفة</span>' +
       '</span></button>';
   }
 
   /* ---------- الرئيسية: الغرف المباشرة ---------- */
   function homeEmpty(){
-    return '<div class="empty"><div class="e">🎙️</div><b>ما كاين حتى غرفة شاعلة دابا</b>' +
-      '<span>اللائحة كتبان غير فالغرف اللي ناس فيهم من أجهزتهم. دير غرفة وصيفط الكود لصحابك.</span></div>';
+    return '<div class="empty"><div class="e">🎙️</div><b>ما لقينا حتى غرفة فهاد التصنيف</b>' +
+      '<span>جرب تصنيف آخر، ولا دير غرفة جديدة وصيفط الكود لصحابك.</span></div>';
   }
 
   S.renderHomeRooms = function(){
@@ -104,9 +146,16 @@
       ? { code: app.code, name: app.nick || TT("you", "نتا"), n: online().length || 1, game: app.st && app.st.game, mine:true }
       : null;
     var list = roomsFiltered();
+    var seen = {};
+    if(mine) seen[mine.code] = 1;
+    list.forEach(function(r){ seen[r.code] = 1; });
+    var ready = readyFiltered(seen).map(function(r){
+      var c = {}; for(var k in r) c[k] = r[k]; c.ready = true; return c;
+    });
     var h = "";
     if(mine) h += liveCard(mine, true, false);
     list.slice(0, 6).forEach(function(r){ h += liveCard(r, false, false); });
+    ready.forEach(function(r){ h += liveCard(r, false, false); });
     if(!h) h = homeEmpty();
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
     var c = $("homeRoomsCount"); if(c) c.textContent = String(list.length + (mine ? 1 : 0));
@@ -122,6 +171,14 @@
     var list = roomsFiltered();
     var h = "";
     function row(r, isMine){
+      if(r.ready){
+        return '<div class="rCard ready">' +
+          '<span class="rAv"><img src="' + E(r.img) + '" alt="" loading="lazy"></span>' +
+          '<div class="rMeta"><div class="rName">' + E(r.title) + '</div>' +
+            '<div class="rSub"><span class="code">' + E(r.code) + '</span><span>· ' + E(catLabel(r.cat)) + '</span><span>· جاهزة للدخول</span></div></div>' +
+          '<button class="btn sm primary" type="button" data-joincode="' + E(r.code) + '">دخل</button>' +
+          '</div>';
+      }
       var nm = r.name || TT("roomsFree","غرفة فاتحة");
       var g = r.game ? (GAME_AR[r.game] || r.game) : "";
       return '<div class="rCard' + (isMine ? " mine" : "") + '">' +
@@ -135,8 +192,16 @@
     }
     if(mine) h += row(mine, true);
     list.forEach(function(r){ h += row(r, false); });
-    if(!h) h = '<div class="empty"><div class="e">🎙️</div><b>ما كاين حتى غرفة دابا</b>' +
-      '<span>دير غرفة جديدة، ولا سول صحابك على كود غرفة فاتحة.</span></div>';
+    var rseen = {};
+    if(mine) rseen[mine.code] = 1;
+    list.forEach(function(r){ rseen[r.code] = 1; });
+    var rready = readyFiltered(rseen);
+    if(rready.length){
+      h += '<div class="rdySep">غرف جاهزة بمواضيع مختلفة — دخل بالكود وولي المضيف</div>';
+      rready.forEach(function(r){ var c = {}; for(var k in r) c[k] = r[k]; c.ready = true; h += row(c, false); });
+    }
+    if(!h) h = '<div class="empty"><div class="e">🎙️</div><b>ما لقينا حتى غرفة فهاد التصنيف</b>' +
+      '<span>جرب تصنيف آخر، ولا دير غرفة جديدة.</span></div>';
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
     var c = $("roomsLiveCount"); if(c) c.textContent = String(list.length + (mine?1:0));
     var d = $("roomsDot"); if(d) d.className = "dot " + ((list.length + (mine?1:0)) ? "live" : "dead");
@@ -211,7 +276,9 @@
   /* ---------- رأس الغرفة ---------- */
   function paintRoomHead(){
     if(!app.code) return;
-    var nm = $("rwHostName"); if(nm) nm.textContent = app.nick || "غرفتي";
+    var nm = $("rwHostName");
+    var rdy = READY_ROOMS.filter(function(x){ return x.code === app.code; })[0];
+    if(nm) nm.textContent = rdy ? rdy.title : (app.nick || "غرفتي");
     var lsn = $("rwListeners");
     if(lsn) lsn.textContent = (online().length || 1) + " فالغرفة";
     var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");

@@ -141,11 +141,11 @@ body.inroom #app{padding-top:0;}
 .liveRail{display:flex;gap:13px;overflow-x:auto;padding:0 0 16px;scrollbar-width:none;}
 .liveRail::-webkit-scrollbar{display:none;}
 .liveCard{
-  flex:0 0 208px;width:208px;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--stroke);
+  flex:0 0 208px;width:208px;height:auto;border-radius:20px;overflow:hidden;position:relative;border:1px solid var(--stroke);
   background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;
   text-align:start;color:var(--txt);padding:0;
 }
-.liveCard .cov{height:112px;position:relative;display:flex;align-items:flex-start;justify-content:space-between;padding:9px;}
+.liveCard .cov{height:112px;flex:none;position:relative;display:flex;align-items:flex-start;justify-content:space-between;padding:9px;}
 .liveCard .cov::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55));}
 .liveCard .lvBadge{
   position:relative;z-index:2;display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;
@@ -166,10 +166,16 @@ body.inroom #app{padding-top:0;}
 .liveCard .tags{display:flex;gap:5px;flex-wrap:wrap;}
 .liveCard .tg{font-size:9.5px;color:#cfc2c9;border:1px solid var(--stroke);border-radius:999px;padding:2px 7px;}
 .liveCard .cta{
-  display:flex;align-items:center;justify-content:center;gap:5px;height:34px;border-radius:12px;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;gap:5px;height:34px;min-height:0;border-radius:12px;margin-top:1px;
   background:linear-gradient(180deg,var(--gold2),var(--gold));color:#26190a;font-weight:800;font-size:12px;border:0;
 }
 .liveCard.ghost{opacity:.86;border-style:dashed;}
+.liveCard .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.liveCard .lvBadge.ready{background:rgba(34,140,84,.94);}
+.liveCard .desc{font-size:11px;color:var(--muted);line-height:1.45;display:block;}
+.rCard .rAv{overflow:hidden;}
+.rCard .rAv img{width:100%;height:100%;object-fit:cover;display:block;}
+.rdySep{font-size:11.5px;font-weight:800;color:var(--gold);padding:6px 2px 0;}
 .empty{
   width:100%;border:1px dashed var(--stroke2);border-radius:18px;padding:22px 14px;text-align:center;
   background:rgba(255,255,255,.02);color:var(--muted);
