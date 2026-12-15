@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>frame</title>
+<style>
+  html,body{margin:0;background:#161016;font-family:system-ui,sans-serif;}
+  .stage{display:flex;align-items:flex-start;justify-content:center;padding:0;}
+  iframe{border:0;display:block;background:#08060a;}
+  #status{position:fixed;bottom:0;left:0;right:0;font:11px/1.4 monospace;color:#0f0;background:#000;padding:4px 8px;white-space:pre-wrap;max-height:90px;overflow:auto;}
+</style>
+</head>
+<body>
+<div class="stage"><iframe id="frm"></iframe></div>
+<div id="status">boot…</div>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') || 'room';
+const W = Number(q.get('w') || 390), H = Number(q.get('h') || 844), SC = Number(q.get('s') || 1);
+const frame = document.getElementById('frm');
+frame.width = W; frame.height = H;
+frame.style.width = W + 'px'; frame.style.height = H + 'px';
+frame.style.transformOrigin = 'top center';
+if (SC !== 1) frame.style.transform = 'scale(' + SC + ')';
+frame.style.marginBottom = (SC !== 1 ? -(H * (1 - SC)) : 0) + 'px';
+frame.src = 'index.html';
+const st = document.getElementById('status');
+const lines = [];
+function out(s){ lines.push(s); st.textContent = lines.slice(-12).join('\n'); }
+
+frame.addEventListener('load', () => {
+  const d = frame.contentDocument, w = frame.contentWindow;
+  w.addEventListener('error', e => out('ERR ' + e.message));
+  w.addEventListener('unhandledrejection', e => out('REJ ' + (e.reason && e.reason.message || e.reason)));
+  setTimeout(() => {
+    try {
+      if (mode === 'room') {
+        d.getElementById('nickInput').value = 'ياسين';
+        d.getElementById('createBtn').click();
+      }
+      if (mode === 'gifts') {
+        d.getElementById('nickInput').value = 'ياسين';
+        d.getElementById('createBtn').click();
+        setTimeout(() => { const g = d.getElementById('giftOpen'); if (g) g.click(); }, 2600);
+      }
+    } catch (e) { out('DRIVE ' + e.message); }
+  }, 1200);
+
+  setInterval(() => {
+    try {
+      const code = w.app && w.app.code;
+      const seats = d.querySelectorAll('#seatGrid .seatBtn').length;
+      const taken = d.querySelectorAll('#seatGrid .seatBtn.on').length;
+      const lobby = (typeof w.lobbyAlive === 'function') ? w.lobbyAlive().length : -1;
+      const conn = d.getElementById('connPill') ? d.getElementById('connPill').dataset.conn : '?';
+      const vpill = d.getElementById('vPill') ? d.getElementById('vPill').dataset.state : '?';
+      const chat = d.getElementById('chatList') ? d.getElementById('chatList').children.length : -1;
+      const view = d.getElementById('vRoom') && !d.getElementById('vRoom').hidden ? 'room' : 'home';
+      const host = d.getElementById('rwHostName') ? d.getElementById('rwHostName').textContent : '';
+      out(`view=${view} code=${code || '-'} seats=${seats} taken=${taken} lobby=${lobby} conn=${conn} vpill=${vpill} chat=${chat} host=${host}`.slice(-11));
+    } catch (e) { out('PROBE ' + e.message); }
+  }, 1500);
+});
+</script>
+</body>
+</html>

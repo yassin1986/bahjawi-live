@@ -1,0 +1,381 @@
+"use strict";
+/* =========================================================
+   بهجاوي لايف · الواجهة الاجتماعية (معاينة)
+   كتعاود ترسم الرئيسية والغرف على شكل منصة اجتماعية،
+   وكتزيد ورقة الهدايا وشبكة المقاعد الدائرية.
+   ما كتمسش المنطق: الغرف والشات والميك والهدايا كلهم من engine.js
+   ========================================================= */
+(function(){
+  var S = window;
+
+  function E(s){
+    return (typeof esc === "function") ? esc(String(s == null ? "" : s)) : String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function $(id){ return document.getElementById(id); }
+  function TT(k, d){ try{ var v = t(k); return (v && v !== k) ? v : d; }catch(e){ return d; } }
+  function online(){ try{ return players().filter(isOnline); }catch(e){ return []; } }
+  function alive(){ try{ return lobbyAlive(); }catch(e){ return []; } }
+  function initial(nm){
+    var s = String(nm || "?").trim();
+    return s ? s.charAt(0).toUpperCase() : "?";
+  }
+  var GRADS = [
+    "linear-gradient(150deg,#5b2c46,#1d1220)",
+    "linear-gradient(150deg,#2f4a5c,#131c24)",
+    "linear-gradient(150deg,#4d3a1d,#1d160f)",
+    "linear-gradient(150deg,#2f5c4a,#121f1a)",
+    "linear-gradient(150deg,#4a2f5c,#1a1224)",
+    "linear-gradient(150deg,#5c3320,#1f1310)"
+  ];
+  function grad(seed){
+    var s = String(seed || ""), h = 0;
+    for(var i=0;i<s.length;i++) h = (h * 31 + s.charCodeAt(i)) % 997;
+    return GRADS[h % GRADS.length];
+  }
+  var GAME_AR = {
+    xo:"XO", quiz:"كويز", dom:"دومينو", draw:"ارسم وخمّن",
+    ludo:"لودو", hc:"ألعاب ورق", sp:"تحدي وسرعة"
+  };
+
+  /* ---------- تصنيفات ---------- */
+  var CATS = [
+    { id:"all",  lb:"الكل" },
+    { id:"chat", lb:"دردشة", kw:["دردشة","سوالف","قهوة","chat"] },
+    { id:"meet", lb:"تعارف", kw:["تعارف","صحاب","ناس","meet"] },
+    { id:"music",lb:"موسيقى", kw:["موسيقى","طرب","شعبي","music","أغاني"] },
+    { id:"night",lb:"سهرات", kw:["سهرة","سهرات","ليل","night"] },
+    { id:"quiz", lb:"مسابقات", kw:["مسابقة","كويز","quiz"] }
+  ];
+  var curCat = "all", curQuery = "";
+
+  function roomsFiltered(){
+    var list = alive();
+    var c = CATS.filter(function(x){ return x.id === curCat; })[0] || CATS[0];
+    var out = list.filter(function(r){
+      var hay = (String(r.name||"") + " " + String(r.code||"") + " " + String(GAME_AR[r.game]||"")).toLowerCase();
+      if(curQuery && hay.indexOf(curQuery.toLowerCase()) === -1) return false;
+      if(c.id !== "all" && !(c.kw || []).some(function(k){ return hay.indexOf(k.toLowerCase()) !== -1; })) return false;
+      return true;
+    });
+    return out;
+  }
+
+  function paintCats(){
+    ["catRow","catRowRooms"].forEach(function(id){
+      var box = $(id); if(!box) return;
+      box.innerHTML = CATS.map(function(c){
+        return '<button class="cat' + (c.id === curCat ? " on" : "") + '" type="button" data-cat="' + c.id + '">' + E(c.lb) + '</button>';
+      }).join("");
+    });
+  }
+
+  /* ---------- بطاقة غرفة ---------- */
+  function liveCard(r, mine, ghost){
+    var nm = r.name || TT("roomsFree", "غرفة فاتحة");
+    var n = Number(r.n) || 1;
+    var g = r.game ? (GAME_AR[r.game] || r.game) : "";
+    var cov = ghost
+      ? "linear-gradient(150deg,#221a26,#140e18)"
+      : "linear-gradient(140deg,rgba(233,189,88,.34),rgba(255,77,109,.22) 55%,rgba(53,208,192,.18))";
+    return '<button class="liveCard' + (ghost ? " ghost" : "") + '" type="button" data-joincode="' + E(r.code) + '">' +
+      '<span class="cov" style="background:' + cov + '">' +
+        '<span class="lvBadge"><i></i>LIVE</span>' +
+        '<span class="ears">👂 ' + n + '</span>' +
+      '</span>' +
+      '<span class="body">' +
+        '<span class="host"><span class="hAv" style="background:' + grad(nm) + '">' + E(initial(nm)) + '</span>' +
+          '<span class="hTx"><b>' + E(nm) + '</b><span>مضيف · ' + E(r.code) + '</span></span></span>' +
+        '<span class="title">' + (g ? E(g) + ' فالغرفة' : 'غرفة صوتية مفتوحة') + '</span>' +
+        '<span class="tags"><span class="tg">🎙️ ميك مباشر</span>' + (g ? '<span class="tg">🎲 ' + E(g) + '</span>' : '') + '</span>' +
+        '<span class="cta">🎧 دخل للغرفة</span>' +
+      '</span></button>';
+  }
+
+  /* ---------- الرئيسية: الغرف المباشرة ---------- */
+  function homeEmpty(){
+    return '<div class="empty"><div class="e">🎙️</div><b>ما كاين حتى غرفة شاعلة دابا</b>' +
+      '<span>اللائحة كتبان غير فالغرف اللي ناس فيهم من أجهزتهم. دير غرفة وصيفط الكود لصحابك.</span></div>';
+  }
+
+  S.renderHomeRooms = function(){
+    var box = $("homeRooms"); if(!box) return;
+    var mine = (app.code && !(typeof lobbyHidden === "function" && lobbyHidden()))
+      ? { code: app.code, name: app.nick || TT("you", "نتا"), n: online().length || 1, game: app.st && app.st.game, mine:true }
+      : null;
+    var list = roomsFiltered();
+    var h = "";
+    if(mine) h += liveCard(mine, true, false);
+    list.slice(0, 6).forEach(function(r){ h += liveCard(r, false, false); });
+    if(!h) h = homeEmpty();
+    if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
+    var c = $("homeRoomsCount"); if(c) c.textContent = String(list.length + (mine ? 1 : 0));
+    var d = $("homeRoomsDot"); if(d) d.className = "dot " + ((list.length + (mine?1:0)) ? "live" : "dead");
+  };
+
+  /* ---------- الغرف: لائحة ---------- */
+  S.renderRoomsTab = function(){
+    var box = $("roomsList"); if(!box) return;
+    var mine = app.code
+      ? { code: app.code, name: app.nick || TT("you","نتا"), n: online().length || 1, game: app.st && app.st.game, mine:true }
+      : null;
+    var list = roomsFiltered();
+    var h = "";
+    function row(r, isMine){
+      var nm = r.name || TT("roomsFree","غرفة فاتحة");
+      var g = r.game ? (GAME_AR[r.game] || r.game) : "";
+      return '<div class="rCard' + (isMine ? " mine" : "") + '">' +
+        '<span class="rAv" style="background:' + grad(nm) + '">' + E(initial(nm)) + '</span>' +
+        '<div class="rMeta"><div class="rName">' + E(nm) + '</div>' +
+          '<div class="rSub"><span class="code">' + E(r.code) + '</span><span>' + (Number(r.n)||1) + ' فالغرفة</span>' +
+          (g ? '<span>· ' + E(g) + '</span>' : '') + '</div></div>' +
+        (isMine ? '<span class="tag host">ديالك</span>'
+                : '<button class="btn sm primary" type="button" data-joincode="' + E(r.code) + '">دخل</button>') +
+        '</div>';
+    }
+    if(mine) h += row(mine, true);
+    list.forEach(function(r){ h += row(r, false); });
+    if(!h) h = '<div class="empty"><div class="e">🎙️</div><b>ما كاين حتى غرفة دابا</b>' +
+      '<span>دير غرفة جديدة، ولا سول صحابك على كود غرفة فاتحة.</span></div>';
+    if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
+    var c = $("roomsLiveCount"); if(c) c.textContent = String(list.length + (mine?1:0));
+    var d = $("roomsDot"); if(d) d.className = "dot " + ((list.length + (mine?1:0)) ? "live" : "dead");
+    var fr = $("firstRoom"); if(fr) fr.hidden = !!app.code;
+  };
+
+  /* ---------- ستوري + أشهر الغرف + أصدقاء ---------- */
+  function paintStory(){
+    var box = $("storyRail"); if(!box) return;
+    var list = alive();
+    var h = '<button class="story add" type="button" data-create="1"><span class="ring">+</span><b>دير غرفة</b></button>';
+    if(app.code){
+      h += '<button class="story on" type="button" data-tab="room"><span class="ring" style="background:' + grad(app.nick||"me") + '">' +
+        E(initial(app.nick||"أنا")) + '<em class="lv" style="font-style:normal">عندك</em></span><b>' + E(app.nick||"غرفتك") + '</b></button>';
+    }
+    list.slice(0, 9).forEach(function(r){
+      var nm = r.name || "غرفة";
+      h += '<button class="story on" type="button" data-joincode="' + E(r.code) + '"><span class="ring" style="background:' + grad(nm) + '">' +
+        E(initial(nm)) + '<em class="lv" style="font-style:normal">LIVE</em></span><b>' + E(nm) + '</b></button>';
+    });
+    if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
+  }
+
+  function paintPop(){
+    var box = $("homeTop"); if(!box) return;
+    var list = alive().slice().sort(function(a,b){ return (Number(b.n)||1) - (Number(a.n)||1); });
+    var h = "";
+    list.slice(0, 10).forEach(function(r){
+      var nm = r.name || "غرفة";
+      h += '<button class="house" type="button" data-joincode="' + E(r.code) + '">' +
+        '<span class="hc" style="background:' + grad(nm) + '">' + E(initial(nm)) +
+        '<em class="n" style="font-style:normal">👂 ' + (Number(r.n)||1) + '</em></span><b>' + E(nm) + '</b></button>';
+    });
+    if(!h){
+      h = '<div class="empty" style="padding:16px"><b>ما كاين حتى غرفة نشيطة</b>' +
+          '<span>غير الغرف الحقيقية اللي فيها ناس كتظهر هنا.</span></div>';
+    }
+    if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
+  }
+
+  function paintFriends(){
+    var box = $("friendRail"); if(!box) return;
+    var list = online().filter(function(p){ return p.id !== app.peerId; });
+    var h = "";
+    list.forEach(function(p){
+      h += '<span class="friendChip online"><span class="av" style="background:' + grad(p.name||"?") + '">' +
+        E(initial(p.name)) + '</span>' + E(p.name || "?") + '</span>';
+    });
+    if(!h){
+      h = '<span class="friendChip" style="opacity:.75">ما كاين حتى واحد متصل دابا · شارك كود الغرفة</span>';
+    }
+    if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
+    var pill = $("friendsCountPill"); if(pill) pill.textContent = list.length + " متصل";
+  }
+
+  function paintHomeHead(){
+    var box = $("homeHello"); if(box) box.textContent = (app.nick ? ("مرحبا " + app.nick) : "مرحبا بيك");
+    var sub = $("homeSub"); if(sub) sub.textContent = alive().length + " غرفة شاعلة دابا · ناس مراكش";
+    var chip = $("homeCoinsChip");
+    if(chip && typeof coinsGet === "function") chip.innerHTML = '<span>🪙</span><b>' + coinsGet() + '</b>';
+  }
+
+  function refreshAll(){
+    try{ paintCats(); }catch(e){}
+    try{ paintStory(); }catch(e){}
+    try{ paintPop(); }catch(e){}
+    try{ paintFriends(); }catch(e){}
+    try{ paintHomeHead(); }catch(e){}
+    try{ if(typeof paintLobbyUi === "function"){} }catch(e){}
+  }
+
+  /* ---------- رأس الغرفة ---------- */
+  function paintRoomHead(){
+    if(!app.code) return;
+    var nm = $("rwHostName"); if(nm) nm.textContent = app.nick || "غرفتي";
+    var lsn = $("rwListeners");
+    if(lsn) lsn.textContent = (online().length || 1) + " فالغرفة";
+    var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
+    var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
+  }
+
+  /* ================= الهدايا ================= */
+  function padGifts(){
+    if(typeof GIFTS === "undefined" || !GIFTS) return;
+    var extra = [
+      { id:"tea",   ico:"🍵", cost:20,  key:"giftTea",   tab:"hot",   lb:"أتاي" },
+      { id:"drum",  ico:"🥁", cost:50,  key:"gDrum",     tab:"hot",   lb:"طبل" },
+      { id:"dice",  ico:"🎲", cost:30,  key:"giftDice",  tab:"hot",   lb:"زهر" },
+      { id:"rose",  ico:"🌹", cost:10,  key:"gRose",     tab:"lucky", lb:"وردة" },
+      { id:"horse", ico:"🐎", cost:80,  key:"giftHorse", tab:"lucky", lb:"عودة" },
+      { id:"star",  ico:"🌟", cost:60,  key:"giftStar",  tab:"lucky", lb:"نجمة" },
+      { id:"crown", ico:"👑", cost:120, key:"gCrown",    tab:"lux",   lb:"تاج" },
+      { id:"palace",ico:"🏯", cost:200, key:"giftKasbah",tab:"lux",   lb:"قصبة" }
+    ];
+    if(!GIFTS.some(function(g){ return g.id === "palace"; })) {
+      extra.forEach(function(g){
+        var found = GIFTS.filter(function(x){ return x.id === g.id; })[0];
+        if(found){ found.tab = g.tab; found.lb = g.lb; }
+        else GIFTS.push(g);
+      });
+    }
+  }
+
+  var gTab = "hot", gPick = null;
+  function paintGiftSheet(){
+    var grid = $("gsGrid"); if(!grid) return;
+    var coins = (typeof coinsGet === "function") ? coinsGet() : 0;
+    var bal = $("gsCoins"); if(bal) bal.textContent = coins;
+    var list = (typeof GIFTS !== "undefined" ? GIFTS : []).filter(function(g){ return (g.tab || "hot") === gTab; });
+    grid.innerHTML = list.map(function(g){
+      var sel = gPick === g.id ? " on" : "";
+      var dis = coins < g.cost ? ' style="opacity:.5"' : "";
+      return '<button class="gsItem' + sel + '" type="button" data-gpick="' + E(g.id) + '"' + dis + '>' +
+        '<span class="gi">' + g.ico + '</span><span class="gn">' + E(g.lb || TT(g.key, g.id)) + '</span>' +
+        '<span class="gc">' + g.cost + ' 🪙</span></button>';
+    }).join("");
+    var sel = $("gsSelected");
+    var g0 = (typeof GIFTS !== "undefined" ? GIFTS : []).filter(function(x){ return x.id === gPick; })[0];
+    if(sel) sel.textContent = g0 ? (g0.ico + " " + (g0.lb || TT(g0.key, g0.id)) + " · " + g0.cost + " 🪙") : "اختار هدية";
+    var btn = $("gsSend"); if(btn) btn.disabled = !g0 || coins < (g0 ? g0.cost : 0);
+    Array.prototype.forEach.call(document.querySelectorAll("#gsTabs .gsTab"), function(b){
+      b.classList.toggle("on", b.dataset.gtab === gTab);
+    });
+  }
+
+  function openGifts(){
+    if(!app.code){ try{ showToast("دخل لغرفة قبل باش تصيفط هدية"); }catch(e){} return; }
+    padGifts(); paintGiftSheet();
+    var s = $("giftSheet"); if(s) s.hidden = false;
+  }
+  function closeGifts(){ var s = $("giftSheet"); if(s) s.hidden = true; gPick = null; }
+
+  /* ================= الربط ================= */
+  document.addEventListener("click", function(ev){
+    var tgt = ev.target.closest ? ev.target.closest("[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#giftOpen,#giftClose,#gsSend,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
+    if(!tgt) return;
+    if(tgt.dataset.cat){ curCat = tgt.dataset.cat; paintCats(); refreshAll(); return; }
+    if(tgt.dataset.gtab){ gTab = tgt.dataset.gtab; paintGiftSheet(); return; }
+    if(tgt.id === "giftOpen"){ openGifts(); return; }
+    if(tgt.id === "giftClose"){ closeGifts(); return; }
+    if(tgt.id === "gsSend"){
+      if(gPick && typeof sendGift === "function"){ sendGift(gPick); closeGifts(); }
+      return;
+    }
+    if(tgt.closest && tgt.closest("#gsGrid") && tgt.dataset.gpick){
+      gPick = tgt.dataset.gpick; paintGiftSheet(); return;
+    }
+    if(tgt.id === "chatToggle"){
+      var cc = $("chatCard"); if(cc){ cc.classList.toggle("collapsed"); if(!cc.classList.contains("collapsed")){ var cl=$("chatInput"); if(cl) cl.focus(); } }
+      return;
+    }
+    if(tgt.id === "gameToggle"){
+      var hb = $("hostBox"); if(hb) hb.classList.toggle("collapsed");
+      if(hb && !hb.classList.contains("collapsed")) hb.scrollIntoView({behavior:"smooth", block:"center"});
+      return;
+    }
+    if(tgt.id === "navMic"){
+      if(app.code){ var mb = $("micBtn"); if(mb) mb.click(); return; }
+      var cb = $("createBtn"); if(cb){ cb.click(); return; }
+      return;
+    }
+    if(tgt.id === "filterBtn"){
+      var f = $("homeSearch"); if(f) f.focus();
+      return;
+    }
+    if(tgt.dataset.create){ var c2 = $("createBtn"); if(c2) c2.click(); return; }
+    if(tgt.dataset.joincode){
+      if(typeof app !== "undefined" && app.code){ try{ showToast("راك فالغرفة، خرج قبل"); }catch(e){} return; }
+      var inp = $("codeInput"); if(inp){ inp.value = tgt.dataset.joincode; }
+      var jb = $("joinBtn"); if(jb) jb.click();
+      return;
+    }
+    if(tgt.closest && tgt.closest("#gsGrid")) return;
+  }, true);
+
+  document.addEventListener("input", function(ev){
+    if(ev.target && ev.target.id === "homeSearch"){
+      curQuery = ev.target.value || "";
+      refreshAll();
+    }
+  });
+
+  /* body.inroom باش نبدلو الشاشة كاملة */
+  function syncRoomBody(){
+    var v = $("vRoom");
+    var inRoom = v && !v.hidden;
+    var inR = !!inRoom || !!app.code;
+    document.body.classList.toggle("inroom", inR);
+    if(inRoom) paintRoomHead();
+  }
+
+  var seatedTried = 0;
+  /* المضيف كيقعد فالمقعد الأول بوحدو مللي كيدخل الغرفة */
+  function autoSeat(){
+    if(!app.code || !app.isHost || !app.st) return;
+    var st = app.st;
+    if(typeof normSeats === "function") normSeats(st);
+    if(mySeatIdx() >= 0){ seatedTried = 99; return; }
+    if(seatedTried > 4) return;
+    var v = $("vRoom"); if(!v || v.hidden) return;
+    seatedTried++;
+    for(var i=0;i<14;i++){
+      if(!st.seats[i] && !st.locked[i]){
+        hostSeatSet(i, { id: app.peerId, name: app.nick || "?", mic:false, hand:false });
+        break;
+      }
+    }
+  }
+
+  /* حلقة حياة: كل 2 ثانية كان اللوبي كيتحرك */
+  function loop(){
+    try{ autoSeat(); }catch(e){}
+    try{ syncRoomBody(); }catch(e){}
+    try{ paintStory(); paintPop(); paintFriends(); paintHomeHead(); }catch(e){}
+    try{ if(!$("giftSheet").hidden) paintGiftSheet(); }catch(e){}
+    try{ if(app.code) paintRoomHead(); }catch(e){}
+    try{ if(!$('giftSheet').hidden) paintGiftSheet(); }catch(e){}
+  }
+
+  function boot(){
+    padGifts();
+    refreshAll();
+    if(typeof renderHomeRooms === "function"){ try{ renderHomeRooms(); }catch(e){} }
+    if(typeof renderRoomsTab === "function"){ try{ renderRoomsTab(); }catch(e){} }
+    syncRoomBody();
+    setInterval(loop, 2000);
+
+    var mo = new MutationObserver(function(){
+      try{ syncRoomBody(); }catch(e){}
+      try{ paintStory(); paintPop(); paintFriends(); paintHomeHead(); }catch(e){}
+    });
+    ["vRoom","vHome","vRooms"].forEach(function(id){
+      var el = $(id); if(el) mo.observe(el, {attributes:true, attributeFilter:["hidden"]});
+    });
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else setTimeout(boot, 0);
+
+  /* للاختبار */
+  S.__bjSocial = { refresh: refreshAll, cats: function(){ return curCat; } };
+})();

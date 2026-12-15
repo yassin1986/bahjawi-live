@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="theme-color" content="#0b0705">
+<meta name="description" content="بهجاوي لايف · منصة اجتماعية صوتية مغربية. معاينة خاصة، ماشي الموقع الحي.">
+<title>بهجاوي لايف · غرف صوتية</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/shell.css">
+<link rel="stylesheet" href="css/social.css">
+</head>
+<body>
+
+<!-- ===== الشريط العلوي ===== -->
+<header class="topbar" id="topbar">
+  <div class="brandRow">
+    <a class="brand" href="#" id="brandHome" aria-label="بهجاوي لايف">
+      <span class="crown" aria-hidden="true">
+        <svg viewBox="0 0 48 32" width="28" height="19"><path d="M4 26h40l-3-15-8 7-6-12-6 12-8-7z" fill="url(#gold)"/><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e9bd58"/><stop offset="1" stop-color="#b8862b"/></linearGradient></defs><circle cx="24" cy="6" r="3" fill="#e9bd58"/></svg>
+      </span>
+      <span class="brandTx"><b>بهجاوي</b><i>لايف</i></span>
+    </a>
+    <div class="topTools">
+      <button class="iconBtn" type="button" id="bellBtn" aria-label="الإشعارات">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+        <span class="dotBadge" id="bellDot" hidden></span>
+      </button>
+      <button class="walletPill" type="button" id="walletPill" aria-label="المحفظة">
+        <span class="c" aria-hidden="true">🪙</span><b id="walletVal">—</b>
+      </button>
+      <span class="connPill" id="connPill" data-conn="idle" role="status" aria-live="polite">
+        <span class="dot dead" id="connDot" aria-hidden="true"></span><span id="connTxt">…</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ===================== الرئيسية ===================== -->
+  <section id="vHome" class="view">
+    <div class="wrap">
+
+      <div class="hiRow">
+        <div class="hiTx">
+          <b id="homeHello">مرحبا</b>
+          <span id="homeSub">غرف صوتية · ناس مراكش</span>
+        </div>
+        <div class="hiRight">
+          <div class="wvCoins" id="homeCoinsChip"><span>🪙</span><b>تجريبي</b></div>
+          <button class="avatarBtn" type="button" data-tab="me" aria-label="حسابي">🧿</button>
+        </div>
+      </div>
+
+      <div class="searchRow">
+        <label class="searchBar">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          <input type="search" id="homeSearch" placeholder="قلّب على غرفة، سميّة، ولا كود" autocomplete="off">
+        </label>
+        <button class="filterBtn" type="button" id="filterBtn" aria-label="تصفية">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
+        </button>
+      </div>
+
+      <div class="storyRail" id="storyRail"></div>
+
+      <div class="catRow" id="catRow"></div>
+
+      <div class="secHead">
+        <h2><span class="liveDot" aria-hidden="true"></span>غرف مباشرة دابا</h2>
+        <button class="linkBtn" type="button" data-tab="rooms" id="homeSeeAll">شوف الكل</button>
+      </div>
+      <p class="secNote">غير الغرف اللي ناس فاتحينها دابا من أجهزتهم. ما كايناش غرف جاهزة ولا تجريبية.</p>
+      <div class="liveRail" id="homeRooms"></div>
+
+      <div class="secHead">
+        <h2>الأكثر نشاطاً</h2>
+        <span class="secPill"><span class="dot live" id="homeRoomsDot" aria-hidden="true"></span><span id="homeRoomsCount">0</span> شاعلة</span>
+      </div>
+      <div class="popHouses" id="homeTop"></div>
+
+      <div class="secHead">
+        <h2>أصدقاء ومتصلين دابا</h2>
+        <span class="secPill" id="friendsCountPill">0 متصل</span>
+      </div>
+      <div class="friendRail" id="friendRail"></div>
+
+      <div class="card startCard" id="startCard">
+        <span class="label">بدا ف 30 ثانية</span>
+        <label class="fld">
+          <span>سميتك</span>
+          <input type="text" id="nickInput" maxlength="16" autocomplete="nickname" placeholder="مثلا ياسين">
+        </label>
+        <button class="btn primary block" type="button" id="createBtn" data-create="1">🎙️ دير غرفة صوتية</button>
+        <div class="orSep"><i></i><span>ولا</span><i></i></div>
+        <label class="fld" id="homeJoinCard">
+          <span>كود الغرفة</span>
+          <div class="joinRow">
+            <input type="text" id="codeInput" class="codeInput" maxlength="6" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="ABC123">
+            <button class="btn" type="button" id="joinBtn">دخل</button>
+          </div>
+        </label>
+        <div class="err" id="homeErr"></div>
+        <p class="hint" id="homeHint" hidden></p>
+      </div>
+
+      <div class="miniRow">
+        <button class="miniCard" type="button" data-tab="games">
+          <span class="miniIco" aria-hidden="true">🎲</span>
+          <span class="miniTx"><b>ألعاب الغرف</b><i>كتلعب داخل الغرفة الصوتية</i></span>
+        </button>
+        <button class="miniCard" type="button" data-tab="radio">
+          <span class="miniIco" aria-hidden="true">📻</span>
+          <span class="miniTx"><b>إذاعات مغربية</b><i>6 محطات حقيقية</i></span>
+        </button>
+      </div>
+
+      <div class="honest">
+        <b>شنو خدام دابا نيشان</b>
+        <p>غرف بكود، دخول من أجهزة مختلفة، شات، مقاعد ميك، هدايا، ولائحة غرف حية. الصوت كيتصل بـLiveKit إلا كان التوكن مفعّل.</p>
+      </div>
+
+      <p class="foot">معاينة خاصة · ماشي الموقع الحي · ما كاين حتى مفتاح سري فهاد الصفحة.</p>
+    </div>
+  </section>
+
+  <!-- ===================== الغرف ===================== -->
+  <section id="vRooms" class="view" hidden>
+    <div class="wrap">
+      <div class="roomsHead">
+        <h2>الغرف الصوتية</h2>
+        <span class="secPill"><span class="dot live" id="roomsDot"></span><span id="roomsLiveCount">0</span> شاعلة</span>
+      </div>
+      <div class="catRow" id="catRowRooms"></div>
+      <div class="roomsListV4" id="roomsList"></div>
+      <div class="card" id="joinCardRooms">
+        <span class="label">دخل بكود</span>
+        <div class="joinRow">
+          <input type="text" id="codeInput2" class="codeInput" maxlength="6" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="ABC123">
+          <button class="btn" type="button" id="joinBtn2">دخل</button>
+        </div>
+        <div class="err" id="roomsErr"></div>
+        <button class="btn ghost sm" type="button" id="roomsRefresh" style="margin-top:8px">حدّث اللائحة</button>
+      </div>
+      <div class="card firstRoom" id="firstRoom">
+        <span class="label">ما لقيتيش غرفة؟</span>
+        <p class="hint" style="margin:7px 0 0">دير غرفتك نتا، وصيفط الكود لصحابك.</p>
+        <div class="gap"></div>
+        <button class="btn primary" type="button" data-tab="home" id="roomsCreate">🎙️ أنشئ غرفة</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== الألعاب (ثانوية) ===================== -->
+  <section id="vGames" class="view" hidden>
+    <div class="wrap">
+      <div class="roomsHead">
+        <button class="linkBtn" type="button" data-tab="home">‹ رجع</button>
+        <h2>ألعاب الغرف</h2>
+      </div>
+      <p class="hint" style="margin:0 0 12px">الألعاب ما هيش الشاشة الرئيسية: كل لعبة كتلعب داخل غرفة صوتية بين لاعبين حقيقيين.</p>
+      <div id="gamesList" class="gameGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== الإذاعة ===================== -->
+  <section id="vRadio" class="view" hidden>
+    <div class="wrap">
+      <div class="roomsHead"><h2>الإذاعة</h2></div>
+      <div class="card">
+        <div class="rowBetween">
+          <span class="label">بث مباشر</span>
+          <button class="btn sm ghost" type="button" id="radioStopBtn" hidden>وقّف</button>
+        </div>
+        <div id="radioListEl"></div>
+        <p class="hint" id="radioHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== حسابي ===================== -->
+  <section id="vMe" class="view" hidden>
+    <div class="wrap">
+      <div class="roomsHead"><h2>حسابي</h2></div>
+      <div class="card">
+        <span class="label">سميتك فالغرف</span>
+        <div class="joinRow" style="margin-top:8px">
+          <input type="text" id="nickInput2" maxlength="16" placeholder="سميتك">
+          <button class="btn" type="button" id="nickSave">حفظ</button>
+        </div>
+        <div class="gap"></div>
+        <div class="langRow" id="langRow">
+          <button type="button" data-lang="ar">العربية</button>
+          <button type="button" data-lang="fr">Français</button>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+      <div class="card">
+        <span class="label">شنو خدام</span>
+        <ul class="notesList" id="notesList2"></ul>
+      </div>
+      <div class="card">
+        <span class="label">المحفظة</span>
+        <p class="hint" style="margin:8px 0 0">كوينز تجريبية محلية، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== الغرفة ===================== -->
+  <section id="vRoom" class="view roomWorld" hidden>
+    <div class="rwInner">
+
+      <div class="rwTop">
+        <button class="roundBtn xb" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="rwHost">
+          <div class="rwAv" id="rwHostAv">🎙️</div>
+          <div class="rwHostTx">
+            <b id="rwHostName">الغرفة</b>
+            <span><i id="roomCode">------</i> · <em id="rwListeners">0 سامع</em></span>
+          </div>
+          <button class="plusMini" type="button" id="copyBtn" title="نسخ الكود">+</button>
+        </div>
+        <div class="rwCoins"><span>🪙</span><b id="rwCoinsVal">0</b></div>
+      </div>
+
+      <div class="rwState"><span class="dot warn" id="roomStateDot" aria-hidden="true"></span><span id="roomStateTxt" role="status" aria-live="polite"></span></div>
+      <div id="roomBanner"></div>
+
+      <div class="rwStage">
+        <p class="stageMeta" id="stageMeta"></p>
+        <div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد الميك"></div>
+        <div class="listeners" id="listeners"></div>
+      </div>
+
+      <div class="rwCtl">
+        <button class="ctlBtn" type="button" id="chatToggle" aria-label="الشات">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5h16v10H9l-5 4z"/></svg>
+          <span>شات</span>
+        </button>
+        <button class="ctlBtn micCtl" type="button" id="micBtn" aria-pressed="false">
+          <span class="micIco" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+          </span>
+          <span id="micBtnTxt">طلب الميك</span>
+        </button>
+        <button class="ctlBtn" type="button" id="handBtn" aria-pressed="false">
+          <span aria-hidden="true" style="font-size:19px">✋</span>
+          <span id="handBtnTxt">طلب الكلمة</span>
+        </button>
+        <button class="ctlBtn" type="button" id="giftOpen" aria-label="هدايا">
+          <span aria-hidden="true" style="font-size:19px">🎁</span>
+          <span>هدية</span>
+        </button>
+        <button class="ctlBtn" type="button" id="gameToggle" aria-label="ألعاب">
+          <span aria-hidden="true" style="font-size:19px">🎲</span>
+          <span>ألعاب</span>
+        </button>
+        <button class="ctlBtn" type="button" id="shareBtn" aria-label="شارك">
+          <span aria-hidden="true" style="font-size:19px">🔗</span>
+          <span>شارك</span>
+        </button>
+      </div>
+
+      <div class="rwPillRow">
+        <span class="vPill" id="vPill" data-state="idle"><span class="dot" id="vDot" aria-hidden="true"></span><span id="vPillTxt" role="status" aria-live="polite">…</span></span>
+        <button class="chipBtn" type="button" id="leaveSeatBtn" hidden>قف من المقعد</button>
+        <button class="chipBtn" type="button" id="vRetry" hidden>عاود جرّب الصوت</button>
+        <button class="chipBtn" type="button" id="renBtn">✎ بدّل السميّة</button>
+      </div>
+      <div class="renRow" id="renRow" hidden>
+        <input type="text" id="renInput" maxlength="16" autocomplete="nickname" placeholder="سميتك">
+        <button class="btn sm primary" type="button" id="renSave">حفظ</button>
+        <button class="btn sm ghost" type="button" id="renCancel">إلغاء</button>
+      </div>
+      <p class="hint" id="vHint"></p>
+
+      <div class="card chatCard" id="chatCard">
+        <div class="chatList" id="chatList" role="log" aria-live="polite" aria-label="chat"></div>
+        <form class="chatRow" id="chatForm" autocomplete="off">
+          <input type="text" id="chatInput" class="chatIn" maxlength="140" enterkeyhint="send" placeholder="كتب رسالة…" aria-label="message">
+          <button class="btn sm primary" type="submit" id="chatSendBtn">صيفط</button>
+        </form>
+        <p class="hint" id="chatHint" hidden></p>
+      </div>
+
+      <div class="card" id="hostBox">
+        <div class="rowBetween">
+          <span class="label">لعبة فالغرفة</span>
+          <span class="secPill">ثانوي</span>
+        </div>
+        <div class="gGrid" id="gGrid"></div>
+        <div class="gap"></div>
+        <button class="btn primary" type="button" id="startBtn">بدا اللعبة</button>
+        <div class="gap"></div>
+        <button class="btn ghost" type="button" id="resumeBtn" hidden>رجع للعبة</button>
+        <p class="hint" id="startHint"></p>
+      </div>
+
+      <div class="card" id="tabBox" hidden>
+        <span class="label">تجرب بوحدك؟ (لاعب 2)</span>
+        <p class="hint" style="margin:7px 0 0" id="tabBoxHintEl"></p>
+        <div class="gap"></div>
+        <button class="btn" type="button" id="openTabBtn">افتح تبويب ثاني</button>
+        <div id="joinPanel" hidden>
+          <div class="joinBox">
+            <p class="joinTitle" id="joinTitleEl"></p>
+            <textarea id="joinUrlInput" class="joinUrl" rows="3" readonly spellcheck="false"></textarea>
+            <div class="joinBtns">
+              <button class="btn sm" type="button" id="joinCopyBtn">نسخ الرابط</button>
+              <a class="btn sm ghost" id="joinOpenLink" href="#" target="_blank" rel="noopener">افتح الرابط</a>
+              <button class="btn sm ghost" type="button" id="joinShareBtn" hidden>شارك</button>
+            </div>
+            <p class="joinHint" id="joinHint" hidden></p>
+            <ol class="joinSteps" id="joinSteps"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="soloBox" hidden>
+        <div class="banner gold" style="margin:0 0 10px"><span class="dot warn"></span><span id="soloTitleEl">الغرفة فيها غير نتا</span></div>
+        <p class="hint" style="margin:0" id="soloBodyEl"></p>
+        <p class="hint" id="soloNoBotsEl"></p>
+      </div>
+
+      <div class="card" id="roundBox" hidden></div>
+
+      <div class="card" id="guestBox" hidden>
+        <p class="hint" style="margin:0" id="guestHint"></p>
+      </div>
+
+      <div class="card" id="roomInfoCard">
+        <div class="rowBetween">
+          <span class="label">الغرفة</span>
+          <div style="display:flex;gap:7px">
+            <button class="btn sm ghost" type="button" id="shareBtn2" hidden>شارك</button>
+          </div>
+        </div>
+        <div class="disc" id="roomDisc"></div>
+        <div class="switch" id="lobbyToggle" role="switch" aria-checked="true" tabindex="0">
+          <span class="lb">بين الغرفة فقائمة «غرف شاعلة دابا»</span>
+          <span class="tg" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div id="seatSheet" hidden></div>
+      <div id="vAudio" hidden></div>
+      <div class="giftFxHost" id="giftFx" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ===================== اللعبة ===================== -->
+  <section id="vGame" class="view" hidden>
+    <div class="wrap">
+      <div id="gameBanner"></div>
+      <div id="gameTop"></div>
+      <div id="specBar" class="specBar" hidden></div>
+      <div class="card" id="gameCard"></div>
+      <div class="disc" id="gameDisc" hidden></div>
+      <div class="gap"></div>
+      <div class="row">
+        <button class="btn ghost" type="button" id="backBtn">رجع للغرفة</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== شريط سفلي ===== -->
+<nav class="navbar" role="navigation" aria-label="التنقل">
+  <div class="navInner">
+    <button class="navBtn" type="button" data-tab="home" aria-label="الرئيسية">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3.5 10.5 12 3.5l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button class="navBtn" type="button" data-tab="rooms" aria-label="الغرف">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M5 10.5a7 7 0 0 1 14 0v5a4 4 0 0 1-4 4h-1"/><rect x="2.5" y="10" width="3.5" height="6" rx="1.6"/><rect x="18" y="10" width="3.5" height="6" rx="1.6"/></svg>
+      <span>الغرف</span>
+      <em class="navBadge" id="navRoomsBadge" hidden>0</em>
+    </button>
+    <button class="navMic" type="button" id="navMic" aria-label="دير غرفة">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+    </button>
+    <button class="navBtn" type="button" data-tab="radio" aria-label="الإذاعة">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3.5 14.5a9 9 0 0 1 17 0"/><path d="M6.8 16.8a5.4 5.4 0 0 1 10.4 0"/><circle cx="12" cy="19.5" r="1.4" fill="currentColor"/></svg>
+      <span>الإذاعة</span>
+    </button>
+    <button class="navBtn" type="button" data-tab="me" aria-label="حسابي">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.3-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg>
+      <span>حسابي</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== ورقة الهدايا ===== -->
+<div class="sheet giftSheet" id="giftSheet" hidden>
+  <div class="gsCard" role="dialog" aria-modal="true" aria-label="الهدايا">
+    <div class="gsTop">
+      <span class="gsBal"><span>🪙</span><b id="gsCoins">0</b></span>
+      <button class="xBtn" type="button" id="giftClose" aria-label="سد">✕</button>
+    </div>
+    <div class="gsTabs" id="gsTabs">
+      <button class="gsTab on" type="button" data-gtab="hot">هادي</button>
+      <button class="gsTab" type="button" data-gtab="lucky">حظ</button>
+      <button class="gsTab" type="button" data-gtab="lux">فخمة</button>
+    </div>
+    <div class="gsGrid" id="gsGrid"></div>
+    <div class="gsBar">
+      <span class="gsSelected" id="gsSelected">اختار هدية</span>
+      <button class="btn primary gsSend" type="button" id="gsSend" disabled>صيفط</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">كوينز تجريبية محلية، ماشي فلوس حقيقية. الهدية كتنتاشر لجميع اللي فالغرفة.</p>
+  </div>
+</div>
+
+<!-- ===== الطبقات ===== -->
+<div class="sheet" id="infoSheet" hidden>
+  <div class="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheetTop"><b id="sheetTitle">تفاصيل</b><button class="xBtn" type="button" id="sheetClose" aria-label="سد">✕</button></div>
+    <div id="sheetBody" class="sheetBody"></div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- عناصر توافق: المحرك كيربط هاد المعرّفات، وهاد الواجهة الجديدة كترسم بدالها -->
+<div id="compat" hidden aria-hidden="true">
+  <button id="homeCreate" type="button"></button>
+  <button id="homeJoinCode" type="button"></button>
+  <div id="notesList"></div>
+  <button id="langBtn" type="button"></button>
+  <div id="roomBar"></div>
+  <span id="roomState"></span>
+  <button id="rbMic" type="button"><span id="rbMicTxt"></span><span id="rbMicSt"></span></button>
+  <button id="rbQueueBtn" type="button"></button>
+  <button id="rbGift" type="button"></button>
+  <button id="rbInvite" type="button"></button>
+  <button id="rbManage" type="button"><span id="rbMgSt"></span></button>
+  <button id="rbOutBtn" type="button"></button>
+  <div id="specBar"></div>
+  <button id="specQueueBtn" type="button"></button>
+  <div id="giftBox"></div>
+  <div id="voiceCard"></div>
+  <div id="friendsLive"><span id="friendsLiveCount"></span></div>
+  <div id="pList"></div>
+  <span id="pCount"></span>
+  <div id="storeGifts"></div>
+  <span id="ctaGamesCount"></span>
+  <div id="dwBar"></div>
+  <canvas id="dwCanvas" width="300" height="300"></canvas>
+  <input id="dwInput" type="text">
+</div>
+<script src="js/engine.js"></script>
+<script src="js/packs.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/features.js"></script>
+<script src="js/social.js"></script>
+</body>
+</html>

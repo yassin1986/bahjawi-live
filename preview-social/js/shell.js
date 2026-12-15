@@ -1,0 +1,392 @@
+/* =========================================================
+   PART 2 — التطبيق الكامل: تبويبات، لائحة غرف حقيقية، إذاعة، أنا
+   ملاحظة: المحرك (غرف/ألعاب/شات) فوق ما تبدلش؛ هادشي مزيود عليه.
+   ========================================================= */
+
+/* ---------- الألعاب (نفس مفاتيح المحرك) ---------- */
+var APP_GAMES = [
+  { key:"xo",   ico:"⭕", nameKey:"xoName",   subKey:"xoSub" },
+  { key:"quiz", ico:"❓", nameKey:"qzName",   subKey:"qzSub" },
+  { key:"dom",  ico:"🁫", nameKey:"domName",  subKey:"domSub" },
+  { key:"draw", ico:"🎨", nameKey:"drawName", subKey:"drawCardSub" },
+  { key:"ludo", ico:"🎲", nameKey:"ludoName", subKey:"ludoSub" },
+  { key:"hc",   ico:"🃏", nameKey:"hcName",   subKey:"hcSub" },
+  { key:"sp",   ico:"⚡", nameKey:"spName",   subKey:"spSub" }
+];
+
+/* ---------- الإذاعات (نفس روابط المشروع، بث عمومي) ---------- */
+var APP_RADIOS = [
+  { id:"hit",     name:"Hit Radio",         descKey:"rdHit",     url:"https://hitradio-maroc.ice.infomaniak.ch/hitradio-maroc-128.mp3" },
+  { id:"mars",    name:"Radio Mars",        descKey:"rdMars",    url:"https://radiomars.ice.infomaniak.ch/radiomars-128.mp3" },
+  { id:"medina",  name:"Medina FM",         descKey:"rdMedina",  url:"https://medinafm.ice.infomaniak.ch/medinafm-64.mp3" },
+  { id:"mfm",     name:"MFM Radio",         descKey:"rdMfm",     url:"https://a5.asurahosting.com:7980/radio.mp3" },
+  { id:"manarat", name:"Radio Manarat",     descKey:"rdManarat", url:"https://listen.radioking.com/radio/252934/stream/297385" },
+  { id:"plus",    name:"Radio Plus Agadir", descKey:"rdPlus",    url:"https://stream-158.zeno.fm/bqdbb6hd0neuv" }
+];
+var appRadio = { audio:null, id:null };
+
+function renderRadioTab(){
+  var box = $("radioListEl"); if(!box) return;
+  var h = "";
+  APP_RADIOS.forEach(function(r){
+    var on = appRadio.id === r.id;
+    h += '<div class="radioRow' + (on ? " on" : "") + '">' +
+      '<div class="ic">📻</div>' +
+      '<div class="tx"><b>' + esc(r.name) + '</b><span>' + esc(t(r.descKey) || "") + '</span></div>' +
+      (on
+        ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
+          '<button class="btn sm" type="button" data-radio-stop="1">' + esc(t("radioStop")) + '</button>'
+        : '<button class="btn sm ghost" type="button" data-radio="' + r.id + '">' + esc(t("radioPlay")) + '</button>') +
+      '</div>';
+  });
+  box.innerHTML = h;
+  var st = $("radioStopBtn"); if(st) st.hidden = !appRadio.id;
+}
+function radioPlay(id){
+  var r = APP_RADIOS.filter(function(x){ return x.id === id; })[0];
+  if(!r) return;
+  radioStop();
+  try{
+    appRadio.audio = new Audio(r.url);
+    appRadio.audio.preload = "none";
+    appRadio.audio.crossOrigin = "anonymous";
+    appRadio.audio.addEventListener("error", function(){
+      showToast(t("radioNote"));
+      appRadio.id = null; appRadio.audio = null; renderRadioTab();
+    });
+    var p = appRadio.audio.play();
+    if(p && p.catch){ p.catch(function(){ showToast(t("radioNote")); appRadio.id = null; appRadio.audio = null; renderRadioTab(); }); }
+    appRadio.id = id;
+  }catch(e){
+    appRadio.id = null; showToast(t("radioNote"));
+  }
+  renderRadioTab();
+}
+function radioStop(){
+  if(appRadio.audio){ try{ appRadio.audio.pause(); appRadio.audio.src = ""; }catch(e){} }
+  appRadio.audio = null; appRadio.id = null;
+  renderRadioTab();
+}
+
+/* ---------- شاشة «أنا» ---------- */
+function renderMeTab(){
+  var i2 = $("nickInput2"); if(i2 && document.activeElement !== i2) i2.value = app.nick || "";
+  var row = $("langRow");
+  if(row){
+    Array.prototype.forEach.call(row.querySelectorAll("[data-lang]"), function(b){
+      b.classList.toggle("on", b.dataset.lang === app.lang);
+    });
+  }
+  var nl = $("notesList2");
+  if(nl && !nl.innerHTML){
+    nl.innerHTML = '<li><span class="k">✓</span> ' + esc(t("notesWork")) + '</li>' +
+                   '<li><span class="k">👥</span> ' + esc(t("notesSolo")) + '</li>' +
+                   '<li><span class="k">…</span> ' + esc(t("notesPend")) + '</li>';
+  }
+}
+
+/* ---------- شاشة «الألعاب» ---------- */
+function renderGamesTab(){
+  var box = $("gamesList"); if(!box) return;
+  var meta = {
+    xo:   { p:"2",   chip:"glFast",  ico:"⭕" },
+    quiz: { p:"2-4", chip:"glFast",  ico:"❓" },
+    dom:  { p:"2-4", chip:"glParty", ico:"🁫" },
+    draw: { p:"2-4", chip:"glParty", ico:"🎨" },
+    ludo: { p:"2-4", chip:"glParty", ico:"🎲" },
+    hc:   { p:"2-4", chip:"glFast",  ico:"🃏" },
+    sp:   { p:"2-4", chip:"glFast",  ico:"⚡" }
+  };
+  var h = '<div class="glibHead" style="margin:2px 0 0"><span class="label">' + esc(t("gamesLibTitle")) + '</span>' +
+          '<p class="hint" style="margin:5px 0 0">' + esc(t("gamesLibSub")) + '</p></div><div class="gLib">';
+  APP_GAMES.forEach(function(g){
+    var m = meta[g.key] || { p:"2-4", chip:"glParty", ico:g.ico };
+    h += '<div class="glCard">' +
+      '<div class="glIco" aria-hidden="true">' + m.ico + '</div>' +
+      '<div class="glBody"><p class="glName">' + esc(t(g.nameKey)) + '</p>' +
+        '<p class="glDesc">' + esc(t(g.subKey)) + '</p>' +
+        '<div class="glMeta"><span class="chip">' + esc(t("glPlayers", { n:m.p })) + '</span>' +
+          '<span class="chip gold">' + esc(t(m.chip)) + '</span>' +
+          '<span class="chip green">' + esc(t("gamesMinTwo")) + '</span></div>' +
+      '</div>' +
+      '<div class="glCta">' +
+        '<button class="btn primary" type="button" data-newgame="' + g.key + '">' + esc(t("glEnter")) + '</button>' +
+        '<button class="btn ghost" type="button" data-tab="rooms">' + esc(t("glSeeRooms")) + '</button>' +
+      '</div>' +
+    '</div>';
+  });
+  h += '</div>';
+  box.innerHTML = h;
+}
+
+/* ---------- لائحة الغرف الحقيقية ----------
+   قناة لوبي مستقلة (اتصال وحدو) باش ما نمسّوش اتصال الغرفة اللي مجرب.
+   كل واحد داخل غرفة كيعلن كل 5 ثواني: الكود + السميّة + عدد اللاعبين + اللعبة.
+   الغرفة كتطيح من اللائحة إلا ما تجددش الإعلان ف 20 ثانية. */
+var LOBBY_TOPIC = "realtime:" + CHAN_PREFIX + "lobby";
+var LOBBY_TTL = 20000;
+var LOBBY_ANNOUNCE_MS = 5000;
+var lobby = { ws:null, joined:false, ref:0, rooms:{}, timer:null, annTimer:null, alive:false };
+
+function lobbyHidden(){ return store("bjmp.lobbyHidden") === "1"; }
+function setLobbyHidden(v){ try{ localStorage.setItem("bjmp.lobbyHidden", v ? "1" : "0"); }catch(e){} lobbyAnnounce(); }
+
+function lobbyConnect(){
+  if(lobby.ws && (lobby.ws.readyState === 0 || lobby.ws.readyState === 1)) return;
+  var ws;
+  try{ ws = new WebSocket(WS_URL); }catch(e){ return; }
+  lobby.ws = ws;
+  ws.onopen = function(){
+    try{
+      ws.send(JSON.stringify({ topic: LOBBY_TOPIC, event:"phx_join",
+        payload:{ config:{ broadcast:{ self:false, ack:false }, presence:{ key: app.peerId }, private:false } },
+        ref:"lobbyjoin" }));
+    }catch(e){}
+  };
+  ws.onmessage = function(ev){
+    var m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(m.topic && m.topic !== LOBBY_TOPIC) return;
+    if(m.event === "phx_reply" && m.ref === "lobbyjoin"){
+      lobby.joined = !!(m.payload && m.payload.status === "ok");
+      if(lobby.joined){ lobbyAnnounce(); }
+      return;
+    }
+    if(m.event === "broadcast" && m.payload && m.payload.event === "lobby"){
+      lobbyOnRoom(m.payload.payload || {});
+      return;
+    }
+    if(m.event === "phx_error" || m.event === "phx_close"){ lobby.joined = false; }
+  };
+  ws.onclose = function(){ lobby.joined = false; };
+}
+function lobbySend(obj){
+  if(!lobby.ws || lobby.ws.readyState !== 1 || !lobby.joined) return false;
+  try{
+    lobby.ws.send(JSON.stringify({ topic: LOBBY_TOPIC, event:"broadcast",
+      payload:{ type:"broadcast", event:"lobby", payload: obj }, ref:"l" + (++lobby.ref) }));
+    return true;
+  }catch(e){ return false; }
+}
+function lobbyAnnounce(){
+  if(!app.code || lobbyHidden()) return;
+  var n = players().filter(isOnline).length || 1;
+  lobbySend({ code: app.code, name: app.nick || "", host: app.isHost ? 1 : 0,
+              n: n, game: (app.st && app.st.game) || null, at: now() });
+}
+function lobbyOnRoom(o){
+  if(!o || !o.code) return;
+  if(o.code === app.code) return;              /* غرفتك كتتعرض من الحالة ديالك */
+  lobby.rooms[o.code] = { code:o.code, name:o.name || "", n:Number(o.n)||1, game:o.game || null, at: now() };
+  paintLobbyUi();
+}
+function lobbyAlive(){
+  var out = [], dead = [];
+  Object.keys(lobby.rooms).forEach(function(k){
+    var r = lobby.rooms[k];
+    if(now() - r.at > LOBBY_TTL){ dead.push(k); return; }
+    out.push(r);
+  });
+  if(dead.length) dead.forEach(function(k){ delete lobby.rooms[k]; });
+  return out.sort(function(a,b){ return b.at - a.at; });
+}
+
+function paintLobbyUi(){
+  var list = lobbyAlive();
+  var count = list.length + (app.code && !lobbyHidden() ? 1 : 0);
+  var badge = $("navRoomsBadge");
+  if(badge){ badge.textContent = String(count); badge.hidden = count === 0; }
+  var liveN = $("roomsLiveCount"); if(liveN) liveN.textContent = String(count);
+  var ld = $("roomsDot"); if(ld) ld.className = "dot " + (count ? "live" : "dead");
+  renderRoomsTab();
+  renderHomeRooms();
+}
+
+function roomCardHtml(r, mine){
+  var gameName = r.game ? t(GAME_NAME_KEY[r.game] || "pickGame") : "";
+  var sub = '<span class="code">' + esc(r.code) + '</span>' +
+            '<span>' + esc(r.n) + ' ' + esc(t("roomsPlayers")) + '</span>' +
+            (mine ? '<span>· ' + esc(t("roomsMine")) + '</span>' : (gameName ? '<span>· ' + esc(gameName) + '</span>' : ''));
+  return '<div class="rCard' + (mine ? " mine" : "") + '">' +
+    '<div class="rAv">' + (r.n >= 8 ? "🔒" : (mine ? "🏠" : "🎙️")) + '</div>' +
+    '<div class="rMeta"><div class="rName">' + esc(r.name || t("roomsFree")) + '</div>' +
+    '<div class="rSub">' + sub + '</div></div>' +
+    (mine ? '<span class="tag host">' + esc(t("host")) + '</span>'
+          : '<button class="btn sm primary rJoin" type="button" data-joincode="' + esc(r.code) + '">' + esc(t("roomsJoin")) + '</button>') +
+    '</div>';
+}
+
+var lastHomeHtml = null, lastRoomsHtml = null;
+
+function renderHomeRooms(){
+  var box = $("homeRooms"); if(!box) return;
+  var alive = lobbyAlive();
+  var list = alive.slice(0, 3);
+  var h = "";
+  if(app.code && !lobbyHidden()) h += roomCardHtml({ code:app.code, name: app.nick, n: players().filter(isOnline).length || 1, game: app.st && app.st.game }, true);
+  list.forEach(function(r){ h += roomCardHtml(r, false); });
+  var shown = list.length + (app.code && !lobbyHidden() ? 1 : 0);
+  if(!h){
+    h = '<div class="empty"><div class="e">🎙️</div><b>' + esc(t("roomsAvailEmpty")) + '</b><span>' + esc(t("roomsAvailEmptySub")) + '</span></div>';
+  } else if(alive.length > 3){
+    h += '<p class="hint" style="margin:9px 0 0">+' + esc(alive.length - 3) + ' ' + esc(t("roomsMore")) + '</p>';
+  }
+  if(h !== lastHomeHtml){ box.innerHTML = h; lastHomeHtml = h; }
+  var c = $("homeRoomsCount"); if(c) c.textContent = String(shown);
+  var d = $("homeRoomsDot"); if(d) d.className = "dot " + (shown ? "live" : "dead");
+}
+
+function renderRoomsTab(){
+  var box = $("roomsList"); if(!box) return;
+  var list = lobbyAlive();
+  var h = "";
+  if(app.code) h += roomCardHtml({ code:app.code, name: app.nick,
+      n: players().filter(isOnline).length || 1, game: app.st && app.st.game }, true);
+  list.forEach(function(r){ h += roomCardHtml(r, false); });
+  if(!h){
+    h = '<div class="empty"><div class="e">🎙️</div><b>' + esc(t("roomsEmpty")) + '</b><span>' + esc(t("roomsEmptySub")) + '</span></div>';
+  }
+  if(h !== lastRoomsHtml){ box.innerHTML = h; lastRoomsHtml = h; }
+  var fr = $("firstRoom"); if(fr) fr.hidden = !!app.code;
+}
+
+/* ---------- شريط التنقل ---------- */
+var TABS = ["home","rooms","games","radio","me"];
+var VIEW_IDS = { home:"vHome", rooms:"vRooms", games:"vGames", radio:"vRadio", me:"vMe", room:"vRoom", game:"vGame" };
+
+function paintNav(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
+    if(b.classList.contains("navBtn") || b.closest(".navInner")){
+      b.classList.toggle("on", b.dataset.tab === app.screen);
+    }
+  });
+}
+function goTab(tab){
+  if(TABS.indexOf(tab) === -1) return;
+  if(app.code){ /* داخل غرفة: نرجعو للغرفة، ما كنخلطوش الحالات */
+    showToast(app.isHost ? t("startHint") : t("waitHost"));
+    return;
+  }
+  app.screen = tab;
+  paint();
+  try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){}
+}
+
+/* ---------- إنشاء/دخول (نفس منطق المحرك، بزيادة اختيار اللعبة) ---------- */
+/* سميّة: ما كنحبسوش اللاعب فالبيبان. إلا ما كتبش سميّة كنعطيوه واحدة ونقولو ليه يبدلها */
+function ensureNick(){
+  var f = ($("nickInput") && $("nickInput").value || "").trim();
+  var v = app.nick || f;
+  if(!v){
+    v = t("playerWord") + " " + String(Math.floor(100 + Math.random()*900));
+    showToast(t("nickAuto"));
+  }
+  app.nick = v.slice(0,16);
+  store(LS_NICK, app.nick);
+  if($("nickInput")) $("nickInput").value = app.nick;
+  if($("nickInput2")) $("nickInput2").value = app.nick;
+  return app.nick;
+}
+
+function doCreateRoom(forceGame){
+  ensureNick();
+  app.code = randCode();
+  app.st = emptyState(app.peerId);
+  app.st.players = [{ id:app.peerId, name:app.nick, joinedAt:app.joinedAt, score:0, online:true }];
+  app.isHost = true; app.hostId = app.peerId; app.version = 1;
+  app.selGame = forceGame || app.selGame || "xo";
+  app.screen = "room";
+  try{ history.replaceState(null, "", location.pathname + "?room=" + app.code); }catch(e){}
+  netConnect(app.code);
+  paint();
+  lobbyAnnounce();
+  paintLobbyUi();
+}
+function doJoinByCode(raw){
+  var code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length !== CODE_LEN) return false;
+  ensureNick();
+  app.code = code; app.st = null; app.isHost = false; app.hostId = null; app.version = 0;
+  app.screen = "room";
+  try{ history.replaceState(null, "", location.pathname + "?room=" + code); }catch(e){}
+  netConnect(code);
+  paint();
+  return true;
+}
+
+/* ---------- بداية التطبيق ---------- */
+function initApp(){
+  /* سميّة + تبويب من الرابط */
+  var q = new URLSearchParams(location.search);
+  var tab = q.get("tab");
+  if(!app.code && tab && TABS.indexOf(tab) !== -1) app.screen = tab;
+  lobbyConnect();
+  clearInterval(lobby.timer);
+  lobby.timer = setInterval(function(){
+    if(!lobby.ws || lobby.ws.readyState === 2 || lobby.ws.readyState === 3){ lobbyConnect(); }
+    paintLobbyUi();
+  }, 3000);
+  clearInterval(lobby.annTimer);
+  lobby.annTimer = setInterval(function(){ lobbyAnnounce(); }, LOBBY_ANNOUNCE_MS);
+  paintLobbyUi();
+}
+
+/* =========================================================
+   11. البداية
+   ========================================================= */
+(function boot(){
+  applyLang();
+  dedupeIdentity();
+  var q = new URLSearchParams(location.search);
+  var room = (q.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  var seat = (q.get("seat") || "").replace(/[^0-9]/g, "");
+  if(seat && seat !== "1"){
+    /* تبويب/جهاز إضافي: المتصفح كينسخ sessionStorage ملي كتحل تبويب بـwindow.open،
+       فخاصنا هوية جديدة بلاصة هوية المضيف، وإلا الرسائل كلها كتترفض */
+    app.seat = true;
+    app.peerId = uid();
+    app.joinedAt = now();
+    sstore(SS_PEER, app.peerId);
+    sstore(SS_JOIN, String(app.joinedAt));
+    app.joined = false; app.hostId = null; app.isHost = false; app.version = 0; app.seen = {};
+    var baseName = (app.nick || "").trim() || "player";
+    app.nick = (baseName + " " + seat).slice(0,16);
+  }
+  $("nickInput").value = app.nick || "";
+  if(room && room.length === CODE_LEN){
+    $("codeInput").value = room;
+    /* رجوع تلقائي: نفس الجهاز، نفس الهوية (sessionStorage) */
+    if(app.nick){
+      app.code = room; app.screen = "room"; app.st = null; app.isHost = false;
+    }else{
+      /* جهاز جديد من رابط الدعوة: كنعطيوه سمية مؤقتة وكندخلوه نيشان */
+      app.nick = (t("playerWord") || "player") + " " + String(Math.floor(100 + Math.random()*900));
+      store(LS_NICK, app.nick);
+      app.code = room; app.screen = "room"; app.st = null; app.isHost = false;
+      $("homeHint").hidden = false;
+      $("homeHint").textContent = t("inviteHint");
+    }
+  }
+  setConn("idle");
+  /* v3: المرحلة فوق الشات — الصوت هو الأساس */
+  try{
+    var vc = $("voiceCard"), cc = $("chatCard");
+    if(vc && cc && cc.parentNode) cc.parentNode.insertBefore(vc, cc);
+    var grid = $("seatGrid");
+    if(grid && !grid._wired){
+      grid._wired = true;
+      grid.addEventListener("click", function(ev){
+        var b = ev.target.closest("[data-seat]"); if(!b) return;
+        seatTap(Number(b.getAttribute("data-seat")));
+      });
+    }
+    var mb2 = $("micBtn"); if(mb2 && !mb2._wired){ mb2._wired = true; mb2.addEventListener("click", askMic); }
+    var hb2 = $("handBtn"); if(hb2 && !hb2._wired){ hb2._wired = true; hb2.addEventListener("click", toggleHand); }
+    var lsb2 = $("leaveSeatBtn"); if(lsb2 && !lsb2._wired){ lsb2._wired = true; lsb2.addEventListener("click", leaveSeat); }
+    var sheet = $("seatSheet");
+    if(sheet && !sheet._docwired){ sheet._docwired = true; }
+  }catch(e){}
+  if(app.code) netConnect(app.code);
+  paint();
+  initApp();
+  if(app.nick){ if($("nickInput")) $("nickInput").value = app.nick; if($("nickInput2")) $("nickInput2").value = app.nick; }
+})();
