@@ -8,7 +8,7 @@
 <title>بهجاوي لايف · غرف صوتية</title>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/shell.css">
-<link rel="stylesheet" href="css/social.css?v=seatfix1">
+<link rel="stylesheet" href="css/social.css?v=gamesheet1">
 </head>
 <body>
 
@@ -432,6 +432,21 @@
   </div>
 </div>
 
+<div class="sheet giftSheet" id="gamesSheet" hidden>
+  <div class="gsCard" role="dialog" aria-modal="true" aria-label="الألعاب">
+    <div class="gsTop">
+      <span class="gsBal"><span>🎲</span><b>الألعاب</b></span>
+      <button class="xBtn" type="button" id="gamesClose" aria-label="سد">✕</button>
+    </div>
+    <div class="gamesGrid" id="gamesSheetGrid"></div>
+    <div class="gsBar">
+      <span class="gsSelected" id="gamesSheetHint">اختار لعبة</span>
+      <button class="btn primary gsSend" type="button" id="gamesSoloBtn">العب بوحدك</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">بوحدك = حُل تبويب ثاني كلاعب 2 حقيقي، ماشي بوت. المضيف كيبدا اللعبة ب«بدا اللعبة» مللي يدخل اللاعب الثاني.</p>
+  </div>
+</div>
+
 <!-- ===== الطبقات ===== -->
 <div class="sheet" id="infoSheet" hidden>
   <div class="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -473,6 +488,6 @@
 <script src="js/packs.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/features.js"></script>
-<script src="js/social.js?v=seatfix1"></script>
+<script src="js/social.js?v=gamesheet1"></script>
 </body>
 </html>

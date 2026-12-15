@@ -347,9 +347,30 @@
   }
   function closeGifts(){ var s = $("giftSheet"); if(s) s.hidden = true; gPick = null; }
 
+  /* ورقة الألعاب: أيقونة 🎲 بحال أيقونة 🎁 الهدايا */
+  function paintGamesSheet(){
+    var grid = $("gamesSheetGrid"); if(!grid) return;
+    var list = (typeof APP_GAMES !== "undefined" && APP_GAMES) ? APP_GAMES : [];
+    grid.innerHTML = list.map(function(g){
+      var sel = app.selGame === g.key ? " on" : "";
+      return '<button class="gamesItem' + sel + '" type="button" data-gamespick="' + E(g.key) + '">' +
+        '<span class="gi">' + g.ico + '</span><span class="gn">' + E(TT(g.nameKey, GAME_AR[g.key] || g.key)) + '</span>' +
+        '<span class="gc">' + E(TT(g.subKey, "")) + '</span></button>';
+    }).join("");
+    var hint = $("gamesSheetHint");
+    var g0 = list.filter(function(x){ return x.key === app.selGame; })[0];
+    if(hint) hint.textContent = g0 ? (g0.ico + " " + TT(g0.nameKey, GAME_AR[g0.key] || g0.key)) : "اختار لعبة";
+  }
+  function openGames(){
+    if(!app.code){ try{ showToast("دخل لغرفة قبل باش تلعب"); }catch(e){} return; }
+    paintGamesSheet();
+    var s = $("gamesSheet"); if(s) s.hidden = false;
+  }
+  function closeGames(){ var s = $("gamesSheet"); if(s) s.hidden = true; }
+
   /* ================= الربط ================= */
   document.addEventListener("click", function(ev){
-    var tgt = ev.target.closest ? ev.target.closest("[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#giftOpen,#giftClose,#gsSend,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
+    var tgt = ev.target.closest ? ev.target.closest("[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#gamesSheetGrid [data-gamespick],#giftOpen,#giftClose,#gsSend,#gamesClose,#gamesSoloBtn,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
     if(!tgt) return;
     if(tgt.dataset.cat){ curCat = tgt.dataset.cat; paintCats(); refreshAll(); return; }
     if(tgt.dataset.gtab){ gTab = tgt.dataset.gtab; paintGiftSheet(); return; }
@@ -366,9 +387,25 @@
       var cc = $("chatCard"); if(cc){ cc.classList.toggle("collapsed"); if(!cc.classList.contains("collapsed")){ var cl=$("chatInput"); if(cl) cl.focus(); } }
       return;
     }
-    if(tgt.id === "gameToggle"){
-      var hb = $("hostBox"); if(hb) hb.classList.toggle("collapsed");
-      if(hb && !hb.classList.contains("collapsed")) hb.scrollIntoView({behavior:"smooth", block:"center"});
+    if(tgt.id === "gameToggle"){ openGames(); return; }
+    if(tgt.id === "gamesClose"){ closeGames(); return; }
+    if(tgt.id === "gamesSoloBtn"){
+      closeGames();
+      var ob = $("openTabBtn"); if(ob) ob.click();
+      var tb = $("tabBox"); if(tb) setTimeout(function(){ try{ tb.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }, 60);
+      return;
+    }
+    if(tgt.dataset.gamespick){
+      app.selGame = tgt.dataset.gamespick;
+      try{ if(typeof renderRoom === "function") renderRoom(); }catch(e){}
+      paintGamesSheet(); closeGames();
+      var gName = GAME_AR[app.selGame] || app.selGame;
+      if(app.isHost){
+        var hb2 = $("hostBox"); if(hb2){ hb2.classList.remove("collapsed"); try{ hb2.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
+        try{ showToast("ختارتي " + gName + "، اضغط بدا اللعبة"); }catch(e){}
+      } else {
+        try{ showToast("المضيف هو اللي كيختار ويبدا اللعبة"); }catch(e){}
+      }
       return;
     }
     if(tgt.id === "navMic"){
@@ -412,6 +449,7 @@
       }
       paintRoomHead();
     }
+    if(!inRoom) closeGames();
     wasRoomVisible = !!inRoom;
   }
 

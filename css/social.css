@@ -636,3 +636,11 @@ body.inroom .seatBtn .hd2{inset-inline-start:calc(50% - 27px) !important;}
   body.inroom .rwStage{flex:0 0 auto;justify-content:flex-start;}
   body.inroom .rwCtl{margin-top:12px;}
 }
+
+/* ورقة الألعاب 🎲 بحال ورقة الهدايا 🎁 */
+.gamesGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-height:38vh;overflow-y:auto;}
+.gamesItem{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px;border-radius:15px;border:1px solid var(--stroke);background:rgba(255,255,255,.035);color:#e6dbd7;font-family:inherit;cursor:pointer;}
+.gamesItem.on{border-color:var(--gold);background:rgba(233,189,88,.14);}
+.gamesItem .gi{font-size:26px;line-height:1;}
+.gamesItem .gn{font-size:10px;text-align:center;line-height:1.25;font-weight:700;}
+.gamesItem .gc{font-size:8.5px;color:var(--muted);text-align:center;line-height:1.3;}
