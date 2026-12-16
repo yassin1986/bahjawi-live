@@ -75,7 +75,9 @@
 
   /* ---- هدية السيارة الفاخرة: زيادة فكتالوج المحرك ---- */
   if(typeof GIFTS !== "undefined" && Array.isArray(GIFTS)){
-    GIFTS.push({ id:"car", ico:"🏎️", cost:300, key:"gCar" });
+    var hasCar = false;
+    for(var ci=0; ci<GIFTS.length; ci++){ if(GIFTS[ci] && GIFTS[ci].id === "car"){ hasCar = true; break; } }
+    if(!hasCar) GIFTS.push({ id:"car", ico:"🏎️", cost:300, key:"gCar" });
   }
   if(typeof I18N !== "undefined"){
     I18N.ar = I18N.ar || {}; I18N.fr = I18N.fr || {}; I18N.en = I18N.en || {};
