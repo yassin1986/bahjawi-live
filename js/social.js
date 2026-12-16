@@ -296,56 +296,101 @@
     var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
   }
 
-  /* ================= الهدايا ================= */
-  function padGifts(){
-    if(typeof GIFTS === "undefined" || !GIFTS) return;
-    var extra = [
-      { id:"tea",   ico:"🍵", cost:20,  key:"giftTea",   tab:"hot",   lb:"أتاي" },
-      { id:"drum",  ico:"🥁", cost:50,  key:"gDrum",     tab:"hot",   lb:"طبل" },
-      { id:"dice",  ico:"🎲", cost:30,  key:"giftDice",  tab:"hot",   lb:"زهر" },
-      { id:"rose",  ico:"🌹", cost:10,  key:"gRose",     tab:"lucky", lb:"وردة" },
-      { id:"horse", ico:"🐎", cost:80,  key:"giftHorse", tab:"lucky", lb:"عودة" },
-      { id:"star",  ico:"🌟", cost:60,  key:"giftStar",  tab:"lucky", lb:"نجمة" },
-      { id:"crown", ico:"👑", cost:120, key:"gCrown",    tab:"lux",   lb:"تاج" },
-      { id:"palace",ico:"🏯", cost:200, key:"giftKasbah",tab:"lux",   lb:"قصبة" }
-    ];
-    if(!GIFTS.some(function(g){ return g.id === "palace"; })) {
-      extra.forEach(function(g){
-        var found = GIFTS.filter(function(x){ return x.id === g.id; })[0];
-        if(found){ found.tab = g.tab; found.lb = g.lb; }
-        else GIFTS.push(g);
-      });
+  /* ================= الهدايا =================
+     الكتالوغ واحد برك فـ engine.js (GIFT_CATALOG): الورقة + giftBox + المتجر. */
+  function giftCat(){
+    if(typeof GIFT_CATALOG !== "undefined" && GIFT_CATALOG) return GIFT_CATALOG;
+    return (typeof GIFTS !== "undefined" && GIFTS) ? GIFTS : [];
+  }
+  function giftName(g){ return (typeof giftLabel === "function") ? giftLabel(g) : (g.lb || TT(g.key, g.id)); }
+  function giftTierOf(g){ return (typeof giftTier === "function") ? giftTier(g) : (g.tier || "s"); }
+  function giftBy(id){ return giftCat().filter(function(g){ return g.id === id; })[0] || null; }
+
+  var gTab = "hot", gPick = null, gQty = 1, gTo = null;
+
+  /* الناس اللي قالسين فالميك (بلا نتا) */
+  function giftToSeats(){
+    var st = app.st, out = [];
+    if(!st || !st.seats) return out;
+    st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId) out.push({ id:r.id, name:r.name || "?" }); });
+    return out;
+  }
+  function paintGiftTo(){
+    var box = $("gsToList"); if(!box) return;
+    var list = giftToSeats();
+    if(gTo && !list.some(function(p){ return p.id === gTo; })) gTo = null;
+    if(!gTo && list.length) gTo = list[0].id;
+    if(!list.length){
+      var empty = '<span class="gsEmpty">' + E(TT("giftRecipientsEmpty", "ما كاين حتى واحد قالس فالميك")) + '</span>';
+      if(box._sig !== empty){ box.innerHTML = empty; box._sig = empty; }
+      return;
     }
+    var h = list.map(function(p){
+      var on = p.id === gTo ? " on" : "";
+      return '<button class="gsToP' + on + '" type="button" data-gto="' + E(p.id) + '" aria-pressed="' + (p.id === gTo) + '">' +
+        '<span class="av" style="background:' + grad(p.name) + '">' + E(initial(p.name)) + '</span>' +
+        '<span class="nm">' + E(p.name) + '</span></button>';
+    }).join("");
+    if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
   }
 
-  var gTab = "hot", gPick = null;
   function paintGiftSheet(){
     var grid = $("gsGrid"); if(!grid) return;
     var coins = (typeof coinsGet === "function") ? coinsGet() : 0;
     var bal = $("gsCoins"); if(bal) bal.textContent = coins;
-    var list = (typeof GIFTS !== "undefined" ? GIFTS : []).filter(function(g){ return (g.tab || "hot") === gTab; });
+    var list = giftCat().filter(function(g){ return (g.tab || "hot") === gTab; });
     grid.innerHTML = list.map(function(g){
       var sel = gPick === g.id ? " on" : "";
+      var tier = giftTierOf(g);
       var dis = coins < g.cost ? ' style="opacity:.5"' : "";
-      return '<button class="gsItem' + sel + '" type="button" data-gpick="' + E(g.id) + '"' + dis + '>' +
-        '<span class="gi">' + g.ico + '</span><span class="gn">' + E(g.lb || TT(g.key, g.id)) + '</span>' +
+      return '<button class="gsItem tier-' + tier + sel + '" type="button" data-gpick="' + E(g.id) + '"' + dis + '>' +
+        '<span class="gi">' + g.ico + '</span><span class="gn">' + E(giftName(g)) + '</span>' +
         '<span class="gc">' + g.cost + ' 🪙</span></button>';
     }).join("");
+    paintGiftTo();
+    Array.prototype.forEach.call(document.querySelectorAll("#gsQty [data-gqty]"), function(b){
+      var on = Number(b.dataset.gqty) === gQty;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var g0 = giftBy(gPick);
+    var total = g0 ? g0.cost * gQty : 0;
     var sel = $("gsSelected");
-    var g0 = (typeof GIFTS !== "undefined" ? GIFTS : []).filter(function(x){ return x.id === gPick; })[0];
-    if(sel) sel.textContent = g0 ? (g0.ico + " " + (g0.lb || TT(g0.key, g0.id)) + " · " + g0.cost + " 🪙") : "اختار هدية";
-    var btn = $("gsSend"); if(btn) btn.disabled = !g0 || coins < (g0 ? g0.cost : 0);
+    if(sel) sel.textContent = g0 ? (g0.ico + " " + giftName(g0) + " ×" + gQty) : TT("giftPickFirst", "اختار هدية");
+    var tot = $("gsTotal");
+    if(tot) tot.textContent = String(total);
+    var enough = !!g0 && coins >= total;
+    var btn = $("gsSend"); if(btn) btn.disabled = !g0 || !gTo || !enough;
+    var hint = $("gsHint");
+    if(hint) hint.textContent = !g0 ? TT("giftPickPerson", "ختار هدية ومن بعد المستلم")
+      : !gTo ? TT("giftRecipientsEmpty", "ما كاين حتى واحد قالس فالميك")
+      : !enough ? TT("giftNotEnough", "الكوينز ما كفاوش") : "";
     Array.prototype.forEach.call(document.querySelectorAll("#gsTabs .gsTab"), function(b){
       b.classList.toggle("on", b.dataset.gtab === gTab);
     });
   }
 
-  function openGifts(){
-    if(!app.code){ try{ showToast("دخل لغرفة قبل باش تصيفط هدية"); }catch(e){} return; }
-    padGifts(); paintGiftSheet();
+  /* openGiftsWith(giftId, toId): من giftBox/المتجر، ولا من ورقة المقعد (toId) */
+  function openGiftsWith(giftId, toId){
+    if(!app.code){ try{ showToast(TT("giftNeedRoom", "دخل لغرفة قبل باش تصيفط هدية")); }catch(e){} return; }
+    gQty = 1;
+    if(giftId){
+      var g = giftBy(giftId);
+      if(g){ gPick = g.id; gTab = g.tab || "hot"; }
+    }
+    if(toId) gTo = toId;
+    else if(gTo && !giftToSeats().some(function(p){ return p.id === gTo; })) gTo = null;
+    paintGiftSheet();
     var s = $("giftSheet"); if(s) s.hidden = false;
   }
-  function closeGifts(){ var s = $("giftSheet"); if(s) s.hidden = true; gPick = null; }
+  function openGifts(){ openGiftsWith(null, null); }
+  function closeGifts(){ var s = $("giftSheet"); if(s) s.hidden = true; }
+  window.openGiftsWith = openGiftsWith;
+  /* إعادة رسم الورقة ملي تبدل حالة الغرفة (ناس جداد فالميك…) */
+  window.__gsRefresh = function(){
+    var s = $("giftSheet");
+    if(s && !s.hidden){ try{ paintGiftSheet(); }catch(e){} }
+  };
 
   /* ورقة الألعاب: أيقونة 🎲 بحال أيقونة 🎁 الهدايا */
   function paintGamesSheet(){
@@ -370,14 +415,22 @@
 
   /* ================= الربط ================= */
   document.addEventListener("click", function(ev){
-    var tgt = ev.target.closest ? ev.target.closest("[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#gamesSheetGrid [data-gamespick],#giftOpen,#giftClose,#gsSend,#gamesClose,#gamesSoloBtn,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
+    var tgt = ev.target.closest ? ev.target.closest("[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#gsQty [data-gqty],#gsToList [data-gto],[data-gto],#gamesSheetGrid [data-gamespick],#giftOpen,#giftClose,#gsSend,#gamesClose,#gamesSoloBtn,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
     if(!tgt) return;
     if(tgt.dataset.cat){ curCat = tgt.dataset.cat; paintCats(); refreshAll(); return; }
     if(tgt.dataset.gtab){ gTab = tgt.dataset.gtab; paintGiftSheet(); return; }
+    if(tgt.dataset.gto){ gTo = tgt.dataset.gto; paintGiftSheet(); return; }
+    if(tgt.dataset.gqty){ gQty = Number(tgt.dataset.gqty) || 1; paintGiftSheet(); return; }
     if(tgt.id === "giftOpen"){ openGifts(); return; }
     if(tgt.id === "giftClose"){ closeGifts(); return; }
     if(tgt.id === "gsSend"){
-      if(gPick && typeof sendGift === "function"){ sendGift(gPick); closeGifts(); }
+      var gg = giftBy(gPick);
+      if(gg && gTo && typeof sendGift === "function"){
+        var ok = sendGift(gPick, gTo, gQty);   /* الخصم والمجموع كيتحسبو مرة وحدة فـ sendGift */
+        if(ok !== false) closeGifts();
+      }else{
+        paintGiftSheet();
+      }
       return;
     }
     if(tgt.closest && tgt.closest("#gsGrid") && tgt.dataset.gpick){
@@ -482,11 +535,13 @@
     try{ paintStory(); paintPop(); paintFriends(); paintHomeHead(); }catch(e){}
     try{ if(!$("giftSheet").hidden) paintGiftSheet(); }catch(e){}
     try{ if(app.code) paintRoomHead(); }catch(e){}
-    try{ if(!$('giftSheet').hidden) paintGiftSheet(); }catch(e){}
   }
 
+  /* القديم كان كيعمر الصفوف يدوياً؛ دابا CSS grid كيديرها وحدو */
+  function padGifts(){ /* no-op متوافق */ }
+
   function boot(){
-    padGifts();
+    try{ padGifts(); }catch(e){}
     refreshAll();
     if(typeof renderHomeRooms === "function"){ try{ renderHomeRooms(); }catch(e){} }
     if(typeof renderRoomsTab === "function"){ try{ renderRoomsTab(); }catch(e){} }

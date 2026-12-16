@@ -136,16 +136,20 @@
   function v4Store(){
     var box = $("storeGifts"); if(!box) return;
     if(box.dataset.done === "1") return;
-    var list = (typeof GIFTS !== "undefined" && Array.isArray(GIFTS)) ? GIFTS : [];
+    var list = (typeof GIFT_CATALOG !== "undefined" && Array.isArray(GIFT_CATALOG)) ? GIFT_CATALOG
+             : ((typeof GIFTS !== "undefined" && Array.isArray(GIFTS)) ? GIFTS : []);
     var h = "";
     list.forEach(function(g){
-      var nm = (typeof t === "function" && t(g.key)) || g.id;
-      h += '<div class="giftTile">' +
+      /* نفس المصدر ديال الاسم/الثمن/الأيقونة بحال ورقة الهدايا و giftBox */
+      var nm = (typeof giftLabel === "function") ? giftLabel(g)
+             : (((typeof t === "function" && t(g.key)) || g.lb || g.id));
+      var tier = g.tier || "s";
+      h += '<button class="giftTile tier-' + tier + '" type="button" data-gift="' + esc(g.id) + '">' +
         '<span class="gi" aria-hidden="true">' + g.ico + '</span>' +
         '<b>' + esc(nm) + '</b>' +
         '<span class="price">' + g.cost + ' كوينز تجريبية</span>' +
         '<span class="state">كتبان متحركة فالغرفة · الشراء الحقيقي ماشي متوفر</span>' +
-      '</div>';
+      '</button>';
     });
     if(!h) h = '<p class="hint">ما كاين حتى هدية معروضة.</p>';
     box.innerHTML = h;

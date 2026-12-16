@@ -501,6 +501,78 @@ input[type=text]:focus,.codeInput:focus,.chatIn:focus{border-color:rgba(233,189,
 .gsSelected{font-size:11.5px;color:var(--muted);}
 .gsSend{width:auto;min-width:104px;}
 
+/* ===== لمن؟ (المستلم من الميك) ===== */
+.gsToRow{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.gsToLb{font-size:11px;font-weight:800;color:var(--gold2);white-space:nowrap;}
+.gsToList{display:flex;gap:7px;overflow-x:auto;padding:2px 1px;flex:1;-webkit-overflow-scrolling:touch;}
+.gsToP{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;
+  border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:#e6dbd7;font-family:inherit;
+  font-size:11px;font-weight:700;flex:0 0 auto;}
+.gsToP .av{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;
+  font-weight:900;color:#141a12;}
+.gsToP.on{border-color:var(--gold);background:rgba(233,189,88,.16);color:var(--gold2);}
+.gsToP.on .av{box-shadow:0 0 0 2px rgba(233,189,88,.6);}
+.gsEmpty{font-size:11px;color:var(--muted);}
+/* ===== الكمية ===== */
+.gsQty{display:flex;gap:7px;margin-top:10px;}
+.gsQtyB{flex:1;height:32px;border-radius:11px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);
+  color:var(--muted);font-family:inherit;font-size:12px;font-weight:800;}
+.gsQtyB.on{border-color:var(--gold);background:rgba(233,189,88,.16);color:var(--gold2);}
+.gsSum{font-size:12px;font-weight:800;color:var(--gold2);white-space:nowrap;}
+.gsHint{min-height:14px;color:#f0938f;}
+
+/* ===== الهدايا الكبيرة: أيقونة كبيرة + توهج خفيف (بلا صور) ===== */
+.gsItem.tier-p .gi{font-size:32px;}
+.gsItem.tier-g{grid-column:span 2;flex-direction:row;justify-content:center;gap:9px;padding:12px 8px;}
+.gsItem.tier-g .gi{font-size:40px;filter:drop-shadow(0 0 8px rgba(233,189,88,.75));}
+.gsItem.tier-g .gn{font-size:11px;}
+.gsItem.tier-g{box-shadow:0 0 0 1px rgba(233,189,88,.35),0 0 18px rgba(233,189,88,.22) inset;}
+.gsItem.tier-g.on{box-shadow:0 0 0 2px var(--gold),0 0 22px rgba(233,189,88,.4);}
+
+/* ===== 🪙 مجموع الهدايا فالمقعد ===== */
+.seatBtn .seatGift{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+  font-size:8.4px;font-weight:900;color:#241a05;background:linear-gradient(180deg,#f6d98a,#e9bd58);
+  border-radius:999px;padding:1px 6px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45);
+  pointer-events:none;line-height:1.35;}
+
+/* ===== بانر الغرفة ===== */
+.giftBanners{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--navh) + 74px);
+  z-index:86;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(94vw,420px);}
+.giftBanner{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+  background:rgba(20,14,24,.94);border:1px solid rgba(233,189,88,.35);color:#fff;font-size:11.5px;
+  box-shadow:0 8px 22px rgba(0,0,0,.5);animation:gbIn .28s ease-out;}
+.giftBanner .gbIco{font-size:17px;line-height:1;}
+.giftBanner .gbTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.giftBanner .gbQty{color:var(--gold2);font-weight:900;}
+.giftBanner.tier-g{border-color:rgba(233,189,88,.7);box-shadow:0 8px 26px rgba(233,189,88,.3);}
+.giftBanner.tier-g .gbIco{font-size:22px;filter:drop-shadow(0 0 6px rgba(233,189,88,.8));}
+@keyframes gbIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ===== طيران الهدية + الانفجار ===== */
+.giftFly{position:fixed;z-index:92;pointer-events:none;font-size:30px;line-height:1;
+  transform:translate(-50%,-50%);will-change:transform,opacity;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6));}
+.giftFly .gbIco{display:block;}
+.giftFly.tier-g{font-size:46px;filter:drop-shadow(0 0 12px rgba(233,189,88,.9));}
+.giftBurst{position:fixed;z-index:93;pointer-events:none;transform:translate(-50%,-50%);
+  display:grid;place-items:center;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle,rgba(233,189,88,.55),rgba(233,189,88,0) 70%);
+  animation:gBurst .9s ease-out forwards;font-size:30px;}
+.giftBurst.tier-g{width:104px;height:104px;font-size:44px;
+  background:radial-gradient(circle,rgba(255,226,150,.75),rgba(233,189,88,0) 72%);}
+.giftBurst .gbIco{animation:gBurstIco .9s ease-out forwards;}
+@keyframes gBurst{0%{opacity:.95;transform:translate(-50%,-50%) scale(.4)}70%{opacity:.55;transform:translate(-50%,-50%) scale(1.5)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
+@keyframes gBurstIco{0%{transform:scale(.5)}55%{transform:scale(1.25)}100%{transform:scale(.9);opacity:0}}
+.seatBtn.giftPulse{animation:gPulse .9s ease-out;}
+@keyframes gPulse{0%{box-shadow:0 0 0 0 rgba(233,189,88,.7)}100%{box-shadow:0 0 0 14px rgba(233,189,88,0)}}
+
+/* ===== احترام تقليل الحركة: بلا طيران ولا نبض ===== */
+@media (prefers-reduced-motion: reduce){
+  .giftFly{display:none !important;}
+  .giftBanner,.giftBurst,.giftBurst .gbIco{animation-duration:.01s !important;}
+  .seatBtn.giftPulse{animation:none !important;}
+  .gsItem.tier-g,.giftBanner.tier-g{box-shadow:0 0 0 1px rgba(233,189,88,.45);}
+}
+
 .sheetCard{
   width:100%;max-width:520px;background:linear-gradient(180deg,#241a2c,#140e18);
   border-radius:26px 26px 0 0;border:1px solid var(--stroke);padding:14px 14px calc(16px + env(safe-area-inset-bottom));

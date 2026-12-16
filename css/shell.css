@@ -291,11 +291,18 @@ body.inroom #app{ padding-bottom:calc(var(--nav-h) + 150px); }
 .giftTile{
   display:flex; flex-direction:column; gap:6px; padding:13px 12px; border-radius:16px;
   border:1px solid var(--v4-line); background:rgba(255,248,233,.035);
+  font-family:inherit; text-align:start; color:inherit; cursor:pointer;
 }
+.giftTile:active{ transform:scale(.985); }
 .giftTile .gi{ font-size:24px; }
 .giftTile b{ font-size:12.5px; font-weight:900; color:#fff8e9; }
 .giftTile .price{ font-size:11px; font-weight:800; color:var(--v4-gold-soft); }
 .giftTile .state{ font-size:10px; color:rgba(255,248,233,.5); line-height:1.5; }
+/* الهدايا الكبيرة فالمتجر: أيقونة كبيرة + توهج خفيف */
+.giftTile.tier-p .gi{ font-size:30px; }
+.giftTile.tier-g{ border-color:rgba(233,189,88,.45); box-shadow:0 0 18px rgba(233,189,88,.16); }
+.giftTile.tier-g .gi{ font-size:38px; filter:drop-shadow(0 0 8px rgba(233,189,88,.7)); }
+@media (prefers-reduced-motion: reduce){ .giftTile.tier-g{ box-shadow:0 0 0 1px rgba(233,189,88,.4); } }
 
 /* ---------- الأصدقاء ---------- */
 .friendsList{ display:flex; flex-direction:column; gap:8px; }

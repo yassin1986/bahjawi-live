@@ -536,6 +536,61 @@ Object.keys(I18N_G3).forEach(function(l){
 });
 
 /* =========================================================
+   ترجمة الهدايا الجديدة: المستلم + الكمية + المجموع + أسماء مغربية
+   ========================================================= */
+var I18N_GF = {
+  ar: {
+    giftToLbl:"لمن؟", giftQtyLbl:"شحال؟", giftTotalLbl:"المجموع", giftSendBtn:"صيفط الهدية",
+    giftPickFirst:"ختار هدية", giftPickPerson:"ختار شي واحد فالميك", giftNoTarget:"ما كاين حتى واحد مختار فالميك",
+    giftNeedRoom:"خاصك تكون فغرفة باش تصيفط هدية", giftRecipientsEmpty:"ما كاين حتى واحد قالس فالميك",
+    giftSentVerb:"صيفط", giftTo:"لـ", giftReceived:"مجموع الهدايا فهاد الجلسة",
+    giftSessionNote:"مجموع هاد الجلسة كيبان عند الجميع فالميك · الكوينز تجريبية، ماشي فلوس",
+    giftQtyCount:"الكمية", giftNotEnough:"الكوينز ما كفاوش لهاد الكمية",
+    gRose:"وردة", gDrum:"دقة / تعريجة", gCrown:"تاج",
+    giftTeapot:"براد أتاي بالنعناع", giftTea:"أتاي", giftHoney:"عسل حر", giftDice:"زهر",
+    giftTray:"سيني نحاسي", giftTajine:"طاجين", giftStar:"نجمة", giftHorse:"عودة · عود",
+    giftZellige:"زليج فاسي", giftOud:"عود (آلة)", giftKasbah:"قصبة", giftKaftan:"قفطان",
+    giftBabouche:"بلغة ذهبية", giftBabMarrakech:"باب مراكش", giftCar:"سيارة فاخرة",
+    shGiftCount:"عدد الهدايا", shGiftTotal:"قيمة الهدايا", shGiftLast:"آخر هدية", shGiftNone:"ما توصلاتش بهدية",
+    shGiftSend:"صيفط هدية"
+  },
+  fr: {
+    giftToLbl:"Pour qui ?", giftQtyLbl:"Quantité", giftTotalLbl:"Total", giftSendBtn:"Envoyer",
+    giftPickFirst:"Choisis un cadeau", giftPickPerson:"Choisis quelqu'un au micro", giftNoTarget:"Aucun destinataire choisi",
+    giftNeedRoom:"Tu dois être dans un salon", giftRecipientsEmpty:"Personne au micro",
+    giftSentVerb:"a envoyé", giftTo:"à", giftReceived:"Cadeaux reçus cette session",
+    giftSessionNote:"Total de la session, visible par tous · coins de démo, pas d'argent",
+    giftQtyCount:"Quantité", giftNotEnough:"Pas assez de coins pour cette quantité",
+    gRose:"Rose", gDrum:"Darbouka", gCrown:"Couronne",
+    giftTeapot:"Théière à la menthe", giftTea:"Thé", giftHoney:"Miel pur", giftDice:"Dé",
+    giftTray:"Plateau en cuivre", giftTajine:"Tajine", giftStar:"Étoile", giftHorse:"Cheval",
+    giftZellige:"Zellige de Fès", giftOud:"Oud", giftKasbah:"Kasbah", giftKaftan:"Caftan",
+    giftBabouche:"Babouche dorée", giftBabMarrakech:"Porte de Marrakech", giftCar:"Voiture de luxe",
+    shGiftCount:"Cadeaux reçus", shGiftTotal:"Valeur reçue", shGiftLast:"Dernier cadeau", shGiftNone:"Aucun cadeau",
+    shGiftSend:"Envoyer un cadeau"
+  },
+  en: {
+    giftToLbl:"To who?", giftQtyLbl:"Quantity", giftTotalLbl:"Total", giftSendBtn:"Send gift",
+    giftPickFirst:"Pick a gift", giftPickPerson:"Pick someone on mic", giftNoTarget:"No recipient selected",
+    giftNeedRoom:"Join a room first", giftRecipientsEmpty:"Nobody on mic yet",
+    giftSentVerb:"sent", giftTo:"to", giftReceived:"Gifts received this session",
+    giftSessionNote:"Session total, shared with everyone in the room · demo coins, not money",
+    giftQtyCount:"Quantity", giftNotEnough:"Not enough coins for this quantity",
+    gRose:"Rose", gDrum:"Darbouka", gCrown:"Crown",
+    giftTeapot:"Mint teapot", giftTea:"Tea", giftHoney:"Pure honey", giftDice:"Dice",
+    giftTray:"Copper tray", giftTajine:"Tajine", giftStar:"Star", giftHorse:"Horse",
+    giftZellige:"Fez zellige", giftOud:"Oud", giftKasbah:"Kasbah", giftKaftan:"Kaftan",
+    giftBabouche:"Golden babouche", giftBabMarrakech:"Marrakech gate", giftCar:"Luxury car",
+    shGiftCount:"Gifts received", shGiftTotal:"Total value", shGiftLast:"Last gift", shGiftNone:"No gifts yet",
+    shGiftSend:"Send a gift"
+  }
+};
+Object.keys(I18N_GF).forEach(function(l){
+  if(!I18N[l]) I18N[l] = {};
+  Object.keys(I18N_GF[l]).forEach(function(k){ I18N[l][k] = I18N_GF[l][k]; });
+});
+
+/* =========================================================
    ترجمة إضافية: كروت الألعاب + جدول اللعب + الحالة الصوتية
    ========================================================= */
 var I18N_G2 = {
@@ -907,7 +962,8 @@ function emptyState(hostId){
     v: 1, hostId: hostId, phase: "lobby", game: null,
     players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0 }],
     order: [], turn: 0, round: 0,
-    xo: null, quiz: null, dom: null, draw: null, result: null, scores: {}
+    xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
+    giftTotals: {}
   };
 }
 
@@ -953,7 +1009,12 @@ function onMsg(m){
   if(m.t === "seatAns"){ if(m.to === app.peerId) showToast(m.ok ? t("seatAsked") : t(m.why === "locked" ? "seatLocked" : "seatTaken")); return; }
   if(m.t === "hand"){ if(app.isHost) hostOnHand(m); return; }
   if(m.t === "love"){ loveFxAt(m.idx); return; }
-  if(m.t === "gift"){ giftShow(m.from, m.id); return; }
+  if(m.t === "gift"){
+    var _gi = seatIdxOfId(m.to);
+    giftCelebrate(m, _gi, false);
+    if(app.isHost) hostOnGift(m);   /* المضيف وحدو كيزيد فالمجموع */
+    return;
+  }
   if(m.t === "ping"){
     touchPeer(m);
     if(app.isHost && now() - app.lastStateAt > 4500) broadcastState();
@@ -1046,8 +1107,7 @@ function onMsg(m){
     if(m.t === "xo")     return hostXO(m);
     if(m.t === "ludo")   return hostLudo(m);
     if(m.t === "hc")     return hostHC(m);
-    if(m.t === "sp")     return hostSP(m);
-    if(m.t === "gift")   return hostGift(m);
+    if(m.t === "sp")      return hostSP(m);
     if(m.t === "ans")    return hostAnswer(m);
     if(m.t === "start")  return hostStart(m);
     if(m.t === "rematch")return hostRematch(m);
@@ -1166,6 +1226,7 @@ function adoptState(st){
   }
   if(!st.out) st.out = [];
   if(!st.queue) st.queue = [];
+  if(!st.giftTotals || typeof st.giftTotals !== "object") st.giftTotals = {};
   try{ normSeats(st); }catch(e){}
   app.st = st;
   app.version = st.v || 0;
@@ -2133,6 +2194,9 @@ function paint(){
   if(app.screen === "me") renderMeTab();
   renderHomeRooms();
   paintLobbyToggle();
+  /* الهدايا: نفس الكتالوغ فـ giftBox، والورقة كتتحدث مع حالة الغرفة */
+  try{ renderGifts(); }catch(e){}
+  try{ if(typeof window.__gsRefresh === "function") window.__gsRefresh(); }catch(e){}
 }
 
 function goHome(){
@@ -2431,6 +2495,18 @@ function openSeatSheet(i){
   var rec = st.seats[i], locked = !!st.locked[i];
   var mine = rec && rec.id === app.peerId;
   var h = '<div class="sh">' + esc((rec ? (rec.name || "?") : (locked ? t("shLockedTitle") : t("shEmptyTitle"))) + " · #" + (i + 1)) + '</div>';
+  if(rec){
+    var gt = giftTotalsFor(rec.id);
+    var lastG = gt.last ? giftById(gt.last.id) : null;
+    h += '<div class="shGifts">' +
+      '<div class="shGRow"><span>🎁 ' + esc(t("shGiftCount")) + '</span><b>' + (gt.count || 0) + '</b></div>' +
+      '<div class="shGRow"><span>🪙 ' + esc(t("shGiftTotal")) + '</span><b>' + (gt.coins || 0) + '</b></div>' +
+      '<div class="shGRow"><span>' + esc(t("shGiftLast")) + '</span><b>' +
+        (lastG ? (lastG.ico + " " + esc(giftLabel(lastG)) + " ×" + (gt.last.qty || 1)) : esc(t("shGiftNone"))) + '</b></div>' +
+      '<p class="hint" style="margin:4px 0 0">' + esc(t("giftSessionNote")) + '</p>' +
+    '</div>';
+    if(!mine) h += '<button class="btn primary" type="button" data-sh="gift">🎁 ' + esc(t("shGiftSend")) + '</button>';
+  }
   if(app.isHost){
     if(rec && !mine) h += '<button class="btn primary" type="button" data-sh="grant">' + esc(t(rec.mic ? "shRevoke" : "shGrant")) + '</button>';
     if(rec) h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
@@ -2460,6 +2536,11 @@ function openSeatSheet(i){
       lkWarm();
     }
     if(a === "love"){ send({ t:"love", from:app.peerId, idx:i }); loveFxAt(i); }
+    if(a === "gift"){
+      closeSeatSheet();
+      if(typeof openGiftsWith === "function") openGiftsWith(null, rec && rec.id);
+      return;
+    }
     if(a === "stand"){ leaveSeat(); }
     closeSeatSheet();
   };
@@ -2492,12 +2573,16 @@ function renderVoice(){
       if(r){
         var isMe = r.id === app.peerId;
         var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
+        var gt = giftTotalsFor(r.id).coins || 0;
         h += '<button class="seatBtn on' + (isMe ? " mine" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
-             '" type="button" data-seat="' + i + '" aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "")) + '">' +
+             '" type="button" data-seat="' + i + '" aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "") +
+             (gt ? " · " + gt + " " + t("giftCoin") : "")) + '">' +
              (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
              '<span class="mi2" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
              '<span class="av2" aria-hidden="true">' + esc((r.name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
-             '<span class="nm2">' + esc(r.name || "?") + '</span></button>';
+             '<span class="nm2">' + esc(r.name || "?") + '</span>' +
+             (gt ? '<span class="seatGift" title="' + esc(t("giftReceived")) + '">🪙 ' + (gt > 999 ? (Math.round(gt / 100) / 10) + "k" : gt) + '</span>' : "") +
+             '</button>';
       }else if(locked[i]){
         h += '<button class="seatBtn locked" type="button" data-seat="' + i + '"><span class="si" aria-hidden="true">🔒</span><span class="lb">' + esc(t("seatLockedShort")) + '</span></button>';
       }else{
@@ -3206,7 +3291,9 @@ document.addEventListener("click", function(ev){
     return;
   }
   if(el.dataset.gift){
-    sendGift(el.dataset.gift);
+    /* من giftBox/المتجر: نفتحو الورقة بالهدية مختارة، والمستلم كيتختار من الميك */
+    if(typeof openGiftsWith === "function") openGiftsWith(el.dataset.gift);
+    else sendGift(el.dataset.gift);
     return;
   }
   if(el.dataset.dakka){ dkToggle(); return; }
@@ -3659,12 +3746,64 @@ function renderNewGame(st, iAmIn, myTurn){
    الكوينز تجريبية ومحلية (localStorage) — ما كاين حتى شراء
    ولا فلوس حقيقية. الهدية كتنتاشر فالحال لجميع اللاعبين.
    ========================================================= */
-var GIFTS = [
-  { id:"rose",  ico:"🌹", cost:10,  key:"gRose"  },
-  { id:"drum",  ico:"🥁", cost:50,  key:"gDrum"  },
-  { id:"crown", ico:"👑", cost:120, key:"gCrown" }
+/* كتالوغ واحد لكل الهدايا: الورقة + giftBox + المتجر كيقراو من هنا.
+   tier: s صغيرة / m متوسطة / p فخمة / g كبيرة (توهج)
+   tab:  hot هادي / lucky حظ / lux فخمة
+   lb:   الاسم بالدارجة (المصدر الأول)، key: مفتاح الترجمة */
+var GIFT_CATALOG = [
+  { id:"rose",     ico:"🌹", cost:10,  key:"gRose",         lb:"وردة",                tab:"hot",   tier:"s" },
+  { id:"teapot",   ico:"🫖", cost:15,  key:"giftTeapot",    lb:"براد أتاي بالنعناع",  tab:"hot",   tier:"s" },
+  { id:"tea",      ico:"🍵", cost:20,  key:"giftTea",       lb:"أتاي",                tab:"hot",   tier:"s" },
+  { id:"honey",    ico:"🍯", cost:25,  key:"giftHoney",     lb:"عسل حر",              tab:"hot",   tier:"s" },
+  { id:"dice",     ico:"🎲", cost:30,  key:"giftDice",      lb:"زهر",                 tab:"hot",   tier:"s" },
+  { id:"tray",     ico:"🍽️", cost:40,  key:"giftTray",      lb:"سيني نحاسي",          tab:"hot",   tier:"m" },
+  { id:"drum",     ico:"🥁", cost:50,  key:"gDrum",         lb:"دقة / تعريجة",        tab:"hot",   tier:"m" },
+  { id:"tajine",   ico:"🍲", cost:70,  key:"giftTajine",    lb:"طاجين",               tab:"lucky", tier:"m" },
+  { id:"star",     ico:"🌟", cost:60,  key:"giftStar",      lb:"نجمة",                tab:"lucky", tier:"m" },
+  { id:"horse",    ico:"🐎", cost:80,  key:"giftHorse",     lb:"عودة · عود",          tab:"lucky", tier:"m" },
+  { id:"zellige",  ico:"🧩", cost:90,  key:"giftZellige",   lb:"زليج فاسي",           tab:"lucky", tier:"m" },
+  { id:"crown",    ico:"👑", cost:120, key:"gCrown",        lb:"تاج",                 tab:"lux",   tier:"p" },
+  { id:"oud",      ico:"🪕", cost:150, key:"giftOud",       lb:"عود (آلة)",           tab:"lux",   tier:"p" },
+  { id:"palace",   ico:"🏯", cost:200, key:"giftKasbah",    lb:"قصبة",                tab:"lux",   tier:"g" },
+  { id:"kaftan",   ico:"👘", cost:250, key:"giftKaftan",    lb:"قفطان",               tab:"lux",   tier:"p" },
+  { id:"babouche", ico:"🥿", cost:300, key:"giftBabouche",  lb:"بلغة ذهبية",          tab:"lux",   tier:"p" },
+  { id:"babmk",    ico:"🕌", cost:400, key:"giftBabMarrakech", lb:"باب مراكش",        tab:"lux",   tier:"g" },
+  { id:"car",      ico:"🚗", cost:500, key:"giftCar",       lb:"سيارة فاخرة",         tab:"lux",   tier:"g" }
 ];
+/* GIFTS باقية كمرجع للكود القديم، ولكنها نفس المصفوفة ديال الكتالوغ */
+var GIFTS = GIFT_CATALOG;
+var GIFT_QTY = [1, 5, 10, 66];
 var COIN_KEY = "bh_coins_v1";
+
+function giftById(id){
+  for(var i=0;i<GIFT_CATALOG.length;i++){ if(GIFT_CATALOG[i].id === id) return GIFT_CATALOG[i]; }
+  return null;
+}
+function giftLabel(g){
+  if(!g) return "";
+  var v = "";
+  try{ v = t(g.key); }catch(e){ v = ""; }
+  if(!v || v === g.key) v = g.lb || g.id;
+  return v;
+}
+function giftTier(g){ return (g && g.tier) || "s"; }
+function giftQtyOk(q){ q = Number(q) || 1; return GIFT_QTY.indexOf(q) !== -1 ? q : 1; }
+/* مجموع الهدايا ديال شخص فهاد الغرفة/الجلسة — كيتخزن فحالة الغرفة (المضيف) */
+function giftTotalsMap(){
+  var st = app.st; if(!st) return {};
+  if(!st.giftTotals || typeof st.giftTotals !== "object") st.giftTotals = {};
+  return st.giftTotals;
+}
+function giftTotalsFor(personId){
+  if(!personId) return { coins:0, count:0, last:null };
+  var m = giftTotalsMap();
+  return m[personId] || { coins:0, count:0, last:null };
+}
+function seatIdxOfId(id){
+  var st = app.st; if(!st || !st.seats) return -1;
+  for(var i=0;i<st.seats.length;i++){ if(st.seats[i] && st.seats[i].id === id) return i; }
+  return -1;
+}
 function coinsGet(){
   try{ var v = parseInt(localStorage.getItem(COIN_KEY) || "", 10); return isNaN(v) ? 500 : v; }catch(e){ return 500; }
 }
@@ -3679,9 +3818,9 @@ function renderGifts(){
     '<span class="label">' + esc(t("giftTitle")) + '</span>' +
     '<span class="coinPill" id="coinPill">🪙 ' + esc(t("giftCoin")) + ' ' + coins + '</span></div>';
   h += '<div class="giftBar">';
-  GIFTS.forEach(function(g){
-    h += '<button class="giftBtn" type="button" data-gift="' + g.id + '"' + (coins < g.cost ? " disabled" : "") + '>' +
-      '<span class="gi">' + g.ico + '</span>' + esc(t(g.key)) + '<small>' + g.cost + ' 🪙</small></button>';
+  GIFT_CATALOG.forEach(function(g){
+    h += '<button class="giftBtn tier-' + giftTier(g) + '" type="button" data-gift="' + esc(g.id) + '"' + (coins < g.cost ? " disabled" : "") + '>' +
+      '<span class="gi">' + g.ico + '</span>' + esc(giftLabel(g)) + '<small>' + g.cost + ' 🪙</small></button>';
   });
   h += '</div>';
   h += '<p class="hint" style="margin:8px 0 0">' + esc(t("giftDemo")) + '</p>';
@@ -3691,27 +3830,172 @@ function renderGifts(){
   if(h !== renderGifts._sig){ box.innerHTML = h; renderGifts._sig = h; }
 }
 
-function sendGift(id){
-  var g = GIFTS.filter(function(x){ return x.id === id; })[0];
-  if(!g) return;
-  if(coinsGet() < g.cost){ showToast(t("giftNoCoins")); return; }
-  coinsSet(coinsGet() - g.cost);
-  send({ t:"gift", from:app.peerId, id:g.id });
-  giftShow(app.peerId, g.id);
-  renderGifts();
+/* إرسال هدية: مستلم + كمية. الخصم مرة وحدة بالمجموع، وما كاينش رصيد سالب. */
+function sendGift(id, toId, qty){
+  var g = giftById(id);
+  if(!g) return false;
+  if(!app.code || !app.st){ showToast(t("giftNeedRoom")); return false; }
+  qty = giftQtyOk(qty);
+  var st = app.st;
+  if(!st.seats) return false;
+  var toRec = null, toIdx = -1;
+  for(var i=0;i<st.seats.length;i++){
+    if(st.seats[i] && st.seats[i].id === toId){ toRec = st.seats[i]; toIdx = i; }
+  }
+  if(!toRec){ showToast(t("giftNoTarget")); return false; }
+  var total = g.cost * qty;
+  if(coinsGet() < total){ showToast(t("giftNoCoins")); return false; }   /* ما كاينش خصم جزئي */
+  coinsSet(coinsGet() - total);                                          /* خصم مرة وحدة */
+  var msg = { t:"gift", from:app.peerId, to:toRec.id, id:g.id, qty:qty, total:total };
+  /* كتبان للجميع: حتى إلا كان المرسل هو المضيف، خاصها تنتاشر. المضيف كيتعرف على
+     رسالتو (m.from === app.peerId) فما كيعاودهاش — حساب المجموع مرة وحدة برك */
+  send(msg);
+  if(app.isHost) hostOnGift(msg);
+  giftCelebrate(msg, toIdx, true);
+  try{ renderGifts(); }catch(e){}
+  try{ if(typeof paintWalletVal === "function") paintWalletVal(); }catch(e){}
+  return true;
 }
-function hostGift(m){ giftShow(m.from, m.id); }
 
-function giftShow(fromId, id){
-  var g = GIFTS.filter(function(x){ return x.id === id; })[0];
+/* المضيف وحدو كيزيد فالمجموع → ما كاينش عدّ مزدوج (echo) */
+function hostOnGift(m){
+  var st = app.st; if(!st || !m) return;
+  var g = giftById(m.id); if(!g) return;
+  if(!m.to) return;
+  var qty = giftQtyOk(m.qty);
+  if(seatIdxOfId(m.to) < 0) return;                 /* المستلم ما بقاش فالميك */
+  if(!giftTotalsMap) return;
+  var map = giftTotalsMap();
+  var rec = map[m.to] || { coins:0, count:0, last:null };
+  rec.coins = (Number(rec.coins) || 0) + g.cost * qty;
+  rec.count = (Number(rec.count) || 0) + qty;
+  rec.last = { id:g.id, qty:qty, total:g.cost * qty, at:Date.now(), from:m.from };
+  map[m.to] = rec;
+  broadcastState();
+}
+
+/* توافق مع الكود القديم: giftShow ولى غير هوك (التغذية/البروفايل فـ features.js)
+   والبانر كيديرو giftCelebrate — حتى ما يبانش جوج مرات */
+function giftShow(fromId, id){ /* هوك فارغ بقصد */ }
+
+/* =========================================================
+   أنيميشن الهدية (خفيف: عنصرين فالدام، بلا صور ولا مكتبات)
+   يحترم prefers-reduced-motion: بانر بلا طيران
+   ========================================================= */
+function giftReduced(){
+  try{ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; }
+}
+function giftPersonName(pid){
+  if(!pid) return "";
+  if(pid === app.peerId) return app.nick || t("youAre");
+  var p = findPlayer(pid);
+  if(p && p.name) return p.name;
+  var st = app.st;
+  if(st && st.seats){ for(var i=0;i<st.seats.length;i++){ if(st.seats[i] && st.seats[i].id === pid) return st.seats[i].name || "?"; } }
+  return "?";
+}
+function giftBannerHost(){
+  var b = $("giftBanners");
+  if(!b){
+    b = document.createElement("div");
+    b.id = "giftBanners"; b.className = "giftBanners";
+    (document.querySelector("#vRoom .wrap") || document.body).appendChild(b);
+  }
+  return b;
+}
+/* بانر واحد فكل الغرفة: «فلان صيفط الهدية ×N لفلان» + عدّاد كيدور مرة وحدة */
+function giftBanner(fromId, toId, g, qty){
   if(!g) return;
-  var nm = (findPlayer(fromId) || {}).name || (fromId === app.peerId ? (app.nick || t("youAre")) : "?");
-  var box = $("giftFx"); if(!box) return;
-  box.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center">' +
-    '<div class="giftPop">' + g.ico + '</div>' +
-    '<div class="giftPopLbl">' + esc(nm + " · " + t(g.key)) + '</div></div>';
-  clearTimeout(giftShow._t);
-  giftShow._t = setTimeout(function(){ if(box) box.innerHTML = ""; }, 1700);
+  qty = giftQtyOk(qty);
+  var host = giftBannerHost();
+  while(host.children.length >= 3) host.removeChild(host.firstChild);
+  var el = document.createElement("div");
+  el.className = "giftBanner tier-" + giftTier(g);
+  el.setAttribute("role", "status");
+  var sender = giftPersonName(fromId) || "?";
+  var who = toId ? giftPersonName(toId) : "";
+  el.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>' +
+    '<span class="gbTxt"><b>' + esc(sender) + '</b> ' + esc(t("giftSentVerb")) + ' ' +
+    esc(giftLabel(g)) + ' <span class="gbQty">×<span class="gbNum">1</span></span>' +
+    (who ? ' ' + esc(t("giftTo")) + ' <b>' + esc(who) + '</b>' : '') + '</span>';
+  host.appendChild(el);
+  var num = el.querySelector(".gbNum");
+  if(giftReduced() || !num){
+    if(num) num.textContent = String(qty);
+  }else{
+    /* عدّاد واحد: من 1 حتى الكمية، حركة وحدة */
+    var start = 0, dur = Math.max(420, Math.min(900, 260 + qty * 9));
+    var t0 = 0;
+    var tick = function(ts){
+      if(!t0) t0 = ts;
+      var p = Math.min(1, (ts - t0) / dur);
+      var v = Math.max(1, Math.round(p * qty));
+      num.textContent = String(v);
+      if(p < 1 && el.parentNode) requestAnimationFrame(tick);
+      else num.textContent = String(qty);
+    };
+    requestAnimationFrame(tick);
+  }
+  setTimeout(function(){ try{ el.remove(); }catch(e){} }, 3600);
+}
+function giftSeatAvatar(seatIdx){
+  if(seatIdx < 0) return null;
+  var btn = document.querySelector('#seatGrid [data-seat="' + seatIdx + '"]');
+  if(!btn) return null;
+  return btn.querySelector(".av2") || btn;
+}
+function giftBurstAt(el, g){
+  if(!el) return;
+  var r = el.getBoundingClientRect();
+  var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  var ring = document.createElement("div");
+  ring.className = "giftBurst tier-" + giftTier(g);
+  ring.style.left = cx + "px"; ring.style.top = cy + "px";
+  ring.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>';
+  document.body.appendChild(ring);
+  var seatBtn = el.closest ? el.closest(".seatBtn") : null;
+  if(seatBtn){
+    seatBtn.classList.add("giftPulse");
+    setTimeout(function(){ try{ seatBtn.classList.remove("giftPulse"); }catch(e){} }, 1100);
+  }
+  setTimeout(function(){ try{ ring.remove(); }catch(e){} }, 1200);
+}
+/* الطيران: من زر الهدية (أو لتحت الشاشة) حتى أفاتار المستلم، عاد وميض صغير */
+function giftCelebrate(m, seatIdx, local){
+  var g = giftById(m && m.id);
+  if(!g) return;
+  var qty = giftQtyOk(m.qty);
+  try{ if(typeof giftShow === "function") giftShow(m.from, m.id); }catch(e){}   /* هوك التغذية فقط */
+  giftBanner(m.from, m.to, g, qty);
+  var target = giftSeatAvatar(seatIdx);
+  if(giftReduced() || !target || !target.animate){
+    giftBurstAt(target, g);
+    return;
+  }
+  var trect = target.getBoundingClientRect();
+  var tx = trect.left + trect.width / 2, ty = trect.top + trect.height / 2;
+  var sx, sy;
+  var btn = local ? $("giftOpen") : null;
+  if(btn){
+    var br = btn.getBoundingClientRect();
+    sx = br.left + br.width / 2; sy = br.top + br.height / 2;
+  }else{
+    sx = window.innerWidth / 2; sy = window.innerHeight - 24;
+  }
+  var fly = document.createElement("div");
+  fly.className = "giftFly tier-" + giftTier(g);
+  fly.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>';
+  fly.style.left = sx + "px"; fly.style.top = sy + "px";
+  document.body.appendChild(fly);
+  var dx = tx - sx, dy = ty - sy;
+  var anim = fly.animate([
+    { transform: "translate(-50%,-50%) scale(.55)", opacity: .2, offset: 0 },
+    { transform: "translate(calc(-50% + " + (dx * 0.55) + "px), calc(-50% + " + (dy * 0.55 - 44) + "px)) scale(1.25)", opacity: 1, offset: .55 },
+    { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.7)", opacity: .9, offset: 1 }
+  ], { duration: 560, easing: "cubic-bezier(.25,.8,.3,1)" });
+  var done = function(){ try{ fly.remove(); }catch(e){} giftBurstAt(target, g); };
+  try{ anim.onfinish = done; }catch(e){ setTimeout(done, 580); }
+  setTimeout(function(){ try{ if(fly.parentNode) fly.remove(); }catch(e){} }, 900);
 }
 
 /* ---------- الدقة المراكشية (WebAudio، عند اللاعب بوحدو) ---------- */

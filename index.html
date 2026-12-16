@@ -426,17 +426,29 @@
       <span class="gsBal"><span>🪙</span><b id="gsCoins">0</b></span>
       <button class="xBtn" type="button" id="giftClose" aria-label="سد">✕</button>
     </div>
+    <div class="gsToRow">
+      <span class="gsToLb">لمن؟</span>
+      <div class="gsToList" id="gsToList" role="group" aria-label="لمن الهدية"></div>
+    </div>
     <div class="gsTabs" id="gsTabs">
       <button class="gsTab on" type="button" data-gtab="hot">هادي</button>
       <button class="gsTab" type="button" data-gtab="lucky">حظ</button>
       <button class="gsTab" type="button" data-gtab="lux">فخمة</button>
     </div>
     <div class="gsGrid" id="gsGrid"></div>
+    <div class="gsQty" id="gsQty" role="group" aria-label="الكمية">
+      <button class="gsQtyB on" type="button" data-gqty="1" aria-pressed="true">×1</button>
+      <button class="gsQtyB" type="button" data-gqty="5" aria-pressed="false">×5</button>
+      <button class="gsQtyB" type="button" data-gqty="10" aria-pressed="false">×10</button>
+      <button class="gsQtyB" type="button" data-gqty="66" aria-pressed="false">×66</button>
+    </div>
     <div class="gsBar">
       <span class="gsSelected" id="gsSelected">اختار هدية</span>
+      <span class="gsSum">🪙 <b id="gsTotal">0</b></span>
       <button class="btn primary gsSend" type="button" id="gsSend" disabled>صيفط</button>
     </div>
-    <p class="hint" style="margin:8px 0 0">كوينز تجريبية محلية، ماشي فلوس حقيقية. الهدية كتنتاشر لجميع اللي فالغرفة.</p>
+    <p class="hint gsHint" id="gsHint" style="margin:6px 0 0"></p>
+    <p class="hint" style="margin:6px 0 0">كوينز تجريبية محلية، ماشي فلوس حقيقية. الهدية كتنتاشر لجميع اللي فالغرفة.</p>
   </div>
 </div>
 
