@@ -24,7 +24,7 @@
 
 html,body{background:var(--bg);color:var(--txt);}
 body{
-  font-family:"Noto Kufi Arabic","Tajawal",-apple-system,"Segoe UI",Tahoma,sans-serif;
+  font-family:"Tajawal","Noto Kufi Arabic",-apple-system,"Segoe UI",Tahoma,sans-serif;
   background:
     radial-gradient(1100px 520px at 82% -12%, rgba(233,189,88,.10), transparent 60%),
     radial-gradient(900px 520px at -10% 8%, rgba(255,77,109,.10), transparent 62%),
@@ -234,8 +234,12 @@ input[type=text],input[type=search],.codeInput,.chatIn{
 }
 input[type=text]:focus,.codeInput:focus,.chatIn:focus{border-color:rgba(233,189,88,.55);}
 .codeInput{letter-spacing:4px;text-align:center;font-weight:800;direction:ltr;text-transform:uppercase;}
-.joinRow{display:flex;gap:8px;}
-.joinRow .btn{height:44px;flex:0 0 auto;padding:0 18px;}
+.joinRow{display:flex;gap:8px;align-items:stretch;width:100%;max-width:100%;min-width:0;box-sizing:border-box;}
+.joinRow .btn{height:44px;flex:0 0 auto;width:auto;max-width:45%;padding:0 16px;box-sizing:border-box;}
+.joinRow .codeInput,.joinRow #codeInput,.joinRow #codeInput2{flex:1 1 auto;min-width:0;width:100%;max-width:100%;box-sizing:border-box;}
+.fld,.fld>span,.startCard,.card{min-width:0;max-width:100%;box-sizing:border-box;}
+.card,.startCard{overflow-wrap:anywhere;}
+
 .btn{
   border-radius:13px;border:1px solid var(--stroke2);background:rgba(255,255,255,.06);color:var(--txt);
   font:inherit;font-weight:700;font-size:13px;height:44px;padding:0 16px;

@@ -172,7 +172,7 @@
 
   /* ========== 8) حامي المملكة: استراتيجية وحماية القلعة ========== */
   var PATH = [ {x:-20,y:92}, {x:262,y:92}, {x:262,y:212}, {x:92,y:212}, {x:92,y:332}, {x:268,y:332}, {x:330,y:396} ];
-  var SLOTS = [ {x:70,y:52}, {x:170,y:140}, {x:315,y:150}, {x:170,y:255}, {x:45,y:270}, {x:170,y:375}, {x:315,y:275}, {x:345,y:355} ];
+  var SLOTS = [ {x:70,y:52}, {x:170,y:140}, {x:315,y:150}, {x:170,y:255}, {x:45,y:270}, {x:170,y:375}, {x:315,y:275}, {x:352,y:330} ];
   function kingdomGame(api){
     var enemies, towers, shots, gold, castleHp, wave, wavesTotal, toSpawn, spawnT, betweenT, state2, lvl, dead, selSlot, kills;
     function pathSegs(){

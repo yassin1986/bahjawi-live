@@ -14,7 +14,7 @@
   --r-lg:22px; --r-md:16px; --r-sm:12px;
   --shadow:0 10px 30px rgba(0,0,0,.32); --shadow-soft:0 6px 18px rgba(0,0,0,.22);
   --zellige:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'><g fill='none' stroke='%23e9bd58' stroke-width='1' stroke-opacity='0.5'><path d='M36 4 44 20 62 20 62 38 52 46 36 68 20 46 10 38 10 20 28 20Z'/><circle cx='36' cy='36' r='7'/><path d='M36 0v8M36 64v8M0 36h8M64 36h8'/></g></svg>");
-  --font-ar:"Noto Kufi Arabic","Cairo","Tajawal","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  --font-ar:"Tajawal","Cairo","Noto Kufi Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
   --font-lat:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --font:var(--font-ar);
   --lux-1:#0a0405; --lux-2:#15070b; --lux-3:#2a0a12;

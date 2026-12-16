@@ -508,3 +508,19 @@
   /* للاختبار */
   S.__bjSocial = { refresh: refreshAll, cats: function(){ return curCat; } };
 })();
+
+/* رصيد المحفظة فالشريط العلوي: كيتقرا من coinsGet، وكيبدا 0 بلا dash */
+(function(){
+  function paintWalletVal(){
+    var el = document.getElementById("walletVal");
+    if(!el) return;
+    var v = (typeof coinsGet === "function") ? coinsGet() : null;
+    var n = (v === null || v === undefined || isNaN(Number(v))) ? 0 : Number(v);
+    var txt = String(n);
+    if(el.textContent !== txt) el.textContent = txt;
+  }
+  window.paintWalletVal = paintWalletVal;
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintWalletVal);
+  else paintWalletVal();
+  setInterval(paintWalletVal, 1500);
+})();

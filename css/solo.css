@@ -39,8 +39,9 @@
 .soloPanel .pBtns{display:flex;flex-direction:column;gap:8px;width:min(260px,85%)}
 .soloPanel .btn{width:100%}
 .soloMsg{min-height:22px;text-align:center;font-size:12px;color:var(--gold2);font-weight:700;padding:8px 4px 2px}
-.soloControls{display:flex;flex-wrap:wrap;gap:9px;margin-top:7px}
-.soloCtl{flex:1 1 30%;min-width:96px;min-height:56px;border-radius:16px;border:1px solid var(--stroke2);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--txt);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.soloCtl{min-height:56px;border-radius:16px;border:1px solid var(--stroke2);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--txt);font-family:inherit;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;}
+.soloControls{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;width:100%;max-width:100%;box-sizing:border-box;}
+.soloControls .soloCtl,.soloControls button{min-width:0;width:100%;box-sizing:border-box;padding-inline:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(11px,3.3vw,15px);}
 .soloCtl:active,.soloCtl.down{border-color:var(--gold);background:rgba(233,189,88,.22);transform:scale(.97)}
 body.soloOpen{overflow:hidden}
 @media (min-width:700px){.soloGrid{grid-template-columns:repeat(4,1fr)}}
