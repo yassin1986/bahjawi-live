@@ -459,6 +459,10 @@
     if(!app.code || !app.isHost || !app.st) return;
     var st = app.st;
     if(typeof normSeats === "function") normSeats(st);
+    /* إلا بان نفس الشخص فجوج ميكات من نسخة قديمة، نقي الحالة عند المضيف ونعمّمها */
+    if(typeof dedupeSeats === "function"){
+      try{ if(dedupeSeats(st) && typeof broadcastState === "function") broadcastState(); }catch(e){}
+    }
     if(mySeatIdx() >= 0){ seatedTried = 99; return; }
     if(seatedTried > 4) return;
     var v = $("vRoom"); if(!v || v.hidden) return;
