@@ -2359,6 +2359,12 @@ function askMic(){
     var free = firstFreeSeat();
     if(free < 0){ showToast(t("micNoSeat")); return; }
     lkWarm();
+    if(app.isHost){
+      /* المضيف ما كتوصلو رسالتو (self:false): كيقعد وكيعطي لراسو الميك نيشان */
+      hostSeatSet(free, { id:app.peerId, name:(app.nick || "?"), mic:true, hand:false });
+      showToast(t("micGranted"));
+      return;
+    }
     send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick });
     send({ t:"micAsk", from:app.peerId, want:true });
     showToast(t("seatAsked"));
@@ -2369,6 +2375,11 @@ function askMic(){
     toggleMyMic();
   }else{
     lkWarm();
+    if(app.isHost){
+      hostOnGrant({ id:app.peerId, on:true });
+      showToast(t("micGranted"));
+      return;
+    }
     send({ t:"micAsk", from:app.peerId, want:true });
     showToast(t("micPending"));
   }
