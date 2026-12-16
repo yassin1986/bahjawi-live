@@ -55,7 +55,7 @@
     musicOn = !!on;
     if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
     if(musicOn){ ac(); mStep = 0; musicTimer = setInterval(musicTick, 250); }
-    var b = $("soloMusic"); if(b){ b.classList.toggle("on", musicOn); b.textContent = musicOn ? "🎵" : "🎵"; }
+    var b = $("soloMusic"); if(b){ b.classList.toggle("on", musicOn); b.textContent = musicOn ? "🎵" : "🎶"; }
   }
 
   /* حالة اللعبة الحالية */
@@ -72,11 +72,11 @@
     W: W, H: H, clamp: clamp, esc: esc
   };
 
-  function commitBest(){
+  function commitBest(saveLevel){
     if(!cur) return;
     var id = cur.meta.id, rec = store[id] || { best: 0, level: 1 };
     var fs = Math.floor(score); if(fs > rec.best) rec.best = fs;
-    if(level > rec.level) rec.level = level;
+    if(saveLevel !== false && level > rec.level) rec.level = level;
     store[id] = rec; saveStore();
   }
 
@@ -103,7 +103,8 @@
     if(!cur) return;
     var extra = "";
     try{ extra = cur.inst.hud ? cur.inst.hud() : ""; }catch(e){}
-    var h = '<span>المرحلة ' + level + '</span><span class="gold">⭐ ' + Math.floor(score) + '</span><span>🏆 ' + Math.max(bestOf(cur.meta.id), score) + '</span><span>' + esc(extra) + '</span>';
+    extra = String(extra || "").replace(/(\d+)\.(\d+)/g, function(m){ return String(Math.floor(parseFloat(m))); });
+    var h = '<span>المرحلة ' + level + '</span><span class="gold">⭐ ' + Math.floor(score) + '</span><span>🏆 ' + Math.max(bestOf(cur.meta.id), Math.floor(score)) + '</span><span>' + esc(extra) + '</span>';
     if(h !== lastHud){ lastHud = h; var el = $("soloHud"); if(el) el.innerHTML = h; }
   }
 
@@ -187,6 +188,7 @@
     try{ window.scrollTo(0,0); ov.scrollTop = 0; }catch(e){}
   }
   function closeGame(){
+    if(cur && (gState === "playing" || gState === "paused")) commitBest(false);
     if(cur && cur.inst.stop) { try{ cur.inst.stop(); }catch(e){} }
     cur = null; gState = "ready";
     if(raf) cancelAnimationFrame(raf); raf = null;
@@ -283,11 +285,6 @@
       if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].indexOf(ev.key) !== -1) ev.preventDefault();
       if(gState === "ready" && (ev.key === " " || ev.key === "Enter")){ beginLevel(1, false); return; }
       try{ if(cur.inst.key) cur.inst.key(ev.key, ev.type === "keydown"); }catch(e){}
-    });
-    document.addEventListener("keydown", function(ev){
-      var ov2 = $("soloOverlay");
-      if(!ov2 || ov2.hidden || !cur) return;
-      if(ev.type === "keyup"){}
     });
     document.addEventListener("keyup", function(ev){
       var ov2 = $("soloOverlay");
