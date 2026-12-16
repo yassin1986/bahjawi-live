@@ -1,0 +1,45 @@
+/* قسم الألعاب الفردية — طبقة مضافة، ما كتمسّش التصميم الرئيسي */
+.soloHub{margin:0 0 18px}
+.soloHubHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 4px}
+.soloHubHead h3{margin:0;font-size:16px;font-weight:800}
+.soloFree{font-size:10px;font-weight:800;color:#1b1503;background:linear-gradient(160deg,var(--gold2),var(--gold));border-radius:999px;padding:4px 9px;white-space:nowrap}
+.soloGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.soloCard{display:flex;flex-direction:column;gap:5px;text-align:start;padding:13px 12px;border-radius:16px;border:1px solid var(--stroke);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));color:var(--txt);font-family:inherit;cursor:pointer;min-height:118px}
+.soloCard:active{transform:scale(.985)}
+.soloCard .si{font-size:27px;line-height:1}
+.soloCard b{font-size:13px;line-height:1.35}
+.soloCard span{font-size:10.5px;color:var(--muted);line-height:1.5}
+.soloCard .sb{font-size:10px;color:var(--gold2);font-weight:700;margin-top:auto}
+.soloHomeBtn{display:flex;align-items:center;gap:10px;width:100%;text-align:start;padding:12px 13px;border-radius:16px;border:1px solid rgba(233,189,88,.45);background:linear-gradient(160deg,rgba(233,189,88,.18),rgba(255,77,109,.07));color:var(--txt);font-family:inherit;cursor:pointer;margin:0 0 13px}
+.soloHomeBtn .miniIco{font-size:21px}
+.soloHomeBtn .miniTx b{font-size:13px}
+.soloHomeBtn .miniTx i{font-size:10.5px;color:var(--muted);font-style:normal}
+
+#soloOverlay{position:fixed;inset:0;z-index:120;background:radial-gradient(900px 500px at 80% -10%,rgba(233,189,88,.12),transparent 60%),radial-gradient(800px 500px at -10% 10%,rgba(255,77,109,.10),transparent 60%),var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#soloOverlay[hidden]{display:none}
+.soloShell{max-width:470px;margin:0 auto;padding:10px 14px calc(var(--navh) + 26px)}
+.soloTop{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+.soloTop .sp{flex:1;min-width:0}
+.soloTop .sp b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.soloTop .sp span{font-size:10.5px;color:var(--muted)}
+.soloIconBtn{flex:0 0 auto;min-width:42px;height:42px;padding:0 9px;border-radius:13px;border:1px solid var(--stroke);background:rgba(255,255,255,.045);color:var(--txt);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.soloIconBtn:active{transform:scale(.96)}
+.soloIconBtn.on{border-color:var(--gold);background:rgba(233,189,88,.16);color:var(--gold2)}
+#soloBack{color:var(--gold2);border-color:rgba(233,189,88,.4)}
+.soloHud{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--stroke);border-radius:13px;padding:8px 11px;font-size:12px;font-weight:700;margin-bottom:9px}
+.soloHud .gold{color:var(--gold2)}
+.soloStage{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--stroke2);background:#120b14;box-shadow:var(--shadow)}
+#soloCanvas{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.soloPanel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;padding:20px;background:rgba(8,5,10,.78);backdrop-filter:blur(3px)}
+.soloPanel[hidden]{display:none}
+.soloPanel .pi{font-size:44px;line-height:1}
+.soloPanel h3{margin:0;font-size:19px}
+.soloPanel p{margin:0;font-size:12.5px;color:#ded2d6;line-height:1.8;max-width:330px}
+.soloPanel .pBtns{display:flex;flex-direction:column;gap:8px;width:min(260px,85%)}
+.soloPanel .btn{width:100%}
+.soloMsg{min-height:22px;text-align:center;font-size:12px;color:var(--gold2);font-weight:700;padding:8px 4px 2px}
+.soloControls{display:flex;flex-wrap:wrap;gap:9px;margin-top:7px}
+.soloCtl{flex:1 1 30%;min-width:96px;min-height:56px;border-radius:16px;border:1px solid var(--stroke2);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));color:var(--txt);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.soloCtl:active,.soloCtl.down{border-color:var(--gold);background:rgba(233,189,88,.22);transform:scale(.97)}
+body.soloOpen{overflow:hidden}
+@media (min-width:700px){.soloGrid{grid-template-columns:repeat(4,1fr)}}

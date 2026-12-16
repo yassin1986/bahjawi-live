@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/shell.css">
 <link rel="stylesheet" href="css/social.css?v=gamesheet1">
+<link rel="stylesheet" href="css/solo.css?v=solo1">
 </head>
 <body>
 
@@ -116,6 +117,11 @@
         </button>
       </div>
 
+      <button class="soloHomeBtn" type="button" id="soloHomeBtn">
+        <span class="miniIco" aria-hidden="true">🎮</span>
+        <span class="miniTx"><b>ألعاب فردية</b><i>العب بوحدك · بلا غرفة وبلا كوينز</i></span>
+      </button>
+
       <div class="honest">
         <b>شنو خدام دابا نيشان</b>
         <p>غرف بكود، دخول من أجهزة مختلفة، شات، مقاعد ميك، هدايا، ولائحة غرف حية وغرف جاهزة بمواضيع للدردشة. الصوت كيتصل بـLiveKit إلا كان التوكن مفعّل.</p>
@@ -160,6 +166,7 @@
         <h2>ألعاب الغرف</h2>
       </div>
       <p class="hint" style="margin:0 0 12px">الألعاب ما هيش الشاشة الرئيسية: كل لعبة كتلعب داخل غرفة صوتية بين لاعبين حقيقيين.</p>
+      <div id="soloHub" class="soloHub"></div>
       <div id="gamesList" class="gameGrid"></div>
     </div>
   </section>
@@ -484,10 +491,36 @@
   <canvas id="dwCanvas" width="300" height="300"></canvas>
   <input id="dwInput" type="text">
 </div>
+<!-- ===== الألعاب الفردية (قسم مستقل، بلا غرفة وبلا كوينز) ===== -->
+<div id="soloOverlay" hidden>
+  <div class="soloShell">
+    <div class="soloTop">
+      <button class="soloIconBtn" type="button" id="soloBack" aria-label="رجع لبهجاوي لايف">‹ رجع</button>
+      <div class="sp"><b id="soloTitle">لعبة فردية</b><span id="soloSub">بوحدك · بلا غرفة · بلا كوينز</span></div>
+      <button class="soloIconBtn" type="button" id="soloPause" aria-label="إيقاف مؤقت">⏸</button>
+      <button class="soloIconBtn" type="button" id="soloRestart" aria-label="عاود من الأول">🔁</button>
+      <button class="soloIconBtn" type="button" id="soloSound" aria-label="الصوت">🔊</button>
+      <button class="soloIconBtn" type="button" id="soloMusic" aria-label="الموسيقى">🎵</button>
+    </div>
+    <div class="soloHud" id="soloHud"></div>
+    <div class="soloStage">
+      <canvas id="soloCanvas" width="400" height="500"></canvas>
+      <div class="soloPanel" id="soloPanel" hidden></div>
+    </div>
+    <div class="soloMsg" id="soloMsg" role="status" aria-live="polite"></div>
+    <div class="soloControls" id="soloControls"></div>
+  </div>
+</div>
+
 <script src="js/engine.js?v=seatdup1"></script>
 <script src="js/packs.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=seatdup1"></script>
+<script src="js/solo-core.js?v=solo1"></script>
+<script src="js/solo-games-a.js?v=solo1"></script>
+<script src="js/solo-games-b.js?v=solo1"></script>
+<script src="js/solo-games-c.js?v=solo1"></script>
+<script src="js/solo-games-d.js?v=solo1"></script>
 </body>
 </html>
