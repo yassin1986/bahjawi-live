@@ -2237,9 +2237,32 @@ function seatedIds(){
 }
 
 /* --- المضيف: كتابة المقاعد --- */
+/* شخص واحد = مقعد واحد: فرّغ كل المقاعد الأخرى ديال نفس الشخص */
+function clearOtherSeats(st, id, keepIdx){
+  if(!st || !st.seats || !id) return 0;
+  var n = 0;
+  for(var j=0;j<st.seats.length;j++){
+    if(j !== keepIdx && st.seats[j] && st.seats[j].id === id){ st.seats[j] = null; n++; }
+  }
+  return n;
+}
+/* إصلاح حالة قديمة فيها نفس الشخص مكرر: خلي أول مقعد وفرّغ التكرار */
+function dedupeSeats(st){
+  if(!st || !st.seats) return false;
+  var seen = {}, changed = false;
+  for(var i=0;i<st.seats.length;i++){
+    var r = st.seats[i];
+    if(!r || !r.id) continue;
+    if(seen[r.id]){ st.seats[i] = null; changed = true; }
+    else seen[r.id] = 1;
+  }
+  return changed;
+}
 function hostSeatSet(i, rec){
   if(!app.isHost || !app.st) return;
-  normSeats(app.st); app.st.seats[i] = rec; broadcastState();
+  normSeats(app.st);
+  if(rec && rec.id) clearOtherSeats(app.st, rec.id, i);
+  app.st.seats[i] = rec; broadcastState();
 }
 function hostSeatClear(i){
   if(!app.isHost || !app.st) return;
@@ -2263,8 +2286,7 @@ function hostOnSeatReq(m){
     send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"taken" });
     broadcastState(); return;
   }
-  var prev = mySeatIdxOf(m.from, st);
-  if(prev >= 0) st.seats[prev] = null;
+  clearOtherSeats(st, m.from, i);
   st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false };
   send({ t:"seatAns", from:app.peerId, to:m.from, ok:true, idx:i });
   broadcastState();
