@@ -187,7 +187,7 @@
       for(var i = items.length-1; i >= 0; i--){
         var it = items[i];
         if(!it.bomb && !it.cut && it.y > 540){
-          items.splice(i,1); api.msg("🍉 فاتتك هادي — قطع اللي جاية!");
+          items.splice(i,1); loseLife("🍉 فاتتك هادي!");
         } else if(it.y > 560) items.splice(i,1);
       }
       parts.forEach(function(p){ p.t -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 500*dt; });

@@ -25,6 +25,7 @@
 .soloIconBtn{flex:0 0 auto;min-width:42px;height:42px;padding:0 9px;border-radius:13px;border:1px solid var(--stroke);background:rgba(255,255,255,.045);color:var(--txt);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .soloIconBtn:active{transform:scale(.96)}
 .soloIconBtn.on{border-color:var(--gold);background:rgba(233,189,88,.16);color:var(--gold2)}
+#soloMusic:not(.on){opacity:.55}
 #soloBack{color:var(--gold2);border-color:rgba(233,189,88,.4)}
 .soloHud{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;background:rgba(255,255,255,.035);border:1px solid var(--stroke);border-radius:13px;padding:8px 11px;font-size:12px;font-weight:700;margin-bottom:9px}
 .soloHud .gold{color:var(--gold2)}

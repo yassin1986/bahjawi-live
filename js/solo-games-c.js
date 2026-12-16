@@ -242,6 +242,21 @@
       }
       return dist;
     }
+    function bfsAvoid(from, avoid){
+      var dist = {}, q=[from]; dist[key(from.x,from.y)]=0;
+      var dirs = [ {dx:0,dy:-1,wall:"n"}, {dx:0,dy:1,wall:"s"}, {dx:1,dy:0,wall:"e"}, {dx:-1,dy:0,wall:"w"} ];
+      while(q.length){
+        var c3=q.shift(), cd=dist[key(c3.x,c3.y)];
+        dirs.forEach(function(d){
+          if(walls[key(c3.x,c3.y)][d.wall]) return;
+          var nx=c3.x+d.dx, ny=c3.y+d.dy;
+          if(nx<0||ny<0||nx>=cols||ny>=rows) return;
+          if(avoid && avoid.some(function(e){return e.x===nx&&e.y===ny;})) return;
+          if(dist[key(nx,ny)]===undefined){ dist[key(nx,ny)]=cd+1; q.push({x:nx,y:ny}); }
+        });
+      }
+      return dist;
+    }
     function farthest(from, exclude){
       var dist = bfsDist(from), best=null, bd=-1;
       Object.keys(dist).forEach(function(k){
@@ -259,20 +274,54 @@
       ox = Math.round((400 - cols*cell)/2); oy = Math.round((500 - rows*cell)/2) + 6;
       genMaze();
       player = {x:0,y:0};
-      hasKey=false; doorOpen=false;
+      hasKey=false; doorOpen=false; doorPos=null;
       keyPos = farthest(player, null);
-      treasurePos = farthest(keyPos, [player, keyPos]);
+      /* الكنز ما يكونش حدا البداية ولا حدا المفتاح، باش سدّ حيطانو ما يعزل حتى خلية مهمة */
+      var tExcl=[player, keyPos];
+      [player, keyPos].forEach(function(pp){
+        [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].forEach(function(dd){
+          var nx=pp.x+dd.x, ny=pp.y+dd.y;
+          if(nx>=0&&ny>=0&&nx<cols&&ny<rows) tExcl.push({x:nx,y:ny});
+        });
+      });
+      var distFromKey = bfsDist(keyPos);
+      var tCands = Object.keys(distFromKey).map(function(kk){ var pp=kk.split(","); return {x:+pp[0],y:+pp[1],d:distFromKey[kk]}; })
+        .filter(function(pp){ return !tExcl.some(function(e){return e.x===pp.x&&e.y===pp.y;}); })
+        .sort(function(a,b){return b.d-a.d;});
+      treasurePos = tCands.length ? {x:tCands[0].x,y:tCands[0].y} : {x:cols-1,y:rows-1};
       /* الباب: خلية مجاورة للكنز من جهة ممكنة — الكنز محاط إلا من الباب */
       var tdirs=[{x:0,y:-1},{x:0,y:1},{x:1,y:0},{x:-1,y:0}];
-      var cands = tdirs.map(function(d){return {x:treasurePos.x+d.x,y:treasurePos.y+d.y};}).filter(function(p){return p.x>=0&&p.y>=0&&p.x<cols&&p.y<rows&&!(p.x===keyPos.x&&p.y===keyPos.y)&&!(p.x===0&&p.y===0);});
+      function doorCandsFor(tc){
+        return tdirs.map(function(d){return {x:tc.x+d.x,y:tc.y+d.y};}).filter(function(pp){return pp.x>=0&&pp.y>=0&&pp.x<cols&&pp.y<rows&&!(pp.x===keyPos.x&&pp.y===keyPos.y)&&!(pp.x===0&&pp.y===0);});
+      }
+      var cands = doorCandsFor(treasurePos);
       doorPos = cands[0] || {x:Math.max(0,treasurePos.x-1),y:treasurePos.y};
+      /* تحقق الوصول: المفتاح والباب خاصهم يبقاو موصولين من البداية بلا ما يدوزو من خلية الكنز */
+      var placed=false;
+      for(var ti=0; ti<Math.min(24,tCands.length) && !placed; ti++){
+        var tc={x:tCands[ti].x,y:tCands[ti].y};
+        var dcands=doorCandsFor(tc);
+        for(var di2=0;di2<dcands.length;di2++){
+          var dc=dcands[di2];
+          if(bfsAvoid(player,[tc,dc])[key(keyPos.x,keyPos.y)]===undefined) continue;
+          if(bfsAvoid(player,[tc])[key(dc.x,dc.y)]===undefined) continue;
+          treasurePos=tc; doorPos=dc; placed=true; break;
+        }
+      }
       /* نسدو كل مخارج الكنز إلا للباب، والباب مسدود بلا مفتاح */
       var wT = walls[key(treasurePos.x,treasurePos.y)];
       wT.n=wT.s=wT.e=wT.w=true;
-      if(doorPos.x===treasurePos.x&&doorPos.y===treasurePos.y-1){ wT.n=false; walls[key(doorPos.x,doorPos.y)].s=true; }
-      else if(doorPos.x===treasurePos.x&&doorPos.y===treasurePos.y+1){ wT.s=false; walls[key(doorPos.x,doorPos.y)].n=true; }
-      else if(doorPos.y===treasurePos.y&&doorPos.x===treasurePos.x+1){ wT.e=false; walls[key(doorPos.x,doorPos.y)].w=true; }
-      else if(doorPos.y===treasurePos.y&&doorPos.x===treasurePos.x-1){ wT.w=false; walls[key(doorPos.x,doorPos.y)].e=true; }
+      if(doorPos.x===treasurePos.x&&doorPos.y===treasurePos.y-1){ wT.n=false; walls[key(doorPos.x,doorPos.y)].s=false; }
+      else if(doorPos.x===treasurePos.x&&doorPos.y===treasurePos.y+1){ wT.s=false; walls[key(doorPos.x,doorPos.y)].n=false; }
+      else if(doorPos.y===treasurePos.y&&doorPos.x===treasurePos.x+1){ wT.e=false; walls[key(doorPos.x,doorPos.y)].w=false; }
+      else if(doorPos.y===treasurePos.y&&doorPos.x===treasurePos.x-1){ wT.w=false; walls[key(doorPos.x,doorPos.y)].e=false; }
+      /* نسدو حتى حيطان الجيران من جيهة الكنز إلا من جيهة الباب، باش الكنز يبقى مسدود فعلاً وما يتحبس حتى لاعب لداخل */
+      [{dx:0,dy:-1,o:"s"},{dx:0,dy:1,o:"n"},{dx:1,dy:0,o:"w"},{dx:-1,dy:0,o:"e"}].forEach(function(d){
+        var nx=treasurePos.x+d.dx, ny=treasurePos.y+d.dy;
+        if(nx<0||ny<0||nx>=cols||ny>=rows) return;
+        if(nx===doorPos.x&&ny===doorPos.y) return;
+        walls[key(nx,ny)][d.o]=true;
+      });
       gems=[];
       for(var i=0;i<4+level;i++){
         var gx=Math.floor(Math.random()*cols), gy=Math.floor(Math.random()*rows);
@@ -287,6 +336,8 @@
       if(walls[key(player.x,player.y)][wallName]){ api.sfx("bounce"); return; }
       var nx=player.x+dx, ny=player.y+dy;
       if(nx<0||ny<0||nx>=cols||ny>=rows) return;
+      var oppW = dx===1?"w":dx===-1?"e":dy===1?"n":"s";
+      if(walls[key(nx,ny)][oppW]){ api.sfx("bounce"); return; }
       if(doorPos && !doorOpen && nx===doorPos.x && ny===doorPos.y){
         if(!hasKey){ api.msg("🚪 الباب مقفل — خاصك 🔑 المفتاح أولاً"); api.sfx("hurt"); return; }
         doorOpen=true; api.addScore(30,"coin"); api.msg("🔓 تحل الباب! الكنز قريب");
