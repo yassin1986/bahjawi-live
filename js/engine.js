@@ -449,7 +449,7 @@ var I18N_STAGE = {
     seatHere:"نتا فهاد المقعد.", listening:"كيسمعو", speaking:"فالمايك", pending:"طلبات",
     shEmptyTitle:"مقعد فاضي", shLockedTitle:"مقعد مسدود", shMineTitle:"المقعد ديالك", shOtherTitle:"مقعد",
     shSit:"قف فهاد المقعد", shLock:"سد هاد المقعد", shUnlock:"فتح هاد المقعد",
-    shGrant:"سمح بالصوت 🎙️", shRevoke:"قطع الصوت 🔇", shKick:"خرج من المقعد", shLove:"صيفط ❤️", shClose:"سد",
+    shGrant:"سمح بالصوت 🎙️", shRevoke:"قطع الصوت 🔇", shKick:"خرج من المقعد", shRemovePlayer:"حيّد اللاعب نهائياً", shGhostSeat:"هاد المقعد ديال لاعب ما دخلش ولا تقطع الاتصال ديالو.", pRemove:"حيّد", playerRemoved:"تحيّد اللاعب من الغرفة", shLove:"صيفط ❤️", shClose:"سد",
     micNoSeat:"خاصك مقعد فالمرحلة قبل الميك.", micPending:"طلب الميك ديالك كيتسنى الموافقة.",
     micGranted:"المسؤول سمح ليك بالصوت. هدر دابا.", micRevoked:"الصوت تقطع من المسؤول.",
     handOn:"طلب الكلمة وصل.", handOff:"طلب الكلمة تحيد.",
@@ -462,7 +462,7 @@ var I18N_STAGE = {
     seatHere:"Tu es sur ce siège.", listening:"à l'écoute", speaking:"au micro", pending:"demandes",
     shEmptyTitle:"Siège libre", shLockedTitle:"Siège fermé", shMineTitle:"Ton siège", shOtherTitle:"Siège",
     shSit:"Prendre ce siège", shLock:"Fermer ce siège", shUnlock:"Ouvrir ce siège",
-    shGrant:"Autoriser le micro 🎙️", shRevoke:"Couper le micro 🔇", shKick:"Retirer du siège", shLove:"Envoyer ❤️", shClose:"Fermer",
+    shGrant:"Autoriser le micro 🎙️", shRevoke:"Couper le micro 🔇", shKick:"Retirer du siège", shRemovePlayer:"Retirer le joueur complètement", shGhostSeat:"Siège d'un joueur jamais entré ou déconnecté.", pRemove:"Retirer", playerRemoved:"Joueur retiré du salon", shLove:"Envoyer ❤️", shClose:"Fermer",
     micNoSeat:"Prends un siège avant le micro.", micPending:"Ta demande de micro attend l'hôte.",
     micGranted:"L'hôte t'a autorisé. Parle.", micRevoked:"Le micro a été coupé par l'hôte.",
     handOn:"Demande de parole envoyée.", handOff:"Demande retirée.",
@@ -475,7 +475,7 @@ var I18N_STAGE = {
     seatHere:"You are on this seat.", listening:"listening", speaking:"on mic", pending:"requests",
     shEmptyTitle:"Free seat", shLockedTitle:"Closed seat", shMineTitle:"Your seat", shOtherTitle:"Seat",
     shSit:"Take this seat", shLock:"Close this seat", shUnlock:"Open this seat",
-    shGrant:"Allow mic 🎙️", shRevoke:"Mute 🔇", shKick:"Remove from seat", shLove:"Send ❤️", shClose:"Close",
+    shGrant:"Allow mic 🎙️", shRevoke:"Mute 🔇", shKick:"Remove from seat", shRemovePlayer:"Remove player completely", shGhostSeat:"This seat belongs to a player who never entered or disconnected.", pRemove:"Remove", playerRemoved:"Player removed from the room", shLove:"Send ❤️", shClose:"Close",
     micNoSeat:"Take a seat first.", micPending:"Your mic request is waiting for the host.",
     micGranted:"The host allowed your mic. Talk.", micRevoked:"The host muted you.",
     handOn:"Hand raised.", handOff:"Hand lowered.",
@@ -1177,7 +1177,12 @@ function pruneGhostSeats(t0){
     var r = st.seats[i];
     if(!r || !r.id || r.id === app.peerId) continue;
     var last = app.seen[r.id] || r.at || 0;
-    if(t0 - last > SEAT_GHOST_MS){ st.seats[i] = null; changed = true; }
+    var age = t0 - last;
+    /* الصورة كتختفي ملي يمشي النبض (STALE_MS): المقعد خاصو يتفرّغ فالحالة عند المضيف
+       فنفس الوقت تقريباً، ماشي يبقى عامر فالحالة 30s. اللي ما دخلش للقائمة أصلاً
+       (بلا سجل لاعب) كيتفرّغ بمهلة قصيرة 6s كتحمي سباق الوصول ديال hello/seatReq. */
+    if(!findPlayer(r.id)){ if(age > 6000){ st.seats[i] = null; changed = true; } }
+    else if(age > STALE_MS + 3000){ st.seats[i] = null; changed = true; }
   }
   return changed;
 }
@@ -1215,6 +1220,7 @@ function pruneGone(){
 
 function touchPeer(m){
   if(!app.st) return;
+  if(app.isHost && app.kickedIds && app.kickedIds[m.from]){ delete app.seen[m.from]; return; }
   var p = findPlayer(m.from);
   if(!p && app.isHost){
     pruneGone();
@@ -1238,6 +1244,7 @@ function handleHello(m){
     return;
   }
   if(!app.st){ app.st = emptyState(app.peerId); }
+  if(app.kickedIds && app.kickedIds[m.from]) return;
   var p = findPlayer(m.from);
   if(!p){
     pruneGone();
@@ -1360,7 +1367,7 @@ function becomeHost(){
   app.hostId = app.peerId;
   app.hostSeen = now();
   /* مهلة للمقاعد الموروثة: ما نفرّغوهاش قبل ما يوصلنا نبض أصحابها الحيين */
-  try{ normSeats(app.st); app.st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId && !app.seen[r.id]) app.seen[r.id] = now(); }); }catch(e){}
+  try{ normSeats(app.st); app.st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId && !app.seen[r.id] && findIn(base.players || [], r.id)) app.seen[r.id] = now(); }); }catch(e){}
   broadcastState();
   showToast(aborted ? t("roundAborted") : t("claimNote"));
   paint();
@@ -2466,12 +2473,12 @@ function mySeatIdx(){
 function seatAt(i){ var st=app.st; normSeats(st); return (st && st.seats[i]) || null; }
 function firstFreeSeat(){
   var st=app.st; if(!st) return -1; normSeats(st);
-  for(var i=0;i<SEAT_N;i++){ if(!st.seats[i] && !st.locked[i]) return i; }
+  for(var i=0;i<SEAT_N;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
   return -1;
 }
 function seatedIds(){
   var out=[], st=app.st; if(!st||!st.seats) return out;
-  for(var i=0;i<st.seats.length;i++) if(st.seats[i]) out.push(st.seats[i].id);
+  for(var i=0;i<st.seats.length;i++){ var sr = st.seats[i]; if(sr && sr.id && !seatIsGhost(sr)) out.push(sr.id); }
   return out;
 }
 
@@ -2517,11 +2524,32 @@ function hostSeatSet(i, rec){
   if(!app.isHost || !app.st) return;
   normSeats(app.st);
   if(rec && rec.id) clearOtherSeats(app.st, rec.id, i);
+  if(rec && !rec.at) rec.at = now();
   app.st.seats[i] = rec; broadcastState();
 }
 function hostSeatClear(i){
   if(!app.isHost || !app.st) return;
   normSeats(app.st); app.st.seats[i] = null; broadcastState();
+}
+/* المضيف كيحيّد لاعب نهائياً: مقاعدو + سجل اللاعب (غير فاللوبي، فاللعبة كنخليو الجولة) */
+function hostRemovePlayer(id){
+  if(!app.isHost || !app.st || !id || id === app.peerId) return false;
+  var changed = clearSeatsOf(id, app.st);
+  if(app.st.phase !== "play"){
+    var before = players().length;
+    app.st.players = players().filter(function(p){ return p.id !== id; });
+    if(players().length !== before) changed = true;
+    ["order","out","queue"].forEach(function(k){
+      if(app.st[k] && app.st[k].indexOf(id) >= 0){ app.st[k] = app.st[k].filter(function(x){ return x !== id; }); changed = true; }
+    });
+    if(app.st.scores && app.st.scores[id] !== undefined){ delete app.st.scores[id]; changed = true; }
+    if(app.st.giftTotals && app.st.giftTotals[id] !== undefined){ delete app.st.giftTotals[id]; changed = true; }
+    if(app.st.turn > 0 && app.st.turn >= ((app.st.order || []).length)) app.st.turn = Math.max(0, (app.st.order || []).length - 1);
+    delete app.seen[id];
+    (app.kickedIds = app.kickedIds || {})[id] = now(); /* ما يرجعش بنبضة جاية */
+  }
+  if(changed){ app.version++; app.st.v = app.version; broadcastState(); if(app.st.phase !== "play") send({ t:"toast", to:id, msg:t("playerRemoved") }); }
+  return changed;
 }
 function hostLock(i, on){
   if(!app.isHost || !app.st) return;
@@ -2531,11 +2559,12 @@ function hostLock(i, on){
 }
 function hostOnSeatReq(m){
   var st = app.st; if(!st) return;
+  if(app.kickedIds && app.kickedIds[m.from]) return;
   normSeats(st);
   var i = Number(m.idx);
   if(!(i >= 0 && i < SEAT_N)) return;
   if(st.locked[i]){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"locked" }); return; }
-  if(st.seats[i] && st.seats[i].id !== m.from){
+  if(st.seats[i] && st.seats[i].id !== m.from && !seatIsGhost(st.seats[i])){
     var already = mySeatIdxOf(m.from, st);
     if(already >= 0) st.seats[already] = null;
     send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"taken" });
@@ -2591,7 +2620,7 @@ function seatTap(i){
   var rec = st.seats[i];
   if(rec && rec.id === app.peerId){ openSeatSheet(i); return; }
   if(app.isHost){ openSeatSheet(i); return; }
-  if(rec){ showToast(t("seatTaken")); return; }
+  if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
   lkWarm();
   send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick });
@@ -2696,12 +2725,14 @@ function openSeatSheet(i){
         (lastG ? (lastG.ico + " " + esc(giftLabel(lastG)) + " ×" + (gt.last.qty || 1)) : esc(t("shGiftNone"))) + '</b></div>' +
       '<p class="hint" style="margin:4px 0 0">' + esc(t("giftSessionNote")) + '</p>' +
     '</div>';
+    if(seatIsGhost(rec)) h += '<p class="hint" style="margin:4px 0 0">' + esc(t("shGhostSeat")) + '</p>';
     if(!mine) h += '<button class="btn primary" type="button" data-sh="gift">🎁 ' + esc(t("shGiftSend")) + '</button>';
   }
   if(app.isHost){
     if(rec && !mine) h += '<button class="btn primary" type="button" data-sh="grant">' + esc(t(rec.mic ? "shRevoke" : "shGrant")) + '</button>';
     if(rec) h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
     if(rec && !mine) h += '<button class="btn ghost" type="button" data-sh="kick">' + esc(t("shKick")) + '</button>';
+    if(rec && !mine && app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="removePlayer">' + esc(t("shRemovePlayer")) + '</button>';
     if(!rec && !mine) h += '<button class="btn" type="button" data-sh="sit">' + esc(t("shSit")) + '</button>';
     if(!rec) h += '<button class="btn ghost" type="button" data-sh="' + (locked ? "unlock" : "lock") + '">' + esc(t(locked ? "shUnlock" : "shLock")) + '</button>';
   }else if(mine){
@@ -2720,6 +2751,7 @@ function openSeatSheet(i){
       send({ t:"micAns", from:app.peerId, to:rec.id, on:on });
     }
     if(a === "kick"){ hostSeatClear(i); }
+    if(a === "removePlayer"){ if(hostRemovePlayer(rec.id)) showToast(t("playerRemoved")); }
     if(a === "lock"){ hostLock(i, true); }
     if(a === "unlock"){ hostLock(i, false); }
     if(a === "sit"){
@@ -2950,9 +2982,12 @@ function renderRoom(){
       '<div class="pState ' + scls + '"><span class="dot ' + (scls === "on" ? "live" : (scls === "wait" ? "warn" : "dead")) + '"></span>' + esc(stt) + '</div>' +
       '<div class="pTags">' + tags + '</div></div>' +
       (st.game ? '<span class="pScore">' + sc + '</span>' : '') +
+      (app.isHost && p.id !== app.peerId && !on && st.phase !== "play" ? '<button class="btn ghost sm" type="button" data-rmplayer="' + esc(p.id) + '">' + esc(t("pRemove")) + '</button>' : '') +
       '</div>';
   });
   $("pList").innerHTML = html;
+  var _pl = $("pList");
+  if(_pl) _pl.onclick = function(ev){ var b = ev.target && ev.target.closest ? ev.target.closest("[data-rmplayer]") : null; if(!b) return; if(hostRemovePlayer(b.getAttribute("data-rmplayer"))) showToast(t("playerRemoved")); };
   $("pCount").textContent = t("playersCount", { a: list.length, b: MAX_PLAYERS });
   paintRoomState();
   renderChat();
