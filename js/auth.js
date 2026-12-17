@@ -1,0 +1,420 @@
+"use strict";
+/* =========================================================
+   auth.js · تسجيل الدخول بالإيميل/كلمة السر (معاينة خاصة فقط)
+   ---------------------------------------------------------
+   • كيستعمل نفس مشروع Supabase ديال التطبيق (SB_URL / SB_KEY
+     اللي كاينين فـ engine.js). المفتاح publishable عمومي،
+     ما كاين حتى service_role هنا.
+   • كلمة السر كتمشي نيشان من المتصفح ديال المستعمل لـ
+     /auth/v1/token (grant_type=password). ما كتتحفظش، ما
+     كتطبعش فالكونسول، وما كتتصيفطش لحتا بلاصة أخرى.
+   • الجلسة (access_token + refresh_token) كتتحفظ فـ
+     localStorage ديال هاد الجهاز، وكتتجدد بوحدها.
+   • ما كيبدلش الغرف ولا الشات ولا الرسائل الصوتية: غير كارت
+     زايد فـ «حسابي».
+   ========================================================= */
+(function(){
+  var S = window;
+
+  var LS_SESSION = "bj_auth_session_v1";
+  var LS_EMAIL   = "bj_auth_email_v1";
+  var REFRESH_SKEW_MS = 60000;
+
+  function $(id){ return document.getElementById(id); }
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+  function cfg(){
+    var url = (typeof S.SB_URL === "string" && S.SB_URL) ? S.SB_URL : "";
+    var key = (typeof S.SB_KEY === "string" && S.SB_KEY) ? S.SB_KEY : "";
+    return { url: url.replace(/\/+$/, ""), key: key };
+  }
+
+  function readSession(){
+    var raw = lsGet(LS_SESSION);
+    if(!raw) return null;
+    var o = null;
+    try{ o = JSON.parse(raw); }catch(e){ return null; }
+    if(!o || !o.access_token || !o.refresh_token) return null;
+    return o;
+  }
+  function writeSession(o){
+    if(!o){ lsDel(LS_SESSION); return; }
+    lsSet(LS_SESSION, JSON.stringify(o));
+  }
+
+  /* ---------- نداء Supabase Auth ---------- */
+  function authFetch(path, opts){
+    var c = cfg();
+    if(!c.url || !c.key) return Promise.reject({ message: "config_missing" });
+    opts = opts || {};
+    var headers = {
+      "apikey": c.key,
+      "Content-Type": "application/json"
+    };
+    if(opts.token) headers["Authorization"] = "Bearer " + opts.token;
+    return fetch(c.url + path, {
+      method: opts.method || "GET",
+      headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: "no-store"
+    }).then(function(r){
+      return r.text().then(function(txt){
+        var data = null;
+        try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data = { raw: txt }; }
+        if(!r.ok){
+          var msg = (data && (data.msg || data.error_description || data.error || data.message)) || ("HTTP " + r.status);
+          var err = new Error(msg);
+          err.status = r.status;
+          err.code = (data && (data.error_code || data.code)) || "";
+          err.data = data;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+
+  function normalizeSession(d){
+    if(!d || !d.access_token) return null;
+    var ttl = (typeof d.expires_in === "number" ? d.expires_in : 3600) * 1000;
+    var u = d.user || {};
+    return {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token || (readSession() || {}).refresh_token || "",
+      token_type: d.token_type || "bearer",
+      expires_at: Date.now() + ttl,
+      user: { id: u.id || "", email: u.email || "", last_sign_in_at: u.last_sign_in_at || "", email_confirmed: !!(u.email_confirmed_at || (u.confirmed_at)) }
+    };
+  }
+
+  function signIn(email, password){
+    return authFetch("/auth/v1/token?grant_type=password", {
+      method: "POST",
+      body: { email: email, password: password }
+    }).then(function(d){
+      var s = normalizeSession(d);
+      if(!s) throw new Error("bad_response");
+      writeSession(s);
+      if(s.user && s.user.email) lsSet(LS_EMAIL, s.user.email);
+      return s;
+    });
+  }
+
+  function refresh(){
+    var s = readSession();
+    if(!s || !s.refresh_token) return Promise.reject(new Error("no_session"));
+    return authFetch("/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      body: { refresh_token: s.refresh_token }
+    }).then(function(d){
+      var n = normalizeSession(d);
+      if(!n) throw new Error("bad_response");
+      if(!n.user || !n.user.id){ n.user = s.user; }
+      writeSession(n);
+      return n;
+    });
+  }
+
+  /* كيتأكد من التوكن عند الخادم (ماشي غير من لوكال ستوراج) */
+  function verify(){
+    var s = readSession();
+    if(!s) return Promise.reject(new Error("no_session"));
+    return authFetch("/auth/v1/user", { token: s.access_token }).then(function(u){
+      if(u && u.id){
+        s.user = { id: u.id, email: u.email || s.user.email, last_sign_in_at: u.last_sign_in_at || s.user.last_sign_in_at, email_confirmed: !!(u.email_confirmed_at || u.confirmed_at) };
+        writeSession(s);
+      }
+      return s;
+    });
+  }
+
+  function signOut(){
+    var s = readSession();
+    var done = function(){ writeSession(null); };
+    if(!s) { done(); return Promise.resolve(); }
+    return authFetch("/auth/v1/logout", { method: "POST", token: s.access_token }).then(done, done);
+  }
+
+  function current(){ return readSession(); }
+
+  /* ---------- الواجهة ---------- */
+  var UI_ID = "bhAuthCard";
+  var CSS_ID = "bhAuthCss";
+
+  function css(){
+    if($(CSS_ID)) return;
+    var st = document.createElement("style");
+    st.id = CSS_ID;
+    st.textContent = [
+      "#bhAuthCard .bhRow{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}",
+      "#bhAuthCard input{flex:1 1 150px;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;color:inherit;padding:11px 12px;font-size:14px;direction:ltr;text-align:left}",
+      "#bhAuthCard input:focus{outline:none;border-color:rgba(120,220,180,.55)}",
+      "#bhAuthCard .bhPane{display:none}",
+      "#bhAuthCard[data-state=signedin] .bhPaneIn{display:block}",
+      "#bhAuthCard[data-state=signedout] .bhPaneOut{display:block}",
+      "#bhAuthCard[data-state=loading] .bhPaneWait{display:block}",
+      "#bhAuthCard .bhUid{display:block;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px;margin-top:6px;user-select:all}",
+      "#bhAuthCard .bhState{display:inline-flex;align-items:center;gap:6px;font-size:12px;opacity:.85}",
+      "#bhAuthCard .bhDot{width:8px;height:8px;border-radius:50%;background:#e0575c;display:inline-block}",
+      "#bhAuthCard .bhDot.ok{background:#3fbf7f}",
+      "#bhAuthCard .bhErr{color:#ff9a9f;font-size:12.5px;margin-top:8px;min-height:1em}",
+      "#bhAuthCard .bhHint{font-size:12px;opacity:.72;margin-top:8px;line-height:1.6}",
+      "#bhAuthCard .bhMeta{font-size:12px;opacity:.75;margin-top:6px;line-height:1.7;word-break:break-word}",
+      "#bhAuthCard .bhMiniBtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:inherit;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer}",
+      "#bhAuthCard .bhMiniBtn:active{transform:scale(.98)}"
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+
+  var busy = false;
+
+  function el(tag, cls, html){
+    var d = document.createElement(tag);
+    if(cls) d.className = cls;
+    if(html != null) d.innerHTML = html;
+    return d;
+  }
+
+  function build(){
+    if($(UI_ID)) return $(UI_ID);
+    var me = document.getElementById("vMe");
+    if(!me) return null;
+    var wrap = me.querySelector(".wrap");
+    if(!wrap) return null;
+    css();
+
+    var card = el("div", "card");
+    card.id = UI_ID;
+    card.setAttribute("data-state", "loading");
+    card.innerHTML =
+      '<span class="label">🔐 الحساب · تسجيل الدخول</span>' +
+      '<div class="bhPane bhPaneWait"><p class="hint" style="margin:8px 0 0">كنشوف واش كاينة جلسة…</p></div>' +
+      '<div class="bhPane bhPaneOut">' +
+        '<p class="hint" style="margin:8px 0 0">دخل بالإيميل وكلمة السر ديال حسابك فـ Supabase. كلمة السر كتمشي نيشان للخادم، ما كتتحفظش هنا وما كتطبعش.</p>' +
+        '<div class="bhRow"><input id="bhEmail" type="email" inputmode="email" autocomplete="username" placeholder="email@example.com" spellcheck="false"></div>' +
+        '<div class="bhRow"><input id="bhPass" type="password" autocomplete="current-password" placeholder="كلمة السر"></div>' +
+        '<div class="bhRow"><button class="btn" type="button" id="bhSignIn">دخول</button></div>' +
+        '<div class="bhErr" id="bhErr"></div>' +
+        '<p class="bhHint">إلا نسيتي كلمة السر، بدلها من Supabase → Authentication → Users. ما كنسولوهمش هنا.</p>' +
+      '</div>' +
+      '<div class="bhPane bhPaneIn">' +
+        '<div class="bhState"><span class="bhDot ok"></span><span id="bhStateTxt">متصل</span></div>' +
+        '<div class="bhMeta" id="bhMeta"></div>' +
+        '<span class="label" style="margin-top:10px">auth.uid()</span>' +
+        '<code class="bhUid" id="bhUid">…</code>' +
+        '<div class="bhRow">' +
+          '<button class="bhMiniBtn" type="button" id="bhCopyUid">نسخ الـuid</button>' +
+          '<button class="bhMiniBtn" type="button" id="bhVerify">تحقق من الخادم</button>' +
+          '<button class="bhMiniBtn" type="button" id="bhSignOut">خروج</button>' +
+        '</div>' +
+        '<div class="bhErr" id="bhErr2"></div>' +
+        '<p class="bhHint">هاد الـuid هو اللي كنطابقو مع حسابك. صيفطو لينا فقط إلا طلبناه، ماشي كلمة السر.</p>' +
+      '</div>';
+
+    /* كارت الدخول كيتحط فالأول ديال «حسابي» باش يبان نيشان */
+    var slot = document.getElementById("bhAuthSlot");
+    if(slot) slot.appendChild(card);
+    else wrap.insertBefore(card, wrap.firstChild);
+
+    /* شي ملفات (features.js) كتزيد كارت فوقنا من بعد، كنرجعوه هو الأول */
+    var anchor = slot || card;
+    var keepTop = function(){
+      var w = anchor.parentElement;
+      if(!w) return;
+      if(w.firstElementChild !== anchor) w.insertBefore(anchor, w.firstElementChild);
+    };
+    keepTop();
+    try{
+      var mo = new MutationObserver(keepTop);
+      mo.observe(wrap, { childList: true });
+    }catch(e){}
+    [400, 1200, 2500].forEach(function(ms){ setTimeout(keepTop, ms); });
+
+    /* الأزرار */
+    $("bhSignIn").addEventListener("click", doSignIn);
+    $("bhPass").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); doSignIn(); } });
+    $("bhEmail").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("bhPass").focus(); } });
+    $("bhSignOut").addEventListener("click", doSignOut);
+    $("bhVerify").addEventListener("click", function(){ doVerify(true); });
+    $("bhCopyUid").addEventListener("click", function(){
+      var s = current();
+      var v = (s && s.user && s.user.id) || "";
+      if(!v) return;
+      try{
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v);
+        else { var t = el("textarea"); t.value = v; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+        flash("تنقل الـuid", "bhErr2");
+      }catch(e){ flash("ما قدرناش ننسخو. اختارو بيدك.", "bhErr2"); }
+    });
+
+    var savedEmail = lsGet(LS_EMAIL);
+    if(savedEmail) $("bhEmail").value = savedEmail;
+
+    return card;
+  }
+
+  function flash(msg, id, isErr){
+    var n = $(id || "bhErr");
+    if(!n) return;
+    n.textContent = msg || "";
+    n.style.color = isErr ? "#ff9a9f" : "rgba(160,235,200,.95)";
+  }
+
+  function setState(st){
+    var c = $(UI_ID);
+    if(c) c.setAttribute("data-state", st);
+  }
+
+  function paintSignedOut(msg){
+    setState("signedout");
+    var c = $(UI_ID);
+    if(!c) return;
+    if(msg) flash(msg, "bhErr", true);
+    var s = readSession();
+    if(!s && $("bhEmail") && lsGet(LS_EMAIL)) $("bhEmail").value = lsGet(LS_EMAIL);
+  }
+
+  function paintSignedIn(s){
+    setState("signedin");
+    if(!s) return;
+    var uid = (s.user && s.user.id) || "";
+    if($("bhUid")) $("bhUid").textContent = uid || "(ما كاينش)";
+    var meta = [];
+    if(s.user && s.user.email) meta.push("الإيميل: <b>" + escHtml(s.user.email) + "</b>");
+    if(s.user && s.user.last_sign_in_at) meta.push("آخر دخول: " + escHtml(human(s.user.last_sign_in_at)));
+    meta.push("الحساب مؤكد: " + (s.user && s.user.email_confirmed ? "نعم" : "لا / ما عرفناش"));
+    meta.push("الجلسة صالحة حتى: " + escHtml(human(new Date(s.expires_at).toISOString())) + " (كتتجدد بوحدها)");
+    if($("bhMeta")) $("bhMeta").innerHTML = meta.join("<br>");
+    if($("bhStateTxt")) $("bhStateTxt").textContent = "متصل بهاد الحساب";
+  }
+
+  function escHtml(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function human(iso){
+    try{
+      var d = new Date(iso);
+      if(isNaN(d.getTime())) return String(iso);
+      var p = function(n){ return (n < 10 ? "0" : "") + n; };
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+    }catch(e){ return String(iso); }
+  }
+
+  function errText(e){
+    var code = (e && (e.code || "")) + "";
+    if(code === "invalid_credentials" || /Invalid login credentials/i.test(e && e.message || "")) return "الإيميل ولا كلمة السر ماشي صحيحين.";
+    if(/Email not confirmed/i.test(e && e.message || "")) return "الحساب مازال ما تأكدش بالإيميل.";
+    if(code === "over_email_send_rate_limit" || /rate limit|too many/i.test(e && e.message || "")) return "محاولات بزاف. تسنى شوية وعاود.";
+    if(/config_missing/.test(e && e.message || "")) return "إعدادات المشروع ما تحمّلاتش. عاود حمّل الصفحة.";
+    if(/Failed to fetch|NetworkError/i.test(e && e.message || "")) return "ما وصلناش للخادم. شوف الكونيكسيون وعاود.";
+    return "ما قدرناش ندخلو: " + ((e && e.message) ? String(e.message).slice(0,120) : "خطأ غير معروف");
+  }
+
+  function doSignIn(){
+    if(busy) return;
+    var em = ($("bhEmail").value || "").trim().toLowerCase();
+    var pw = $("bhPass").value || "";
+    if(!em || em.indexOf("@") === -1){ flash("كتب إيميل صحيح.", "bhErr", true); return; }
+    if(!pw){ flash("كتب كلمة السر.", "bhErr", true); return; }
+    busy = true;
+    flash("", "bhErr");
+    var btn = $("bhSignIn");
+    if(btn){ btn.disabled = true; btn.textContent = "كينتصل…"; }
+    signIn(em, pw).then(function(s){
+      /* من بعد الدخول كنمسحو كلمة السر من الخانة نيشان */
+      try{ $("bhPass").value = ""; }catch(e){}
+      paintSignedIn(s);
+      doVerify(false);
+      notify(s);
+    }).catch(function(e){
+      try{ $("bhPass").value = ""; }catch(_){}
+      paintSignedOut(errText(e));
+      notify(null);
+    }).then(function(){
+      busy = false;
+      if(btn){ btn.disabled = false; btn.textContent = "دخول"; }
+    });
+  }
+
+  function doVerify(loud){
+    return verify().then(function(s){
+      paintSignedIn(s);
+      if(loud) flash("تحققنا من الخادم: الـuid مطابق.", "bhErr2");
+      notify(s);
+      return s;
+    }).catch(function(e){
+      if(e && e.status === 401){
+        writeSession(null);
+        paintSignedOut("الجلسة انتهات. عاود دخل.");
+        notify(null);
+      } else if(loud){
+        flash("ما قدرناش نتحققو دابا: " + errText(e), "bhErr2", true);
+      }
+      return null;
+    });
+  }
+
+  function doSignOut(){
+    if(busy) return;
+    busy = true;
+    signOut().then(function(){
+      busy = false;
+      try{ $("bhPass").value = ""; }catch(e){}
+      paintSignedOut("");
+      notify(null);
+      flash("", "bhErr");
+    });
+  }
+
+  function notify(s){
+    try{
+      S.dispatchEvent(new CustomEvent("bh-auth", { detail: { signedIn: !!(s && s.user && s.user.id), uid: (s && s.user && s.user.id) || "", email: (s && s.user && s.user.email) || "" } }));
+    }catch(e){}
+  }
+
+  /* ---------- التشغيل ---------- */
+  function boot(){
+    var card = build();
+    if(!card) return;
+    var s = current();
+    if(!s){ paintSignedOut(""); return; }
+    setState("loading");
+    var p;
+    if(s.expires_at && s.expires_at - Date.now() < REFRESH_SKEW_MS){
+      p = refresh().catch(function(){ return null; });
+    } else {
+      p = Promise.resolve(s);
+    }
+    p.then(function(sess){
+      if(!sess){ writeSession(null); paintSignedOut(""); notify(null); return; }
+      paintSignedIn(sess);
+      notify(sess);
+      return doVerify(false);
+    });
+  }
+
+  if(document.readyState === "loading"){
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+  /* إلا كانت الصفحة كتبدل الـDOM، كنعاودو نتأكدو الكارت كاين */
+  setInterval(function(){
+    if(!$(UI_ID) && document.getElementById("vMe")){
+      var c = build();
+      if(c){ var s = current(); if(s) paintSignedIn(s); else paintSignedOut(""); }
+    }
+  }, 2500);
+
+  S.BHAuth = {
+    current: current,
+    uid: function(){ var s = current(); return (s && s.user && s.user.id) || ""; },
+    email: function(){ var s = current(); return (s && s.user && s.user.email) || ""; },
+    signIn: signIn,
+    signOut: signOut,
+    verify: verify,
+    refresh: refresh
+  };
+})();
