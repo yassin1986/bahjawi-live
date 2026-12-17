@@ -13,6 +13,7 @@ var MAX_PLAYERS = 8;
 var PING_MS = 4000;               /* نبضة كل لاعب */
 var STALE_MS = 12000;             /* لاعب كيتحسب مقطوع من بعد 12s */
 var RECENT_MS = 6000;             /* لاعب كيتحسب حاضر فالجولة (ping كل 4s) */
+var SEAT_GHOST_MS = 30000;        /* مقعد بلا نبض من صاحبو 30s كيتحرر عند المضيف (خروج بلا وداع) */
 var HOST_GONE_MS = 9000;          /* بداية الشك فالمضيف */
 var QUIZ_COUNT = 5;
 var QUIZ_ANSWER_MS = 22000;
@@ -728,8 +729,12 @@ function dedupeIdentity(){
   }
   try{ store(key, JSON.stringify({ inst: app.inst, at: now() })); }catch(e){}
 }
-window.addEventListener("pagehide", function(){ try{ sstore("bjmp.unloading", "1"); }catch(e){} });
-window.addEventListener("beforeunload", function(){ try{ sstore("bjmp.unloading", "1"); }catch(e){} });
+window.addEventListener("pagehide", function(){ try{ sstore("bjmp.unloading", "1"); }catch(e){} sendBye(); });
+window.addEventListener("beforeunload", function(){ try{ sstore("bjmp.unloading", "1"); }catch(e){} sendBye(); });
+window.addEventListener("pageshow", function(ev){
+  /* رجوع من bfcache: السوكيت مات غالبا، نعاودو الاتصال بنفس الهوية */
+  if(ev.persisted && app.code && (!app.ws || app.ws.readyState !== 1)) netConnect(app.code);
+});
 
 var app = {
   lang: (store(LS_LANG) || "ar"),
@@ -834,6 +839,12 @@ function send(obj){
     }));
     return true;
   }catch(e){ return false; }
+}
+
+/* وداع عند الخروج: قبل ما يسد المتصفح الاتصال (pagehide/beforeunload) */
+function sendBye(){
+  if(!app.code || !app.joined || !app.ws || app.ws.readyState !== 1) return;
+  try{ send({ t:"bye", from:app.peerId }); }catch(e){}
 }
 
 function setConn(s){
@@ -1067,7 +1078,9 @@ function onMsg(m){
   if(m.t === "toast" && m.to === app.peerId){ showToast(m.msg || ""); return; }
   if(m.t === "bye"){
     var bp = findPlayer(m.from);
-    delete app.seen[m.from]; paint();
+    delete app.seen[m.from];
+    if(app.isHost) hostOnBye(m);   /* المضيف كيفرّغ المقعد ديال المغادر وكيحذفو من اللاعبين */
+    paint();
     if(bp) showToast(t("leaveToast", { n: bp.name || "?" }));
     return;
   }
@@ -1154,15 +1167,48 @@ function onMsg(m){
 
 /* لاعبين قدام مقطوعين: كيتنحاو باش الغرفة ما تتعمرش بالشباح (غير فاللوبي) */
 var GHOST_MS = 90000;
+/* مقاعد الشباح: شخص خرج من المتصفح (تسد السوكيت بلا وداع ولا الوداع ما وصلش)
+   كيبقى قالس فالمقعد عند المضيف للأبد بلا تنقية، حيت الحالة كتعاود تبث كل مرة.
+   هنا المضيف كيحرر أي مقعد ما بقاش صاحبو كيصيفط النبض. */
+function pruneGhostSeats(t0){
+  var st = app.st; if(!st || !st.seats || !app.isHost) return false;
+  var changed = false;
+  for(var i=0;i<st.seats.length;i++){
+    var r = st.seats[i];
+    if(!r || !r.id || r.id === app.peerId) continue;
+    var last = app.seen[r.id] || r.at || 0;
+    if(t0 - last > SEAT_GHOST_MS){ st.seats[i] = null; changed = true; }
+  }
+  return changed;
+}
+/* وداع وصل المضيف: فرّغ مقاعد المغادر، وحذفو من اللاعبين إلا ماشي فاللعبة */
+function hostOnBye(m){
+  if(!app.isHost || !app.st || !m.from) return false;
+  var changed = clearSeatsOf(m.from, app.st);
+  if(app.st.phase !== "play"){
+    var before = players().length;
+    app.st.players = players().filter(function(p){ return p.id !== m.from; });
+    if(players().length !== before) changed = true;
+  }
+  if(changed){ app.version++; app.st.v = app.version; broadcastState(); }
+  return changed;
+}
 function pruneGone(){
   if(!app.st || !app.st.players) return false;
-  if(app.st.phase === "play") return false;   /* فاللعبة ما كنمسحوش حتى لاعب */
   var t0 = now(), changed = false;
-  app.st.players = app.st.players.filter(function(p){
-    if(p.id === app.peerId) return true;
-    if((t0 - (app.seen[p.id] || 0)) > GHOST_MS){ changed = true; return false; }
-    return true;
-  });
+  /* المقاعد كتفرّغ فكل الحالات: المقعد حق صوت بوحدو، ما كيقيس الجولة */
+  if(pruneGhostSeats(t0)) changed = true;
+  /* لاعبين مقطوعين: كيتنحاو غير فاللوبي (فاللعبة ما كنمسحوش حتى لاعب) */
+  if(app.st.phase !== "play"){
+    app.st.players = app.st.players.filter(function(p){
+      if(p.id === app.peerId) return true;
+      if((t0 - (app.seen[p.id] || 0)) > GHOST_MS){
+        if(clearSeatsOf(p.id, app.st)) changed = true;
+        changed = true; return false;
+      }
+      return true;
+    });
+  }
   if(changed){ app.version++; app.st.v = app.version; }
   return changed;
 }
@@ -1313,6 +1359,8 @@ function becomeHost(){
   app.isHost = true;
   app.hostId = app.peerId;
   app.hostSeen = now();
+  /* مهلة للمقاعد الموروثة: ما نفرّغوهاش قبل ما يوصلنا نبض أصحابها الحيين */
+  try{ normSeats(app.st); app.st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId && !app.seen[r.id]) app.seen[r.id] = now(); }); }catch(e){}
   broadcastState();
   showToast(aborted ? t("roundAborted") : t("claimNote"));
   paint();
@@ -2427,6 +2475,22 @@ function seatedIds(){
   return out;
 }
 
+/* فرّغ كل مقاعد شخص واحد (عند المضيف) */
+function clearSeatsOf(id, st){
+  if(!st || !st.seats || !id) return false;
+  var changed = false;
+  for(var j=0;j<st.seats.length;j++){
+    if(st.seats[j] && st.seats[j].id === id){ st.seats[j] = null; changed = true; }
+  }
+  return changed;
+}
+/* مقعد شبحي فهاد الجهاز: صاحبو محذوف من اللاعبين ولا تقطع النبض ديالو */
+function seatIsGhost(r){
+  if(!r || r.id === app.peerId) return false;
+  var p = findPlayer(r.id);
+  return !p || !isOnline(p);
+}
+
 /* --- المضيف: كتابة المقاعد --- */
 /* شخص واحد = مقعد واحد: فرّغ كل المقاعد الأخرى ديال نفس الشخص */
 function clearOtherSeats(st, id, keepIdx){
@@ -2478,7 +2542,7 @@ function hostOnSeatReq(m){
     broadcastState(); return;
   }
   clearOtherSeats(st, m.from, i);
-  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false };
+  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false, at:now() };
   send({ t:"seatAns", from:app.peerId, to:m.from, ok:true, idx:i });
   broadcastState();
 }
@@ -2697,6 +2761,7 @@ function renderVoice(){
     var h = "";
     for(var i=0;i<SEAT_N;i++){
       var r = seats[i];
+      if(r && seatIsGhost(r)) r = null;   /* شبح الخروج: الصورة كتختفي ملي يمشي النبض، بلا ما نتسناو المضيف */
       if(r){
         var isMe = r.id === app.peerId;
         var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
@@ -2721,7 +2786,7 @@ function renderVoice(){
     var meta = $("stageMeta");
     if(meta){
       var onMic = 0, pending = 0;
-      for(var j2=0;j2<SEAT_N;j2++){ if(seats[j2]){ if(seats[j2].mic) onMic++; if(seats[j2].hand) pending++; } }
+      for(var j2=0;j2<SEAT_N;j2++){ var r2 = seats[j2]; if(r2 && !seatIsGhost(r2)){ if(r2.mic) onMic++; if(r2.hand) pending++; } }
       var listen = players().filter(function(p){ return isOnline(p) && seatedIds().indexOf(p.id) === -1; }).length;
       var mtxt = t("stageMeta", { a:onMic, b:listen });
       if(pending) mtxt += " · " + pending + " " + t("pending");
@@ -4195,6 +4260,7 @@ setInterval(function(){
     hostQuizTick();
     hostDomTick();
     hostDrawTick();
+    if(pruneGone()) broadcastState();   /* تنقية دورية: مقاعد ولاعبين الشباح كيتحررو بوحدهم */
     if(now() - app.lastStateAt > 5000) broadcastState();
     return;
   }
@@ -4224,5 +4290,5 @@ window.addEventListener("online", function(){
   if(app.code && !app.joined) netConnect(app.code);
 });
 window.addEventListener("offline", function(){ if(app.code) setConn("offline"); });
-window.addEventListener("beforeunload", function(){ if(app.code) send({ t:"bye", from:app.peerId }); });
+/* الوداع عند الخروج كيتصيفط من مستمع pagehide/beforeunload لفوق (sendBye) */
 

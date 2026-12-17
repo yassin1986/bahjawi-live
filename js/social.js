@@ -312,7 +312,7 @@
   function giftToSeats(){
     var st = app.st, out = [];
     if(!st || !st.seats) return out;
-    st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId) out.push({ id:r.id, name:r.name || "?" }); });
+    st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId && !(typeof seatIsGhost === "function" && seatIsGhost(r))) out.push({ id:r.id, name:r.name || "?" }); });
     return out;
   }
   function paintGiftTo(){
