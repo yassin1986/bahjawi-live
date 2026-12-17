@@ -206,7 +206,7 @@
       <div class="roomsHead"><h2>حسابي</h2></div>
       <div class="card meHead">
         <span class="meAv" id="meAv">ب</span>
-        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز تجريبية</i></span>
+        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز بهجاوي</i></span>
       </div>
       <div class="card">
         <span class="label">سميتك فالغرف</span>
@@ -239,8 +239,11 @@
         <p class="hint" style="margin:8px 0 0">كنحمّلو اللوحة…</p>
       </div>
       <div class="card">
-        <span class="label">المحفظة</span>
-        <p class="hint" style="margin:8px 0 0">كوينز تجريبية محلية، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
+        <span class="label">المحفظة والمكافأة اليومية</span>
+        <p class="hint" id="dailyStatus" style="margin:8px 0">…</p>
+        <button class="btn" type="button" id="dailyClaimBtn">خذ مكافأة اليوم</button>
+        <p class="hint" id="meWalletMode" style="margin:8px 0 0"></p>
+        <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
       </div>
     </div>
   </section>
@@ -565,25 +568,26 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=admin1"></script>
+<script src="js/engine.js?v=sw1"></script>
 <script src="js/packs.js"></script>
 <script src="js/admin.js?v=admin1"></script>
 <script src="js/shell.js?v=roomhub1"></script>
 <script src="js/features.js"></script>
-<script src="js/social.js?v=roomhub2"></script>
+<script src="js/social.js?v=sw1"></script>
 <script src="js/auth.js?v=auth1"></script>
+<script src="js/wallet-server.js?v=sw1"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>
 <script src="js/solo-games-c.js?v=solo1"></script>
 <script src="js/solo-games-d.js?v=solo1"></script>
 <!-- BAHJAWI CASINO GAMES · كوينز موحدة مع محفظة الغرفة والهدايا -->
-<script src="js/casino-core.js?v=casino2"></script>
-<script src="js/casino-wheel.js?v=casino1"></script>
-<script src="js/casino-slot.js?v=casino1"></script>
-<script src="js/casino-roulette.js?v=casino1"></script>
+<script src="js/casino-core.js?v=sw1"></script>
+<script src="js/casino-wheel.js?v=sw1"></script>
+<script src="js/casino-slot.js?v=sw1"></script>
+<script src="js/casino-roulette.js?v=sw1"></script>
 <script src="js/casino-blackjack.js?v=casino1"></script>
-<script src="js/casino-dice.js?v=casino1"></script>
+<script src="js/casino-dice.js?v=sw1"></script>
 <script src="js/casino-bingo.js?v=casino1"></script>
 </body>
 </html>

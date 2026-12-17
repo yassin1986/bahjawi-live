@@ -145,17 +145,27 @@
         msg.className = "csMsg" + (cls ? " " + cls : "");
       }
 
-      function spin(){
+      async function spin(){
         if(spinning) return;
-        var cost = api.stake(stake);
-        if(cost === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
+        var srv = null;
+        if(!api.demo() && api.serverPlay){
+          try{ srv = await api.serverPlay("wheel", stake, null); }catch(e){ srv = null; }
+          if(srv && srv.insufficient){ setMsg(api.t("stakeErr"), "bad"); return; }
+          if(srv && srv.error) srv = null;
+        }
+        var cost;
+        if(srv){ cost = stake; } /* الخادم صاوب الخصم والنتيجة والدفع */
+        else{
+          cost = api.stake(stake);
+          if(cost === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
+        }
         spinning = true; spinBtn.disabled = true;
         chipBtns(true);
         setMsg("");
         api.sfx("spin");
 
         var n = SEG.length, step = (Math.PI * 2) / n;
-        var target = Math.floor(Math.random() * n);
+        var target = (srv && srv.sector != null) ? Math.max(0, Math.min(n - 1, Number(srv.sector) || 0)) : Math.floor(Math.random() * n);
         /* الزاوية النهائية باش القطاع target يوقف تحت المؤشر */
         var targetAng = Math.PI / 2 - (target * step + step / 2);
         var turns = 5 + Math.floor(Math.random() * 3);
@@ -172,17 +182,17 @@
           var tickIdx = Math.floor(ang / step);
           if(tickIdx !== lastTick){ lastTick = tickIdx; api.sfx("tick"); }
           if(p < 1){ raf = requestAnimationFrame(fr); }
-          else { ang = to % (Math.PI * 2); draw(); done(target, cost); }
+          else { ang = to % (Math.PI * 2); draw(); done(target, cost, srv); }
         }
         raf = requestAnimationFrame(fr);
       }
 
-      function done(idx, cost){
+      function done(idx, cost, srv){
         spinning = false; spinBtn.disabled = false; chipBtns(false);
         var m = SEG[idx].m;
-        var payout = Math.round(stake * m);
+        var payout = (srv && srv.payout != null) ? Math.round(Number(srv.payout) || 0) : Math.round(stake * m);
         if(m > 0){
-          var paid = api.pay(payout);
+          var paid = srv ? 0 : api.pay(payout);
           api.sfx("win");
           setMsg((api.demo() ? "×" + m + " · " : "×" + m + " · ") +
             api.tr({ar:"ربحت",fr:"Gagné",en:"Won"}) + " " + api.fmt(payout) +

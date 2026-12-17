@@ -937,7 +937,7 @@ function onDrop(){
 
 /* دخول / رجوع */
 function hello(){
-  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
+  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId(), adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
   clearTimeout(hello._t);
   hello._t = setTimeout(function(){
     if(!app.joined || app.isHost || app.screen === "home" || !app.code) return;
@@ -2529,6 +2529,7 @@ function hostSeatSet(i, rec){
   if(!app.isHost || !app.st) return;
   normSeats(app.st);
   if(rec && rec.id) clearOtherSeats(app.st, rec.id, i);
+  if(rec && rec.id === app.peerId && !rec.walletUserId) rec.walletUserId = myWalletUserId();
   if(rec && !rec.at) rec.at = now();
   app.st.seats[i] = rec; broadcastState();
 }
@@ -2607,7 +2608,7 @@ function hostOnSeatReq(m){
     broadcastState(); return;
   }
   clearOtherSeats(st, m.from, i);
-  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false, at:now() };
+  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false, walletUserId:(m.wu || null), at:now() };
   send({ t:"seatAns", from:app.peerId, to:m.from, ok:true, idx:i });
   broadcastState();
 }
@@ -2659,7 +2660,7 @@ function seatTap(i){
   if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
   lkWarm();
-  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick });
+  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myWalletUserId() });
   showToast(t("seatAsked"));
 }
 
@@ -2685,7 +2686,7 @@ function askMic(){
       showToast(t("micGranted"));
       return;
     }
-    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick });
+    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick, wu:myWalletUserId() });
     send({ t:"micAsk", from:app.peerId, want:true });
     showToast(t("seatAsked"));
     return;
@@ -2787,7 +2788,7 @@ function openSeatSheet(i){
     if(a === "close"){ closeSeatSheet(); return; }
     if(a === "grant"){
       var on = !(rec && rec.mic);
-      hostSeatSet(i, { id:rec.id, name:rec.name, mic:on, hand:false });
+      hostSeatSet(i, { id:rec.id, name:rec.name, mic:on, hand:false, walletUserId:(rec.walletUserId || null) });
       send({ t:"micAns", from:app.peerId, to:rec.id, on:on });
     }
     if(a === "kick"){ hostSeatClear(i); }
@@ -3706,7 +3707,7 @@ $("radioStopBtn").addEventListener("click", function(){ radioStop(); });
     store(LS_NICK, app.nick);
     if($("nickInput")) $("nickInput").value = app.nick;
     if($("nickInput2")) $("nickInput2").value = app.nick;
-    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
+    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId(), adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
     lobbyAnnounce();
     renderHomeRooms();
     row.hidden = true;
@@ -3722,7 +3723,7 @@ $("nickSave").addEventListener("click", function(){
   store(LS_NICK, app.nick);
   if($("nickInput")) $("nickInput").value = app.nick;
   showToast(t("nickSaved"));
-  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
+  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId(), adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
   lobbyAnnounce();
   renderHomeRooms();
   try{ paint(); }catch(e){}
@@ -4088,6 +4089,10 @@ function coinsGet(){
   try{ var v = parseInt(localStorage.getItem(COIN_KEY) || "", 10); return isNaN(v) ? 500 : v; }catch(e){ return 500; }
 }
 function coinsSet(v){ try{ localStorage.setItem(COIN_KEY, String(Math.max(0, v))); }catch(e){} }
+function myWalletUserId(){
+  try{ if(window.BahjawiServerWallet) return window.BahjawiServerWallet.userId() || null; }catch(e){}
+  return null;
+}
 
 function renderGifts(){
   var box = $("giftBox"); if(!box) return;
@@ -4111,7 +4116,7 @@ function renderGifts(){
 }
 
 /* إرسال هدية: مستلم + كمية. الخصم مرة وحدة بالمجموع، وما كاينش رصيد سالب. */
-function sendGift(id, toId, qty){
+async function sendGift(id, toId, qty){
   var g = giftById(id);
   if(!g) return false;
   if(!app.code || !app.st){ showToast(t("giftNeedRoom")); return false; }
@@ -4124,8 +4129,25 @@ function sendGift(id, toId, qty){
   }
   if(!toRec){ showToast(t("giftNoTarget")); return false; }
   var total = g.cost * qty;
-  if(coinsGet() < total){ showToast(t("giftNoCoins")); return false; }   /* ما كاينش خصم جزئي */
-  coinsSet(coinsGet() - total);                                          /* خصم مرة وحدة */
+  if(sendGift._busy) return false;                                       /* نقرة مزدوجة ما تعاودش الخصم */
+  sendGift._busy = true;
+  /* محفظة الخادم: الخصم كيدوز فالـRPC (ذري)، والكاش كيتزامن من الرد. إلا كان الوضع محلي، كنخصمو من الكاش كيفما كان قبل. */
+  var srvDone = false;
+  if(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "server"){
+    var sres = null;
+    try{
+      sres = await window.BahjawiServerWallet.sendGift({
+        roomId:app.code, recipientUuid:(toRec.walletUserId || null), giftKey:g.id, qty:qty
+      });
+    }catch(e){ sres = null; }
+    if(!sres || !sres.ok){ sendGift._busy = false; showToast(t("giftNoCoins")); return false; }
+    srvDone = true;
+  }
+  if(!srvDone){
+    if(coinsGet() < total){ sendGift._busy = false; showToast(t("giftNoCoins")); return false; }   /* ما كاينش خصم جزئي */
+    coinsSet(coinsGet() - total);                                          /* خصم مرة وحدة */
+  }
+  sendGift._busy = false;
   var msg = { t:"gift", from:app.peerId, to:toRec.id, id:g.id, qty:qty, total:total };
   /* كتبان للجميع: حتى إلا كان المرسل هو المضيف، خاصها تنتاشر. المضيف كيتعرف على
      رسالتو (m.from === app.peerId) فما كيعاودهاش — حساب المجموع مرة وحدة برك */

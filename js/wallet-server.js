@@ -1,0 +1,507 @@
+"use strict";
+/* =============================================================
+   BAHJAWI SERVER WALLET · محفظة الخادم (Supabase)
+   -------------------------------------------------------------
+   · الرصيد الحقيقي كيعيش فالخادم (profiles.coins + coin_ledger).
+     bh_coins_v1 فالمتصفح ولى غير كاش للعرض، كيتزامن من الخادم.
+   · تسجيل الدخول: مجهول (anonymous) كيفما قرر ياسين، بلا تغيير.
+   · إلا كانت دوال الخادم ما مفعّلاش بعد (الـSQL ما تلصقش)، كنرجعو
+     للوضع المحلي بوضوح: الباج كيبان «وضع محلي تجريبي» وما كنقولو
+     حتى شي حاجة على الحماية بالخادم.
+   · الهدايا والكازينو (العجلة/السلوت/الروليت/النرد) والمكافأة
+     اليومية كيدوزو بالـRPC. بلاك جاك وبينغو كيبقاو محليين فهاد
+     المرحلة (مكتوبين بوضوح فالواجهة).
+   ============================================================= */
+(function(){
+  var LS_SESSION = "bh_sb_session_v1";
+  var COIN_KEY = "bh_coins_v1";
+  var REWARDS = [10, 15, 20, 25, 30, 40, 100];
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  var state = {
+    mode: "pending",          /* pending | server | local */
+    userId: null,
+    balance: null,
+    streak: 0,
+    lastDailyDate: null,
+    profile: null,
+    ready: null,
+    lastError: ""
+  };
+
+  function sbUrl(){
+    var u = "";
+    try{ u = window.SB_URL || (typeof SB_URL !== "undefined" ? SB_URL : ""); }catch(e){}
+    return u ? String(u).replace(/\/+$/, "") : "";
+  }
+  function sbKey(){
+    var k = "";
+    try{ k = window.SB_KEY || (typeof SB_KEY !== "undefined" ? SB_KEY : ""); }catch(e){}
+    return k || "";
+  }
+  function isUuid(x){ return typeof x === "string" && UUID_RE.test(x); }
+  function nextRewardFor(streak){
+    var s = Math.max(0, Math.floor(Number(streak) || 0));
+    return REWARDS[s % 7];
+  }
+  /* جلسة الدخول بالإيميل ديال auth.js (الموقع الحي): إلا كانت مسجلة،
+     محفظة الخادم كتخدم بيها هي (نفس auth.uid) باش الرصيد يتبع الحساب
+     بين الأجهزة. بلا دخول بالإيميل، كنرجعو لجلسة المحفظة ديالنا
+     (bh_sb_session_v1: مجهولة كيفما كان فـ Phase 2). */
+  var LS_EMAIL_SESSION = "bj_auth_session_v1";
+  function emailSession(){
+    try{
+      var s = JSON.parse(localStorage.getItem(LS_EMAIL_SESSION) || "null");
+      if(s && s.access_token && s.user && s.user.id){
+        var exp = Number(s.expires_at) || 0;
+        if(exp > 1e12) exp = Math.floor(exp / 1000); /* auth.js كيحفظ ms */
+        return { access_token: s.access_token, refresh_token: s.refresh_token || null,
+          expires_at: exp, _email: true,
+          user: { id: s.user.id, email: s.user.email || null, is_anonymous: false } };
+      }
+    }catch(e){}
+    return null;
+  }
+  function storedSession(){
+    var em = emailSession();
+    if(em) return em;
+    try{
+      var s = JSON.parse(localStorage.getItem(LS_SESSION) || "null");
+      if(s && s.access_token && s.user && s.user.id) return s;
+    }catch(e){}
+    return null;
+  }
+  function saveSession(s){
+    try{
+      if(s && s._email){
+        localStorage.setItem(LS_EMAIL_SESSION, JSON.stringify({
+          access_token: s.access_token, refresh_token: s.refresh_token || "",
+          token_type: "bearer", expires_at: (Number(s.expires_at) || 0) * 1000,
+          user: { id: s.user.id, email: (s.user.email || ""), last_sign_in_at: "", email_confirmed: true }
+        }));
+      }else{
+        localStorage.setItem(LS_SESSION, JSON.stringify(s));
+      }
+    }catch(e){}
+    if(s && s.user && s.user.id) state.userId = s.user.id;
+  }
+  function sessionFrom(data){
+    if(!data || typeof data !== "object") return null;
+    var src = data.session && typeof data.session === "object" ? data.session : data;
+    var user = src.user || data.user || null;
+    var tok = src.access_token || data.access_token || null;
+    if(!tok || !user || !user.id) return null;
+    var exp = Number(src.expires_in || data.expires_in || 3600) || 3600;
+    return {
+      access_token: tok,
+      refresh_token: src.refresh_token || data.refresh_token || null,
+      expires_at: Math.floor(Date.now() / 1000) + exp,
+      user: {
+        id: user.id,
+        email: user.email || null,
+        is_anonymous: user.is_anonymous === true
+      }
+    };
+  }
+
+  function setCache(n){
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    state.balance = n;
+    try{ localStorage.setItem(COIN_KEY, String(n)); }catch(e){}
+    notify();
+    return n;
+  }
+  function notify(){
+    try{ if(typeof window.paintWalletVal === "function") window.paintWalletVal(); }catch(e){}
+    try{ if(typeof window.CasinoCoreRefreshBal === "function") window.CasinoCoreRefreshBal(); }catch(e){}
+    paintBadge();
+    updateDailyUi();
+  }
+
+  function reqJSON(method, path, body, token, extraHeaders){
+    var headers = {
+      "apikey": sbKey(),
+      "Authorization": "Bearer " + (token || sbKey()),
+      "Accept": "application/json"
+    };
+    if(body != null) headers["Content-Type"] = "application/json";
+    if(extraHeaders){ for(var k in extraHeaders) headers[k] = extraHeaders[k]; }
+    return fetch(sbUrl() + path, {
+      method: method,
+      headers: headers,
+      body: body != null ? JSON.stringify(body) : undefined
+    }).then(function(res){
+      return res.text().then(function(txt){
+        var data = null;
+        try{ data = txt ? JSON.parse(txt) : null; }catch(e){ data = null; }
+        return { status: res.status, ok: res.ok, data: data };
+      });
+    });
+  }
+
+  function ensureSession(forceRefresh){
+    var s = storedSession();
+    var now = Math.floor(Date.now() / 1000);
+    if(s && !forceRefresh && s.expires_at && s.expires_at > now + 60){
+      state.userId = s.user.id;
+      return Promise.resolve(s);
+    }
+    if(s && s.refresh_token){
+      return reqJSON("POST", "/auth/v1/token?grant_type=refresh_token",
+        { refresh_token: s.refresh_token }, null).then(function(r){
+          var ns = r.ok ? sessionFrom(r.data) : null;
+          if(ns){
+            if(s._email){ ns._email = true; if(!ns.user.email && s.user.email) ns.user.email = s.user.email; }
+            saveSession(ns); return ns;
+          }
+          if(s._email) throw new Error("email_refresh_failed");
+          return signupFresh();
+        });
+    }
+    if(s && s._email) return Promise.reject(new Error("email_session_unusable"));
+    return signupFresh();
+  }
+  function signupFresh(){
+    /* نفس تدفق التسجيل المجهول اللي خدام فالإنتاج حاليا */
+    return reqJSON("POST", "/auth/v1/signup", {}, null).then(function(r){
+      var ns = r.ok ? sessionFrom(r.data) : null;
+      if(!ns) throw new Error("signup failed " + r.status);
+      saveSession(ns);
+      return ns;
+    });
+  }
+  function authed(method, path, body, extraHeaders, retried){
+    var s = storedSession();
+    if(!s) return Promise.reject(new Error("no session"));
+    return reqJSON(method, path, body, s.access_token, extraHeaders).then(function(r){
+      if(r.status === 401 && !retried){
+        return ensureSession(true).then(function(ns){
+          return reqJSON(method, path, body, ns.access_token, extraHeaders);
+        });
+      }
+      return r;
+    });
+  }
+
+  function uniqueUsername(){
+    return "bh_" + String(state.userId || "anon").slice(0, 8) + "_" +
+      Math.random().toString(36).slice(2, 6);
+  }
+  function insertProfile(preferred){
+    var tries = 0;
+    var pref = (typeof preferred === "string") ? preferred.replace(/[^A-Za-z0-9_\-\.]/g, "").slice(0, 24) : "";
+    function attempt(){
+      tries++;
+      return authed("POST", "/rest/v1/profiles",
+        { id: state.userId, username: (tries === 1 && pref) ? pref : uniqueUsername() },
+        { "Prefer": "return=representation" }).then(function(r){
+        if(r.ok && Array.isArray(r.data) && r.data.length) return r.data[0];
+        if(r.status === 409 && tries < 3) return attempt();
+        if(r.ok && Array.isArray(r.data) && r.data.length) state.profile = r.data[0];
+        return state.profile;
+      });
+    }
+    return attempt();
+  }
+
+  function ensureProfile(preferred){
+    var uid = state.userId;
+    var full = "/rest/v1/profiles?select=id,username,coins,daily_streak,daily_last_date,last_daily_bonus&id=eq." + encodeURIComponent(uid);
+    return authed("GET", full, null).then(function(r){
+      if(r.ok && Array.isArray(r.data)){
+        if(r.data.length){ state.profile = r.data[0]; return state.profile; }
+        return insertProfile(preferred);
+      }
+      /* قبل تطبيق الـSQL: أعمدة اليومية ما كاينينش، كنقراو الأساسي برك */
+      var basic = "/rest/v1/profiles?select=id,username,coins&id=eq." + encodeURIComponent(uid);
+      return authed("GET", basic, null).then(function(r2){
+        if(r2.ok && Array.isArray(r2.data) && r2.data.length){ state.profile = r2.data[0]; return state.profile; }
+        return insertProfile(preferred);
+      });
+    });
+  }
+
+  function probeMine(){
+    return authed("POST", "/rest/v1/rpc/wallet_get_mine", {}).then(function(r){
+      var d = Array.isArray(r.data) ? r.data[0] : r.data;
+      if(r.ok && d && d.coins != null){
+        state.mode = "server";
+        state.streak = Math.max(0, Math.floor(Number(d.daily_streak) || 0));
+        state.lastDailyDate = d.daily_last_date || null;
+        setCache(d.coins);
+        return state;
+      }
+      state.mode = "local";
+      notify();
+      return state;
+    });
+  }
+  function syncFromServer(){
+    if(state.mode !== "server") return Promise.resolve(state);
+    return probeMine();
+  }
+
+  function errMsg(r){
+    var d = r && r.data;
+    return (d && (d.message || d.error_description || d.error)) || ("HTTP " + (r ? r.status : "?"));
+  }
+
+  function sendGift(opts){
+    opts = opts || {};
+    var giftKey = opts.giftKey || opts.id || null;
+    var qty = Math.max(1, Math.floor(Number(opts.qty) || 1));
+    var recip = isUuid(opts.recipientUuid) ? opts.recipientUuid : null;
+    if(state.mode !== "server") return Promise.resolve({ ok:false, local:true });
+    if(recip && recip === state.userId) return Promise.resolve({ ok:false, error:"cannot gift yourself" });
+    var doneN = 0, last = null;
+    function step(){
+      if(doneN >= qty) return Promise.resolve({ ok:true, coins:state.balance, credited:(last && last.credited) });
+      var body = { p_room_id:String(opts.roomId || ""), p_recipient_id:recip, p_gift_key:giftKey };
+      return authed("POST", "/rest/v1/rpc/send_gift", body).then(function(r){
+        var d = Array.isArray(r.data) ? r.data[0] : r.data;
+        if(!r.ok || !d || d.ok === false){
+          var m = errMsg(r);
+          return { ok:false, error:m, insufficient:/insufficient/i.test(m), sent:doneN };
+        }
+        doneN++; last = d;
+        if(d.coins != null) setCache(d.coins);
+        return step();
+      });
+    }
+    return step();
+  }
+
+  function casinoPlay(game, bet, choice){
+    if(state.mode !== "server") return Promise.resolve(null);
+    var body = { p_game:String(game || ""), p_bet:Math.floor(Number(bet) || 0), p_choice:(choice == null ? null : String(choice)) };
+    return authed("POST", "/rest/v1/rpc/casino_play", body).then(function(r){
+      var d = Array.isArray(r.data) ? r.data[0] : r.data;
+      if(!r.ok || !d){
+        var m = errMsg(r);
+        state.lastError = m;
+        if(/insufficient/i.test(m)) return { insufficient:true, error:m };
+        return null; /* RPC ما خدامش: الألعاب كترجع للوضع المحلي */
+      }
+      var coinsVal = (d.coins != null ? d.coins : (d.balance != null ? d.balance : d.balance_after));
+      if(coinsVal != null) setCache(coinsVal);
+      var out = {
+        ok:true, game:body.p_game, bet:body.p_bet,
+        payout:(d.payout != null ? Math.round(Number(d.payout) || 0) : null),
+        delta:(d.delta != null ? Math.round(Number(d.delta) || 0) : null),
+        coins:(coinsVal != null ? Number(coinsVal) : state.balance)
+      };
+      ["sector","multiplier","symbols","win","r1","r2","tag"].forEach(function(k){
+        if(d[k] != null) out[k] = d[k];
+        else if(d.outcome && d.outcome[k] != null) out[k] = d.outcome[k];
+      });
+      return out;
+    });
+  }
+
+  /* ---------- حساب حقيقي بالبريد الإلكتروني وكلمة السر ---------- */
+  function emailOf(){
+    var s = storedSession();
+    return (s && s.user && s.user.email) || null;
+  }
+  function isAnonymous(){
+    var s = storedSession();
+    if(s && s.user && s.user.email) return false;
+    if(s && s.user && typeof s.user.is_anonymous === "boolean") return s.user.is_anonymous;
+    return true;
+  }
+  function authDone(data, preferredName){
+    var ns = sessionFrom(data);
+    if(!ns) return { ok:false, error:"email_confirm_required" };
+    saveSession(ns);
+    state.mode = "pending";
+    return ensureProfile(preferredName).then(function(){
+      return probeMine();
+    }).then(function(){
+      notify();
+      return { ok:true, email:emailOf(), userId:state.userId };
+    });
+  }
+  function signUpEmail(email, password, preferredName){
+    email = String(email || "").trim().toLowerCase();
+    return reqJSON("POST", "/auth/v1/signup", { email: email, password: String(password || "") }, null)
+    .then(function(r){
+      if(!r.ok){
+        var m = errMsg(r);
+        return { ok:false, error:m, status:r.status };
+      }
+      return authDone(r.data, preferredName);
+    });
+  }
+  function signInEmail(email, password){
+    email = String(email || "").trim().toLowerCase();
+    return reqJSON("POST", "/auth/v1/token?grant_type=password", { email: email, password: String(password || "") }, null)
+    .then(function(r){
+      if(!r.ok){
+        var m = errMsg(r);
+        return { ok:false, error:m, status:r.status };
+      }
+      return authDone(r.data, null);
+    });
+  }
+  function signOut(){
+    var s = storedSession();
+    var tok = s ? s.access_token : null;
+    try{ localStorage.removeItem(LS_SESSION); }catch(e){}
+    state.userId = null; state.balance = null; state.profile = null;
+    state.mode = "pending"; notify();
+    if(!tok) return Promise.resolve({ ok:true });
+    return reqJSON("POST", "/auth/v1/logout", {}, tok).then(function(){ return { ok:true }; })
+      .catch(function(){ return { ok:true }; });
+  }
+  function rpc(name, body){
+    return authed("POST", "/rest/v1/rpc/" + name, body || {}).then(function(r){
+      /* data كيبقى كيفما رجّعو PostgREST: كائن للـRPCs اللي كترجّع jsonb، ومصفوفة للّي كترجّع جداول */
+      return { ok:r.ok, status:r.status, data:r.data, error:r.ok ? null : errMsg(r) };
+    });
+  }
+  function ensureProfileNamed(preferred){
+    return ensureProfile(preferred).then(function(){ return probeMine(); }).then(function(){ notify(); return state; });
+  }
+
+  function claimDaily(){
+    if(state.mode !== "server") return Promise.resolve({ ok:false, local:true });
+    return authed("POST", "/rest/v1/rpc/claim_daily_reward", {}).then(function(r){
+      var d = Array.isArray(r.data) ? r.data[0] : r.data;
+      if(!r.ok || !d) return { ok:false, error:errMsg(r) };
+      var awarded = Math.round(Number(d.awarded != null ? d.awarded : (d.reward || 0)) || 0);
+      if(d.streak != null) state.streak = Math.max(0, Math.floor(Number(d.streak) || 0));
+      if(d.coins != null) setCache(d.coins); else notify();
+      return {
+        ok:true, awarded:awarded,
+        already:!!(d.already_claimed_today || d.already),
+        streak:state.streak,
+        next_reward:(d.next_reward != null ? Number(d.next_reward) : nextRewardFor(state.streak)),
+        coins:state.balance
+      };
+    });
+  }
+
+  /* ---------- الواجهة: باج الوضع + زر المكافأة اليومية ---------- */
+  function modeText(){
+    if(state.mode === "server") return "محفظة الخادم ✓";
+    if(state.mode === "local") return "وضع محلي تجريبي";
+    return "…";
+  }
+  function paintBadge(){
+    try{
+      var wv = document.getElementById("walletVal");
+      if(wv && wv.parentNode){
+        var b = document.getElementById("walletModeBadge");
+        if(!b){
+          b = document.createElement("span");
+          b.id = "walletModeBadge";
+          b.style.marginInlineStart = "6px";
+          b.style.fontSize = "11px";
+          b.style.opacity = "0.85";
+          wv.parentNode.insertBefore(b, wv.nextSibling);
+        }
+        var t = modeText();
+        if(b.textContent !== t) b.textContent = t;
+      }
+      var mc = document.getElementById("meCoins");
+      if(mc && state.balance != null) mc.textContent = "🪙 " + state.balance + (state.mode === "server" ? " كوينز · محفظة الخادم" : " كوينز تجريبية محلية");
+      var mm = document.getElementById("meWalletMode");
+      if(mm) mm.textContent = state.mode === "server"
+        ? "الرصيد محمي بالخادم: الهدايا والكازينو والمكافأة اليومية كتسجل فالخادم."
+        : (state.mode === "local"
+          ? "دابا وضع محلي تجريبي: الرصيد غير فهاد المتصفح. ملي يتفعّل الـSQL ديال الخادم، الباج كيولي «محفظة الخادم»."
+          : "كنتصلو بالمحفظة…");
+    }catch(e){}
+  }
+  function updateDailyUi(){
+    try{
+      var st = document.getElementById("dailyStatus");
+      if(!st) return;
+      var t;
+      if(state.mode === "server"){
+        t = "سلسلة الأيام: " + state.streak + " · المكافأة الجاية: " + nextRewardFor(state.streak) + " 🪙 · مرة وحدة فالنهار بتوقيت المغرب.";
+      }else if(state.mode === "local"){
+        t = "المكافأة اليومية بالخادم ما مفعّلاش بعد فهاد المعاينة — غادي تفعّل ملي يتلصق الـSQL.";
+      }else{ t = "…"; }
+      if(st.textContent !== t) st.textContent = t;
+      var btn = document.getElementById("dailyClaimBtn");
+      if(btn) btn.disabled = state.mode !== "server";
+    }catch(e){}
+  }
+  document.addEventListener("click", function(ev){
+    var b = ev.target && ev.target.closest ? ev.target.closest("#dailyClaimBtn") : null;
+    if(!b) return;
+    claimDaily().then(function(res){
+      var st = document.getElementById("dailyStatus");
+      if(!st) return;
+      if(res && res.ok){
+        st.textContent = res.already
+          ? "خديتي مكافأة اليوم ديجا ✓ · الرصيد دابا " + state.balance + " 🪙"
+          : "زدتي +" + res.awarded + " 🪙 · الرصيد دابا " + state.balance + " 🪙 · السلسلة: " + res.streak + " يوم";
+      }else{
+        st.textContent = "ما قدرتش ناخد المكافأة دابا: " + (res && res.error ? res.error : "الخادم ما جاوبش");
+      }
+      /* ما كنعيطوش لـupdateDailyUi هنا: غادي تكتب فوق رسالة النتيجة الخاصة */
+    });
+  });
+
+  function init(){
+    if(!sbUrl() || !sbKey()){ state.mode = "local"; notify(); return Promise.resolve(state); }
+    var em0 = emailSession();
+    state._emailUid = em0 ? em0.user.id : null;
+    return ensureSession(false)
+      .then(function(s){ state.userId = s.user.id; return ensureProfile(); })
+      .then(function(){ return probeMine(); })
+      .then(function(){ notify(); return state; })
+      .catch(function(e){
+        state.mode = "local";
+        state.lastError = String(e && e.message || e);
+        notify();
+        return state;
+      });
+  }
+
+  var api = {
+    ready: null,
+    mode: function(){ return state.mode; },
+    userId: function(){ var s = storedSession(); return state.userId || (s && s.user.id) || null; },
+    balance: function(){ return state.balance; },
+    streak: function(){ return state.streak; },
+    nextReward: function(){ return nextRewardFor(state.streak); },
+    claimDaily: claimDaily,
+    signUpEmail: signUpEmail,
+    signInEmail: signInEmail,
+    signOut: signOut,
+    email: emailOf,
+    isAnonymous: isAnonymous,
+    rpc: rpc,
+    ensureProfileNamed: ensureProfileNamed,
+    sendGift: sendGift,
+    casinoPlay: casinoPlay,
+    sync: syncFromServer,
+    setCacheBalance: setCache,
+    state: state
+  };
+  window.BahjawiServerWallet = api;
+  if(window.__BH_NO_SERVER_WALLET__){
+    state.mode = "local";
+    api.ready = Promise.resolve(state);
+  }else{
+    api.ready = init();
+    /* الدخول/الخروج بالإيميل كيوقع فـ auth.js بوحدو: كنراقبو تبديل الجلسة
+       وكنعاودو التهيئة بنفس auth.uid الجديد (بلا ما نبدلو auth.js). */
+    setInterval(function(){
+      try{
+        var em = emailSession();
+        var uid = em ? em.user.id : null;
+        if(uid !== (state._emailUid || null)){
+          state._emailUid = uid;
+          state.mode = "pending"; state.balance = null; state.profile = null;
+          api.ready = init();
+        }
+      }catch(e){}
+    }, 1500);
+  }
+  paintBadge();
+  updateDailyUi();
+})();
