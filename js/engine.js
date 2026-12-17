@@ -65,6 +65,7 @@ var I18N = {
     seatBadge:"نتا اللاعب 2 فهاد التبويب. خلي التبويب الأول مفتوح حتى تبدا اللعبة.",
     needRoom:"دخل لغرفة قبل.",
     inviteHint:"الكود تعمر وحدو. كتب سميتك فوق ودخل للغرفة.",
+    rtabBlocked:"هاد الغرفة محلولة دابا فتبويب آخر فهاد الجهاز. رجع لهذاك التبويب، ولا اضغط «دخل للغرفة» هنا إلا بغيتي تدخل من هنا.",
     waitHost:"تسنى المضيف يبدا اللعبة", lobby:"رجع للغرفة", leave:"خرج من الغرفة",
     turnYou:"دورك", turnOf:"دور {n}", turnSpectate:"متفرج، تسنى الدور الجاي",
     xoTaken:"هاد الخانة معمورة", notTurn:"ماشي دورك دابا", cellAria:"خانة {i}",
@@ -137,6 +138,7 @@ var I18N = {
     joinS3:"Reviens au 1er onglet : tu verras « Joueurs (2/8) », puis « Lancer la partie ».",
     joinS4:"Sur téléphone, garde le 1er onglet ouvert : l'onglet en arrière-plan se met en veille.",
     inviteHint:"Le code est déjà rempli. Mets ton nom en haut puis entre dans la salle.",
+    rtabBlocked:"Cette salle est déjà ouverte dans un autre onglet sur cet appareil. Reviens à cet onglet, ou appuie sur « Entrer » ici pour y entrer depuis ici.",
     waitHost:"Attends que l'hôte lance la partie", lobby:"Retour à la salle", leave:"Quitter la salle",
     turnYou:"À toi", turnOf:"Au tour de {n}", turnSpectate:"Spectateur, attends la prochaine manche",
     xoTaken:"Cette case est prise", notTurn:"Ce n'est pas ton tour", cellAria:"Case {i}",
@@ -210,6 +212,7 @@ var I18N = {
     joinS3:"Go back to the 1st tab: you'll see \"Players (2/8)\", then tap \"Start game\".",
     joinS4:"On a phone keep the 1st tab open: the background tab gets frozen by the browser.",
     inviteHint:"The code is already filled in. Type your name above, then join the room.",
+    rtabBlocked:"This room is already open in another tab on this device. Go back to that tab, or tap Join here to enter from here.",
     waitHost:"Waiting for the host to start", lobby:"Back to room", leave:"Leave room",
     turnYou:"Your turn", turnOf:"{n}'s turn", turnSpectate:"Spectating, wait for the next round",
     xoTaken:"That square is taken", notTurn:"Not your turn", cellAria:"Square {i}",
@@ -729,6 +732,35 @@ function dedupeIdentity(){
   }
   try{ store(key, JSON.stringify({ inst: app.inst, at: now() })); }catch(e){}
 }
+/* ===== حارس تبويب الغرفة =====
+   «لاعب 548» اللي كيبقى ديما فالغرفة هو غالبا تبويب منسي/مسترجع فنفس الجهاز:
+   عندو نفس السمية المحفوظة، والرابط ?room= كيرجعو بوحدو للغرفة وكيمشي كيبينغ.
+   هنا كنسجلو فـlocalStorage شكون أول تبويب داخل الغرفة (peer + آخر نبضة).
+   تبويب آخر بنفس الرابط ما كيدخلش بوحدو إلا بقي الأول خدام (نبضة طرية)،
+   غير كيبقى فالرئيسية والكود معمر — الدخول بالضغط كيبقى ممكن.
+   التبويبات ?seat=2 (لاعب 2 الصريح) ما كيتسجلوش وما كيتحجبوش. */
+var RTAB_FRESH_MS = 30000;
+function rtabKey(code){ return "bjmp.rtab." + code; }
+function rtabRegister(code){
+  if(!code || app.seat) return;
+  try{ store(rtabKey(code), JSON.stringify({ peer:app.peerId, inst:app.inst, seat:false, at:now() })); }catch(e){}
+}
+function rtabClearMine(){
+  if(!app.code || app.seat) return;
+  try{
+    var rec = JSON.parse(store(rtabKey(app.code)) || "null");
+    if(rec && rec.peer === app.peerId) localStorage.removeItem(rtabKey(app.code));
+  }catch(e){}
+}
+function rtabActiveOther(code){
+  if(!code || app.seat) return false;
+  try{
+    var rec = JSON.parse(store(rtabKey(code)) || "null");
+    if(!rec || rec.seat || !rec.peer) return false;
+    if(rec.peer === app.peerId) return false;
+    return (now() - (Number(rec.at) || 0)) < RTAB_FRESH_MS;
+  }catch(e){ return false; }
+}
 window.addEventListener("pagehide", function(){ try{ sstore("bjmp.unloading", "1"); }catch(e){} sendBye(); });
 window.addEventListener("beforeunload", function(){ try{ sstore("bjmp.unloading", "1"); }catch(e){} sendBye(); });
 window.addEventListener("pageshow", function(ev){
@@ -870,6 +902,7 @@ function paintConn(){
 function netConnect(code){
   netClose();
   app.code = code;
+  rtabRegister(code);
   setConn("connecting");
   var ws;
   try{ ws = new WebSocket(WS_URL); }catch(e){ setConn("offline"); return; }
@@ -2387,6 +2420,7 @@ function paint(){
 
 function goHome(){
   try{ stopVoiceMsg(true); }catch(e){}
+  rtabClearMine();
   netClose();
   try{ voiceLeave(); }catch(e){}
   app.code = null; app.st = null; app.isHost = false; app.hostId = null;
@@ -4357,6 +4391,7 @@ setInterval(function(){
    ========================================================= */
 setInterval(function(){
   if(app.joined && app.conn === "live"){
+    rtabRegister(app.code);
     send({ t:"ping", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
   }
 }, PING_MS);

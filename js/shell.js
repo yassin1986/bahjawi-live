@@ -357,8 +357,14 @@ function initApp(){
   $("nickInput").value = app.nick || "";
   if(room && room.length === CODE_LEN){
     $("codeInput").value = room;
-    /* رجوع تلقائي: نفس الجهاز، نفس الهوية (sessionStorage) */
-    if(app.nick){
+    if($("codeInput2")) $("codeInput2").value = room;
+    /* حارس التبويب المكرر: تبويب آخر فهاد الجهاز بنفس الرابط ما كيدخلش بوحدو
+       إلا كان تبويب الغرفة الأول مازال خدام هنا. نفس التبويب بعد إعادة التحميل
+       عندو نفس peerId فيدخل، و?seat=2 كيستثنى، وجهاز جديد ما عندو حتى سجل. */
+    if(!app.seat && typeof rtabActiveOther === "function" && rtabActiveOther(room)){
+      var hh = $("homeHint");
+      if(hh){ hh.hidden = false; hh.textContent = t("rtabBlocked"); }
+    }else if(app.nick){
       app.code = room; app.screen = "room"; app.st = null; app.isHost = false;
     }else{
       /* جهاز جديد من رابط الدعوة: كنعطيوه سمية مؤقتة وكندخلوه نيشان */
