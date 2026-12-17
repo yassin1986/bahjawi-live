@@ -141,16 +141,28 @@
         });
       }
 
-      function spin(){
+      async function spin(){
         if(busy) return;
         if(!bet){ setMsg(api.tr({ar:"اختار رهان الأول",fr:"Choisis une mise d'abord",en:"Pick a bet first"}), "bad"); return; }
-        if(api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
-        busy = true; spinBtn.disabled = true;
+        var myBet = bet;
+        var choice = (myBet.k === "num") ? ("num:" + myBet.v) : String(myBet.v);
+        var srv = null;
+        if(!api.demo() && api.serverPlay){
+          busy = true;
+          try{ srv = await api.serverPlay("roulette", stake, choice); }catch(e){ srv = null; }
+          if(srv && srv.insufficient){ busy = false; setMsg(api.t("stakeErr"), "bad"); return; }
+          if(srv && srv.error) srv = null;
+          if(!srv && api.stake(stake) === -1){ busy = false; setMsg(api.t("stakeErr"), "bad"); return; }
+        }else{
+          if(api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
+          busy = true;
+        }
+        spinBtn.disabled = true;
         Array.prototype.forEach.call(chipsBox.querySelectorAll("button"), function(b){ b.disabled = true; });
         setMsg(""); winTx.textContent = "·";
         api.sfx("spin");
 
-        var win = Math.floor(Math.random() * 37);
+        var win = (srv && srv.win != null) ? Math.max(0, Math.min(36, Number(srv.win) || 0)) : Math.floor(Math.random() * 37);
         var idx = posOnWheel(win);
         var stepDeg = 360 / 37;
         var endAngle = idx * stepDeg;
@@ -164,10 +176,10 @@
         ball.style.transform = "rotate(" + total + "deg) translateY(-88px)";
         api.sfx("ball");
 
-        timers.push(setTimeout(function(){ settle(win, bet); }, 2950));
+        timers.push(setTimeout(function(){ settle(win, myBet, srv); }, 2950));
       }
 
-      function settle(win, b){
+      function settle(win, b, srv){
         busy = false; spinBtn.disabled = false;
         Array.prototype.forEach.call(chipsBox.querySelectorAll("button"), function(b2){ b2.disabled = false; });
         winTx.textContent = String(win);
@@ -191,8 +203,9 @@
           payout = won ? stake * (b.v.indexOf("d") === 0 ? 3 : 2) : 0;
         }
 
+        if(srv && srv.payout != null) payout = Math.round(Number(srv.payout) || 0);
         if(won){
-          api.pay(payout);
+          if(!srv) api.pay(payout);
           api.sfx("win");
           setMsg(api.tr({ar:"ربحت",fr:"Gagné",en:"Won"}) + " " + api.fmt(payout) + " 🪙 · " +
             label(b) + " → " + win + (api.demo() ? " · " + api.t("demoTag") : ""), "good");

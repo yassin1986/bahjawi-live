@@ -2,10 +2,10 @@
 /* =============================================================
    BAHJAWI CASINO GAMES · النواة
    -------------------------------------------------------------
-   · الكوينز موحدة: الكازينو كيستعمل نفس رصيد الغرفة والهدايا
-     bh_coins_v1 عبر coinsGet/coinsSet ديال engine.js. رصيد واحد.
-   · كوينز افتراضية تجريبية محلية فالمتصفح، ماشي فلوس حقيقية،
-     ماشي شراء. الحماية بالخادم وقاعدة البيانات مرحلة جاية منفصلة.
+   · الكوينز موحدة: الكازينو كيستعمل نفس رصيد الغرفة والهدايا.
+     ملي محفظة الخادم مفعّلة (wallet-server.js)، الرصيد الحقيقي
+     فالخادم وbh_coins_v1 غير كاش للعرض. بلا خادم: وضع محلي تجريبي.
+   · كوينز افتراضية، ماشي فلوس حقيقية، ماشي شراء.
    · سجل جولات الكازينو (التاريخ/الإحصاء) كيبقى محفوظ بوحدو فـbj_casino_v1.
    · كل لعبة وحدة مستقلة، كتسجل راسها هنا فـregister(). هاد الملف ما كيعرفش
      قواعد حتى لعبة: غير كيرسم الهيكل وكيعطي الـAPI المشترك.
@@ -83,6 +83,10 @@ window.CasinoCore = (function(){
     badge:      { ar:"كوينز بهجاوي الموحدة", fr:"Jetons Bahjawi unifiés", en:"Unified Bahjawi coins" },
     coinsNote:  { ar:"نفس كوينز بهجاوي ديال الغرفة والهدايا · افتراضية · ماشي فلوس حقيقية · بلا شراء", fr:"Mêmes jetons Bahjawi que salles et cadeaux · virtuels · pas d'argent réel · aucun achat", en:"Same Bahjawi coins as rooms and gifts · virtual · no real money · no purchases" },
     localNote:  { ar:"الرصيد واحد مع الغرفة والهدايا، والرهان والربح كيتبدلو فنفس المحفظة. كوينز افتراضية فهاد المتصفح، بلا شراء وبلا فلوس حقيقية.", fr:"Solde unique avec les salles et cadeaux : mises et gains modifient le même portefeuille. Jetons virtuels dans ce navigateur, sans achat ni argent réel.", en:"One balance shared with rooms and gifts: stakes and wins change the same wallet. Virtual coins in this browser, no purchases, no real money." },
+    serverTag:  { ar:"خادم ✓", fr:"serveur ✓", en:"server ✓" },
+    localTag:   { ar:"محلي تجريبي", fr:"local démo", en:"local demo" },
+    serverNote: { ar:"محفظة الخادم مفعّلة: العجلة والسلوت والروليت والنرد كيتسجلو فالخادم. بلاك جاك وبينغو باقيين فالوضع المحلي التجريبي فهاد المرحلة.", fr:"Portefeuille serveur actif : roue, slot, roulette et dés sont enregistrés côté serveur. Blackjack et bingo restent en mode local démo à ce stade.", en:"Server wallet active: wheel, slot, roulette and dice settle on the server. Blackjack and bingo stay in local demo mode at this stage." },
+    bjLocal:    { ar:"هاد اللعبة كتلعب محليا فالمتصفح فهاد المرحلة (تجريبي)، بلا تسجيل بالخادم.", fr:"Ce jeu reste local dans le navigateur à ce stade (démo), sans enregistrement serveur.", en:"This game stays local in the browser at this stage (demo), with no server settlement." },
     balance:    { ar:"رصيد بهجاوي", fr:"Solde Bahjawi", en:"Bahjawi balance" },
     demoRound: { ar:"جولة مجانية · بلا خصم وبلا ربح", fr:"Manche gratuite · sans mise ni gain", en:"Free round · no stake, no payout" },
     demoOn:     { ar:"وضع مجاني", fr:"Mode gratuit", en:"Free play" },
@@ -157,6 +161,20 @@ window.CasinoCore = (function(){
   function bal(){ return syncBal(); }
   function setBal(n){ sharedSet(clamp(Math.round(Number(n) || 0), 0, 1e9)); save(); }
   function isDemo(){ return !!S.demo; }
+  function srvMode(){
+    try{ return !!(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "server"); }catch(e){ return false; }
+  }
+  function walletLocal(){
+    try{ return !!(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "local"); }catch(e){ return false; }
+  }
+  function serverPlay(game, bet, choice){
+    if(S.demo) return Promise.resolve(null);
+    try{
+      if(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "server")
+        return window.BahjawiServerWallet.casinoPlay(game, bet, choice);
+    }catch(e){}
+    return Promise.resolve(null);
+  }
   function setDemo(on){ S.demo = !!on; save(); }
 
   /* خصم الرهان من نفس محفظة الغرفة والهدايا: فالوضع المجاني ما كينقصش */
@@ -218,6 +236,7 @@ window.CasinoCore = (function(){
       t: t, tr: tr, esc: esc, fmt: fmt, clamp: clamp, lang: lang,
       bal: bal, setBal: setBal, demo: isDemo, setDemo: setDemo,
       stake: stake, pay: pay, record: record, history: history, best: bestWin,
+      serverPlay: serverPlay, serverMode: srvMode,
       sfx: sfx, coinName: function(){ return "🪙"; }
     };
   }
@@ -230,8 +249,9 @@ window.CasinoCore = (function(){
 
   function balChip(){
     var cls = S.demo ? " csBal demo" : " csBal";
+    var tag = S.demo ? t("demoTag") : (srvMode() ? t("serverTag") : (walletLocal() ? t("localTag") : ""));
     return '<span class="' + cls.trim() + '" data-cs="bal"><span>🪙</span><b>' + fmt(bal()) + '</b>' +
-           (S.demo ? '<i>' + esc(t("demoTag")) + '</i>' : '') + '</span>';
+           (tag ? '<i>' + esc(tag) + '</i>' : '') + '</span>';
   }
   function topChrome(){
     return '<div class="csTop">' +
@@ -261,6 +281,8 @@ window.CasinoCore = (function(){
       '<ul class="csRules">';
     arr.forEach(function(line){ h += '<li>' + esc(line) + '</li>'; });
     h += '</ul><p class="csSheetNote">' + esc(t("coinsNote")) + '</p>' +
+      (((cur.id === "blackjack" || cur.id === "bingo")) ? '<p class="csSheetNote">' + esc(t("bjLocal")) + '</p>' : '') +
+      ((srvMode() && cur.id !== "blackjack" && cur.id !== "bingo") ? '<p class="csSheetNote">' + esc(t("serverNote")) + '</p>' : '') +
       '<button class="csBtn primary" type="button" data-cs="sheetStart">' + esc(t("start")) + '</button>' +
       '</div></div>';
     return h;
@@ -324,7 +346,7 @@ window.CasinoCore = (function(){
         '<button class="csTgl' + (S.demo ? ' on' : '') + '" type="button" data-cs="demo" aria-pressed="' + (S.demo ? "true" : "false") + '">' +
           '<span class="csTglDot"></span>' + esc(t("demoOn")) + '</button>' +
       '</div>' +
-      '<p class="csHint">' + esc(S.demo ? t("demoHint") : t("localNote")) + '</p>' +
+      '<p class="csHint">' + esc(S.demo ? t("demoHint") : (srvMode() ? t("serverNote") : t("localNote"))) + '</p>' +
       '<div class="csGrid">';
     list().forEach(function(g){ h += gameCard(g); });
     h += '</div>' +
@@ -357,6 +379,7 @@ window.CasinoCore = (function(){
       sfx: sfx,
       bal: bal, setBal: setBal, demo: isDemo, setDemo: setDemo,
       stake: stake, pay: pay,
+      serverPlay: serverPlay, serverMode: srvMode,
       record: function(r){ var row = record(r); paintInlineHist(); paintBal(); return row; },
       history: function(limit){ return history(cur ? cur.id : null, limit); },
       best: function(){ return bestWin(cur ? cur.id : null); },
@@ -369,10 +392,13 @@ window.CasinoCore = (function(){
       el.classList.toggle("demo", S.demo);
       var b = el.querySelector("b"); if(b) b.textContent = fmt(bal());
       var i = el.querySelector("i");
-      if(S.demo && !i){ var em = document.createElement("i"); em.textContent = t("demoTag"); el.appendChild(em); }
-      else if(!S.demo && i){ i.remove(); }
+      var tagTxt = S.demo ? t("demoTag") : (srvMode() ? t("serverTag") : (walletLocal() ? t("localTag") : ""));
+      if(tagTxt && !i){ var em = document.createElement("i"); em.textContent = tagTxt; el.appendChild(em); }
+      else if(tagTxt && i){ if(i.textContent !== tagTxt) i.textContent = tagTxt; }
+      else if(!tagTxt && i){ i.remove(); }
     });
   }
+  window.CasinoCoreRefreshBal = function(){ try{ paintBal(); }catch(e){} };
   function paintInlineHist(){
     if(!root) return;
     var box = root.querySelector("#csInlineHist"); if(!box) return;

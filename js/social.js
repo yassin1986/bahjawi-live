@@ -522,13 +522,15 @@
     if(tgt.id === "giftOpen"){ openGifts(); return; }
     if(tgt.id === "giftClose"){ closeGifts(); return; }
     if(tgt.id === "gsSend"){
-      var gg = giftBy(gPick);
-      if(gg && gTo && typeof sendGift === "function"){
-        var ok = sendGift(gPick, gTo, gQty);   /* الخصم والمجموع كيتحسبو مرة وحدة فـ sendGift */
-        if(ok !== false) closeGifts();
-      }else{
-        paintGiftSheet();
-      }
+      (async function(){
+        var gg = giftBy(gPick);
+        if(gg && gTo && typeof sendGift === "function"){
+          var ok = await sendGift(gPick, gTo, gQty);   /* الخصم كيدوز فمحفظة الخادم أو الكاش، مرة وحدة */
+          if(ok !== false) closeGifts(); else paintGiftSheet();
+        }else{
+          paintGiftSheet();
+        }
+      })();
       return;
     }
     if(tgt.closest && tgt.closest("#gsGrid") && tgt.dataset.gpick){

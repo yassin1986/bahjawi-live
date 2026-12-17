@@ -95,16 +95,27 @@
       }
       function setMsg(txt, cls){ msg.textContent = txt || ""; msg.className = "csMsg" + (cls ? " " + cls : ""); }
 
-      function roll(){
+      async function roll(){
         if(busy) return;
-        if(api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
-        busy = true; rollBtn.disabled = true;
+        var myBet = betId;
+        var srv = null;
+        if(!api.demo() && api.serverPlay){
+          busy = true;
+          try{ srv = await api.serverPlay("dice", stake, myBet); }catch(e){ srv = null; }
+          if(srv && srv.insufficient){ busy = false; setMsg(api.t("stakeErr"), "bad"); return; }
+          if(srv && srv.error) srv = null;
+          if(!srv && api.stake(stake) === -1){ busy = false; setMsg(api.t("stakeErr"), "bad"); return; }
+        }else{
+          if(api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
+          busy = true;
+        }
+        rollBtn.disabled = true;
         Array.prototype.forEach.call(stage.querySelectorAll(".csChip"), function(b){ b.disabled = true; });
         setMsg("");
         api.sfx("dice");
 
-        var d1 = 1 + Math.floor(Math.random() * 6);
-        var d2 = 1 + Math.floor(Math.random() * 6);
+        var d1 = (srv && srv.r1 != null) ? Math.max(1, Math.min(6, Number(srv.r1) || 1)) : 1 + Math.floor(Math.random() * 6);
+        var d2 = (srv && srv.r2 != null) ? Math.max(1, Math.min(6, Number(srv.r2) || 1)) : 1 + Math.floor(Math.random() * 6);
 
         dice.forEach(function(el){ el.classList.add("roll"); });
         /* دوران سريع للأوجه */
@@ -121,11 +132,11 @@
           dice.forEach(function(el){ el.classList.remove("roll"); });
           dice[0].innerHTML = faceHtml(d1);
           dice[1].innerHTML = faceHtml(d2);
-          settle(d1, d2);
+          settle(d1, d2, srv);
         }, 620));
       }
 
-      function settle(d1, d2){
+      function settle(d1, d2, srv){
         busy = false; rollBtn.disabled = false;
         Array.prototype.forEach.call(stage.querySelectorAll(".csChip"), function(b){ b.disabled = false; });
         var sum = d1 + d2, isDbl = d1 === d2;
@@ -137,9 +148,10 @@
         else if(betId === "dbl") won = isDbl;
 
         var payout = won ? stake * (def.pay + 1) : 0;
+        if(srv && srv.payout != null) payout = Math.round(Number(srv.payout) || 0);
         var diceTx = d1 + " · " + d2 + " (" + sum + ")";
         if(won){
-          api.pay(payout);
+          if(!srv) api.pay(payout);
           api.sfx("win");
           setMsg(api.tr({ar:"ربحت",fr:"Gagné",en:"Won"}) + " " + api.fmt(stake * def.pay) + " 🪙 · " + diceTx +
             (api.demo() ? " · " + api.t("demoTag") : ""), "good");
