@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/fonts.css?v=1">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/shell.css">
-<link rel="stylesheet" href="css/social.css?v=voicenote1">
+<link rel="stylesheet" href="css/social.css?v=roomhub1">
 <link rel="stylesheet" href="css/solo.css?v=solo1">
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 </head>
@@ -474,15 +474,19 @@
 <div class="sheet giftSheet" id="gamesSheet" hidden>
   <div class="gsCard" role="dialog" aria-modal="true" aria-label="الألعاب">
     <div class="gsTop">
-      <span class="gsBal"><span>🎲</span><b>الألعاب</b></span>
+      <span class="gsBal"><span>🎲</span><b>الألعاب والإذاعات</b></span>
       <button class="xBtn" type="button" id="gamesClose" aria-label="سد">✕</button>
     </div>
-    <div class="gamesGrid" id="gamesSheetGrid"></div>
+    <div class="gsTabs" id="roomHubTabs">
+      <button class="gsTab on" type="button" data-roomhub-tab="games">🎲 الألعاب</button>
+      <button class="gsTab" type="button" data-roomhub-tab="radio">📻 الإذاعات</button>
+    </div>
+    <div class="rhBody" id="gamesSheetGrid"></div>
     <div class="gsBar">
       <span class="gsSelected" id="gamesSheetHint">اختار لعبة</span>
       <button class="btn primary gsSend" type="button" id="gamesSoloBtn">العب بوحدك</button>
     </div>
-    <p class="hint" style="margin:8px 0 0">بوحدك = حُل تبويب ثاني كلاعب 2 حقيقي، ماشي بوت. المضيف كيبدا اللعبة ب«بدا اللعبة» مللي يدخل اللاعب الثاني.</p>
+    <p class="hint" style="margin:8px 0 0">ألعاب الغرفة مع الصحاب والمضيف كيبدا ب«بدا اللعبة». الألعاب الفردية والكازينو كتلعبهم بوحدك هنا فالغرفة. «العب بوحدك» كيحل تبويب ثاني كلاعب 2 حقيقي، ماشي بوت.</p>
   </div>
 </div>
 
@@ -523,6 +527,17 @@
   <canvas id="dwCanvas" width="300" height="300"></canvas>
   <input id="dwInput" type="text">
 </div>
+<!-- ===== الكازينو داخل الغرفة: نفس جذر الكازينو، كيتنقل هنا وكيرجع بلاصتو ===== -->
+<div id="roomCasinoOverlay" hidden>
+  <div class="rcShell">
+    <div class="rcTop">
+      <button class="rcBack" type="button" id="roomCasinoBack" aria-label="رجع للغرفة">‹ رجع للغرفة</button>
+      <div class="sp"><b>🎰 كازينو بهجاوي</b><span>داخل الغرفة · كوينز افتراضية تجريبية</span></div>
+    </div>
+    <div id="roomCasinoSlot"></div>
+  </div>
+</div>
+
 <!-- ===== الألعاب الفردية (قسم مستقل، بلا غرفة وبلا كوينز) ===== -->
 <div id="soloOverlay" hidden>
   <div class="soloShell">
@@ -546,10 +561,10 @@
 
 <script src="js/engine.js?v=voicenote1"></script>
 <script src="js/packs.js"></script>
-<script src="js/shell.js"></script>
+<script src="js/shell.js?v=roomhub1"></script>
 <script src="js/features.js"></script>
-<script src="js/social.js?v=seatdup1"></script>
-<script src="js/solo-core.js?v=solo1"></script>
+<script src="js/social.js?v=roomhub1"></script>
+<script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>
 <script src="js/solo-games-c.js?v=solo1"></script>

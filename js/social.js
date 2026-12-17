@@ -390,32 +390,130 @@
   window.__gsRefresh = function(){
     var s = $("giftSheet");
     if(s && !s.hidden){ try{ paintGiftSheet(); }catch(e){} }
+    var gs = $("gamesSheet");
+    if(gs && !gs.hidden){ try{ refreshRoomHub(); }catch(e){} }
   };
 
-  /* ورقة الألعاب: أيقونة 🎲 بحال أيقونة 🎁 الهدايا */
-  function paintGamesSheet(){
-    var grid = $("gamesSheetGrid"); if(!grid) return;
-    var list = (typeof APP_GAMES !== "undefined" && APP_GAMES) ? APP_GAMES : [];
-    grid.innerHTML = list.map(function(g){
-      var sel = app.selGame === g.key ? " on" : "";
-      return '<button class="gamesItem' + sel + '" type="button" data-gamespick="' + E(g.key) + '">' +
-        '<span class="gi">' + g.ico + '</span><span class="gn">' + E(TT(g.nameKey, GAME_AR[g.key] || g.key)) + '</span>' +
-        '<span class="gc">' + E(TT(g.subKey, "")) + '</span></button>';
+  /* مركز الألعاب والإذاعات داخل الغرفة: 🎲 بحال أيقونة 🎁 الهدايا */
+  var roomHubTab = "games";
+  var RADIO_ICOS = { hit:"🎧", mars:"⚽", medina:"🏙️", mfm:"🎶", manarat:"🌙", plus:"🌊" };
+  function rhSec(ico, title, sub){
+    return '<div class="rhSec"><span class="rhSecIco" aria-hidden="true">' + ico + '</span><b>' + E(title) +
+      '</b><span>' + E(sub) + '</span></div>';
+  }
+  function rhTile(cls, ico, name, sub, attrs, on){
+    return '<button class="gamesItem' + (on ? " on" : "") + '" type="button" ' + attrs + '>' +
+      '<span class="gi rhIco ' + cls + '" aria-hidden="true">' + ico + '</span>' +
+      '<span class="gn">' + E(name) + '</span><span class="gc">' + E(sub || "") + '</span></button>';
+  }
+  function paintRoomRadios(body, hint){
+    var radios = (typeof APP_RADIOS !== "undefined" && APP_RADIOS) ? APP_RADIOS : [];
+    var cur = (typeof appRadio !== "undefined") ? appRadio.id : null;
+    var h = rhSec("📻", "إذاعات مغربية", "شغّل واسمع هنا فالغرفة");
+    var curName = "";
+    h += radios.map(function(r){
+      var on = cur === r.id;
+      if(on) curName = r.name;
+      return '<button class="rhRadio' + (on ? " on" : "") + '" type="button" data-roomhub-radio="' + E(r.id) +
+        '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        '<span class="rhIco rad" aria-hidden="true">' + (RADIO_ICOS[r.id] || "📻") + '</span>' +
+        '<span class="rhRadioTx"><b>' + E(r.name) + '</b><span>' + E(TT(r.descKey, "")) + '</span></span>' +
+        (on
+          ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="rhRadioState">⏹ وقّف</span>'
+          : '<span class="rhRadioState">▶ شغّل</span>') +
+        '</button>';
     }).join("");
+    if(cur) h += '<button class="rhStopAll" type="button" data-roomhub-radiostop="1">⏹ وقّف الإذاعة</button>';
+    body.innerHTML = h;
+    if(hint) hint.textContent = cur ? ("📻 " + curName + " خدامة دابا") : "ختار إذاعة";
+  }
+  function paintGamesSheet(){
+    var body = $("gamesSheetGrid"); if(!body) return;
     var hint = $("gamesSheetHint");
+    Array.prototype.forEach.call(document.querySelectorAll("#gamesSheet [data-roomhub-tab]"), function(b){
+      b.classList.toggle("on", b.dataset.roomhubTab === roomHubTab);
+    });
+    if(roomHubTab === "radio"){ paintRoomRadios(body, hint); return; }
+    var list = (typeof APP_GAMES !== "undefined" && APP_GAMES) ? APP_GAMES : [];
+    var h = rhSec("👥", "ألعاب الغرفة", "مع الصحاب · المضيف كيبدا");
+    h += '<div class="rhGrid">' + list.map(function(g){
+      return rhTile("grp", g.ico, TT(g.nameKey, GAME_AR[g.key] || g.key), TT(g.subKey, ""),
+        'data-gamespick="' + E(g.key) + '"', app.selGame === g.key);
+    }).join("") + '</div>';
+    /* الألعاب الفردية: نفس الريجستري ديال solo-core */
+    var soloIds = (window.BJSolo && BJSolo.ids) ? BJSolo.ids() : [];
+    if(soloIds.length){
+      h += rhSec("🎮", "ألعاب فردية", "بوحدك هنا · بلا انتظار");
+      h += '<div class="rhGrid">' + soloIds.map(function(id){
+        var m = BJSolo.meta ? BJSolo.meta(id) : null; if(!m) return "";
+        var sub = m.desc || "";
+        try{ if(BJSolo.best) sub = "🏆 " + BJSolo.best(id); }catch(e){}
+        return rhTile("solo", m.ico, m.name, sub, 'data-roomhub-solo="' + E(id) + '"', false);
+      }).join("") + '</div>';
+    }
+    /* الكازينو: نفس الريجستري ديال CasinoCore (كوينز افتراضية تجريبية) */
+    if(window.CasinoCore && CasinoCore.list){
+      var cs = CasinoCore.list();
+      if(cs.length){
+        h += rhSec("🎰", "كازينو بهجاوي", "كوينز افتراضية تجريبية");
+        h += '<div class="rhGrid">' + cs.map(function(g){
+          var nm = g.id, tg = "";
+          try{ nm = CasinoCore.tr(g.name) || g.id; tg = CasinoCore.tr(g.tag || ""); }catch(e){}
+          return rhTile("cas", g.art || g.ico || "🎲", nm, tg, 'data-roomhub-casino="' + E(g.id) + '"', false);
+        }).join("") + '</div>';
+      }
+    }
+    body.innerHTML = h;
     var g0 = list.filter(function(x){ return x.key === app.selGame; })[0];
     if(hint) hint.textContent = g0 ? (g0.ico + " " + TT(g0.nameKey, GAME_AR[g0.key] || g0.key)) : "اختار لعبة";
   }
+  function refreshRoomHub(){
+    var b = $("gamesSheetGrid"); if(!b) return;
+    var st = b.scrollTop || 0;
+    paintGamesSheet();
+    b.scrollTop = st;
+  }
+  window.__roomHubRefresh = function(){
+    var s = $("gamesSheet");
+    if(s && !s.hidden){ try{ refreshRoomHub(); }catch(e){} }
+  };
   function openGames(){
     if(!app.code){ try{ showToast("دخل لغرفة قبل باش تلعب"); }catch(e){} return; }
     paintGamesSheet();
     var s = $("gamesSheet"); if(s) s.hidden = false;
+    var b = $("gamesSheetGrid"); if(b) b.scrollTop = 0;
   }
   function closeGames(){ var s = $("gamesSheet"); if(s) s.hidden = true; }
 
+  /* الكازينو داخل الغرفة: كاننقلو جذر الكازينو لطبقة خاصة وكنرجعوه بلاصتو،
+     جلسة الغرفة (app.code) ما كتمسّش وpaint كيبقى على الغرفة */
+  var casinoHome = null;
+  function openRoomCasino(id){
+    if(!window.CasinoCore){ try{ showToast("الكازينو ما جاهزش دابا"); }catch(e){} return; }
+    var root = $("casinoRoot"), slot = $("roomCasinoSlot"), ov = $("roomCasinoOverlay");
+    if(!root || !slot || !ov){ try{ showToast("الكازينو ما جاهزش دابا"); }catch(e){} return; }
+    if(!casinoHome) casinoHome = root.parentNode;
+    if(root.parentNode !== slot) slot.appendChild(root);
+    ov.hidden = false;
+    document.body.classList.add("rcOpen");
+    try{ CasinoCore.open(id); }catch(e){}
+    try{ window.scrollTo(0, 0); ov.scrollTop = 0; }catch(e){}
+  }
+  function closeRoomCasino(){
+    var ov = $("roomCasinoOverlay"), root = $("casinoRoot");
+    try{ if(window.CasinoCore && CasinoCore.back) CasinoCore.back(); }catch(e){}
+    if(root && casinoHome && root.parentNode !== casinoHome) casinoHome.appendChild(root);
+    if(ov){ ov.hidden = true; ov.scrollTop = 0; }
+    document.body.classList.remove("rcOpen");
+    try{ if(typeof paint === "function") paint(); }catch(e){}
+    try{ window.scrollTo(0, 0); }catch(e){}
+  }
+  window.openRoomCasino = openRoomCasino;
+  window.closeRoomCasino = closeRoomCasino;
+
   /* ================= الربط ================= */
   document.addEventListener("click", function(ev){
-    var tgt = ev.target.closest ? ev.target.closest("[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#gsQty [data-gqty],#gsToList [data-gto],[data-gto],#gamesSheetGrid [data-gamespick],#giftOpen,#giftClose,#gsSend,#gamesClose,#gamesSoloBtn,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
+    var tgt = ev.target.closest ? ev.target.closest("[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#gsQty [data-gqty],#gsToList [data-gto],[data-gto],#gamesSheetGrid [data-gamespick],[data-roomhub-tab],[data-roomhub-solo],[data-roomhub-casino],[data-roomhub-radio],[data-roomhub-radiostop],#roomCasinoBack,#giftOpen,#giftClose,#gsSend,#gamesClose,#gamesSoloBtn,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
     if(!tgt) return;
     if(tgt.dataset.cat){ curCat = tgt.dataset.cat; paintCats(); refreshAll(); return; }
     if(tgt.dataset.gtab){ gTab = tgt.dataset.gtab; paintGiftSheet(); return; }
@@ -448,6 +546,33 @@
       var tb = $("tabBox"); if(tb) setTimeout(function(){ try{ tb.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }, 60);
       return;
     }
+    if(tgt.dataset.roomhubTab){ roomHubTab = tgt.dataset.roomhubTab; paintGamesSheet(); return; }
+    if(tgt.dataset.roomhubSolo){
+      var sid2 = tgt.dataset.roomhubSolo;
+      closeGames();
+      if(window.BJSolo && BJSolo.open) BJSolo.open(sid2);
+      return;
+    }
+    if(tgt.dataset.roomhubCasino){
+      var cid2 = tgt.dataset.roomhubCasino;
+      closeGames();
+      openRoomCasino(cid2);
+      return;
+    }
+    if(tgt.dataset.roomhubRadio){
+      var rid2 = tgt.dataset.roomhubRadio;
+      if(typeof appRadio !== "undefined" && appRadio.id === rid2){
+        if(typeof radioStop === "function") radioStop();
+      }else if(typeof radioPlay === "function"){ radioPlay(rid2); }
+      paintGamesSheet();
+      return;
+    }
+    if(tgt.dataset.roomhubRadiostop){
+      if(typeof radioStop === "function") radioStop();
+      paintGamesSheet();
+      return;
+    }
+    if(tgt.id === "roomCasinoBack"){ closeRoomCasino(); return; }
     if(tgt.dataset.gamespick){
       app.selGame = tgt.dataset.gamespick;
       try{ if(typeof renderRoom === "function") renderRoom(); }catch(e){}

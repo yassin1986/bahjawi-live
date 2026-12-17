@@ -41,6 +41,8 @@ function renderRadioTab(){
   });
   box.innerHTML = h;
   var st = $("radioStopBtn"); if(st) st.hidden = !appRadio.id;
+  /* مزامنة لوحة الإذاعات داخل الغرفة إلا كانت محلولة */
+  try{ if(typeof window.__roomHubRefresh === "function") window.__roomHubRefresh(); }catch(e){}
 }
 function radioPlay(id){
   var r = APP_RADIOS.filter(function(x){ return x.id === id; })[0];

@@ -337,6 +337,9 @@
     control: function(a, down){ if(cur) cur.inst.control(a, down !== false); },
     pointer: function(x, y, ph){ if(cur) cur.inst.pointer(x, y, ph || "down"); },
     hud: function(){ return cur && cur.inst.hud ? cur.inst.hud() : ""; },
-    ids: function(){ return order.slice(); }
+    ids: function(){ return order.slice(); },
+    meta: function(id){ var m = registry[id]; return m ? { id:m.id, ico:m.ico, name:m.name, desc:m.desc || "" } : null; },
+    best: function(id){ return bestOf(id); },
+    lvl: function(id){ return lvlOf(id); }
   };
 })();
