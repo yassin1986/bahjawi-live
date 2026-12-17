@@ -121,7 +121,8 @@
       ? "linear-gradient(150deg,#221a26,#140e18)"
       : "linear-gradient(140deg,rgba(233,189,88,.34),rgba(255,77,109,.22) 55%,rgba(53,208,192,.18))";
     var COV_IMGS = ["assets/rooms/sahra.jpg","assets/rooms/saha.jpg","assets/rooms/atay.jpg","assets/rooms/gnawa.jpg","assets/rooms/dahk.jpg","assets/rooms/quiz.jpg"];
-    var covImg = ghost ? "" : '<img src="' + E(COV_IMGS[Math.abs(grad(nm).length + String(r.code||"").length) % COV_IMGS.length]) + '" alt="" loading="lazy">';
+    var covHash = 0; String(r.code || nm || "").split("").forEach(function(ch){ covHash = (covHash * 31 + ch.charCodeAt(0)) % 997; });
+    var covImg = ghost ? "" : '<img src="' + E(COV_IMGS[covHash % COV_IMGS.length]) + '" alt="" loading="lazy">';
     return '<button class="liveCard' + (ghost ? " ghost" : "") + (feat ? " feat" : "") + '" type="button" data-joincode="' + E(r.code) + '">' +
       '<span class="cov" style="background:' + cov + '">' + covImg +
         '<span class="lvBadge"><i></i>LIVE</span>' +
