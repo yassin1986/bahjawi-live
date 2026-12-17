@@ -264,6 +264,7 @@ var I18N_EXTRA = {
     chatOff: "الشات كيخدم غير ملي تكون متصل بالغرفة.",
     chatNote: "نص فقط، كيدوز فوق نفس قناة الغرفة. ما كيتسجلش: ملي كتخرج كيمشي.",
     chatAria: "رسائل الشات",
+    voiceNote: "رسالة صوتية", vmRecording: "كيقطع... هضر دابا", vmCancel: "حذف", vmNoSupport: "المتصفح ما كيدعمش الرسائل الصوتية هنا.", vmDenied: "ما قدرش يوصل للميك. سمح بالميك وعاود.", vmEmpty: "الرسالة قصيرة بزاف باش تصيفط. عاود سجل.", vmTooBig: "الرسالة طويلة بزاف على شات الغرفة. سجل أقل من دقيقة.",
     voiceTitle: "الصوت فالغرفة",
     voiceBody: "الصوت مباشر عبر LiveKit، بنفس مشروع التطبيق. الميك ما كيتشعلش بوحدو: اضغط «شعل الميك» وسمح للمتصفح. بلا ميك تقدر تسمع ويلعب.",
     voiceReady: "متصل", voiceConnecting: "كينتصل…", voiceError: "الصوت ما قدرش يتصل", voiceIdle: "مطفي",
@@ -280,6 +281,7 @@ var I18N_EXTRA = {
     chatOff: "Le chat marche seulement quand tu es connecté à la salle.",
     chatNote: "Texte seulement, sur le même canal que la salle. Rien n'est enregistré : ça disparaît quand tu sors.",
     chatAria: "Messages du chat",
+    voiceNote: "Message vocal", vmRecording: "Enregistrement...", vmCancel: "Supprimer", vmNoSupport: "Ce navigateur ne prend pas les messages vocaux ici.", vmDenied: "Micro inaccessible. Autorise le micro et réessaie.", vmEmpty: "Message trop court à envoyer. Réenregistre.", vmTooBig: "Message trop long pour le chat. Enregistre moins d'une minute.",
     voiceTitle: "Voix dans la salle",
     voiceBody: "La voix passe en direct par LiveKit, même projet que l'app. Le micro ne s'active pas seul : touche « Activer le micro » et autorise le navigateur. Sans micro tu peux écouter et jouer.",
     voiceReady: "connecté", voiceConnecting: "connexion…", voiceError: "la voix n'a pas pu se connecter", voiceIdle: "inactif",
@@ -298,6 +300,7 @@ var I18N_EXTRA = {
     chatOff: "Chat works only while you are connected to the room.",
     chatNote: "Text only, over the same room channel. Nothing is stored: it disappears when you leave.",
     chatAria: "Chat messages",
+    voiceNote: "Voice message", vmRecording: "Recording... speak now", vmCancel: "Delete", vmNoSupport: "This browser does not support voice messages here.", vmDenied: "Could not reach the microphone. Allow the mic and try again.", vmEmpty: "Message too short to send. Record again.", vmTooBig: "Message too long for room chat. Record under a minute.",
     voiceTitle: "Voice in the room",
     voiceBody: "Voice runs live over LiveKit, same project as the app. The mic never opens by itself: tap \"Turn mic on\" and allow the browser. Without a mic you can still listen and play.",
     voiceReady: "connected", voiceConnecting: "connecting…", voiceError: "voice could not connect", voiceIdle: "off",
@@ -1068,6 +1071,7 @@ function onMsg(m){
     if(bp) showToast(t("leaveToast", { n: bp.name || "?" }));
     return;
   }
+  if(m.t === "chatVoicePart"){ vmAssemble(m); return; }
   if(m.t === "chat"){
     /* شات نصي فوق نفس القناة: كناخدو النص كما هو وكنقصوه، بلا أي تنفيذ */
     var cb = String(m.body == null ? "" : m.body).replace(/\s+/g, " ").trim().slice(0, CHAT_LEN);
@@ -2128,13 +2132,34 @@ function dwTimerUI(){
    ما كاين حتى تخزين: الرسائل كتعيش فالذاكرة حتى تخرج من الغرفة.
    ========================================================= */
 var CHAT_MAX = 60, CHAT_LEN = 140;
+var VOICE_MAX_SECS = 60, VOICE_CHUNK = 48000, VOICE_DATA_MAX = 320000;
 
+function vmMimeOk(mime){
+  var base = String(mime || "").split(";")[0].trim().toLowerCase();
+  return ["audio/webm","audio/mp4","audio/ogg","audio/mpeg","audio/wav","audio/x-wav","audio/aac"].indexOf(base) >= 0 ? base : "";
+}
+function vmCleanVoice(v){
+  if(!v || typeof v.data !== "string") return null;
+  var mime = vmMimeOk(v.mime); if(!mime) return null;
+  var data = v.data.replace(/\s+/g, "");
+  if(!data || data.length > VOICE_DATA_MAX || !/^[A-Za-z0-9+/=]+$/.test(data)) return null;
+  var dur = Math.max(0, Math.min(VOICE_MAX_SECS, Math.round(Number(v.dur) || 0)));
+  return { data: data, mime: mime, dur: dur };
+}
+function vmFmt(sec){
+  var s2 = Math.max(0, Math.round(Number(sec) || 0));
+  var mm = Math.floor(s2 / 60), rr = s2 % 60;
+  return mm + ":" + (rr < 10 ? "0" : "") + rr;
+}
 function pushChat(m){
-  if(!m || !m.body) return;
+  if(!m) return;
+  var voice = vmCleanVoice(m.voice);
+  if(!m.body && !voice) return;
   app.chat.push({
     from: m.from || "?",
     name: String(m.name || "?").slice(0, 16),
-    body: String(m.body).slice(0, CHAT_LEN),
+    body: String(m.body || "").slice(0, CHAT_LEN),
+    voice: voice,
     at: m.at || now(),
     me: m.from === app.peerId
   });
@@ -2160,6 +2185,103 @@ function sendChat(){
   return true;
 }
 
+function vmHint(msg){
+  var h = $("chatHint"); if(h){ h.hidden = false; h.textContent = msg; }
+}
+function vmAssemble(m){
+  if(!m || !m.id) return;
+  var id = String(m.id).slice(0, 80), idx = Number(m.idx), parts = Number(m.parts);
+  if(!(idx >= 0) || !(parts >= 1 && parts <= 8) || idx >= parts) return;
+  var mime = vmMimeOk(m.mime); if(!mime) return;
+  var data = String(m.data || "").replace(/\s+/g, "");
+  if(!data || data.length > VOICE_CHUNK + 8 || !/^[A-Za-z0-9+/=]+$/.test(data)) return;
+  if(!app._vmParts) app._vmParts = {};
+  var box = app._vmParts[id];
+  if(!box){
+    box = app._vmParts[id] = { at: m.at || now(), name: String(m.name || "?").slice(0, 16), dur: m.dur || 0, mime: mime, parts: parts, chunks: new Array(parts) };
+    box.timer = setTimeout(function(){ if(app._vmParts) delete app._vmParts[id]; }, 20000);
+  }
+  if(parts !== box.parts || mime !== box.mime) return;
+  box.chunks[idx] = data;
+  for(var i = 0; i < box.parts; i++){ if(!box.chunks[i]) return; }
+  var full = box.chunks.join("");
+  clearTimeout(box.timer); delete app._vmParts[id];
+  pushChat({ from: m.from, name: box.name, body: "", voice: { data: full, mime: box.mime, dur: box.dur }, at: box.at });
+}
+function sendVoiceMessage(blob, dur, mime){
+  if(app.conn !== "live" || !app.joined){ vmHint(t("chatOff")); return false; }
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var str = String(rd.result || ""), ci = str.indexOf(",");
+      var data = (ci >= 0 ? str.slice(ci + 1) : str).replace(/\s+/g, "");
+      if(!data || data.length > VOICE_DATA_MAX){ vmHint(t("vmTooBig")); showToast(t("vmTooBig")); return; }
+      var base = vmMimeOk(mime) || vmMimeOk(blob.type);
+      if(!base){ vmHint(t("vmNoSupport")); return; }
+      var nm = String(app.nick || "?").slice(0, 16), at = now(), id = app.peerId + "-" + at;
+      var total = Math.ceil(data.length / VOICE_CHUNK), ok = true;
+      for(var i = 0; i < total; i++){
+        if(!send({ t: "chatVoicePart", id: id, from: app.peerId, name: nm, at: at, dur: dur, mime: base, idx: i, parts: total, data: data.slice(i * VOICE_CHUNK, (i + 1) * VOICE_CHUNK) })) ok = false;
+      }
+      if(!ok){ vmHint(t("chatOff")); return; }
+      pushChat({ from: app.peerId, name: nm, body: "", voice: { data: data, mime: base, dur: dur }, at: at });
+    }catch(e){ vmHint(t("vmNoSupport")); }
+  };
+  rd.onerror = function(){ vmHint(t("vmNoSupport")); };
+  try{ rd.readAsDataURL(blob); }catch(e){ vmHint(t("vmNoSupport")); }
+  return true;
+}
+var VM = { rec: null, stream: null, chunks: [], startedAt: 0, timer: null, discard: false };
+function vmShowBar(on){
+  var bar = $("voiceRecBar"); if(bar) bar.hidden = !on;
+  var b = $("voiceMsgBtn"); if(b) b.disabled = on;
+}
+function vmStopTracks(){
+  if(VM.timer){ clearInterval(VM.timer); VM.timer = null; }
+  if(VM.stream){ VM.stream.getTracks().forEach(function(tr){ try{ tr.stop(); }catch(e){} }); VM.stream = null; }
+}
+function stopVoiceMsg(discard){
+  if(VM.rec && VM.rec.state !== "inactive"){ VM.discard = !!discard; try{ VM.rec.stop(); }catch(e){ vmStopTracks(); VM.rec = null; vmShowBar(false); } return; }
+  vmStopTracks(); VM.rec = null; vmShowBar(false);
+}
+function vmOnStop(){
+  var recChunks = VM.chunks.slice(), started = VM.startedAt, discard = VM.discard, mime = VM.rec ? VM.rec.mimeType : "";
+  VM.rec = null; vmStopTracks(); vmShowBar(false);
+  if(discard) return;
+  var dur = Math.round((Date.now() - started) / 1000);
+  if(!recChunks.length || dur < 1){ vmHint(t("vmEmpty")); return; }
+  var blob = new Blob(recChunks, { type: mime || "audio/webm" });
+  if(blob.size < 800){ vmHint(t("vmEmpty")); return; }
+  sendVoiceMessage(blob, dur, mime || blob.type);
+}
+function startVoiceMsg(){
+  if(VM.rec) return;
+  if(app.conn !== "live" || !app.joined){ vmHint(t("chatOff")); return; }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined"){ vmHint(t("vmNoSupport")); return; }
+  var h = $("chatHint"); if(h) h.hidden = true;
+  navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function(stream){
+    var mime = "", cands = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"], i;
+    for(i = 0; i < cands.length; i++){ try{ if(MediaRecorder.isTypeSupported(cands[i])){ mime = cands[i]; break; } }catch(e){} }
+    var rec = null;
+    try{ rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 16000 } : { audioBitsPerSecond: 16000 }); }
+    catch(e){
+      try{ rec = new MediaRecorder(stream); }
+      catch(e2){ try{ stream.getTracks().forEach(function(tr){ tr.stop(); }); }catch(e3){} vmHint(t("vmNoSupport")); return; }
+    }
+    VM.stream = stream; VM.rec = rec; VM.chunks = []; VM.discard = false; VM.startedAt = Date.now();
+    rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) VM.chunks.push(ev.data); };
+    rec.onstop = vmOnStop;
+    try{ rec.start(250); }catch(e){ vmStopTracks(); VM.rec = null; vmHint(t("vmNoSupport")); return; }
+    vmShowBar(true);
+    var lb = $("voiceRecLb"); if(lb) lb.textContent = t("vmRecording");
+    var tm = $("voiceRecTime"); if(tm) tm.textContent = vmFmt(0);
+    VM.timer = setInterval(function(){
+      var el = Math.round((Date.now() - VM.startedAt) / 1000);
+      if(tm) tm.textContent = vmFmt(el);
+      if(el >= VOICE_MAX_SECS) stopVoiceMsg(false);
+    }, 200);
+  }).catch(function(){ vmHint(t("vmDenied")); });
+}
 function renderChat(){
   var box = $("chatList"); if(!box) return;
   var sig = app.chat.length + ":" + (app.chat.length ? app.chat[app.chat.length - 1].at : 0);
@@ -2171,7 +2293,11 @@ function renderChat(){
   }
   var h = "";
   app.chat.forEach(function(m){
-    h += '<div class="chatMsg' + (m.me ? " me" : "") + '"><b>' + esc(m.name) + '</b>' + esc(m.body) + '</div>';
+    if(m.voice){
+      h += '<div class="chatMsg voiceMsg' + (m.me ? " me" : "") + '"><b>' + esc(m.name) + '</b><span class="vmRow"><audio controls preload="metadata" src="data:' + esc(m.voice.mime) + ';base64,' + esc(m.voice.data) + '"></audio><span class="vmDur">' + vmFmt(m.voice.dur) + '</span></span></div>';
+    }else{
+      h += '<div class="chatMsg' + (m.me ? " me" : "") + '"><b>' + esc(m.name) + '</b>' + esc(m.body) + '</div>';
+    }
   });
   box.innerHTML = h;
   box.scrollTop = box.scrollHeight;
@@ -2200,6 +2326,7 @@ function paint(){
 }
 
 function goHome(){
+  try{ stopVoiceMsg(true); }catch(e){}
   netClose();
   try{ voiceLeave(); }catch(e){}
   app.code = null; app.st = null; app.isHost = false; app.hostId = null;
@@ -3265,6 +3392,9 @@ $("backBtn").addEventListener("click", function(){
 });
 
 $("chatForm").addEventListener("submit", function(ev){ ev.preventDefault(); sendChat(); });
+var _vmb = $("voiceMsgBtn"); if(_vmb) _vmb.addEventListener("click", function(){ startVoiceMsg(); });
+var _vms = $("voiceRecSend"); if(_vms) _vms.addEventListener("click", function(){ stopVoiceMsg(false); });
+var _vmc = $("voiceRecCancel"); if(_vmc) _vmc.addEventListener("click", function(){ stopVoiceMsg(true); });
 $("chatInput").addEventListener("keydown", function(ev){
   if(ev.key === "Enter"){ ev.preventDefault(); sendChat(); }
 });

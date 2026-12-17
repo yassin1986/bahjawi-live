@@ -419,6 +419,17 @@ input[type=text]:focus,.codeInput:focus,.chatIn:focus{border-color:rgba(233,189,
 .chatRow{display:flex;gap:7px;}
 .chatRow .chatIn{height:40px;font-size:12.5px;}
 .chatRow .btn{height:40px;}
+.voiceRecBar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(233,189,88,.12);border:1px solid rgba(233,189,88,.35);font-size:12px;}
+.voiceRecBar .btn{height:34px;flex:none;}
+.vmRecLb{flex:1;min-width:0;}
+.vmDot{width:9px;height:9px;border-radius:50%;background:#e5484d;flex:none;animation:vmPulse 1s infinite;}
+@keyframes vmPulse{50%{opacity:.25;}}
+@media (prefers-reduced-motion: reduce){.vmDot{animation:none;}}
+#voiceRecTime{font-weight:800;font-variant-numeric:tabular-nums;}
+.vmBtn{font-size:16px;min-width:42px;display:inline-flex;align-items:center;justify-content:center;}
+.chatMsg .vmRow{display:inline-flex;align-items:center;gap:7px;vertical-align:middle;max-width:100%;}
+.chatMsg audio{height:34px;max-width:205px;}
+.vmDur{font-size:11px;font-weight:700;opacity:.75;}
 
 #hostBox .gGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:9px;}
 .gPick{
