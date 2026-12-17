@@ -1021,6 +1021,7 @@ function snapshot(){
   s.players = players().map(function(p){
     return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), adminRole:p.adminRole||"member" };
   });
+  try{ if(typeof appRadioSync !== "undefined" && appRadioSync) s.radio = { id:appRadioSync.id || null, at:appRadioSync.at || 0, from:appRadioSync.from || "" }; }catch(e){}
   return s;
 }
 
@@ -1050,6 +1051,11 @@ function onMsg(m){
   if(!m || m.from === app.peerId) return;
   app.seen[m.from] = now();
   if(m.t === "seatReq"){ if(app.isHost) hostOnSeatReq(m); return; }
+  if(m.t === "radio"){
+    if(typeof applyRadioRemote === "function") applyRadioRemote(m);
+    if(app.isHost){ try{ broadcastState(); }catch(e){} }  /* الحالة كتحفظ فالسنابشوت للداخلين جداد */
+    return;
+  }
   if(m.t === "seatLeave"){ if(app.isHost) hostOnSeatLeave(m); return; }
   if(m.t === "micAsk"){ if(m.to === app.peerId) { app.micAskSentAt = now(); } if(app.isHost) hostOnGrant({ id:m.from, on:true }); return; }
   if(m.t === "micAns"){ if(m.to === app.peerId){ LK_CFG.mutedByMe = false; renderVoice(); } return; }
@@ -1329,6 +1335,7 @@ function adoptState(st){
   if(app.hostId === app.peerId) { app.isHost = true; }
   else app.isHost = false;
   app.hostSeen = now();
+  try{ if(st.radio && app.peerId !== st.hostId && typeof applyRadioRemote === "function") applyRadioRemote(st.radio); }catch(e){}
   paint();
   resyncPrivate();
 }

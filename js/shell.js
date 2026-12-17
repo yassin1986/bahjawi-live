@@ -24,6 +24,60 @@ var APP_RADIOS = [
   { id:"plus",    name:"Radio Plus Agadir", descKey:"rdPlus",    url:"https://stream-158.zeno.fm/bqdbb6hd0neuv" }
 ];
 var appRadio = { audio:null, id:null };
+/* آخر حالة إذاعة متزامنة فالغرفة: كتتبث فسنابشوت المضيف باش الداخل الجديد يلقاها */
+var appRadioSync = { id:null, at:0, from:"" };
+var appRadioSeq = 0;
+var appRadioResumeArmed = false;
+
+function radioRemember(m){
+  appRadioSync = { id:(m && m.id) || null, at:(m && Number(m.at)) || 0, from:(m && m.from) || "" };
+}
+function radioStampNewer(m){
+  if(!m) return false;
+  var at = Number(m.at) || 0, from = String(m.from || "");
+  if(at > appRadioSync.at) return true;
+  return at === appRadioSync.at && at > 0 && from > appRadioSync.from;
+}
+/* التشغيل/الإيقاف من عند مستعمل كيتذاع لباقي أعضاء الغرفة على نفس قناة الشات والألعاب */
+function radioBroadcast(id){
+  try{
+    if(typeof app === "undefined" || !app.code || typeof send !== "function") return;
+    var m = { t:"radio", from:app.peerId, id:id || null, at:Date.now(), seq:++appRadioSeq };
+    radioRemember(m);
+    send(m);
+  }catch(e){}
+}
+/* سياسة المتصفح كتحبس الصوت بلا نقرة فهاد الجهاز (الحالة جاية من عضو آخر):
+   كنخليو الحالة ديال الغرفة، وأول نقرة كتشعل الصوت المحلي */
+function radioArmResume(){
+  if(appRadioResumeArmed) return;
+  appRadioResumeArmed = true;
+  var h = function(){
+    try{
+      if(appRadio.audio && appRadio.id && appRadio.audio.paused){
+        var p = appRadio.audio.play();
+        if(p && p.catch) p.catch(function(){});
+      }
+    }catch(e){}
+  };
+  document.addEventListener("pointerdown", h);
+  document.addEventListener("click", h);
+}
+/* تطبيق حالة جاية من عضو آخر (ولا من سنابشوت المضيف): محلي فقط، بلا إعادة إذاعة باش ما ندخلوش فحلقة */
+function applyRadioRemote(m){
+  if(!m || typeof m !== "object") return;
+  var at = Number(m.at) || 0;
+  if(appRadioSync.from === String(m.from || "") && at === appRadioSync.at && at > 0 && (m.id || null) === (appRadioSync.id || null)) return; /* مكررة */
+  if(appRadioSync.at && at && !radioStampNewer(m)) return;   /* قديمة */
+  radioRemember(m);
+  if(m.id){
+    if(appRadio.id === m.id && appRadio.audio){ renderRadioTab(); return; }
+    radioPlay(m.id, true);
+  }else{
+    if(!appRadio.id && !appRadio.audio) return;
+    radioStop(true);
+  }
+}
 
 function renderRadioTab(){
   var box = $("radioListEl"); if(!box) return;
@@ -44,30 +98,46 @@ function renderRadioTab(){
   /* مزامنة لوحة الإذاعات داخل الغرفة إلا كانت محلولة */
   try{ if(typeof window.__roomHubRefresh === "function") window.__roomHubRefresh(); }catch(e){}
 }
-function radioPlay(id){
+function radioPlayNow(id){
   var r = APP_RADIOS.filter(function(x){ return x.id === id; })[0];
-  if(!r) return;
-  radioStop();
+  if(!r) return false;
+  radioStopNow();
   try{
-    appRadio.audio = new Audio(r.url);
-    appRadio.audio.preload = "none";
-    appRadio.audio.crossOrigin = "anonymous";
-    appRadio.audio.addEventListener("error", function(){
+    var aud = new Audio(r.url);
+    appRadio.audio = aud;
+    aud.preload = "none";
+    aud.crossOrigin = "anonymous";
+    aud.addEventListener("error", function(){
+      if(appRadio.audio !== aud) return;
       showToast(t("radioNote"));
       appRadio.id = null; appRadio.audio = null; renderRadioTab();
     });
-    var p = appRadio.audio.play();
-    if(p && p.catch){ p.catch(function(){ showToast(t("radioNote")); appRadio.id = null; appRadio.audio = null; renderRadioTab(); }); }
+    var p = aud.play();
+    if(p && p.catch){ p.catch(function(err){
+      if(appRadio.audio !== aud) return;
+      if(err && err.name === "NotAllowedError"){ radioArmResume(); return; }  /* المتصفح بغا نقرة فهاد الجهاز */
+      showToast(t("radioNote")); appRadio.id = null; appRadio.audio = null; renderRadioTab();
+    }); }
     appRadio.id = id;
   }catch(e){
     appRadio.id = null; showToast(t("radioNote"));
+    renderRadioTab();
+    return false;
   }
   renderRadioTab();
+  return true;
 }
-function radioStop(){
+function radioPlay(id, remote){
+  if(radioPlayNow(id) && !remote) radioBroadcast(id);
+}
+function radioStopNow(){
   if(appRadio.audio){ try{ appRadio.audio.pause(); appRadio.audio.src = ""; }catch(e){} }
   appRadio.audio = null; appRadio.id = null;
   renderRadioTab();
+}
+function radioStop(remote){
+  radioStopNow();
+  if(!remote) radioBroadcast(null);
 }
 
 /* ---------- شاشة «أنا» ---------- */
