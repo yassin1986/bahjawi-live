@@ -12,7 +12,7 @@ var CODE_LEN = 6;
 var MAX_PLAYERS = 8;
 var PING_MS = 4000;               /* نبضة كل لاعب */
 var STALE_MS = 12000;             /* لاعب كيتحسب مقطوع من بعد 12s */
-var RECENT_MS = 6000;             /* لاعب كيتحسب حاضر فالجولة (ping كل 4s) */
+var RECENT_MS = 12000;            /* لاعب كيتحسب حاضر فالجولة (ping كل 4s، كنتحملو حتى 3 نبضات ضايعة) */
 var SEAT_GHOST_MS = 30000;        /* مقعد بلا نبض من صاحبو 30s كيتحرر عند المضيف (خروج بلا وداع) */
 var HOST_GONE_MS = 9000;          /* بداية الشك فالمضيف */
 var QUIZ_COUNT = 5;
@@ -26,6 +26,12 @@ var DRAW_MAX = 6;
 var DRAW_SECS = 90;               /* مدة جولة الرسم */
 var DRAW_REVEAL_MS = 5000;        /* كشف الكلمة قبل الجولة الجاية */
 var DRAW_MAX_PTS = 2400;          /* سقف النقط فالجولة باش ما يعماش البث */
+var TURN_TIMEOUT_MS = 30000;      /* XO/Ludo: تجاوز الدور إلا ما وصل حتى حركة */
+var HC_TURN_MS = 30000;           /* HC: كشف الجولة بالبطاقات اللي تسحبوا فهاد المهلة */
+var HC_REVEAL_MS = 15000;         /* HC: الجولة الموالية تبدأ بوحدها إلا ما كليكش المضيف */
+var SP_TURN_MS = 20000;           /* SP: سالي الجولة إلا ما لقاها حتى حد فهاد المهلة */
+var MOVE_RESEND_MS = 25000;       /* إعادة صيفط حركة اللاعب حتى يأكدها المضيف */
+var MOVE_RETRY_MS = 1200;
 
 /* =========================================================
    1. i18n
@@ -802,6 +808,7 @@ var app = {
   canvas: [],         /* خطوط الرسم اللي وصلوني */
   domSel: null,       /* حجرة مختارة كتستنى اختيار الجهة */
   handReqAt: 0, wordReqAt: 0, cvReqAt: 0,
+  moveSeq: 0, pendingMove: null, moveSeen: {},
   chat: []            /* رسائل الشات فهاد الغرفة: فالذاكرة فقط، ما كتتسجلش */
 };
 if(!I18N[app.lang]) app.lang = "ar";
@@ -871,6 +878,44 @@ function send(obj){
     }));
     return true;
   }catch(e){ return false; }
+}
+
+/* ===== حركات اللاعبين الموثوقة: إعادة صيفط حتى التأكيد =====
+   المضيف كيحفظ كل seq شافو: الحركة المكررة كيتجاوب عليها بالتأكيد
+   بلا ما تتعاود (مهم خصوصاً فالسحب ديال الدومينو والرمي فاللودو). */
+var MOVE_TYPES = { xo:1, ludo:1, hc:1, sp:1, ans:1, domplay:1, domdraw:1, dompass:1, dguess:1, rematch:1 };
+function sendMove(obj){
+  if(!obj || !obj.t || app.isHost) return false;
+  obj.from = app.peerId;
+  if(!obj.seq) obj.seq = app.peerId + "-" + (++app.moveSeq) + "-" + now().toString(36);
+  app.pendingMove = { msg: obj, until: now() + MOVE_RESEND_MS, next: now() + MOVE_RETRY_MS };
+  send(obj);
+  return true;
+}
+function clearPendingMove(seq){
+  if(app.pendingMove && (!seq || app.pendingMove.msg.seq === seq)) app.pendingMove = null;
+}
+function moveResendTick(){
+  var p = app.pendingMove; if(!p) return;
+  var tn = now();
+  if(tn > p.until){ app.pendingMove = null; return; }
+  if(app.conn === "live" && app.joined && tn >= p.next){ p.next = tn + MOVE_RETRY_MS; send(p.msg); }
+}
+function sendMoveAck(m){
+  if(!m || !m.seq || !m.from || m.from === app.peerId) return;
+  send({ t:"moveack", from:app.peerId, to:m.from, seq:m.seq });
+}
+function dispatchHostMove(m){
+  if(m.t === "xo") return hostXO(m);
+  if(m.t === "ludo") return hostLudo(m);
+  if(m.t === "hc") return hostHC(m);
+  if(m.t === "sp") return hostSP(m);
+  if(m.t === "ans") return hostAnswer(m);
+  if(m.t === "rematch") return hostRematch(m);
+  if(m.t === "domplay") return hostDomPlay(m);
+  if(m.t === "domdraw") return hostDomDraw(m);
+  if(m.t === "dompass") return hostDomPass(m);
+  if(m.t === "dguess") return hostDrawGuess(m);
 }
 
 /* وداع عند الخروج: قبل ما يسد المتصفح الاتصال (pagehide/beforeunload) */
@@ -1070,6 +1115,7 @@ function onMsg(m){
     if(app.isHost) hostOnGift(m);   /* المضيف وحدو كيزيد فالمجموع */
     return;
   }
+  if(m.t === "moveack"){ if(m.to === app.peerId) clearPendingMove(m.seq); return; }
   if(m.t === "ping"){
     touchPeer(m);
     if(app.isHost && now() - app.lastStateAt > 4500) broadcastState();
@@ -1162,6 +1208,17 @@ function onMsg(m){
 
   /* أوامر اللعبة: غير المضيف كيخدمها */
   if(app.isHost){
+    if(m.seq && MOVE_TYPES[m.t]){
+      var mk = m.from + ":" + m.seq;
+      if(app.moveSeen && app.moveSeen[mk]){ sendMoveAck(m); return; }
+      if(!app.moveSeen) app.moveSeen = {};
+      app.moveSeen[mk] = now();
+      var _mks = Object.keys(app.moveSeen);
+      if(_mks.length > 300){ for(var _mi = 0; _mi < _mks.length - 200; _mi++) delete app.moveSeen[_mks[_mi]]; }
+      dispatchHostMove(m);
+      sendMoveAck(m);
+      return;
+    }
     if(m.t === "xo")     return hostXO(m);
     if(m.t === "ludo")   return hostLudo(m);
     if(m.t === "hc")     return hostHC(m);
@@ -1221,8 +1278,8 @@ function pruneGhostSeats(t0){
     var age = t0 - last;
     /* الصورة كتختفي ملي يمشي النبض (STALE_MS): المقعد خاصو يتفرّغ فالحالة عند المضيف
        فنفس الوقت تقريباً، ماشي يبقى عامر فالحالة 30s. اللي ما دخلش للقائمة أصلاً
-       (بلا سجل لاعب) كيتفرّغ بمهلة قصيرة 6s كتحمي سباق الوصول ديال hello/seatReq. */
-    if(!findPlayer(r.id)){ if(age > 6000){ st.seats[i] = null; changed = true; } }
+       (بلا سجل لاعب) كيتفرّغ بمهلة RECENT_MS كتحمي سباق الوصول ديال hello/seatReq. */
+    if(!findPlayer(r.id)){ if(age > RECENT_MS){ st.seats[i] = null; changed = true; } }
     else if(age > STALE_MS + 3000){ st.seats[i] = null; changed = true; }
   }
   return changed;
@@ -1327,6 +1384,7 @@ function adoptState(st){
   }
   if(!st.out) st.out = [];
   if(!st.queue) st.queue = [];
+  if(app.pendingMove && st.phase === "over" && app.pendingMove.msg.t !== "rematch") app.pendingMove = null;
   if(!st.giftTotals || typeof st.giftTotals !== "object") st.giftTotals = {};
   try{ normSeats(st); }catch(e){}
   app.st = st;
@@ -1413,6 +1471,8 @@ function becomeHost(){
   app.hostSeen = now();
   /* مهلة للمقاعد الموروثة: ما نفرّغوهاش قبل ما يوصلنا نبض أصحابها الحيين */
   try{ normSeats(app.st); app.st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId && !app.seen[r.id] && findIn(base.players || [], r.id)) app.seen[r.id] = now(); }); }catch(e){}
+  var _pm = app.pendingMove; app.pendingMove = null;
+  if(_pm && _pm.msg) dispatchHostMove(_pm.msg);
   broadcastState();
   showToast(aborted ? t("roundAborted") : t("claimNote"));
   paint();
@@ -1442,6 +1502,7 @@ function hostStart(m){
   st.phase = "play";
   st.order = order;
   st.turn = 0;
+  st.turnAt = now();
   st.round = 1;
   st.result = null;
   st.scores = {};
@@ -1507,6 +1568,7 @@ function hostXO(m){
     st.xo.draw = true; st.phase = "over"; st.result = { kind:"draw" };
   }else{
     st.turn = (st.turn + 1) % 2;
+    st.turnAt = now();
   }
   broadcastState();
 }
@@ -1577,7 +1639,7 @@ function hostRematch(m){
   if(!st || st.phase !== "over") return;
   if(st.game === "xo"){
     st.xo = { board:["","","","","","","","",""], win:null, draw:false };
-    st.turn = 0; st.phase = "play"; st.round++; st.result = null;
+    st.turn = 0; st.turnAt = now(); st.phase = "play"; st.round++; st.result = null;
     broadcastState();
   }else{
     /* كويز، دومينو، رسم: كنبداو جولة جديدة بنفس اللعبة */
@@ -1702,7 +1764,7 @@ function hostDomPlay(m){
   st.dom.counts[m.from] = hand.length;
   st.dom.passes = 0;
   st.dom.last = { id:m.from, a:placed.a, b:placed.b, end: st.dom.chain.length === 1 ? "S" : end };
-  app.sec.dom.turnAt = now();
+  app.sec.dom.turnAt = now(); st.turnAt = now();
 
   if(hand.length === 0){
     var pts = 0;
@@ -1741,7 +1803,7 @@ function hostDomDraw(m){
   hand.push(app.sec.dom.pile.pop());
   st.dom.counts[m.from] = hand.length;
   st.dom.pile = app.sec.dom.pile.length;
-  app.sec.dom.turnAt = now();
+  app.sec.dom.turnAt = now(); st.turnAt = now();
   broadcastState();
   sendHand(m.from);
 }
@@ -1757,7 +1819,7 @@ function hostDomPass(m){
   var hasPlay = domHandOf(m.from).some(function(x){ return domPlayable(x, ends).ok; });
   if(hasPlay){ send({ t:"toast", to:m.from, msg:t("domPickTile") }); return; }
   st.dom.passes = (st.dom.passes || 0) + 1;
-  app.sec.dom.turnAt = now();
+  app.sec.dom.turnAt = now(); st.turnAt = now();
   if(st.dom.passes >= st.order.length){ domBlockedEnd(); return; }
   st.turn = (st.turn + 1) % st.order.length;
   broadcastState();
@@ -1800,7 +1862,7 @@ function domSkipTurn(){
     sendHand(id);
   }
   st.dom.passes = (st.dom.passes || 0) + 1;
-  app.sec.dom.turnAt = now();
+  app.sec.dom.turnAt = now(); st.turnAt = now();
   if(st.dom.passes >= st.order.length){ domBlockedEnd(); return; }
   st.turn = (st.turn + 1) % st.order.length;
   broadcastState();
@@ -3374,7 +3436,7 @@ function dwSubmitGuess(){
   if(!v) return;
   inp.value = "";
   if(app.isHost) hostDrawGuess({ from: app.peerId, text: v });
-  else send({ t:"dguess", from: app.peerId, text: v });
+  else sendMove({ t:"dguess", from: app.peerId, text: v });
 }
 
 /* =========================================================
@@ -3597,19 +3659,19 @@ document.addEventListener("click", function(ev){
   /* ===== ألعاب جديدة ===== */
   if(el.dataset.ld){
     if(app.isHost) hostLudo({ from: app.peerId });
-    else send({ t:"ludo", from: app.peerId });
+    else sendMove({ t:"ludo", from: app.peerId });
     return;
   }
   if(el.dataset.hc){
     if(app.isHost) hostHC({ from: app.peerId });
-    else send({ t:"hc", from: app.peerId });
+    else sendMove({ t:"hc", from: app.peerId });
     return;
   }
   if(el.dataset.hcnext){ hostHCNext(); return; }
   if(el.dataset.sp !== undefined){
     var spi = Number(el.dataset.sp);
     if(app.isHost) hostSP({ from: app.peerId, i: spi });
-    else send({ t:"sp", from: app.peerId, i: spi });
+    else sendMove({ t:"sp", from: app.peerId, i: spi });
     return;
   }
   if(el.dataset.gift){
@@ -3631,17 +3693,17 @@ document.addEventListener("click", function(ev){
     var parts = kk.split("-");
     var tile = { a: Number(parts[0]), b: Number(parts[1]) };
     if(app.isHost) hostDomPlay({ from: app.peerId, tile: tile, side: el.dataset.domend });
-    else send({ t:"domplay", from: app.peerId, tile: tile, side: el.dataset.domend });
+    else sendMove({ t:"domplay", from: app.peerId, tile: tile, side: el.dataset.domend });
     renderGame(); return;
   }
   if(el.dataset.domdraw){
     if(app.isHost) hostDomDraw({ from: app.peerId });
-    else send({ t:"domdraw", from: app.peerId });
+    else sendMove({ t:"domdraw", from: app.peerId });
     return;
   }
   if(el.dataset.dompass){
     if(app.isHost) hostDomPass({ from: app.peerId });
-    else send({ t:"dompass", from: app.peerId });
+    else sendMove({ t:"dompass", from: app.peerId });
     return;
   }
   if(el.dataset.domcancel){ app.domSel = null; renderGame(); return; }
@@ -3659,13 +3721,13 @@ document.addEventListener("click", function(ev){
   if(el.dataset.cell !== undefined && el.dataset.cell !== ""){
     var cell = Number(el.dataset.cell);
     if(app.isHost){ hostXO({ from: app.peerId, cell: cell }); }
-    else send({ t:"xo", from: app.peerId, cell: cell });
+    else sendMove({ t:"xo", from: app.peerId, cell: cell });
     return;
   }
   if(el.dataset.opt !== undefined && el.dataset.opt !== ""){
     var i = Number(el.dataset.opt);
     if(app.isHost){ hostAnswer({ from: app.peerId, i: i }); }
-    else send({ t:"ans", from: app.peerId, i: i });
+    else sendMove({ t:"ans", from: app.peerId, i: i });
     return;
   }
   if(el.dataset.pick){
@@ -3675,7 +3737,7 @@ document.addEventListener("click", function(ev){
   }
   if(el.id === "rematchBtn"){
     if(app.isHost){ hostRematch({ from: app.peerId }); }
-    else send({ t:"rematch", from: app.peerId });
+    else sendMove({ t:"rematch", from: app.peerId });
   }
 });
 
@@ -3813,6 +3875,7 @@ function hostStartLudo(order){
   st.ludo = { pos:{}, turn:0, dice:0, last:null, msg:"" };
   order.forEach(function(id){ st.ludo.pos[id] = 0; });
   st.turn = 0;
+  st.turnAt = now();
   broadcastState();
 }
 function hostLudo(m){
@@ -3842,19 +3905,20 @@ function hostLudo(m){
     return;
   }
   st.turn = (st.turn + 1) % st.order.length;
+  st.turnAt = now();
   broadcastState();
 }
 
 /* ---------- كارت كبير ---------- */
 function hostStartHC(order){
   var st = app.st;
-  st.hc = { cards:{}, round:1, revealed:false, last:null };
+  st.hc = { cards:{}, round:1, revealed:false, last:null, deadline: now() + HC_TURN_MS, revealAt: 0 };
   st.turn = 0;
   broadcastState();
 }
 function dealHC(){ 
   var st = app.st; if(!st || !st.hc) return;
-  st.hc.cards = {}; st.hc.revealed = false; st.hc.last = null;
+  st.hc.cards = {}; st.hc.revealed = false; st.hc.last = null; st.hc.deadline = now() + HC_TURN_MS; st.hc.revealAt = 0;
 }
 function hostHC(m){
   var st = app.st;
@@ -3867,41 +3931,20 @@ function hostHC(m){
   var seed = (H.round * 37 + app.version * 7);
   var c = { r: 1 + Math.floor(Math.random()*13), s: Math.floor(Math.random()*4) };
   H.cards[m.from] = c;
-  var all = st.order.every(function(id){ return H.cards[id]; });
-  if(all){
-    H.revealed = true;
-    var best = null, bid = null, tie = false;
-    st.order.forEach(function(id){
-      var cc = H.cards[id];
-      var val = cc.r === 1 ? 14 : cc.r;
-      if(!best || val > best){ best = val; bid = id; tie = false; }
-      else if(val === best){ tie = true; }
-    });
-    if(tie){ H.last = { tie:true }; }
-    else {
-      H.last = { winner: bid, tie:false };
-      st.scores[bid] = (st.scores[bid] || 0) + 1;
-    }
-    if(H.round >= HC_ROUNDS){
-      st.phase = "over";
-      var bestId = null, bestSc = -1;
-      st.order.forEach(function(id){ if((st.scores[id]||0) > bestSc){ bestSc = (st.scores[id]||0); bestId = id; } });
-      st.result = { kind:"win", winnerId: bestId };
-    }
-  }
-  broadcastState();
+  if(st.order.every(function(id){ return H.cards[id]; })) hcFinishRound();
+  else broadcastState();
 }
 function hostHCNext(){
   var st = app.st;
   if(!st || st.game !== "hc" || st.phase !== "play" || !st.hc || !st.hc.revealed) return;
-  st.hc.round++; st.hc.cards = {}; st.hc.revealed = false; st.hc.last = null;
+  st.hc.round++; st.hc.cards = {}; st.hc.revealed = false; st.hc.last = null; st.hc.deadline = now() + HC_TURN_MS; st.hc.revealAt = 0;
   broadcastState();
 }
 
 /* ---------- شكون أسرع ---------- */
 function hostStartSP(order){
   var st = app.st;
-  st.sp = { round:1, opts:[], target:0, live:false, winner:null, at:0, roundOver:false };
+  st.sp = { round:1, opts:[], target:0, live:false, winner:null, at:0, roundOver:false, deadline: 0 };
   spNewRound();
   broadcastState();
 }
@@ -3911,7 +3954,7 @@ function spNewRound(){
   var opts = shuffle(SP_POOL).slice(0, 6);
   S.opts = opts;
   S.target = Math.floor(Math.random()*opts.length);
-  S.live = true; S.winner = null; S.roundOver = false; S.at = now();
+  S.live = true; S.winner = null; S.roundOver = false; S.at = now(); S.deadline = now() + SP_TURN_MS;
 }
 function hostSP(m){
   var st = app.st;
@@ -3922,6 +3965,70 @@ function hostSP(m){
   if(m.i !== S.target){ send({t:"toast", to:m.from, msg:t("spWrong")}); return; }
   S.live = false; S.roundOver = true; S.winner = m.from;
   st.scores[m.from] = (st.scores[m.from] || 0) + 1;
+  spAfterRound();
+}
+
+/* ---------- مهلات الألعاب بلا حركة (ما توقفش الجولة للأبد) ---------- */
+function hostXOTick(){
+  var st = app.st;
+  if(!st || st.game !== "xo" || st.phase !== "play" || !st.xo || st.xo.win) return;
+  if(now() - (st.turnAt || now()) < TURN_TIMEOUT_MS) return;
+  toastAll(t("turnTimeout"));
+  st.turn = (st.turn + 1) % 2;
+  st.turnAt = now();
+  broadcastState();
+}
+function hostLudoTick(){
+  var st = app.st;
+  if(!st || st.game !== "ludo" || st.phase !== "play" || !st.ludo || !st.order.length) return;
+  if(now() - (st.turnAt || now()) < TURN_TIMEOUT_MS) return;
+  toastAll(t("turnTimeout"));
+  st.turn = (st.turn + 1) % st.order.length;
+  st.turnAt = now();
+  broadcastState();
+}
+function hcFinishRound(){
+  var st = app.st;
+  if(!st || !st.hc) return;
+  var H = st.hc;
+  var submitted = st.order.filter(function(id){ return H.cards[id]; });
+  H.revealed = true;
+  H.revealAt = now() + HC_REVEAL_MS;
+  if(!submitted.length){
+    H.last = { tie:true };
+  }else{
+    var best = null, bid = null, tie = false;
+    submitted.forEach(function(id){
+      var cc = H.cards[id];
+      var val = cc.r === 1 ? 14 : cc.r;
+      if(best === null || val > best){ best = val; bid = id; tie = false; }
+      else if(val === best){ tie = true; }
+    });
+    if(tie){ H.last = { tie:true }; }
+    else {
+      H.last = { winner: bid, tie:false };
+      st.scores[bid] = (st.scores[bid] || 0) + 1;
+    }
+  }
+  if(H.round >= HC_ROUNDS){
+    st.phase = "over";
+    var bestId = null, bestSc = -1;
+    st.order.forEach(function(id){ if((st.scores[id]||0) > bestSc){ bestSc = (st.scores[id]||0); bestId = id; } });
+    st.result = { kind:"win", winnerId: bestId };
+  }
+  broadcastState();
+}
+function hostHCTick(){
+  var st = app.st;
+  if(!st || st.game !== "hc" || st.phase !== "play" || !st.hc) return;
+  var H = st.hc, tn = now();
+  if(!H.revealed && H.deadline && tn >= H.deadline){ toastAll(t("turnTimeout")); hcFinishRound(); return; }
+  if(H.revealed && H.round < HC_ROUNDS && H.revealAt && tn >= H.revealAt) hostHCNext();
+}
+function spAfterRound(){
+  var st = app.st;
+  if(!st || !st.sp) return;
+  var S = st.sp;
   if(S.round >= SP_ROUNDS){
     st.phase = "over";
     var bestId = null, bestSc = -1;
@@ -3937,6 +4044,15 @@ function hostSP(m){
     st2.sp.round++; spNewRound();
     broadcastState();
   }, 2200);
+}
+function hostSPTick(){
+  var st = app.st;
+  if(!st || st.game !== "sp" || st.phase !== "play" || !st.sp) return;
+  var S = st.sp;
+  if(!S.live || S.roundOver || !S.deadline || now() < S.deadline) return;
+  toastAll(t("turnTimeout"));
+  S.live = false; S.roundOver = true; S.winner = null;
+  spAfterRound();
 }
 
 /* ---------- الرسم ---------- */
@@ -4404,11 +4520,16 @@ setInterval(function(){
 }, PING_MS);
 
 setInterval(function(){
+  moveResendTick();
   if(!app.code) return;
   if(app.isHost){
     hostQuizTick();
     hostDomTick();
     hostDrawTick();
+    hostXOTick();
+    hostLudoTick();
+    hostHCTick();
+    hostSPTick();
     if(pruneGone()) broadcastState();   /* تنقية دورية: مقاعد ولاعبين الشباح كيتحررو بوحدهم */
     if(now() - app.lastStateAt > 5000) broadcastState();
     return;
