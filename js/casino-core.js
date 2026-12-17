@@ -1,28 +1,54 @@
 "use strict";
 /* =============================================================
-   BAHJAWI CASINO GAMES · النواة (معاينة خاصة فقط)
+   BAHJAWI CASINO GAMES · النواة
    -------------------------------------------------------------
-   القاعدة الصارمة:
-   · هاد القسم معاينة خاصة، ما تنشرش. ما كيمسّش main ولا الموقع الحي.
-   · الكوينز هنا كوينز كازينو تجريبية محلية (localStorage) منفصلة تماماً
-     على محفظة الغرف والهدايا. ماشي فلوس حقيقية، ماشي شراء، ماشي محفظة آمنة.
-   · بلا خادم، بلا قاعدة بيانات، بلا تسجيل دخول، بلا مكافآت يومية حقيقية.
+   · الكوينز موحدة: الكازينو كيستعمل نفس رصيد الغرفة والهدايا
+     bh_coins_v1 عبر coinsGet/coinsSet ديال engine.js. رصيد واحد.
+   · كوينز افتراضية تجريبية محلية فالمتصفح، ماشي فلوس حقيقية،
+     ماشي شراء. الحماية بالخادم وقاعدة البيانات مرحلة جاية منفصلة.
+   · سجل جولات الكازينو (التاريخ/الإحصاء) كيبقى محفوظ بوحدو فـbj_casino_v1.
    · كل لعبة وحدة مستقلة، كتسجل راسها هنا فـregister(). هاد الملف ما كيعرفش
      قواعد حتى لعبة: غير كيرسم الهيكل وكيعطي الـAPI المشترك.
    ============================================================= */
 window.CasinoCore = (function(){
   var LS = "bj_casino_v1";
-  var START_BAL = 1000;
+  var SHARED_KEY = "bh_coins_v1";
+  var START_BAL = 500; /* نفس الرصيد الافتراضي ديال محفظة الغرفة */
   var MAX_HIST = 60;
 
-  /* ---------- الحالة (محلية، تجريبية) ---------- */
+  /* ---------- الرصيد الموحد: نفس bh_coins_v1 ديال الغرفة والهدايا ---------- */
+  function sharedGet(){
+    try{
+      if(typeof window.coinsGet === "function"){
+        var v = Number(window.coinsGet());
+        if(Number.isFinite(v)) return Math.max(0, Math.floor(v));
+      }
+    }catch(e){}
+    try{
+      var p = parseInt(localStorage.getItem(SHARED_KEY) || "", 10);
+      return isNaN(p) ? START_BAL : Math.max(0, p);
+    }catch(e){ return START_BAL; }
+  }
+  function sharedSet(n){
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    S.bal = n;
+    try{
+      if(typeof window.coinsSet === "function") window.coinsSet(n);
+      else localStorage.setItem(SHARED_KEY, String(n));
+    }catch(e){}
+    try{ if(typeof window.paintWalletVal === "function") window.paintWalletVal(); }catch(e){}
+    return n;
+  }
+  function syncBal(){ S.bal = sharedGet(); return S.bal; }
+
+  /* ---------- الحالة (السجل محلي، الرصيد موحد) ---------- */
   var S = load();
   function load(){
-    var d = { bal: START_BAL, demo: false, sound: true, hist: [], plays: 0, wins: 0 };
+    var d = { bal: sharedGet(), demo: false, sound: true, hist: [], plays: 0, wins: 0 };
     try{
       var raw = JSON.parse(localStorage.getItem(LS) || "null");
       if(raw && typeof raw === "object"){
-        if(Number.isFinite(Number(raw.bal))) d.bal = Math.max(0, Math.floor(Number(raw.bal)));
+        /* raw.bal القديم (رصيد كازينو منفصل) كيتجاهل: الرصيد دابا من bh_coins_v1 */
         d.demo = !!raw.demo;
         d.sound = raw.sound !== false;
         d.hist = Array.isArray(raw.hist) ? raw.hist.slice(0, MAX_HIST) : [];
@@ -32,7 +58,7 @@ window.CasinoCore = (function(){
     }catch(e){}
     return d;
   }
-  function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+  function save(){ try{ S.bal = sharedGet(); }catch(e){} try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
 
   /* ---------- اللغة ---------- */
   function lang(){ try{ return (window.app && app.lang) || "ar"; }catch(e){ return "ar"; } }
@@ -54,13 +80,13 @@ window.CasinoCore = (function(){
 
   /* ---------- نصوص الواجهة ---------- */
   var TX = {
-    badge:      { ar:"معاينة خاصة", fr:"Aperçu privé", en:"Private preview" },
-    coinsNote:  { ar:"كوينز كازينو افتراضية · ماشي فلوس حقيقية · بلا شراء", fr:"Jetons virtuels · pas d'argent réel · aucun achat", en:"Virtual chips · no real money · no purchases" },
-    localNote:  { ar:"الرصيد محلي فهاد المتصفح فقط. ما كاينش تسجيل دخول ولا محفظة آمنة فهاد المرحلة.", fr:"Solde local à ce navigateur uniquement. Pas de compte ni de portefeuille sécurisé à ce stade.", en:"Local balance in this browser only. No account and no secure wallet at this stage." },
-    balance:    { ar:"رصيد الكازينو", fr:"Solde casino", en:"Casino balance" },
+    badge:      { ar:"كوينز بهجاوي الموحدة", fr:"Jetons Bahjawi unifiés", en:"Unified Bahjawi coins" },
+    coinsNote:  { ar:"نفس كوينز بهجاوي ديال الغرفة والهدايا · افتراضية · ماشي فلوس حقيقية · بلا شراء", fr:"Mêmes jetons Bahjawi que salles et cadeaux · virtuels · pas d'argent réel · aucun achat", en:"Same Bahjawi coins as rooms and gifts · virtual · no real money · no purchases" },
+    localNote:  { ar:"الرصيد واحد مع الغرفة والهدايا، والرهان والربح كيتبدلو فنفس المحفظة. كوينز افتراضية فهاد المتصفح، بلا شراء وبلا فلوس حقيقية.", fr:"Solde unique avec les salles et cadeaux : mises et gains modifient le même portefeuille. Jetons virtuels dans ce navigateur, sans achat ni argent réel.", en:"One balance shared with rooms and gifts: stakes and wins change the same wallet. Virtual coins in this browser, no purchases, no real money." },
+    balance:    { ar:"رصيد بهجاوي", fr:"Solde Bahjawi", en:"Bahjawi balance" },
     demoRound: { ar:"جولة مجانية · بلا خصم وبلا ربح", fr:"Manche gratuite · sans mise ni gain", en:"Free round · no stake, no payout" },
     demoOn:     { ar:"وضع مجاني", fr:"Mode gratuit", en:"Free play" },
-    demoOff:    { ar:"كوينز حقيقية", fr:"Jetons réels", en:"Chips" },
+    demoOff:    { ar:"كوينز بهجاوي", fr:"Jetons Bahjawi", en:"Bahjawi coins" },
     demoHint:   { ar:"وضع مجاني: كتلعب بلا ما تنقص الكوينز، والربح ما كيتزادش.", fr:"Mode gratuit : aucune mise débitée, aucun gain crédité.", en:"Free play: stakes are not charged, winnings are not added." },
     play:       { ar:"العب", fr:"Jouer", en:"Play" },
     rules:      { ar:"القواعد", fr:"Règles", en:"Rules" },
@@ -72,9 +98,9 @@ window.CasinoCore = (function(){
     groupDemo:  { ar:"جماعية فالأصل · هنا كتبقى وحدك بأرقام مولّدة", fr:"Multijoueur à l'origine · ici en solo avec tirages simulés", en:"Multiplayer by design · here solo with simulated draws" },
     hist:       { ar:"سجل الجولات", fr:"Historique", en:"Round history" },
     noHist:     { ar:"ما كايناش جولات دابا.", fr:"Aucune manche pour l'instant.", en:"No rounds yet." },
-    reset:      { ar:"بدل الرصيد التجريبي", fr:"Réinitialiser le solde", en:"Reset demo balance" },
-    resetOk:    { ar:"الرصيد رجع 1000 كوينز تجريبية.", fr:"Solde remis à 1000 jetons.", en:"Balance reset to 1000 demo chips." },
-    resetConfirm:{ ar:"متأكد؟ غادي يرجع الرصيد لـ1000، والسجل كيتفرّغ.", fr:"Sûr ? Solde à 1000 et historique vidé.", en:"Sure? Balance to 1000 and history cleared." },
+    reset:      { ar:"مسح سجل الكازينو", fr:"Effacer l'historique casino", en:"Clear casino history" },
+    resetOk:    { ar:"تمسح سجل الكازينو. الرصيد بقى كيف هو.", fr:"Historique casino effacé. Solde inchangé.", en:"Casino history cleared. Balance unchanged." },
+    resetConfirm:{ ar:"متأكد؟ غادي يتمسح سجل الكازينو بوحدو، والرصيد غادي يبقى كيف هو.", fr:"Sûr ? Seul l'historique casino sera effacé, solde inchangé.", en:"Sure? Only casino history will be cleared, balance stays the same." },
     soundOn:    { ar:"الصوت", fr:"Son", en:"Sound" },
     win:        { ar:"ربحت", fr:"Gagné", en:"Won" },
     lose:       { ar:"خسرت", fr:"Perdu", en:"Lost" },
@@ -127,25 +153,27 @@ window.CasinoCore = (function(){
     }
   }
 
-  /* ---------- الرصيد والرهان (تجريبي) ---------- */
-  function bal(){ return S.bal; }
-  function setBal(n){ S.bal = clamp(Math.round(Number(n) || 0), 0, 1e9); save(); }
+  /* ---------- الرصيد الموحد والرهان ---------- */
+  function bal(){ return syncBal(); }
+  function setBal(n){ sharedSet(clamp(Math.round(Number(n) || 0), 0, 1e9)); save(); }
   function isDemo(){ return !!S.demo; }
   function setDemo(on){ S.demo = !!on; save(); }
 
-  /* خصم الرهان: فالوضع المجاني ما كينقصش والرهان ما كيتحسبش */
+  /* خصم الرهان من نفس محفظة الغرفة والهدايا: فالوضع المجاني ما كينقصش */
   function stake(n){
     n = Math.max(0, Math.floor(Number(n) || 0));
-    if(S.demo) return n > 0 ? 0 : 0;
+    if(S.demo) return 0;
+    syncBal();
     if(n > S.bal) return -1;
-    S.bal -= n; save();
+    sharedSet(S.bal - n); save();
     return n;
   }
-  /* الدفع: فالنمط المجاني ما كيتزادش شي حاجة */
+  /* الدفع كيتزاد فنفس المحفظة الموحدة */
   function pay(n){
     n = Math.max(0, Math.floor(Number(n) || 0));
     if(S.demo) return 0;
-    S.bal += n; save();
+    syncBal();
+    sharedSet(S.bal + n); save();
     return n;
   }
 
@@ -154,7 +182,7 @@ window.CasinoCore = (function(){
     var row = {
       g: r.g, bet: Math.round(Number(r.bet) || 0), delta: Math.round(Number(r.delta) || 0),
       out: r.out || "", detail: r.detail ? String(r.detail).slice(0, 90) : "",
-      demo: !!S.demo, at: Date.now(), bal: S.bal
+      demo: !!S.demo, at: Date.now(), bal: bal()
     };
     S.hist.unshift(row);
     if(S.hist.length > MAX_HIST) S.hist.length = MAX_HIST;
@@ -202,7 +230,7 @@ window.CasinoCore = (function(){
 
   function balChip(){
     var cls = S.demo ? " csBal demo" : " csBal";
-    return '<span class="' + cls.trim() + '" data-cs="bal"><span>🪙</span><b>' + fmt(S.bal) + '</b>' +
+    return '<span class="' + cls.trim() + '" data-cs="bal"><span>🪙</span><b>' + fmt(bal()) + '</b>' +
            (S.demo ? '<i>' + esc(t("demoTag")) + '</i>' : '') + '</span>';
   }
   function topChrome(){
@@ -303,7 +331,7 @@ window.CasinoCore = (function(){
       '<div class="csStats">' +
         '<div class="csStat"><i>' + esc(t("plays")) + '</i><b>' + fmt(S.plays) + '</b></div>' +
         '<div class="csStat"><i>' + esc(t("best")) + '</i><b>' + fmt(bestWin()) + '</b></div>' +
-        '<div class="csStat"><i>' + esc(t("balance")) + '</i><b>' + fmt(S.bal) + '</b></div>' +
+        '<div class="csStat"><i>' + esc(t("balance")) + '</i><b>' + fmt(bal()) + '</b></div>' +
       '</div>' +
       '<div class="csHistBox">' +
         '<div class="csHistHead"><b>' + esc(t("hist")) + '</b>' +
@@ -339,7 +367,7 @@ window.CasinoCore = (function(){
     if(!root) return;
     Array.prototype.forEach.call(root.querySelectorAll("[data-cs=bal]"), function(el){
       el.classList.toggle("demo", S.demo);
-      var b = el.querySelector("b"); if(b) b.textContent = fmt(S.bal);
+      var b = el.querySelector("b"); if(b) b.textContent = fmt(bal());
       var i = el.querySelector("i");
       if(S.demo && !i){ var em = document.createElement("i"); em.textContent = t("demoTag"); el.appendChild(em); }
       else if(!S.demo && i){ i.remove(); }
@@ -414,7 +442,7 @@ window.CasinoCore = (function(){
       }
       if(act === "reset"){
         if(window.confirm && !window.confirm(t("resetConfirm"))) return;
-        S.bal = START_BAL; S.hist = []; S.plays = 0; S.wins = 0; save();
+        S.hist = []; S.plays = 0; S.wins = 0; syncBal(); save(); /* مسح السجل بوحدو: الرصيد الموحد ما كيتبدلش */
         if(cur){ backToHub(); } else { renderCasino(); }
         return;
       }

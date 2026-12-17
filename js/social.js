@@ -451,11 +451,11 @@
         return rhTile("solo", m.ico, m.name, sub, 'data-roomhub-solo="' + E(id) + '"', false);
       }).join("") + '</div>';
     }
-    /* الكازينو: نفس الريجستري ديال CasinoCore (كوينز افتراضية تجريبية) */
+    /* الكازينو: نفس الريجستري ديال CasinoCore (نفس كوينز بهجاوي الموحدة) */
     if(window.CasinoCore && CasinoCore.list){
       var cs = CasinoCore.list();
       if(cs.length){
-        h += rhSec("🎰", "كازينو بهجاوي", "كوينز افتراضية تجريبية");
+        h += rhSec("🎰", "كازينو بهجاوي", "نفس كوينز بهجاوي");
         h += '<div class="rhGrid">' + cs.map(function(g){
           var nm = g.id, tg = "";
           try{ nm = CasinoCore.tr(g.name) || g.id; tg = CasinoCore.tr(g.tag || ""); }catch(e){}

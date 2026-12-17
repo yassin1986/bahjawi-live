@@ -39,7 +39,7 @@
         "القطاع اللي كيوقف عليه المؤشر كيعطي المضاعف المكتوب فيه.",
         "مضاعف 0 معناها خسرت الرهان. مضاعف 2 معناها رجع ليك ضعف الرهان.",
         "الوضع المجاني كيخليك تلعب بلا ما تنقص الكوينز، والربح ما كيتزادش.",
-        "الكوينز افتراضية محلية ماشي فلوس حقيقية، والسجل كيتسجل غير فهاد المتصفح."
+        "الكوينز هي نفس كوينز بهجاوي ديال الغرفة والهدايا، افتراضية ماشي فلوس حقيقية. سجل الجولات كيتسجل غير فهاد المتصفح."
       ],
       fr: [
         "Jeu solo : vous jouez contre la roue, sans autres joueurs.",
@@ -47,7 +47,7 @@
         "Le secteur sous le curseur donne le multiplicateur affiché.",
         "Multiplicateur 0 = mise perdue. Multiplicateur 2 = vous recevez 2 fois la mise.",
         "Le mode gratuit permet de jouer sans débiter ni créditer de jetons.",
-        "Jetons virtuels locaux, pas d'argent réel. Historique dans ce navigateur seulement."
+        "Mêmes jetons Bahjawi que les salles et cadeaux, virtuels, pas d'argent réel. Historique local uniquement."
       ],
       en: [
         "Solo play: you against the wheel, no other players.",
