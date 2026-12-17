@@ -334,7 +334,7 @@
       }else{
         st.textContent = "ما قدرتش ناخد المكافأة دابا: " + (res && res.error ? res.error : "الخادم ما جاوبش");
       }
-      updateDailyUi();
+      /* ما كنعيطوش لـupdateDailyUi هنا: غادي تكتب فوق رسالة النتيجة الخاصة */
     });
   });
 
