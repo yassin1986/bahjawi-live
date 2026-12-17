@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/solo.css?v=solo1">
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 <link rel="stylesheet" href="css/admin.css?v=admin1">
+<link rel="stylesheet" href="css/phase2.css?v=phase2">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 </head>
 <body>
@@ -227,9 +228,15 @@
         <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز تجريبية</i></span>
       </div>
       <div class="meStats">
-        <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>كوينز تجريبية</span></div>
+        <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>كوينز بهجاوي</span></div>
         <div class="meStat"><span class="si2" aria-hidden="true">🎙️</span><b id="meStatRooms">0</b><span>غرف شاعلة دابا</span></div>
         <div class="meStat"><span class="si2" aria-hidden="true">👥</span><b id="meStatFriends">0</b><span>متصلون دابا</span></div>
+      </div>
+      <div class="card">
+        <span class="label">المكافأة اليومية</span>
+        <p class="hint" id="dailyStatus" style="margin:8px 0">…</p>
+        <button class="btn" type="button" id="dailyClaimBtn">خذ مكافأة اليوم</button>
+        <p class="hint" id="meWalletMode" style="margin:8px 0 0"></p>
       </div>
       <div class="card">
         <span class="label">سميتك فالغرف</span>
@@ -256,25 +263,25 @@
       <div class="card meListA" id="mePagesCard">
         <a class="meRow" href="#meFriendsCard"><span class="mi3" aria-hidden="true">👥</span><span>أصدقائي<small>الناس المتصلين دابا فالغرف</small></span><span class="arr">‹</span></a>
         <a class="meRow" href="#meNotifCard"><span class="mi3" aria-hidden="true">🔔</span><span>الرسائل والإشعارات<small>أحداث الغرفة كتوصلك فهاد البلاصة وفالجرس الفوقاني</small></span><span class="arr">‹</span></a>
-        <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">🪙</span><span>محفظتي والمستوى والإنجازات<small>الكوينز ديالك والإنجازات الحقيقية</small></span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">🪙</span><span>محفظتي والمستوى والإنجازات<small>الكوينز والمستوى والإنجازات — بالخادم إلا كان مفعّل</small></span><span class="arr">‹</span></a>
         <a class="meRow" href="#adminCard"><span class="mi3" aria-hidden="true">🛡️</span><span>لوحة الإدارة والمراقبة<small>الرتب والحظر فالغرف — تجربة محلية</small></span><span class="arr">‹</span></a>
       </div>
       <div class="card" id="meFriendsCard">
         <span class="label">👥 الأصدقاء المتصلين دابا</span>
         <div id="meFriendsList" style="margin-top:8px"></div>
-        <p class="hint" style="margin:6px 0 0">هادو غير الناس اللي فغرفتك دابا. الأصدقاء الدائمين والرسائل الخاصة بين شخصين ما زال ما خدامين — ما كنعرضوش أرقام وهمية.</p>
+        <p class="hint" style="margin:6px 0 0">هادو الناس اللي فغرفتك دابا من اللائحة الحية. الأصدقاء الدائمون والرسائل الخاصة كاينين لتحت فبطاقة المرحلة الثانية، وكيخدمو بالخادم ملي يتفعّل الـSQL.</p>
       </div>
       <div class="card" id="meWalletCard">
         <span class="label">🪙 المحفظة والمستوى والإنجازات</span>
-        <div class="walletRow"><span aria-hidden="true">🪙</span><span>رصيد الكوينز التجريبي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
+        <div class="walletRow"><span aria-hidden="true">🪙</span><span>رصيد كوينز بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
         <div class="walletRow"><span aria-hidden="true">🏆</span><span>المستوى ونقاط الخبرة والإنجازات</span><span style="margin-inline-start:auto;text-align:end">فبطاقة «النقط والمستوى» لتحت — محلية على جهازك</span></div>
         <div class="walletRow"><span aria-hidden="true">🎁</span><span>الهدايا والألعاب</span><span style="margin-inline-start:auto">من داخل الغرفة</span></div>
-        <p class="hint" style="margin:8px 0 0">كوينز تجريبية محلية، ماشي فلوس حقيقية وما كاين حتى شراء. محفظة السيرفر الموحدة معاينة منفصلة ما تنشراتش.</p>
+        <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية وما كاين حتى شراء. الباج حدا الرصيد كيبيّن واش الرصيد من الخادم ولا محلي تجريبي فهاد المتصفح.</p>
       </div>
       <div class="card" id="meNotifCard">
         <span class="label">🔔 الرسائل والإشعارات</span>
         <ul class="notesList" id="notesList2"></ul>
-        <p class="hint" style="margin:8px 0 0">رسائل الشات والرسائل الصوتية كيتم فداخل الغرفة. الجرس الفوقاني كيعرض آخر أحداث الغرفة. الرسائل الخاصة بين شخصين ما زال ما خداماش.</p>
+        <p class="hint" style="margin:8px 0 0">رسائل الشات والرسائل الصوتية كيتم فداخل الغرفة، والجرس الفوقاني كيعرض آخر أحداث الغرفة. الرسائل الخاصة بين شخصين والإشعارات الدائمة كاينين لتحت فبطاقة المرحلة الثانية.</p>
       </div>
       <div class="card" id="adminCard">
         <span class="label">🛡️ إدارة الموقع</span>
@@ -282,7 +289,7 @@
       </div>
       <div class="card">
         <span class="label">المحفظة</span>
-        <p class="hint" style="margin:8px 0 0">كوينز تجريبية محلية، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
+        <p class="hint" style="margin:8px 0 0">كوينز افتراضية ديال بهجاوي، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
       </div>
     </div>
   </section>
@@ -613,6 +620,8 @@
 <script src="js/shell.js?v=roomhub1"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=roomhub2"></script>
+<script src="js/wallet-server.js?v=phase2"></script>
+<script src="js/social-server.js?v=phase2"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>

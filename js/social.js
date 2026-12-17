@@ -277,7 +277,7 @@
     if(chip && typeof coinsGet === "function") chip.innerHTML = '<span>🪙</span><b>' + coinsGet() + '</b>';
     var mn = $("meName"); if(mn) mn.textContent = app.nick || "ضيف بهجاوي";
     var ma = $("meAv"); if(ma) ma.textContent = initial(app.nick || "ب");
-    var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " كوينز تجريبية";
+    var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " كوينز بهجاوي";
     var msc = $("meStatCoins"); if(msc && typeof coinsGet === "function") msc.textContent = String(coinsGet());
     var mwv = $("meWalletVal"); if(mwv && typeof coinsGet === "function") mwv.textContent = String(coinsGet());
     var msr = $("meStatRooms"); if(msr) msr.textContent = String(alive().length);
@@ -532,8 +532,8 @@
     if(tgt.id === "gsSend"){
       var gg = giftBy(gPick);
       if(gg && gTo && typeof sendGift === "function"){
-        var ok = sendGift(gPick, gTo, gQty);   /* الخصم والمجموع كيتحسبو مرة وحدة فـ sendGift */
-        if(ok !== false) closeGifts();
+        var __gp = sendGift(gPick, gTo, gQty);   /* الخصم كيدوز فمحفظة الخادم أو الكاش، مرة وحدة */
+        Promise.resolve(__gp).then(function(ok){ if(ok !== false) closeGifts(); else paintGiftSheet(); });
       }else{
         paintGiftSheet();
       }

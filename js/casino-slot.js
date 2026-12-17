@@ -20,6 +20,7 @@
   var STAKES = [10, 25, 50, 100];
 
   function pick(){ return BAG[Math.floor(Math.random() * BAG.length)]; }
+  function symById(id){ for(var i = 0; i < SYM.length; i++) if(SYM[i].id === id) return SYM[i]; return null; }
 
   CasinoCore.register({
     id: "slot",
@@ -98,14 +99,25 @@
 
       function clearHit(){ reels.forEach(function(r){ r.classList.remove("hit"); }); }
 
-      function spin(){
+      async function spin(){
         if(busy) return;
-        if(api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
+        var srv = null;
+        if(!api.demo() && api.serverPlay){
+          try{ srv = await api.serverPlay("slot", stake, null); }catch(e){ srv = null; }
+          if(srv && srv.insufficient){ setMsg(api.t("stakeErr"), "bad"); return; }
+          if(srv && srv.error) srv = null;
+        }
+        if(!srv && api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
         busy = true; spinBtn.disabled = true; clearHit(); setMsg("");
         chipsBusy(true);
         api.sfx("spin");
 
-        var out = [pick(), pick(), pick()];
+        var out = null;
+        if(srv && srv.symbols && srv.symbols.length === 3){
+          out = srv.symbols.map(symById);
+          if(out.indexOf(null) >= 0) out = null;
+        }
+        if(!out) out = [pick(), pick(), pick()];
         reels.forEach(function(r, i){
           r.classList.add("rolling");
           spinners[i].style.display = "grid";
@@ -117,12 +129,12 @@
             reels[i].classList.remove("rolling");
             spinners[i].style.display = "none";
             api.sfx("tick");
-            if(i === out.length - 1) settle(out);
+            if(i === out.length - 1) settle(out, srv);
           }, 700 + i * 480));
         });
       }
 
-      function settle(out){
+      function settle(out, srv){
         busy = false; spinBtn.disabled = false; chipsBusy(false);
         var a = out[0], b = out[1], c = out[2];
         var profit = 0, tag = "·";
@@ -143,8 +155,9 @@
           }
         }
 
+        if(srv && srv.payout != null) profit = Math.round(Number(srv.payout) || 0);
         if(profit > 0){
-          api.pay(profit);
+          if(!srv) api.pay(profit);
           api.sfx("win");
           setMsg(api.tr({ar:"ربحت",fr:"Gagné",en:"Won"}) + " " + api.fmt(profit) + " 🪙 (" + tag + ")" +
             (api.demo() ? " · " + api.t("demoTag") : ""), "good");

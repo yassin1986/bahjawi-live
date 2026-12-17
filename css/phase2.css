@@ -1,0 +1,14 @@
+/* phase2.css - المرحلة الثانية: بطاقات الخادم فوق تصميم Veeki بلا تبديل الشكل العام */
+#bh2Wrap .card{border-radius:22px;border:1px solid var(--vk-line,rgba(245,197,66,.22));background:var(--vk-card,rgba(46,16,84,.55))}
+#bh2Wrap input[type=email],#bh2Wrap input[type=password],#bh2Wrap input[type=text],#bh2Wrap select{
+  background:rgba(18,3,36,.65);color:#fff;border:1px solid rgba(255,248,233,.18);border-radius:14px;
+  padding:10px 12px;font-family:inherit;font-size:14px;min-height:44px}
+#bh2Wrap input:focus,#bh2Wrap select:focus{outline:2px solid rgba(245,197,66,.55);outline-offset:1px}
+.bh2Thread{display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;padding:10px 2px}
+.bh2Msg{display:flex;flex-direction:column;gap:2px;max-width:82%;align-items:flex-start}
+.bh2Msg span{background:rgba(108,60,233,.35);border:1px solid rgba(255,248,233,.14);border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:13.5px;line-height:1.6;word-break:break-word}
+.bh2Msg small{font-size:10px;color:var(--cream-50,rgba(255,248,233,.5));font-weight:700}
+.bh2Msg.mine{align-self:flex-end;align-items:flex-end}
+.bh2Msg.mine span{background:linear-gradient(160deg,#ffd95e,#f0a832);color:#241300;border-radius:16px 16px 4px 16px;font-weight:700}
+#bh2BoardList .walletRow b,#bh2LedgerList .walletRow b{flex:none}
+@media (max-width:480px){ .bh2Thread{max-height:240px} }

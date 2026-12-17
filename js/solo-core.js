@@ -76,6 +76,7 @@
     if(!cur) return;
     var id = cur.meta.id, rec = store[id] || { best: 0, level: 1 };
     var fs = Math.floor(score); if(fs > rec.best) rec.best = fs;
+    try{ if(window.BHPhase2 && window.BHPhase2.recordSolo) window.BHPhase2.recordSolo(id, fs, level); }catch(e){}
     if(saveLevel !== false && level > rec.level) rec.level = level;
     store[id] = rec; saveStore();
   }
