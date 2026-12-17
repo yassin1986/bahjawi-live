@@ -1,0 +1,216 @@
+"use strict";
+/* =============================================================
+   BAHJAWI CASINO GAMES · 1) Lucky Wheel · عجلة الحظ (فردية)
+   عجلة 12 قطاع، كل قطاع عندو مضاعف. الرهان كيتضاعف بالمضاعف اللي كيبان.
+   الرسوم canvas، الحركة rAF. معاينة خاصة، كوينز افتراضية.
+   ============================================================= */
+(function(){
+  if(!window.CasinoCore) return;
+
+  /* table: m = مضاعف الربح (0 = خسارة). الألوان من هوية بهجاوي. */
+  var SEG = [
+    { m:0,   fill:"#3a0a12", ink:"#f7dfb4" },
+    { m:1.2, fill:"#c8323e", ink:"#fff4dd" },
+    { m:0,   fill:"#180509", ink:"#e9bd58" },
+    { m:0,   fill:"#3a0a12", ink:"#f7dfb4" },
+    { m:2,   fill:"#e9bd58", ink:"#2a1305" },
+    { m:0,   fill:"#180509", ink:"#e9bd58" },
+    { m:1.5, fill:"#8f2231", ink:"#fff4dd" },
+    { m:0,   fill:"#3a0a12", ink:"#f7dfb4" },
+    { m:0,   fill:"#180509", ink:"#e9bd58" },
+    { m:1.2, fill:"#c8323e", ink:"#fff4dd" },
+    { m:3,   fill:"#f3d493", ink:"#2a1305" },
+    { m:0,   fill:"#3a0a12", ink:"#f7dfb4" }
+  ];
+  var STAKES = [10, 25, 50, 100];
+
+  CasinoCore.register({
+    id: "wheel",
+    ico: "🎡",
+    art: "🎡",
+    type: "solo",
+    name: { ar:"عجلة الحظ", fr:"Roue de la fortune", en:"Lucky Wheel" },
+    tag:  { ar:"دورة وحدة · 12 قطاع", fr:"Un tour · 12 secteurs", en:"One spin · 12 sectors" },
+    typeNote: { ar:"ضد الدار: العجلة هي الخصم، ما كاينش لاعب آخر", fr:"Contre la maison", en:"Against the house" },
+    rules: {
+      ar: [
+        "اللعب فردي: نتا ضد العجلة، بلا لاعبين آخرين.",
+        "اختار الرهان (10 · 25 · 50 · 100 كوين تجريبي) وأدر العجلة.",
+        "القطاع اللي كيوقف عليه المؤشر كيعطي المضاعف المكتوب فيه.",
+        "مضاعف 0 معناها خسرت الرهان. مضاعف 2 معناها رجع ليك ضعف الرهان.",
+        "الوضع المجاني كيخليك تلعب بلا ما تنقص الكوينز، والربح ما كيتزادش.",
+        "الكوينز افتراضية محلية ماشي فلوس حقيقية، والسجل كيتسجل غير فهاد المتصفح."
+      ],
+      fr: [
+        "Jeu solo : vous jouez contre la roue, sans autres joueurs.",
+        "Choisissez une mise (10 · 25 · 50 · 100 jetons démo) puis lancez la roue.",
+        "Le secteur sous le curseur donne le multiplicateur affiché.",
+        "Multiplicateur 0 = mise perdue. Multiplicateur 2 = vous recevez 2 fois la mise.",
+        "Le mode gratuit permet de jouer sans débiter ni créditer de jetons.",
+        "Jetons virtuels locaux, pas d'argent réel. Historique dans ce navigateur seulement."
+      ],
+      en: [
+        "Solo play: you against the wheel, no other players.",
+        "Pick a stake (10 · 25 · 50 · 100 demo chips) and spin.",
+        "The sector under the pointer shows its multiplier.",
+        "Multiplier 0 means the stake is lost. Multiplier 2 pays twice the stake.",
+        "Free play mode lets you spin without charging or crediting chips.",
+        "Chips are virtual and local, not real money. History stays in this browser."
+      ]
+    },
+    mount: function(stage, api){
+      var stake = 25, spinning = false, ang = 0, raf = 0, vis = {};
+
+      stage.innerHTML =
+        '<div class="csWheelWrap">' +
+          '<div class="csWheelPin"></div>' +
+          '<canvas class="csWheelCanvas" width="660" height="660"></canvas>' +
+          '<div class="csWheelCore">🎡</div>' +
+        '</div>' +
+        '<div class="csRow between" style="margin-top:10px">' +
+          '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
+          '<span class="csP" style="margin:0">🪙 <b data-ui="stake">25</b></span>' +
+        '</div>' +
+        '<div class="csChips" data-ui="chips"></div>' +
+        '<p class="csMsg" data-ui="msg"></p>' +
+        '<button class="csBtn primary block" type="button" data-ui="spin">' + api.esc(api.tr({ar:"أدر العجلة",fr:"Lancer la roue",en:"Spin the wheel"})) + '</button>';
+
+      var cv = stage.querySelector("canvas");
+      var ctx = cv.getContext("2d");
+      var chipsBox = stage.querySelector("[data-ui=chips]");
+      var msg = stage.querySelector("[data-ui=msg]");
+      var spinBtn = stage.querySelector("[data-ui=spin]");
+
+      function paintChips(){
+        chipsBox.innerHTML = STAKES.map(function(v){
+          return '<button class="csChip' + (v === stake ? " on" : "") + '" type="button" data-stake="' + v + '">' + v + '</button>';
+        }).join("");
+        stage.querySelector("[data-ui=stake]").textContent = stake;
+      }
+
+      function draw(){
+        var n = SEG.length, R = 330, cx = 330, cy = 330;
+        ctx.clearRect(0, 0, 660, 660);
+        var step = (Math.PI * 2) / n;
+
+        /* حافة */
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fillStyle = "#0b0607"; ctx.fill();
+
+        for(var i = 0; i < n; i++){
+          var a0 = ang + i * step - Math.PI / 2 - step / 2;
+          var a1 = a0 + step;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, R - 8, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = SEG[i].fill; ctx.fill();
+          ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 2; ctx.stroke();
+
+          /* النص = المضاعف */
+          var mid = a0 + step / 2;
+          ctx.save();
+          ctx.translate(cx + Math.cos(mid) * (R - 96), cy + Math.sin(mid) * (R - 96));
+          ctx.rotate(mid + Math.PI / 2);
+          ctx.fillStyle = SEG[i].ink;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.font = "800 40px Tajawal,Segoe UI,Tahoma,sans-serif";
+          ctx.fillText(SEG[i].m === 0 ? "✕" : "×" + (SEG[i].m % 1 === 0 ? SEG[i].m : SEG[i].m.toFixed(1)), 0, 0);
+          ctx.restore();
+        }
+
+        /* حلقات زليج */
+        ctx.beginPath(); ctx.arc(cx, cy, R - 8, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(233,189,88,.85)"; ctx.lineWidth = 5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(233,189,88,.55)"; ctx.lineWidth = 2; ctx.stroke();
+        for(var k = 0; k < n; k++){
+          var ad = ang + k * step - Math.PI / 2 - step / 2;
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(ad) * (R - 8), cy + Math.sin(ad) * (R - 8), 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#fff6e2"; ctx.fill();
+        }
+      }
+
+      function indexUnderPointer(){
+        var n = SEG.length, step = (Math.PI * 2) / n;
+        /* المؤشر فوق (زاوية -90°) */
+        var a = (-Math.PI / 2 - ang + Math.PI / 2 + step / 2) % (Math.PI * 2);
+        if(a < 0) a += Math.PI * 2;
+        return Math.floor(a / step) % n;
+      }
+
+      function setMsg(txt, cls){
+        msg.textContent = txt || "";
+        msg.className = "csMsg" + (cls ? " " + cls : "");
+      }
+
+      function spin(){
+        if(spinning) return;
+        var cost = api.stake(stake);
+        if(cost === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
+        spinning = true; spinBtn.disabled = true;
+        chipBtns(true);
+        setMsg("");
+        api.sfx("spin");
+
+        var n = SEG.length, step = (Math.PI * 2) / n;
+        var target = Math.floor(Math.random() * n);
+        /* الزاوية النهائية باش القطاع target يوقف تحت المؤشر */
+        var targetAng = Math.PI / 2 - (target * step + step / 2);
+        var turns = 5 + Math.floor(Math.random() * 3);
+        var from = ang;
+        var to = targetAng + Math.PI * 2 * turns;
+        while(to < from + Math.PI * 2 * 4) to += Math.PI * 2;
+        var dur = 3500, t0 = performance.now(), lastTick = -1;
+
+        function fr(now){
+          var p = Math.min(1, (now - t0) / dur);
+          var e = 1 - Math.pow(1 - p, 3.1);
+          ang = from + (to - from) * e;
+          draw();
+          var tickIdx = Math.floor(ang / step);
+          if(tickIdx !== lastTick){ lastTick = tickIdx; api.sfx("tick"); }
+          if(p < 1){ raf = requestAnimationFrame(fr); }
+          else { ang = to % (Math.PI * 2); draw(); done(target, cost); }
+        }
+        raf = requestAnimationFrame(fr);
+      }
+
+      function done(idx, cost){
+        spinning = false; spinBtn.disabled = false; chipBtns(false);
+        var m = SEG[idx].m;
+        var payout = Math.round(stake * m);
+        if(m > 0){
+          var paid = api.pay(payout);
+          api.sfx("win");
+          setMsg((api.demo() ? "×" + m + " · " : "×" + m + " · ") +
+            api.tr({ar:"ربحت",fr:"Gagné",en:"Won"}) + " " + api.fmt(payout) +
+            (api.demo() ? " (" + api.t("demoTag") + ")" : " 🪙"), "good");
+          api.record({ g:"wheel", bet:stake, delta: api.demo() ? 0 : payout - stake,
+            out:"×" + m, detail:"×" + m + " → " + payout });
+        }else{
+          api.sfx("lose");
+          setMsg(api.tr({ar:"✕ خسرت الرهان",fr:"✕ Mise perdue",en:"✕ Stake lost"}), "bad");
+          api.record({ g:"wheel", bet:stake, delta: api.demo() ? 0 : -stake, out:"loss", detail:"✕ " + stake });
+        }
+        api.refreshBal && api.refreshBal();
+      }
+
+      function chipBtns(off){
+        Array.prototype.forEach.call(chipsBox.querySelectorAll("button"), function(b){ b.disabled = !!off; });
+      }
+
+      stage.addEventListener("click", function(ev){
+        var b = ev.target.closest("button"); if(!b) return;
+        if(b.dataset.stake){ stake = Number(b.dataset.stake); api.sfx("click"); paintChips(); return; }
+        if(b === spinBtn) spin();
+      });
+
+      paintChips(); draw();
+      if(vis.dpr){ /* noop */ }
+
+      return { destroy: function(){ if(raf) cancelAnimationFrame(raf); spinning = false; } };
+    }
+  });
+})();

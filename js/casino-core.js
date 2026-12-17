@@ -1,0 +1,455 @@
+"use strict";
+/* =============================================================
+   BAHJAWI CASINO GAMES · النواة (معاينة خاصة فقط)
+   -------------------------------------------------------------
+   القاعدة الصارمة:
+   · هاد القسم معاينة خاصة، ما تنشرش. ما كيمسّش main ولا الموقع الحي.
+   · الكوينز هنا كوينز كازينو تجريبية محلية (localStorage) منفصلة تماماً
+     على محفظة الغرف والهدايا. ماشي فلوس حقيقية، ماشي شراء، ماشي محفظة آمنة.
+   · بلا خادم، بلا قاعدة بيانات، بلا تسجيل دخول، بلا مكافآت يومية حقيقية.
+   · كل لعبة وحدة مستقلة، كتسجل راسها هنا فـregister(). هاد الملف ما كيعرفش
+     قواعد حتى لعبة: غير كيرسم الهيكل وكيعطي الـAPI المشترك.
+   ============================================================= */
+window.CasinoCore = (function(){
+  var LS = "bj_casino_v1";
+  var START_BAL = 1000;
+  var MAX_HIST = 60;
+
+  /* ---------- الحالة (محلية، تجريبية) ---------- */
+  var S = load();
+  function load(){
+    var d = { bal: START_BAL, demo: false, sound: true, hist: [], plays: 0, wins: 0 };
+    try{
+      var raw = JSON.parse(localStorage.getItem(LS) || "null");
+      if(raw && typeof raw === "object"){
+        if(Number.isFinite(Number(raw.bal))) d.bal = Math.max(0, Math.floor(Number(raw.bal)));
+        d.demo = !!raw.demo;
+        d.sound = raw.sound !== false;
+        d.hist = Array.isArray(raw.hist) ? raw.hist.slice(0, MAX_HIST) : [];
+        d.plays = Math.max(0, Math.floor(Number(raw.plays) || 0));
+        d.wins = Math.max(0, Math.floor(Number(raw.wins) || 0));
+      }
+    }catch(e){}
+    return d;
+  }
+  function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+
+  /* ---------- اللغة ---------- */
+  function lang(){ try{ return (window.app && app.lang) || "ar"; }catch(e){ return "ar"; } }
+  function tr(o){
+    if(o == null) return "";
+    if(typeof o === "string") return o;
+    var l = lang();
+    return o[l] || o.ar || o.en || "";
+  }
+
+  /* ---------- أدوات ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s == null ? "" : s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;"); }
+  function fmt(n){
+    n = Math.round(Number(n) || 0);
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+  function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+  /* ---------- نصوص الواجهة ---------- */
+  var TX = {
+    badge:      { ar:"معاينة خاصة", fr:"Aperçu privé", en:"Private preview" },
+    coinsNote:  { ar:"كوينز كازينو افتراضية · ماشي فلوس حقيقية · بلا شراء", fr:"Jetons virtuels · pas d'argent réel · aucun achat", en:"Virtual chips · no real money · no purchases" },
+    localNote:  { ar:"الرصيد محلي فهاد المتصفح فقط. ما كاينش تسجيل دخول ولا محفظة آمنة فهاد المرحلة.", fr:"Solde local à ce navigateur uniquement. Pas de compte ni de portefeuille sécurisé à ce stade.", en:"Local balance in this browser only. No account and no secure wallet at this stage." },
+    balance:    { ar:"رصيد الكازينو", fr:"Solde casino", en:"Casino balance" },
+    demoRound: { ar:"جولة مجانية · بلا خصم وبلا ربح", fr:"Manche gratuite · sans mise ni gain", en:"Free round · no stake, no payout" },
+    demoOn:     { ar:"وضع مجاني", fr:"Mode gratuit", en:"Free play" },
+    demoOff:    { ar:"كوينز حقيقية", fr:"Jetons réels", en:"Chips" },
+    demoHint:   { ar:"وضع مجاني: كتلعب بلا ما تنقص الكوينز، والربح ما كيتزادش.", fr:"Mode gratuit : aucune mise débitée, aucun gain crédité.", en:"Free play: stakes are not charged, winnings are not added." },
+    play:       { ar:"العب", fr:"Jouer", en:"Play" },
+    rules:      { ar:"القواعد", fr:"Règles", en:"Rules" },
+    rulesTitle: { ar:"القواعد قبل اللعب", fr:"Règles avant de jouer", en:"Rules before you play" },
+    start:      { ar:"فهمت، نبدا", fr:"Compris, jouer", en:"Got it, play" },
+    back:       { ar:"‹ رجع", fr:"‹ Retour", en:"‹ Back" },
+    solo:       { ar:"فردية", fr:"Solo", en:"Solo" },
+    group:      { ar:"جماعية", fr:"Multijoueur", en:"Multiplayer" },
+    groupDemo:  { ar:"جماعية فالأصل · هنا كتبقى وحدك بأرقام مولّدة", fr:"Multijoueur à l'origine · ici en solo avec tirages simulés", en:"Multiplayer by design · here solo with simulated draws" },
+    hist:       { ar:"سجل الجولات", fr:"Historique", en:"Round history" },
+    noHist:     { ar:"ما كايناش جولات دابا.", fr:"Aucune manche pour l'instant.", en:"No rounds yet." },
+    reset:      { ar:"بدل الرصيد التجريبي", fr:"Réinitialiser le solde", en:"Reset demo balance" },
+    resetOk:    { ar:"الرصيد رجع 1000 كوينز تجريبية.", fr:"Solde remis à 1000 jetons.", en:"Balance reset to 1000 demo chips." },
+    resetConfirm:{ ar:"متأكد؟ غادي يرجع الرصيد لـ1000، والسجل كيتفرّغ.", fr:"Sûr ? Solde à 1000 et historique vidé.", en:"Sure? Balance to 1000 and history cleared." },
+    soundOn:    { ar:"الصوت", fr:"Son", en:"Sound" },
+    win:        { ar:"ربحت", fr:"Gagné", en:"Won" },
+    lose:       { ar:"خسرت", fr:"Perdu", en:"Lost" },
+    push:       { ar:"تعادل", fr:"Nul", en:"Push" },
+    demoTag:    { ar:"تجريبي", fr:"essai", en:"demo" },
+    bet:        { ar:"الرهان", fr:"Mise", en:"Stake" },
+    stakeErr:   { ar:"الرصيد ما كيكفيش.", fr:"Solde insuffisant.", en:"Not enough chips." },
+    needBet:    { ar:"اختار الرهان الأول.", fr:"Choisis une mise d'abord.", en:"Pick a stake first." },
+    state:      { ar:"حالة", fr:"État", en:"State" },
+    plays:      { ar:"جولات", fr:"Manches", en:"Rounds" },
+    best:       { ar:"أحسن ربح", fr:"Meilleur gain", en:"Best win" },
+    histCols:   { ar:"الرصيد", fr:"Solde", en:"Balance" }
+  };
+  function t(k){ var o = TX[k]; return o ? tr(o) : k; }
+
+  /* ---------- صوت ---------- */
+  var AC = null;
+  function ac(){
+    if(!S.sound) return null;
+    if(!AC){ try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return null; } }
+    if(AC.state === "suspended"){ try{ AC.resume(); }catch(e){} }
+    return AC;
+  }
+  function tone(f0, f1, dur, type, vol, when){
+    var c = ac(); if(!c) return;
+    try{
+      var st = c.currentTime + (when || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, st);
+      o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), st + dur);
+      g.gain.setValueAtTime(vol || .09, st);
+      g.gain.exponentialRampToValueAtTime(.0008, st + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(st); o.stop(st + dur + .02);
+    }catch(e){}
+  }
+  function sfx(name){
+    if(!S.sound) return;
+    switch(name){
+      case "click": tone(620, 620, .05, "sine", .06); break;
+      case "coin":  tone(900, 1320, .1, "sine", .08); tone(1320, 1760, .12, "sine", .06, .06); break;
+      case "win":   [523, 659, 784, 1046].forEach(function(f, i){ tone(f, f, .16, "triangle", .09, i * .1); }); break;
+      case "lose":  tone(320, 110, .34, "triangle", .1); break;
+      case "spin":  tone(180, 260, .16, "sawtooth", .045); break;
+      case "card":  tone(420, 300, .07, "square", .05); break;
+      case "dice":  tone(220, 320, .08, "triangle", .07); break;
+      case "tick":  tone(1400, 1400, .03, "square", .03); break;
+      case "ball":  tone(700, 420, .1, "sine", .05); break;
+    }
+  }
+
+  /* ---------- الرصيد والرهان (تجريبي) ---------- */
+  function bal(){ return S.bal; }
+  function setBal(n){ S.bal = clamp(Math.round(Number(n) || 0), 0, 1e9); save(); }
+  function isDemo(){ return !!S.demo; }
+  function setDemo(on){ S.demo = !!on; save(); }
+
+  /* خصم الرهان: فالوضع المجاني ما كينقصش والرهان ما كيتحسبش */
+  function stake(n){
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if(S.demo) return n > 0 ? 0 : 0;
+    if(n > S.bal) return -1;
+    S.bal -= n; save();
+    return n;
+  }
+  /* الدفع: فالنمط المجاني ما كيتزادش شي حاجة */
+  function pay(n){
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    if(S.demo) return 0;
+    S.bal += n; save();
+    return n;
+  }
+
+  /* ---------- سجل الجولات ---------- */
+  function record(r){
+    var row = {
+      g: r.g, bet: Math.round(Number(r.bet) || 0), delta: Math.round(Number(r.delta) || 0),
+      out: r.out || "", detail: r.detail ? String(r.detail).slice(0, 90) : "",
+      demo: !!S.demo, at: Date.now(), bal: S.bal
+    };
+    S.hist.unshift(row);
+    if(S.hist.length > MAX_HIST) S.hist.length = MAX_HIST;
+    S.plays++;
+    if(!S.demo && row.delta > 0) S.wins++;
+    save();
+    return row;
+  }
+  function history(gameId, limit){
+    var h = S.hist;
+    if(gameId) h = h.filter(function(r){ return r.g === gameId; });
+    return h.slice(0, limit || 12);
+  }
+  function bestWin(gameId){
+    var m = 0;
+    S.hist.forEach(function(r){ if((!gameId || r.g === gameId) && !r.demo && r.delta > m) m = r.delta; });
+    return m;
+  }
+
+  /* ---------- تسجيل الألعاب ---------- */
+  var games = {}, order = [];
+  function register(def){
+    if(!def || !def.id) return;
+    if(games[def.id]) return;
+    games[def.id] = def; order.push(def.id);
+  }
+  function list(){ return order.map(function(id){ return games[id]; }); }
+  function get(id){ return games[id] || null; }
+
+  /* ---------- الـAPI اللي كيتعطى لكل لعبة ---------- */
+  function api(){
+    return {
+      t: t, tr: tr, esc: esc, fmt: fmt, clamp: clamp, lang: lang,
+      bal: bal, setBal: setBal, demo: isDemo, setDemo: setDemo,
+      stake: stake, pay: pay, record: record, history: history, best: bestWin,
+      sfx: sfx, coinName: function(){ return "🪙"; }
+    };
+  }
+
+  /* ---------- الهيكل ---------- */
+  var root = null;
+  var cur = null;      /* اللعبة المفتوحة */
+  var inst = null;     /* {destroy} */
+  var rulesSeen = {};  /* لوحدة الجلسة */
+
+  function balChip(){
+    var cls = S.demo ? " csBal demo" : " csBal";
+    return '<span class="' + cls.trim() + '" data-cs="bal"><span>🪙</span><b>' + fmt(S.bal) + '</b>' +
+           (S.demo ? '<i>' + esc(t("demoTag")) + '</i>' : '') + '</span>';
+  }
+  function topChrome(){
+    return '<div class="csTop">' +
+      '<button class="csIcon" type="button" data-cs="back" aria-label="' + esc(t("back")) + '">' + esc(t("back")) + '</button>' +
+      '<div class="csTopTx"><b>' + esc(tr(cur.name)) + '</b>' +
+        '<span>' + esc(cur.type === "group" ? t("group") : t("solo")) + ' · ' + esc(t("badge")) + '</span></div>' +
+      balChip() +
+      '<button class="csIcon" type="button" data-cs="rules" aria-label="' + esc(t("rules")) + '">؟</button>' +
+    '</div>' +
+    '<div class="csBar">' +
+      '<button class="csTgl' + (S.demo ? ' on' : '') + '" type="button" data-cs="demo" aria-pressed="' + (S.demo ? "true" : "false") + '">' +
+        '<span class="csTglDot"></span>' + esc(t("demoOn")) + '</button>' +
+      (S.demo ? '<span class="csDemoTag">\u25b6 ' + esc(t("demoRound")) + '</span>' : '<span class="csMiniNote">' + esc(t("coinsNote")) + '</span>') +
+    '</div>';
+  }
+
+  /* ---------- شاشة القواعد ---------- */
+  function rulesHtml(g){
+    var rules = g.rules || {};
+    var arr = rules[lang()] || rules.ar || [];
+    var typeLine = g.type === "group" ? tr(g.typeNote || TX.groupDemo) : t("solo") + " · " + tr(g.typeNote || { ar:"ضد الدار", fr:"contre la maison", en:"against the house" });
+    var h = '<div class="csSheet" data-cs="sheetWrap"><div class="csSheetBg" data-cs="sheetClose"></div>' +
+      '<div class="csSheetCard" role="dialog" aria-modal="true" aria-label="' + esc(t("rulesTitle")) + '">' +
+      '<div class="csSheetTop"><b>' + esc(tr(g.name)) + '</b>' +
+      '<button class="csIcon" type="button" data-cs="sheetClose" aria-label="✕">✕</button></div>' +
+      '<p class="csSheetType"><b>' + esc(g.type === "group" ? t("group") : t("solo")) + '</b> · ' + esc(typeLine) + '</p>' +
+      '<ul class="csRules">';
+    arr.forEach(function(line){ h += '<li>' + esc(line) + '</li>'; });
+    h += '</ul><p class="csSheetNote">' + esc(t("coinsNote")) + '</p>' +
+      '<button class="csBtn primary" type="button" data-cs="sheetStart">' + esc(t("start")) + '</button>' +
+      '</div></div>';
+    return h;
+  }
+  function showRules(){
+    if(!root || !cur) return;
+    var old = root.querySelector("[data-cs=sheetWrap]");
+    if(old) old.remove();
+    var box = document.createElement("div");
+    box.innerHTML = rulesHtml(cur);
+    root.appendChild(box.firstChild);
+    rulesSeen[cur.id] = true;
+  }
+  function closeRules(){
+    var s = root && root.querySelector("[data-cs=sheetWrap]");
+    if(s) s.remove();
+  }
+
+  /* ---------- الرسم ---------- */
+  function gameCard(g){
+    var badge = g.type === "group"
+      ? '<span class="csBadge group">👥 ' + esc(t("group")) + '</span>'
+      : '<span class="csBadge solo">👤 ' + esc(t("solo")) + '</span>';
+    return '<button class="csCard" type="button" data-cs="open" data-g="' + esc(g.id) + '">' +
+      '<span class="csCardArt" aria-hidden="true">' + (g.art || g.ico || "🎲") + '</span>' +
+      '<span class="csCardTx"><b>' + esc(tr(g.name)) + '</b>' +
+        '<i>' + esc(tr(g.tag || "")) + '</i></span>' +
+      badge +
+      '<span class="csCardGo">' + esc(t("play")) + ' ›</span>' +
+    '</button>';
+  }
+
+  function histRow(r, withName){
+    var gname = "";
+    if(withName){ var g = games[r.g]; gname = g ? esc(tr(g.name)) + " · " : ""; }
+    var d = r.delta;
+    var cls = d > 0 ? " win" : (d < 0 ? " loss" : "");
+    var out = d > 0 ? "+" + fmt(d) : (d < 0 ? "−" + fmt(Math.abs(d)) : "0");
+    var when = new Date(r.at);
+    var hh = String(when.getHours()).padStart(2, "0") + ":" + String(when.getMinutes()).padStart(2, "0");
+    return '<div class="csHRow' + cls + '">' +
+      '<span class="csHAt">' + hh + '</span>' +
+      '<span class="csHTx">' + gname + esc(r.detail || r.out) +
+        (r.demo ? ' <em>(' + esc(t("demoTag")) + ')</em>' : '') + '</span>' +
+      '<span class="csHD">' + out + '</span></div>';
+  }
+
+  function renderHub(){
+    var h = '<div class="csHub">' +
+      '<div class="csHero">' +
+        '<div class="csHeroArt" aria-hidden="true">' +
+          '<span class="csHalo"></span><span class="csDice">🎲</span><span class="csStar s1">✦</span><span class="csStar s2">✦</span>' +
+        '</div>' +
+        '<div class="csHeroTx">' +
+          '<b>BAHJAWI CASINO GAMES</b>' +
+          '<span class="csKicker">' + esc(t("badge")) + '</span>' +
+          '<p>' + esc(t("coinsNote")) + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="csHubBar">' + balChip() +
+        '<button class="csTgl' + (S.demo ? ' on' : '') + '" type="button" data-cs="demo" aria-pressed="' + (S.demo ? "true" : "false") + '">' +
+          '<span class="csTglDot"></span>' + esc(t("demoOn")) + '</button>' +
+      '</div>' +
+      '<p class="csHint">' + esc(S.demo ? t("demoHint") : t("localNote")) + '</p>' +
+      '<div class="csGrid">';
+    list().forEach(function(g){ h += gameCard(g); });
+    h += '</div>' +
+      '<div class="csStats">' +
+        '<div class="csStat"><i>' + esc(t("plays")) + '</i><b>' + fmt(S.plays) + '</b></div>' +
+        '<div class="csStat"><i>' + esc(t("best")) + '</i><b>' + fmt(bestWin()) + '</b></div>' +
+        '<div class="csStat"><i>' + esc(t("balance")) + '</i><b>' + fmt(S.bal) + '</b></div>' +
+      '</div>' +
+      '<div class="csHistBox">' +
+        '<div class="csHistHead"><b>' + esc(t("hist")) + '</b>' +
+          '<button class="csLink" type="button" data-cs="reset">' + esc(t("reset")) + '</button></div>' +
+        '<div class="csHist">' + (S.hist.length ? S.hist.slice(0, 14).map(function(r){ return histRow(r, true); }).join("") : '<p class="csEmpty">' + esc(t("noHist")) + '</p>') + '</div>' +
+      '</div>' +
+    '</div>';
+    return h;
+  }
+
+  function renderGame(){
+    var h = '<div class="csGame">' + topChrome() +
+      '<div class="csStage" id="csStage"></div>' +
+      '<div class="csHistInline" id="csInlineHist"></div>' +
+    '</div>';
+    return h;
+  }
+
+  /* ---------- الـAPI الداخلي لكل لعبة ---------- */
+  function panelApi(){
+    return {
+      t: t, tr: tr, esc: esc, fmt: fmt, clamp: clamp, lang: lang,
+      sfx: sfx,
+      bal: bal, setBal: setBal, demo: isDemo, setDemo: setDemo,
+      stake: stake, pay: pay,
+      record: function(r){ var row = record(r); paintInlineHist(); paintBal(); return row; },
+      history: function(limit){ return history(cur ? cur.id : null, limit); },
+      best: function(){ return bestWin(cur ? cur.id : null); },
+      refreshBal: paintBal
+    };
+  }
+  function paintBal(){
+    if(!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-cs=bal]"), function(el){
+      el.classList.toggle("demo", S.demo);
+      var b = el.querySelector("b"); if(b) b.textContent = fmt(S.bal);
+      var i = el.querySelector("i");
+      if(S.demo && !i){ var em = document.createElement("i"); em.textContent = t("demoTag"); el.appendChild(em); }
+      else if(!S.demo && i){ i.remove(); }
+    });
+  }
+  function paintInlineHist(){
+    if(!root) return;
+    var box = root.querySelector("#csInlineHist"); if(!box) return;
+    var rows = history(cur ? cur.id : null, 8);
+    box.innerHTML = '<div class="csHistHead"><b>' + esc(t("hist")) + '</b><span class="csMiniNote">' + esc(t("coinsNote")) + '</span></div>' +
+      '<div class="csHist">' + (rows.length ? rows.map(function(r){ return histRow(r, false); }).join("") : '<p class="csEmpty">' + esc(t("noHist")) + '</p>') + '</div>';
+  }
+
+  /* ---------- فتح/غادي ---------- */
+  function open(id){
+    var g = games[id]; if(!g || !root) return;
+    closeGame();
+    cur = g;
+    root.innerHTML = renderGame();
+    var stage = root.querySelector("#csStage");
+    try{ inst = g.mount(stage, panelApi()) || null; }catch(e){
+      stage.innerHTML = '<p class="csEmpty">تعذر تشغيل اللعبة.</p>';
+      try{ console.error("[casino:" + id + "]", e); }catch(_e){}
+      inst = null;
+    }
+    paintInlineHist();
+    if(!rulesSeen[id]) showRules();
+    try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){}
+  }
+  function closeGame(){
+    if(inst && typeof inst.destroy === "function"){ try{ inst.destroy(); }catch(e){} }
+    inst = null; cur = null;
+  }
+  function backToHub(){
+    closeGame();
+    if(!root) return;
+    root.innerHTML = renderHub();
+    try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){}
+  }
+  function renderCasino(){
+    root = $("casinoRoot");
+    if(!root) return;
+    if(cur){
+      /* كنا داخل لعبة: نخلفو غير الرصيد */
+      paintBal();
+      paintInlineHist();
+    }else{
+      root.innerHTML = renderHub();
+    }
+  }
+
+  /* ---------- الأحداث ---------- */
+  function bind(){
+    document.addEventListener("click", function(ev){
+      if(!root || !ev.target.closest) return;
+      if(!root.contains(ev.target)) return;
+      var el = ev.target.closest("[data-cs]");
+      if(!el) return;
+      var act = el.dataset.cs;
+      if(act === "open"){ sfx("click"); open(el.dataset.g); return; }
+      if(act === "back"){ sfx("click"); backToHub(); return; }
+      if(act === "rules"){ sfx("click"); showRules(); return; }
+      if(act === "sheetClose"){ closeRules(); return; }
+      if(act === "sheetStart"){ closeRules(); return; }
+      if(act === "demo"){
+        setDemo(!S.demo);
+        sfx("click");
+        renderCasino();
+        var tgls = root.querySelectorAll("[data-cs=demo]");
+        Array.prototype.forEach.call(tgls, function(b){ b.classList.toggle("on", S.demo); b.setAttribute("aria-pressed", S.demo ? "true" : "false"); });
+        return;
+      }
+      if(act === "reset"){
+        if(window.confirm && !window.confirm(t("resetConfirm"))) return;
+        S.bal = START_BAL; S.hist = []; S.plays = 0; S.wins = 0; save();
+        if(cur){ backToHub(); } else { renderCasino(); }
+        return;
+      }
+    });
+  }
+
+  /* ---------- لَف paint: نرسم القسم مللي يكون مفتوح ---------- */
+  function hookPaint(){
+    if(typeof window.paint !== "function") return;
+    var _p = window.paint;
+    window.paint = function(){
+      _p.apply(null, arguments);
+      try{
+        if(window.app && app.screen === "casino") renderCasino();
+      }catch(e){ try{ console.error("[casino] paint", e); }catch(_e){} }
+    };
+  }
+
+  (function init(){
+    /* نزيدو التبويب بلا ما نمسو shell.js ولا engine.js */
+    try{
+      if(window.TABS && window.TABS.indexOf("casino") === -1) window.TABS.push("casino");
+      if(window.VIEW_IDS) window.VIEW_IDS.casino = "vCasino";
+    }catch(e){}
+    bind();
+    hookPaint();
+    /* رسم أول إلا كان العنصر موجود أصلاً */
+    setTimeout(function(){ try{ renderCasino(); }catch(e){} }, 400);
+  })();
+
+  return {
+    register: register, list: list, get: get, open: open, back: backToHub,
+    t: t, tr: tr, esc: esc, fmt: fmt, lang: lang, sfx: sfx,
+    bal: bal, demo: isDemo, setDemo: setDemo, stake: stake, pay: pay,
+    record: record, history: history, best: bestWin, api: api,
+    startBal: START_BAL
+  };
+})();

@@ -1,0 +1,264 @@
+/* =============================================================
+   BAHJAWI CASINO GAMES · CSS (معاينة خاصة)
+   طبقة مضافة وحدها، ما كتمسّش base/shell/social/solo.
+   ألوان: دهبي/عنابي/زليج مغربي. موبايل أولاً، وحتى الديسكتوب.
+   ============================================================= */
+
+#vCasino .wrap{max-width:760px}
+
+.casinoRoot{position:relative;z-index:1}
+
+/* ---------- رأس القسم ---------- */
+.csHero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;overflow:hidden;position:relative;
+  border:1px solid var(--stroke2);
+  background:
+    radial-gradient(120% 160% at 88% -20%, rgba(233,189,88,.22), transparent 58%),
+    radial-gradient(90% 130% at 0% 110%, rgba(255,77,109,.16), transparent 60%),
+    linear-gradient(160deg,#1a0b10,#0d0709 65%);}
+.csHero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.10;
+  background-image:radial-gradient(circle at 1px 1px, #e9bd58 1px, transparent 0);background-size:16px 16px}
+.csHeroArt{position:relative;flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(150deg,rgba(233,189,88,.28),rgba(255,77,109,.14));
+  border:1px solid rgba(233,189,88,.5);box-shadow:inset 0 1px 0 rgba(255,248,233,.2),0 8px 20px rgba(0,0,0,.4)}
+.csHalo{position:absolute;inset:-8px;border-radius:22px;border:1px dashed rgba(233,189,88,.32);animation:csSpinSlow 22s linear infinite}
+.csDice{font-size:26px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.csStar{position:absolute;color:var(--gold2);font-size:9px;opacity:.85}
+.csStar.s1{top:4px;right:6px;animation:csTwinkle 2.6s ease-in-out infinite}
+.csStar.s2{bottom:6px;left:6px;animation:csTwinkle 2.6s ease-in-out infinite .8s}
+.csHeroTx{min-width:0}
+.csHeroTx b{display:block;font-size:15.5px;letter-spacing:.4px;color:#fff6e2;
+  background:linear-gradient(100deg,#fff3d2,#e9bd58 60%,#f7d78e);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.csHeroTx p{margin:4px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+.csKicker{display:inline-block;margin-top:5px;font-size:9.5px;font-weight:800;letter-spacing:.6px;padding:2px 8px;border-radius:999px;
+  color:#1b1204;background:linear-gradient(160deg,#ffe6ab,#e9bd58);text-transform:uppercase}
+
+/* ---------- شريط الرصيد ---------- */
+.csHubBar{display:flex;align-items:center;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.csBal{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;
+  color:#fff3d2;background:rgba(233,189,88,.14);border:1px solid rgba(233,189,88,.42)}
+.csBal b{font-variant-numeric:tabular-nums}
+.csBal i{font-style:normal;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.14);color:#ffe9bd}
+.csBal.demo{border-style:dashed;background:rgba(53,208,192,.14);border-color:rgba(53,208,192,.45);color:#d6fffa}
+.csBal.demo i{background:rgba(53,208,192,.3)}
+
+.csTgl{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:7px 11px;border-radius:999px;font-family:inherit;font-size:11.5px;font-weight:800;
+  cursor:pointer;background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:var(--muted)}
+.csTgl .csTglDot{width:9px;height:9px;border-radius:50%;background:var(--muted2);transition:.2s}
+.csTgl.on{color:#d6fffa;border-color:rgba(53,208,192,.55);background:rgba(53,208,192,.14)}
+.csTgl.on .csTglDot{background:var(--teal);box-shadow:0 0 0 3px rgba(53,208,192,.2)}
+.csHint{margin:9px 0 12px;font-size:10.5px;color:var(--muted2);line-height:1.65}
+.csMiniNote{font-size:9.5px;color:var(--muted2);line-height:1.5}
+
+/* ---------- شبكة الألعاب ---------- */
+.csGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.csCard{position:relative;display:flex;flex-direction:column;gap:7px;text-align:start;padding:12px;border-radius:18px;cursor:pointer;
+  font-family:inherit;color:var(--txt);border:1px solid var(--stroke);overflow:hidden;
+  background:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.012));transition:transform .14s,border-color .18s}
+.csCard:active{transform:scale(.982)}
+.csCard::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.06;
+  background-image:repeating-linear-gradient(45deg,#e9bd58 0 1px,transparent 1px 9px)}
+.csCardArt{font-size:30px;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.csCardTx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.csCardTx b{font-size:13px;line-height:1.3}
+.csCardTx i{font-size:10px;font-style:normal;color:var(--muted);line-height:1.5}
+.csBadge{align-self:flex-start;font-size:9px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.csBadge.solo{color:#ffe0b8;background:rgba(233,189,88,.16);border:1px solid rgba(233,189,88,.34)}
+.csBadge.group{color:#cdfdf6;background:rgba(53,208,192,.14);border:1px solid rgba(53,208,192,.38)}
+.csCardGo{margin-top:auto;font-size:11px;font-weight:800;color:var(--gold2)}
+
+/* ---------- إحصائيات ---------- */
+.csStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 0}
+.csStat{padding:9px 10px;border-radius:14px;border:1px solid var(--stroke);background:rgba(255,255,255,.035);text-align:center}
+.csStat i{display:block;font-size:9.5px;font-style:normal;color:var(--muted2);margin-bottom:2px}
+.csStat b{font-size:13.5px;color:var(--gold2);font-variant-numeric:tabular-nums}
+
+/* ---------- سجل ---------- */
+.csHistBox{margin:14px 0 0;padding:12px;border-radius:18px;border:1px solid var(--stroke);background:rgba(255,255,255,.025)}
+.csHistHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.csHistHead b{font-size:12.5px}
+.csLink{background:none;border:0;font-family:inherit;font-size:10.5px;font-weight:800;color:var(--muted);cursor:pointer;text-decoration:underline dotted;min-height:32px;min-width:44px;padding:6px}
+.csDemoTag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;color:#25b97a;border:1px solid rgba(37,185,122,.45);background:rgba(37,185,122,.10);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.csHist{display:flex;flex-direction:column;gap:5px;max-height:250px;overflow-y:auto}
+.csHRow{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:11px;font-size:11px;background:rgba(255,255,255,.04)}
+.csHRow.win{background:rgba(53,208,192,.11)}
+.csHRow.loss{background:rgba(255,77,109,.09)}
+.csHAt{flex:none;font-size:9.5px;color:var(--muted2);font-variant-numeric:tabular-nums}
+.csHTx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cream-70,rgba(255,247,239,.8))}
+.csHTx em{font-style:normal;font-size:9px;color:var(--muted2)}
+.csHD{flex:none;font-weight:800;font-variant-numeric:tabular-nums}
+.csHRow.win .csHD{color:#7fe7d8}
+.csHRow.loss .csHD{color:#ff9aab}
+.csEmpty{margin:6px 0;font-size:11px;color:var(--muted2);text-align:center}
+
+/* ---------- شاشة اللعبة ---------- */
+.csGame{margin:0}
+.csTop{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.csIcon{flex:none;min-width:40px;height:40px;padding:0 9px;border-radius:13px;border:1px solid var(--stroke);cursor:pointer;
+  background:rgba(255,255,255,.05);color:var(--txt);font-family:inherit;font-size:12.5px;font-weight:800}
+.csIcon:active{transform:scale(.95)}
+.csTopTx{flex:1;min-width:0}
+.csTopTx b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csTopTx span{font-size:9.5px;color:var(--muted2)}
+.csBar{display:flex;align-items:center;gap:9px;margin:0 0 10px;flex-wrap:wrap}
+.csStage{border-radius:18px;border:1px solid var(--stroke2);padding:12px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(233,189,88,.08), transparent 60%),
+    linear-gradient(180deg,#150c12,#0b0709)}
+.csHistInline{margin:12px 0 0;padding:11px;border-radius:16px;border:1px solid var(--stroke);background:rgba(255,255,255,.02)}
+.csHistInline .csHist{max-height:180px;margin-top:7px}
+
+/* ---------- عناصر مشتركة داخل الألعاب ---------- */
+.csP{margin:0 0 8px;font-size:11.5px;color:var(--muted);line-height:1.6}
+.csP b{color:var(--gold2)}
+.csRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.csRow.between{justify-content:space-between}
+.csBtn{font-family:inherit;font-weight:800;font-size:12.5px;padding:10px 15px;border-radius:13px;cursor:pointer;
+  border:1px solid var(--stroke2);background:rgba(255,255,255,.06);color:var(--txt);min-height:42px}
+.csBtn:active{transform:scale(.97)}
+.csBtn.primary{border-color:rgba(233,189,88,.6);color:#251704;
+  background:linear-gradient(160deg,#ffe6ab,#e9bd58);box-shadow:0 6px 16px rgba(233,189,88,.22)}
+.csBtn.ghost{background:transparent;color:var(--gold2);border-color:rgba(233,189,88,.35)}
+.csBtn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.csBtn.block{width:100%}
+.csChips{display:flex;gap:7px;flex-wrap:wrap}
+.csChip{font-family:inherit;font-size:12px;font-weight:800;padding:8px 13px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--stroke2);background:rgba(255,255,255,.05);color:var(--txt);min-width:56px}
+.csChip.on{border-color:var(--gold);color:#251704;background:linear-gradient(160deg,#ffe6ab,#e9bd58)}
+.csChip:disabled{opacity:.35}
+.csMsg{min-height:20px;font-size:12px;font-weight:800;color:var(--gold2);padding:7px 2px 0;text-align:center}
+.csMsg.good{color:#8ff0dd}
+.csMsg.bad{color:#ff9aab}
+.csKv{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;
+  padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);font-size:11.5px;font-weight:700}
+.csKv b{color:var(--gold2);font-variant-numeric:tabular-nums}
+
+/* ---------- ورقة القواعد ---------- */
+.csSheet{position:fixed;inset:0;z-index:140;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.csSheetBg{position:absolute;inset:0;background:rgba(4,2,4,.72);backdrop-filter:blur(3px)}
+.csSheetCard{position:relative;width:100%;max-width:520px;max-height:86vh;overflow-y:auto;
+  border-radius:22px 22px 0 0;border:1px solid var(--stroke2);border-bottom:0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#1b1016,#0c0709);box-shadow:0 -18px 40px rgba(0,0,0,.6);animation:csSheetUp .22s ease-out}
+.csSheetTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.csSheetTop b{font-size:15px}
+.csSheetType{margin:0 0 10px;font-size:11px;color:var(--muted)}
+.csSheetType b{color:var(--gold2)}
+.csRules{margin:0 0 10px;padding:0 16px 0 0;list-style:disc;font-size:12px;line-height:1.9;color:var(--cream-70,rgba(255,247,239,.82))}
+html[dir="ltr"] .csRules{padding:0 0 0 16px}
+.csRules li{margin-bottom:3px}
+.csSheetNote{margin:0 0 12px;font-size:10px;color:var(--muted2);line-height:1.6}
+
+/* ---------- رسوم اللعب ---------- */
+/* عجلة الحظ */
+.csWheelWrap{position:relative;display:grid;place-items:center;padding:4px 0 2px}
+.csWheelCanvas{width:min(330px,82vw);height:auto;display:block;filter:drop-shadow(0 12px 26px rgba(0,0,0,.5))}
+.csWheelPin{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:0;height:0;
+  border-left:11px solid transparent;border-right:11px solid transparent;border-top:19px solid var(--gold2);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));z-index:2}
+.csWheelCore{position:absolute;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:20px;
+  background:radial-gradient(circle at 35% 30%,#2a1a12,#0b0607);border:2px solid rgba(233,189,88,.7);color:var(--gold2);
+  box-shadow:0 0 0 6px rgba(233,189,88,.1),0 6px 14px rgba(0,0,0,.55)}
+
+/* سلوت */
+.csReels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px;border-radius:16px;
+  background:linear-gradient(180deg,#1d1218,#0a0608);border:1px solid var(--stroke2);box-shadow:inset 0 2px 12px rgba(0,0,0,.6)}
+.csReel{position:relative;height:86px;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#2a1a22,#150c11);
+  border:1px solid rgba(255,255,255,.07);display:grid;place-items:center;font-size:36px;line-height:1}
+.csReel .csReelSpin{position:absolute;inset:0;display:grid;place-items:center;font-size:28px;opacity:.35;letter-spacing:2px;
+  writing-mode:vertical-rl;text-orientation:upright;color:#ffd9a8}
+.csReel.hit{border-color:var(--gold);box-shadow:0 0 0 2px rgba(233,189,88,.35),inset 0 0 22px rgba(233,189,88,.22)}
+.csReel.rolling{animation:csReelRoll .45s linear infinite}
+.csPay{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;font-size:10.5px;color:var(--muted);margin:9px 0 0}
+.csPay span{display:flex;justify-content:space-between;gap:6px;padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.035)}
+.csPay b{color:var(--gold2)}
+
+/* روليت */
+.csRouWrap{display:grid;place-items:center;position:relative;padding:2px 0 6px}
+.csRouWheel{width:min(250px,66vw);height:auto;display:block;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}
+.csRouBall{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);
+  box-shadow:0 0 10px rgba(255,255,255,.9);pointer-events:none}
+.csRouTable{margin-top:10px;display:grid;gap:5px}
+.csRouEven{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.csRouEven button{font-family:inherit;font-size:11.5px;font-weight:800;padding:9px 4px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--stroke2);background:rgba(255,255,255,.05);color:var(--txt)}
+.csRouEven button.on{border-color:var(--gold);background:rgba(233,189,88,.2);color:#ffeec9}
+.csRouEven button.red{color:#ffb3be;border-color:rgba(255,77,109,.3)}
+.csRouEven button.blk{color:#d8d0d6}
+.csRouNum{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.csRouNum button{font-family:inherit;font-size:10.5px;font-weight:800;min-height:32px;padding:6px 0;border-radius:8px;cursor:pointer;
+  border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--txt);font-variant-numeric:tabular-nums}
+.csRouNum button.r{background:rgba(200,50,62,.28);border-color:rgba(255,77,109,.34)}
+.csRouNum button.b{background:rgba(12,8,10,.65)}
+.csRouNum button.g{background:rgba(30,140,90,.28);border-color:rgba(80,220,160,.38)}
+.csRouNum button.on{outline:2px solid var(--gold);outline-offset:1px}
+
+/* بلاك جاك */
+.csBJTable{display:flex;flex-direction:column;gap:10px}
+.csBJHand{display:flex;gap:6px;flex-wrap:wrap;min-height:74px;align-items:center}
+.csBJLb{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted)}
+.csBJLb b{color:var(--gold2);font-size:12px;font-variant-numeric:tabular-nums}
+.csCardFace{width:56px;height:78px;border-radius:9px;flex:none;position:relative;display:grid;place-items:center;
+  background:linear-gradient(160deg,#fffaf0,#e9dfcc);color:#20151a;font-weight:800;box-shadow:0 5px 14px rgba(0,0,0,.45);
+  border:1px solid rgba(0,0,0,.18);font-size:19px;line-height:1}
+.csCardFace i{position:absolute;top:3px;left:5px;font-style:normal;font-size:10.5px}
+.csCardFace u{position:absolute;bottom:3px;right:5px;text-decoration:none;font-size:10.5px;transform:rotate(180deg)}
+.csCardFace.red{color:#b52034}
+.csCardFace.back{background:repeating-linear-gradient(45deg,#2a1220 0 5px,#3a1a2a 5px 10px);border-color:rgba(233,189,88,.4)}
+.csCardFace.back::after{content:"✦";color:rgba(233,189,88,.7);font-size:22px}
+.csCardFace.deal{animation:csDeal .28s ease-out}
+
+/* الزهر */
+.csDiceWrap{display:flex;gap:18px;justify-content:center;perspective:700px;padding:12px 0 4px}
+.csDie{width:66px;height:66px;border-radius:14px;position:relative;
+  background:linear-gradient(160deg,#fffaf0,#e2d7c2);box-shadow:0 10px 22px rgba(0,0,0,.5),inset 0 2px 0 #fff;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;gap:2px;
+  transition:transform .3s}
+.csDie span{width:10px;height:10px;border-radius:50%;background:#1b1218;justify-self:center;align-self:center;opacity:0}
+.csDie span.on{opacity:1}
+.csDie.roll{animation:csDiceRoll .55s ease-in-out}
+
+/* بينغو */
+.csBingoTop{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+.csBingoBall{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;
+  background:radial-gradient(circle at 35% 30%,#ffe6ab,#e9bd58);color:#20150a;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.csBingoBall.miss{background:rgba(255,255,255,.07);color:var(--muted2);box-shadow:none}
+.csBingoCard{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:7px;border-radius:14px;
+  background:linear-gradient(180deg,#1d1218,#0a0608);border:1px solid var(--stroke2)}
+.csBingoHead{font-size:10.5px;font-weight:800;color:var(--gold2);text-align:center;padding:2px 0;
+  border-bottom:1px solid rgba(233,189,88,.24);margin-bottom:3px}
+.csBCell{aspect-ratio:1/1;display:grid;place-items:center;border-radius:9px;font-size:12.5px;font-weight:800;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);color:var(--txt);font-variant-numeric:tabular-nums}
+.csBCell.free{color:var(--gold2);background:rgba(233,189,88,.14);border-color:rgba(233,189,88,.34)}
+.csBCell.hit{background:linear-gradient(160deg,rgba(53,208,192,.32),rgba(53,208,192,.12));border-color:rgba(53,208,192,.6);color:#e8fffb}
+.csBCell.line{box-shadow:inset 0 0 0 2px rgba(233,189,88,.7)}
+.csBingoDraw{margin-top:9px;font-size:11px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.csBingoDraw b{color:var(--gold2)}
+
+/* ---------- حركات ---------- */
+@keyframes csSpinSlow{to{transform:rotate(360deg)}}
+@keyframes csTwinkle{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes csSheetUp{from{transform:translateY(26px);opacity:.4}to{transform:translateY(0);opacity:1}}
+@keyframes csReelRoll{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+@keyframes csDeal{from{transform:translateY(-18px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes csDiceRoll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(120deg) translateY(-14px)}
+  50%{transform:rotate(230deg) translateY(-6px)}75%{transform:rotate(320deg) translateY(-10px)}100%{transform:rotate(360deg) translateY(0)}}
+@keyframes csPop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+/* ---------- ديسكتوب ---------- */
+@media (min-width:700px){
+  .csGrid{grid-template-columns:repeat(3,1fr)}
+  .csCard{padding:14px}
+  .csCardArt{font-size:34px}
+  .csSheet{position:fixed;inset:0;align-items:center;padding:20px}
+  .csSheetCard{border-radius:22px;border-bottom:1px solid var(--stroke2);max-height:82vh}
+  .csReel{height:104px;font-size:44px}
+  .csCardFace{width:66px;height:92px;font-size:22px}
+  .csDie{width:78px;height:78px}
+}
+@media (max-width:360px){
+  .csGrid{grid-template-columns:1fr}
+  .csHeroArt{width:54px;height:54px}
+  .csChip{min-width:48px;padding:7px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .csHalo,.csStar,.csReel.rolling,.csDie.roll{animation:none}
+}
