@@ -501,7 +501,7 @@ var I18N_G3 = {
     hcDrew:"سحبتي، تسنى الباقي…", hcRoundDone:"الجولة سالات",
     spGo:"لقط!", spWait:"تسناك…", spWin:"{n} كان أسرع", spWrong:"ماشي هي",
     nextRound:"الجولة الجاية",
-    giftTitle:"هدايا الغرفة", giftCoin:"الكوينز", giftDemo:"كوينز تجريبية محلية، ماشي فلوس حقيقية ولا شراء.",
+    giftTitle:"هدايا الغرفة", giftCoin:"الكوينز", giftDemo:"كوينز افتراضية، ماشي فلوس حقيقية ولا شراء.",
     gRose:"وردة", gDrum:"دقة", gCrown:"تاج", giftSent:"صيفطتي {g} لـ{n}", giftNoCoins:"الكوينز ما كفاوش",
     dakkaBtn:"دقة مراكشية", dakkaOff:"وقف الدقة", dakkaNote:"كتسمعها عندك غير، ماشي فالغرفة."
   },
@@ -515,7 +515,7 @@ var I18N_G3 = {
     hcDrew:"Carte tirée, attends les autres…", hcRoundDone:"Manche terminée",
     spGo:"Tape !", spWait:"En attente…", spWin:"{n} a été plus rapide", spWrong:"Raté",
     nextRound:"Manche suivante",
-    giftTitle:"Cadeaux du salon", giftCoin:"Coins", giftDemo:"Coins de démo locaux, pas d'argent réel.",
+    giftTitle:"Cadeaux du salon", giftCoin:"Coins", giftDemo:"Pièces virtuelles, pas d'argent réel.",
     gRose:"Rose", gDrum:"Darbouka", gCrown:"Couronne", giftSent:"{g} envoyé à {n}", giftNoCoins:"Pas assez de coins",
     dakkaBtn:"Dakka marrakchie", dakkaOff:"Stop dakka", dakkaNote:"Tu l'entends seulement chez toi."
   },
@@ -529,7 +529,7 @@ var I18N_G3 = {
     hcDrew:"Drawn, waiting for the rest…", hcRoundDone:"Round done",
     spGo:"Tap!", spWait:"Waiting…", spWin:"{n} was faster", spWrong:"Not that one",
     nextRound:"Next round",
-    giftTitle:"Room gifts", giftCoin:"Coins", giftDemo:"Local demo coins, not real money, no purchases.",
+    giftTitle:"Room gifts", giftCoin:"Coins", giftDemo:"Virtual coins, not real money, no purchases.",
     gRose:"Rose", gDrum:"Darbouka", gCrown:"Crown", giftSent:"{g} sent to {n}", giftNoCoins:"Not enough coins",
     dakkaBtn:"Marrakech dakka", dakkaOff:"Stop dakka", dakkaNote:"You only hear it on your device."
   }

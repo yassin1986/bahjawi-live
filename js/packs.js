@@ -84,8 +84,8 @@
     I18N.ar.gCar = "سيارة فاخرة";
     I18N.fr.gCar = "Voiture de luxe";
     I18N.en.gCar = "Luxury car";
-    I18N.ar.giftDemo = "كوينز تجريبية محلية، ماشي فلوس حقيقية ولا شراء. الهدايا كتبان متحركة عند الجميع فالغرفة.";
-    I18N.fr.giftDemo = "Coins de démo locaux, pas d'argent réel. Les cadeaux s'affichent chez tout le monde.";
-    I18N.en.giftDemo = "Local demo coins, not real money. Gifts animate for everyone in the room.";
+    I18N.ar.giftDemo = "كوينز افتراضية، ماشي فلوس حقيقية ولا شراء. الهدايا كتبان متحركة عند الجميع فالغرفة.";
+    I18N.fr.giftDemo = "Pièces virtuelles, pas d'argent réel. Les cadeaux s'affichent chez tout le monde.";
+    I18N.en.giftDemo = "Virtual coins, not real money. Gifts animate for everyone in the room.";
   }
 })();
