@@ -1,0 +1,43 @@
+/* admin.css — لوحة إدارة الموقع (معاينة محلية). نفس هوية shell.css:
+   أسود · ذهبي · أحمر مراكشي. غير كلاسات admin* باش ما نبدلو حتى ستايل قديم. */
+
+#adminCard .adminHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#adminCard .adminBadge{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:99px;
+  font-size:10.5px;font-weight:900;color:#1b1503;
+  background:linear-gradient(160deg,#f6dfa2,#e9bd58);border:1px solid rgba(233,189,88,.6)}
+#adminCard .adminWarn{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-md);font-size:12px;line-height:1.65;
+  color:#ffeec4;background:rgba(233,189,88,.1);border:1px solid var(--line-strong)}
+#adminCard .adminWarn b{color:#fff6de}
+#adminCard .adminRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#adminCard .adminLb{font-size:12.5px;font-weight:900;color:var(--gold-soft);flex:none}
+#adminCard .adminSel{flex:1 1 150px;min-width:0;height:44px;border-radius:var(--r-md);border:1px solid var(--line-strong);
+  background:rgba(26,7,12,.55);color:var(--cream);font-family:inherit;font-size:13.5px;font-weight:800;padding:0 10px;outline:none}
+#adminCard .adminSel:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,189,88,.16)}
+#adminCard .adminSel:disabled,#adminCard input:disabled{opacity:.45}
+#adminCard .adminMeLine{margin-top:10px;padding:9px 11px;border-radius:var(--r-md);font-size:12.4px;font-weight:700;line-height:1.6;
+  color:var(--cream-70);background:rgba(255,248,233,.05);border:1px solid var(--line)}
+#adminCard .adminMeLine b{color:var(--gold-soft)}
+#adminCard .adminMemberRow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid rgba(233,189,88,.12)}
+#adminCard .adminMemberRow.me{background:rgba(233,189,88,.06);border-radius:12px;padding-inline:8px}
+#adminCard .adminMemberAv{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:900;
+  color:var(--gold-soft);background:linear-gradient(160deg,#2a1a12,#0f0a07);border:1px solid rgba(233,189,88,.34)}
+#adminCard .adminMemberName{flex:1 1 90px;min-width:0;font-size:13.5px;font-weight:900;color:#fff8e9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#adminCard .adminMemberName em{font-style:normal;font-size:11px;font-weight:700;color:var(--cream-50)}
+#adminCard .adminRoleSel{flex:0 1 128px;height:40px}
+#adminCard .adminMemberRow .btn{flex:none}
+#adminCard .adminAddRow{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}
+#adminCard .adminAddRow input[type=text]{flex:1 1 130px;min-width:0;height:44px}
+#adminCard .adminAddRow .adminSel{flex:0 1 126px;height:44px}
+#adminCard .adminAddRow .btn{flex:none;width:auto}
+#adminCard .adminMatrix{width:100%;border-collapse:collapse;margin-top:8px;font-size:11.8px;line-height:1.5}
+#adminCard .adminMatrix th,#adminCard .adminMatrix td{padding:7px 6px;text-align:center;border-bottom:1px solid rgba(233,189,88,.13);color:var(--cream-70)}
+#adminCard .adminMatrix th{color:var(--gold-soft);font-weight:900;font-size:11px}
+#adminCard .adminMatrix td:first-child,#adminCard .adminMatrix th:first-child{text-align:start;font-weight:800;color:#fff8e9}
+#adminCard .adminYes{color:#8fd3ae;font-weight:900}
+#adminCard .adminNo{color:rgba(255,248,233,.35);font-weight:800}
+#adminCard .adminLog{margin:8px 0 0;padding-inline-start:16px;font-size:12px;color:var(--cream-70);line-height:1.7}
+#adminCard .adminLog li{overflow-wrap:anywhere}
+@media (max-width:400px){
+  #adminCard .adminMemberRow{flex-wrap:wrap}
+  #adminCard .adminRoleSel{flex:1 1 110px}
+}

@@ -85,6 +85,7 @@ function renderMeTab(){
                    '<li><span class="k">👥</span> ' + esc(t("notesSolo")) + '</li>' +
                    '<li><span class="k">…</span> ' + esc(t("notesPend")) + '</li>';
   }
+  try{ if(window.BHAdmin) BHAdmin.render(); }catch(e){}
 }
 
 /* ---------- شاشة «الألعاب» ---------- */
@@ -293,7 +294,7 @@ function doCreateRoom(forceGame){
   ensureNick();
   app.code = randCode();
   app.st = emptyState(app.peerId);
-  app.st.players = [{ id:app.peerId, name:app.nick, joinedAt:app.joinedAt, score:0, online:true }];
+  app.st.players = [{ id:app.peerId, name:app.nick, joinedAt:app.joinedAt, score:0, online:true, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") }];
   app.isHost = true; app.hostId = app.peerId; app.version = 1;
   app.selGame = forceGame || app.selGame || "xo";
   app.screen = "room";

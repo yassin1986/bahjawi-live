@@ -449,7 +449,7 @@ var I18N_STAGE = {
     seatHere:"نتا فهاد المقعد.", listening:"كيسمعو", speaking:"فالمايك", pending:"طلبات",
     shEmptyTitle:"مقعد فاضي", shLockedTitle:"مقعد مسدود", shMineTitle:"المقعد ديالك", shOtherTitle:"مقعد",
     shSit:"قف فهاد المقعد", shLock:"سد هاد المقعد", shUnlock:"فتح هاد المقعد",
-    shGrant:"سمح بالصوت 🎙️", shRevoke:"قطع الصوت 🔇", shKick:"خرج من المقعد", shRemovePlayer:"حيّد اللاعب نهائياً", shGhostSeat:"هاد المقعد ديال لاعب ما دخلش ولا تقطع الاتصال ديالو.", pRemove:"حيّد", playerRemoved:"تحيّد اللاعب من الغرفة", shLove:"صيفط ❤️", shClose:"سد",
+    shGrant:"سمح بالصوت 🎙️", shRevoke:"قطع الصوت 🔇", shKick:"خرج من المقعد", shRemovePlayer:"حيّد اللاعب نهائياً", shGhostSeat:"هاد المقعد ديال لاعب ما دخلش ولا تقطع الاتصال ديالو.", pRemove:"حيّد", playerRemoved:"تحيّد اللاعب من الغرفة", adminRemoved:"تحيّد اللاعب بطلب المشرف", adminSeatCleared:"تفرّغ المقعد بطلب المشرف", adminReqSent:"تصيفط طلب التحييد للمضيف", adminDenied:"ما عندكش صلاحية الإشراف", shAdminKick:"فرّغ المقعد (مشرف)", shAdminRemove:"حيّد اللاعب (مشرف)", pAdminRemove:"حيّد (مشرف)", shLove:"صيفط ❤️", shClose:"سد",
     micNoSeat:"خاصك مقعد فالمرحلة قبل الميك.", micPending:"طلب الميك ديالك كيتسنى الموافقة.",
     micGranted:"المسؤول سمح ليك بالصوت. هدر دابا.", micRevoked:"الصوت تقطع من المسؤول.",
     handOn:"طلب الكلمة وصل.", handOff:"طلب الكلمة تحيد.",
@@ -937,7 +937,7 @@ function onDrop(){
 
 /* دخول / رجوع */
 function hello(){
-  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang });
+  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
   clearTimeout(hello._t);
   hello._t = setTimeout(function(){
     if(!app.joined || app.isHost || app.screen === "home" || !app.code) return;
@@ -974,7 +974,7 @@ function myIndexInOrder(){
 function emptyState(hostId){
   return {
     v: 1, hostId: hostId, phase: "lobby", game: null,
-    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0 }],
+    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, adminRole: adminMyClaim() }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
     giftTotals: {}
@@ -986,7 +986,7 @@ function snapshot(){
   s.v = app.version;
   s.hostId = app.peerId;
   s.players = players().map(function(p){
-    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p) };
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), adminRole:p.adminRole||"member" };
   });
   return s;
 }
@@ -1022,6 +1022,8 @@ function onMsg(m){
   if(m.t === "micAns"){ if(m.to === app.peerId){ LK_CFG.mutedByMe = false; renderVoice(); } return; }
   if(m.t === "seatAns"){ if(m.to === app.peerId) showToast(m.ok ? t("seatAsked") : t(m.why === "locked" ? "seatLocked" : "seatTaken")); return; }
   if(m.t === "hand"){ if(app.isHost) hostOnHand(m); return; }
+  if(m.t === "adminRemove"){ if(app.isHost) hostOnAdminRemove(m); return; }
+  if(m.t === "adminSeatClear"){ if(app.isHost) hostOnAdminSeatClear(m); return; }
   if(m.t === "love"){ loveFxAt(m.idx); return; }
   if(m.t === "gift"){
     var _gi = seatIdxOfId(m.to);
@@ -1225,12 +1227,14 @@ function touchPeer(m){
   if(!p && app.isHost){
     pruneGone();
     if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
-    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true });
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, adminRole:adminClaimFromMsg(m) });
     broadcastState();
     showToast(t("joinToast", { n: String(m.name || "?").slice(0,16) }));
-  }else if(p && m.name && p.name !== m.name){
-    p.name = String(m.name).slice(0,16);
-    if(app.isHost) broadcastState(); else paint();
+  }else if(p && (m.name || m.adminRole)){
+    var _ch = false;
+    if(m.name && p.name !== m.name){ p.name = String(m.name).slice(0,16); _ch = true; }
+    if(m.adminRole){ var _r = adminClaimFromMsg(m); if(p.adminRole !== _r){ p.adminRole = _r; _ch = true; } }
+    if(_ch){ if(app.isHost) broadcastState(); else paint(); }
   }
 }
 
@@ -1249,9 +1253,10 @@ function handleHello(m){
   if(!p){
     pruneGone();
     if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
-    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true });
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, adminRole:adminClaimFromMsg(m) });
   }else{
     p.name = (m.name || p.name || "?").slice(0,16);
+    p.adminRole = adminClaimFromMsg(m);
     p.online = true;
   }
   app.version++;
@@ -1357,10 +1362,10 @@ function becomeHost(){
   }
   base.hostId = app.peerId;
   base.players = (base.players || []).map(function(p){
-    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p) };
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), adminRole:p.adminRole||"member" };
   });
   if(!findIn(base.players, app.peerId)){
-    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true });
+    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, adminRole:adminMyClaim() });
   }
   app.st = base;
   app.isHost = true;
@@ -2531,6 +2536,37 @@ function hostSeatClear(i){
   if(!app.isHost || !app.st) return;
   normSeats(app.st); app.st.seats[i] = null; broadcastState();
 }
+/* --- إشراف الموقع فالمعاينة: الرتبة هنا claim محلي تجريبي من المتصفح
+       (BHAdmin)، ماشي تحقق خادمي. المضيف كيتحقق غير من البلاصة فـ st.players
+       وكينفذ بـ hostRemovePlayer/hostSeatClear. الحماية الحقيقية كتحتاج
+       نفس auth.uid + RPCs (database/admin-members-v1.sql). --- */
+function adminMyClaim(){ return (window.BHAdmin ? BHAdmin.myRole() : "member"); }
+function adminClaimFromMsg(m){
+  var r = m && m.adminRole;
+  return (window.BHAdmin && BHAdmin.isModeratorRole(r)) ? r : "member";
+}
+function adminModeratorRoleOf(id){
+  var p = findPlayer(id);
+  if(p && window.BHAdmin && BHAdmin.isModeratorRole(p.adminRole)) return p.adminRole;
+  if(id === app.hostId) return "room"; /* مضيف الغرفة عندو نفس إشراف الغرفة */
+  return null;
+}
+function hostOnAdminRemove(m){
+  if(!app.isHost || !app.st || !m || !m.target || m.target === m.from) return;
+  if(!adminModeratorRoleOf(m.from)){ send({ t:"toast", to:m.from, msg:t("adminDenied") }); return; }
+  if(hostRemovePlayer(m.target)) send({ t:"toast", to:m.from, msg:t("adminRemoved") });
+}
+function hostOnAdminSeatClear(m){
+  if(!app.isHost || !app.st || !m) return;
+  var i = Number(m.idx);
+  if(!(i >= 0 && i < SEAT_N)) return;
+  normSeats(app.st);
+  var rec = app.st.seats[i];
+  if(!rec || rec.id === m.from) return;
+  if(!adminModeratorRoleOf(m.from)){ send({ t:"toast", to:m.from, msg:t("adminDenied") }); return; }
+  hostSeatClear(i);
+  send({ t:"toast", to:m.from, msg:t("adminSeatCleared") });
+}
 /* المضيف كيحيّد لاعب نهائياً: مقاعدو + سجل اللاعب (غير فاللوبي، فاللعبة كنخليو الجولة) */
 function hostRemovePlayer(id){
   if(!app.isHost || !app.st || !id || id === app.peerId) return false;
@@ -2619,7 +2655,7 @@ function seatTap(i){
   normSeats(st);
   var rec = st.seats[i];
   if(rec && rec.id === app.peerId){ openSeatSheet(i); return; }
-  if(app.isHost){ openSeatSheet(i); return; }
+  if(app.isHost || (rec && window.BHAdmin && BHAdmin.canModerateRoom())){ openSeatSheet(i); return; }
   if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
   lkWarm();
@@ -2735,6 +2771,10 @@ function openSeatSheet(i){
     if(rec && !mine && app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="removePlayer">' + esc(t("shRemovePlayer")) + '</button>';
     if(!rec && !mine) h += '<button class="btn" type="button" data-sh="sit">' + esc(t("shSit")) + '</button>';
     if(!rec) h += '<button class="btn ghost" type="button" data-sh="' + (locked ? "unlock" : "lock") + '">' + esc(t(locked ? "shUnlock" : "shLock")) + '</button>';
+  }else if(window.BHAdmin && BHAdmin.canModerateRoom() && rec && !mine){
+    h += '<p class="hint" style="margin:4px 0 0">مشرف: هاد الأزرار كتصيفط طلب للمضيف، هو اللي كينفذ فالمعاينة.</p>';
+    h += '<button class="btn ghost" type="button" data-sh="adminKick">' + esc(t("shAdminKick")) + '</button>';
+    if(app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="adminRemove">' + esc(t("shAdminRemove")) + '</button>';
   }else if(mine){
     h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
     h += '<button class="btn ghost" type="button" data-sh="stand">' + esc(t("leaveSeat")) + '</button>';
@@ -2752,6 +2792,8 @@ function openSeatSheet(i){
     }
     if(a === "kick"){ hostSeatClear(i); }
     if(a === "removePlayer"){ if(hostRemovePlayer(rec.id)) showToast(t("playerRemoved")); }
+    if(a === "adminKick"){ if(window.BHAdmin && BHAdmin.requestClearSeat(i)) showToast(t("adminReqSent")); }
+    if(a === "adminRemove"){ if(window.BHAdmin && BHAdmin.requestRemovePlayer(rec.id)) showToast(t("adminReqSent")); }
     if(a === "lock"){ hostLock(i, true); }
     if(a === "unlock"){ hostLock(i, false); }
     if(a === "sit"){
@@ -2972,6 +3014,7 @@ function renderRoom(){
     else { stt = t("offlineLabel"); scls = "off"; }
     var tags = "";
     if(p.id === st.hostId) tags += '<span class="tag host">' + esc(t("host")) + '</span>';
+    if(p.adminRole && window.BHAdmin && BHAdmin.isModeratorRole(p.adminRole)) tags += '<span class="tag">' + esc(BHAdmin.roleLabel(p.adminRole)) + '</span>';
     if(p.id === app.peerId) tags += '<span class="tag you">' + esc(t("you")) + '</span>';
     if(st.order && st.order.length && st.order.indexOf(p.id) === -1 && st.phase !== "lobby")
       tags += '<span class="tag spec">' + esc(t("spec")) + '</span>';
@@ -2983,11 +3026,18 @@ function renderRoom(){
       '<div class="pTags">' + tags + '</div></div>' +
       (st.game ? '<span class="pScore">' + sc + '</span>' : '') +
       (app.isHost && p.id !== app.peerId && !on && st.phase !== "play" ? '<button class="btn ghost sm" type="button" data-rmplayer="' + esc(p.id) + '">' + esc(t("pRemove")) + '</button>' : '') +
+      (!app.isHost && p.id !== app.peerId && p.id !== st.hostId && st.phase !== "play" && window.BHAdmin && BHAdmin.canModerateRoom() ? '<button class="btn ghost sm" type="button" data-adminrm="' + esc(p.id) + '">' + esc(t("pAdminRemove")) + '</button>' : '') +
       '</div>';
   });
   $("pList").innerHTML = html;
   var _pl = $("pList");
-  if(_pl) _pl.onclick = function(ev){ var b = ev.target && ev.target.closest ? ev.target.closest("[data-rmplayer]") : null; if(!b) return; if(hostRemovePlayer(b.getAttribute("data-rmplayer"))) showToast(t("playerRemoved")); };
+  if(_pl) _pl.onclick = function(ev){
+    if(!ev.target || !ev.target.closest) return;
+    var b = ev.target.closest("[data-rmplayer]");
+    if(b){ if(hostRemovePlayer(b.getAttribute("data-rmplayer"))) showToast(t("playerRemoved")); return; }
+    var bm = ev.target.closest("[data-adminrm]");
+    if(bm && window.BHAdmin && BHAdmin.requestRemovePlayer(bm.getAttribute("data-adminrm"))) showToast(t("adminReqSent"));
+  };
   $("pCount").textContent = t("playersCount", { a: list.length, b: MAX_PLAYERS });
   paintRoomState();
   renderChat();
@@ -3656,7 +3706,7 @@ $("radioStopBtn").addEventListener("click", function(){ radioStop(); });
     store(LS_NICK, app.nick);
     if($("nickInput")) $("nickInput").value = app.nick;
     if($("nickInput2")) $("nickInput2").value = app.nick;
-    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang });
+    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
     lobbyAnnounce();
     renderHomeRooms();
     row.hidden = true;
@@ -3672,7 +3722,7 @@ $("nickSave").addEventListener("click", function(){
   store(LS_NICK, app.nick);
   if($("nickInput")) $("nickInput").value = app.nick;
   showToast(t("nickSaved"));
-  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang });
+  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
   lobbyAnnounce();
   renderHomeRooms();
   try{ paint(); }catch(e){}
@@ -4285,7 +4335,7 @@ setInterval(function(){
    ========================================================= */
 setInterval(function(){
   if(app.joined && app.conn === "live"){
-    send({ t:"ping", from:app.peerId, name:app.nick, joinedAt:app.joinedAt });
+    send({ t:"ping", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
   }
 }, PING_MS);
 
