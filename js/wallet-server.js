@@ -337,7 +337,10 @@
   /* ---------- سجل العمليات my_ledger (Phase 1) ---------- */
   var LEDGER_LABELS = {
     daily_reward:"مكافأة يومية", gift:"هدية", gift_out:"هدية خرجة", gift_in:"هدية داخلة",
-    casino:"كازينو", welcome:"هدية البداية", admin:"إشراف", refund:"استرجاع"
+    gift_send:"هدية خرجة", gift_receive:"هدية داخلة",
+    casino:"كازينو", casino_dice:"كازينو · نرد", casino_wheel:"كازينو · عجلة الحظ",
+    casino_slot:"كازينو · سلوت", casino_roulette:"كازينو · روليت",
+    welcome:"هدية البداية", admin:"إشراف", refund:"استرجاع"
   };
   function escLedger(s){
     return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; });
@@ -360,7 +363,7 @@
     if(!r || typeof r !== "object") return "عملية";
     var amt = (r.delta != null ? Number(r.delta) : (r.amount != null ? Number(r.amount) : (r.coins_delta != null ? Number(r.coins_delta) : null)));
     var kind = r.kind || r.type || r.reason || r.game || "عملية";
-    var label = LEDGER_LABELS[kind] || String(kind);
+    var label = LEDGER_LABELS[kind] || (String(kind).indexOf("casino_")===0 ? "كازينو" : (String(kind).indexOf("gift")===0 ? "هدية" : String(kind)));
     var ref = r.ref ? " · " + String(r.ref) : "";
     var when = "";
     var d = r.created_at || r.at || null;
