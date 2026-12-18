@@ -120,8 +120,11 @@
     var cov = ghost
       ? "linear-gradient(150deg,#221a26,#140e18)"
       : "linear-gradient(140deg,rgba(233,189,88,.34),rgba(255,77,109,.22) 55%,rgba(53,208,192,.18))";
+    var COV_IMGS = ["assets/rooms/sahra.jpg","assets/rooms/saha.jpg","assets/rooms/atay.jpg","assets/rooms/gnawa.jpg","assets/rooms/dahk.jpg","assets/rooms/quiz.jpg"];
+    var covHash = 0; String(r.code || nm || "").split("").forEach(function(ch){ covHash = (covHash * 31 + ch.charCodeAt(0)) % 997; });
+    var covImg = ghost ? "" : '<img src="' + E(COV_IMGS[covHash % COV_IMGS.length]) + '" alt="" loading="lazy">';
     return '<button class="liveCard' + (ghost ? " ghost" : "") + (feat ? " feat" : "") + '" type="button" data-joincode="' + E(r.code) + '">' +
-      '<span class="cov" style="background:' + cov + '">' +
+      '<span class="cov" style="background:' + cov + '">' + covImg +
         '<span class="lvBadge"><i></i>LIVE</span>' +
         '<span class="ears">👂 ' + n + '</span>' +
       '</span>' +
@@ -182,7 +185,7 @@
       var nm = r.name || TT("roomsFree","غرفة فاتحة");
       var g = r.game ? (GAME_AR[r.game] || r.game) : "";
       return '<div class="rCard' + (isMine ? " mine" : "") + '">' +
-        '<span class="rAv" style="background:' + grad(nm) + '">' + E(initial(nm)) + '</span>' +
+        '<span class="rAv" style="background:' + grad(nm) + '">' + (isMine ? "" : '<img src="' + E(["assets/rooms/sahra.jpg","assets/rooms/saha.jpg","assets/rooms/atay.jpg","assets/rooms/gnawa.jpg","assets/rooms/dahk.jpg","assets/rooms/quiz.jpg"][String(r.code||"").length % 6]) + '" alt="" loading="lazy">') + E(initial(nm)) + '</span>' +
         '<div class="rMeta"><div class="rName">' + E(nm) + '</div>' +
           '<div class="rSub"><span class="code">' + E(r.code) + '</span><span>' + (Number(r.n)||1) + ' فالغرفة</span>' +
           (g ? '<span>· ' + E(g) + '</span>' : '') + '</div></div>' +
@@ -263,6 +266,8 @@
     }
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
     var pill = $("friendsCountPill"); if(pill) pill.textContent = list.length + " متصل";
+    var mfl = $("meFriendsList"); if(mfl && mfl._sig !== h){ mfl.innerHTML = h; mfl._sig = h; }
+    var msf = $("meStatFriends"); if(msf) msf.textContent = String(list.length);
   }
 
   function paintHomeHead(){
@@ -273,6 +278,9 @@
     var mn = $("meName"); if(mn) mn.textContent = app.nick || "ضيف بهجاوي";
     var ma = $("meAv"); if(ma) ma.textContent = initial(app.nick || "ب");
     var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " كوينز بهجاوي";
+    var msc = $("meStatCoins"); if(msc && typeof coinsGet === "function") msc.textContent = String(coinsGet());
+    var mwv = $("meWalletVal"); if(mwv && typeof coinsGet === "function") mwv.textContent = String(coinsGet());
+    var msr = $("meStatRooms"); if(msr) msr.textContent = String(alive().length);
   }
 
   function refreshAll(){

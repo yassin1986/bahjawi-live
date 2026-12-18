@@ -1,0 +1,106 @@
+/* veeki.css — طبقة إعادة التنظيم بمستوى Veeki فوق base/shell/social.
+   بلا حذف أي خاصية: نفس المعرّفات والأزرار، غير الشكل والترتيب. */
+:root{--vk-purple:#2a0a45;--vk-purple2:#3b1163;--vk-violet:#6c3ce9;--vk-gold:#f5c542;--vk-gold2:#e9bd58;--vk-card:rgba(46,16,84,.55);--vk-line:rgba(245,197,66,.22)}
+body{background:radial-gradient(120% 55% at 50% -5%,rgba(108,60,233,.42),transparent 60%),radial-gradient(90% 50% at 88% 8%,rgba(200,50,62,.2),transparent 55%),radial-gradient(100% 60% at 50% 115%,rgba(245,197,66,.12),transparent 65%),linear-gradient(180deg,#170433,#0d0218 55%,#12041f)}
+body::before{opacity:.07}
+.topbar{background:linear-gradient(180deg,rgba(32,6,54,.96),rgba(32,6,54,.72) 75%,rgba(32,6,54,0))!important}
+.brandTx b{background:linear-gradient(180deg,#fff3cf,#f5c542 60%,#c9932b);-webkit-background-clip:text;background-clip:text}
+.walletPill{border-color:rgba(245,197,66,.5);background:linear-gradient(180deg,rgba(245,197,66,.28),rgba(245,197,66,.08));box-shadow:0 4px 16px rgba(245,197,66,.18)}
+/* الهيرو — الغرف هي البطل */
+.vkHero{position:relative;overflow:hidden;border-radius:26px;margin:2px 0 6px;padding:22px 18px 18px;text-align:center;border:1px solid var(--vk-line);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.vkHero::before{content:"";position:absolute;inset:0;background:url("../assets/rooms/sahra.jpg") center 30%/cover no-repeat;opacity:.55}
+.vkHero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,4,51,.35),rgba(23,4,51,.82) 78%),radial-gradient(80% 60% at 50% 0%,rgba(108,60,233,.4),transparent 70%)}
+.vkHero>*{position:relative;z-index:1}
+.vkCrown{font-size:26px;filter:drop-shadow(0 3px 8px rgba(245,197,66,.6))}
+.vkHero h2{margin:2px 0 0;font-size:34px;font-weight:900;line-height:1.15;background:linear-gradient(180deg,#fff6da,#f5c542 55%,#d09a34);-webkit-background-clip:text;background-clip:text;color:transparent}
+.vkHero p{margin:8px 0 14px;font-size:13.5px;color:#f3e9ff;line-height:1.7}
+.vkCta{width:100%;max-width:320px;margin:0 auto;height:52px;border-radius:999px;border:1px solid rgba(255,230,160,.7);background:linear-gradient(160deg,#ffd95e,#f0a832);color:#241300;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 10px 26px rgba(240,168,50,.4);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.vkCta:active{transform:scale(.98)}
+.vkFlag{font-size:12px;color:#ffe9a8;font-weight:800}
+/* بطاقات الغرف — صور + عدد الموجودين */
+#homeRooms{display:flex;flex-wrap:wrap;gap:12px}
+#homeRooms .liveCard{flex:1 1 calc(50% - 6px);min-width:0;border-radius:20px;overflow:hidden;border:1px solid var(--vk-line);background:var(--vk-card);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+#homeRooms .liveCard.feat{flex:1 1 100%}
+#homeRooms .liveCard .cov{height:118px;position:relative}
+#homeRooms .liveCard.feat .cov{height:168px}
+#homeRooms .liveCard .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#homeRooms .liveCard .lvBadge,#homeRooms .liveCard .ears{position:relative;z-index:2}
+#homeRooms .liveCard .cta{background:linear-gradient(160deg,#ffd95e,#f0a832);color:#241300;border-color:rgba(255,230,160,.6)}
+.liveCard{border-radius:20px}
+.rCard .rAv{position:relative;overflow:hidden}
+.rCard .rAv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.roomsListV4 .rCard{border-radius:18px;border:1px solid var(--vk-line);background:var(--vk-card)}
+/* بلاطات الاكتشاف */
+.vkTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 8px}
+.vkTile{appearance:none;font-family:inherit;cursor:pointer;border-radius:18px;padding:13px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;background:linear-gradient(180deg,rgba(108,60,233,.35),rgba(46,16,84,.6));border:1px solid var(--vk-line);color:#fff;font-size:11.5px;font-weight:800}
+.vkTile .ti{font-size:22px;line-height:1}
+.vkTile:active{transform:scale(.96)}
+/* الغرفة — مقاعد واضحة */
+.rwStage{position:relative;border-radius:24px;border:1px solid var(--vk-line);background:linear-gradient(180deg,rgba(59,17,99,.5),rgba(18,3,36,.65));padding:14px 8px 10px;overflow:hidden}
+.rwStage::before{content:"";position:absolute;inset:0;background:url("../assets/rooms/sahra.jpg") center/cover no-repeat;opacity:.14;pointer-events:none}
+.rwStage>*{position:relative}
+.seatGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px;justify-items:center}
+body.inroom .seatBtn .av2{width:58px!important;height:58px!important;font-size:20px!important;border:2px solid rgba(255,248,233,.35);box-shadow:0 6px 18px rgba(0,0,0,.4)}
+body.inroom .seatBtn.on .av2{border-color:var(--vk-gold)}
+body.inroom .seatBtn.mine .av2{border-color:#fff;box-shadow:0 0 0 3px rgba(108,60,233,.55),0 6px 18px rgba(0,0,0,.4)}
+body.inroom .seatBtn.speaking .av2{animation:vkPulse 1.1s ease-in-out infinite}
+@keyframes vkPulse{0%,100%{box-shadow:0 0 0 0 rgba(143,211,174,.55)}50%{box-shadow:0 0 0 9px rgba(143,211,174,0)}}
+body.inroom .seatBtn .mi2{width:20px!important;height:20px!important;font-size:10px!important;top:auto!important;bottom:26px;background:rgba(200,50,62,.92);border:2px solid rgba(255,255,255,.25)}
+body.inroom .seatBtn.live2 .mi2{background:#22b573}
+body.inroom .seatBtn .nm2{font-size:11px!important;max-width:76px!important;color:#f3e9ff}
+.seatBtn .crown2{position:absolute;top:-4px;inset-inline-start:calc(50% - 24px);font-size:15px;z-index:3;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.seatBtn.free .si,.seatBtn.locked .si{width:58px!important;height:58px!important;border-radius:50%;border:2px dashed rgba(245,197,66,.45);background:rgba(46,16,84,.5)}
+.rwCtl .ctlBtn{border-radius:18px;border:1px solid var(--vk-line);background:rgba(46,16,84,.55)}
+.rwCtl .micCtl{background:linear-gradient(160deg,#8b5cf6,#6c3ce9);border-color:rgba(255,255,255,.25);box-shadow:0 8px 22px rgba(108,60,233,.45)}
+.chatCard{border-radius:22px;border:1px solid var(--vk-line)}
+/* الهدايا — مؤثرات */
+.gsCard{border-radius:26px 26px 0 0;border-top:1px solid var(--vk-line);background:linear-gradient(180deg,#2a0a45,#160327)}
+.gsItem{border-radius:18px;transition:transform .15s}
+.gsItem .gi{display:inline-block;animation:vkFloat 2.6s ease-in-out infinite}
+.gsItem:active{transform:scale(.94)}
+.gsItem.on{border-color:var(--vk-gold);box-shadow:0 0 0 2px rgba(245,197,66,.35),0 8px 20px rgba(0,0,0,.35)}
+.gsItem.tier-lux .gi{filter:drop-shadow(0 0 8px rgba(245,197,66,.8))}
+@keyframes vkFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.giftBanners .gBanner{border-radius:16px;border:1px solid var(--vk-line);background:rgba(42,10,69,.92);animation:vkIn .3s ease both}
+@keyframes vkIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.seatBtn.giftPulse .av2{animation:vkGift .9s ease-out}
+@keyframes vkGift{0%{box-shadow:0 0 0 0 rgba(245,197,66,.7)}100%{box-shadow:0 0 0 16px rgba(245,197,66,0)}}
+/* حسابي — صفحات منظمة */
+.meStats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 2px}
+.meStat{border-radius:18px;padding:12px 6px;text-align:center;background:var(--vk-card);border:1px solid var(--vk-line)}
+.meStat .si2{font-size:19px;display:block}
+.meStat b{display:block;font-size:16px;margin-top:2px;color:#ffe9a8}
+.meStat span{font-size:10.5px;color:var(--cream-70);font-weight:700}
+.meHead{border-radius:22px;border:1px solid var(--vk-line);background:linear-gradient(160deg,rgba(108,60,233,.35),rgba(46,16,84,.6))}
+.meAv{width:56px;height:56px;font-size:22px;border:2px solid var(--vk-gold);background:linear-gradient(150deg,#8b5cf6,#3b1163);color:#fff}
+.meListA{display:flex;flex-direction:column;gap:2px}
+.meRow{display:flex;align-items:center;gap:10px;padding:12px 6px;text-decoration:none;color:inherit;border-bottom:1px solid rgba(255,248,233,.07);font-size:13.5px;font-weight:800}
+.meRow:last-child{border-bottom:none}
+.meRow .mi3{font-size:18px;width:26px;text-align:center;flex:none}
+.meRow .arr{margin-inline-start:auto;color:var(--gold-soft);opacity:.8}
+.meRow small{display:block;font-weight:600;color:var(--cream-50);font-size:11px;margin-top:1px}
+#meFriendsList{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 4px}
+.walletRow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid rgba(255,248,233,.07);font-size:13px;font-weight:700}
+.walletRow:last-child{border-bottom:none}
+.walletRow b{color:#ffe9a8}
+/* الألعاب — قسم مستقل ومنظم */
+.gamesSub{margin:18px 2px 8px}
+.glCard{border-radius:20px;border:1px solid var(--vk-line);background:linear-gradient(160deg,rgba(108,60,233,.28),rgba(22,7,38,.7))}
+.glIco{background:linear-gradient(150deg,rgba(245,197,66,.4),rgba(108,60,233,.4));border-color:rgba(245,197,66,.4)}
+/* التنقل السفلي — ثابت وسهل على الهاتف */
+.navbar{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.navInner{border-radius:24px;border:1px solid var(--vk-line);background:rgba(26,4,46,.94);box-shadow:0 12px 32px rgba(0,0,0,.5);backdrop-filter:blur(14px)}
+.navBtn{min-height:58px;font-size:11px;gap:3px}
+.navBtn svg{width:22px;height:22px}
+.navBtn.on{background:linear-gradient(180deg,rgba(245,197,66,.22),rgba(245,197,66,.06));color:#ffe9a8;border-radius:16px}
+.navMic{width:56px;height:56px;border-radius:50%;background:linear-gradient(160deg,#ffd95e,#f0a832);border:2px solid rgba(255,240,200,.8);box-shadow:0 8px 22px rgba(240,168,50,.45);color:#241300}
+#toast{border-radius:999px;border:1px solid var(--vk-line);background:rgba(32,6,54,.96)}
+@media (prefers-reduced-motion:reduce){.gsItem .gi,.seatBtn.speaking .av2{animation:none!important}}
+
+/* الديسكتوب ≥900: الهيرو والبلاطات كياخدو بلاصتهم فالشبكة */
+@media(min-width:900px){
+  #vHome .wrap{grid-template-areas:"hi hi" "hero hero" "search search" "story story" "cat cat" "livh poph" "note poph" "live pop" "fr fr" "start start" "discl discl" "disc disc" "mini mini" "honest honest" "foot foot";}
+  #vHome .vkHero{grid-area:hero;}
+  #vHome .vkDiscHead{grid-area:discl;}
+  #vHome .vkTiles{grid-area:disc;}
+}

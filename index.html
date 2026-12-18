@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/solo.css?v=solo1">
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 <link rel="stylesheet" href="css/admin.css?v=admin1">
+<link rel="stylesheet" href="css/veeki.css?v=veeki1">
 </head>
 <body>
 
@@ -57,6 +58,14 @@
         </div>
       </div>
 
+      <div class="vkHero">
+        <div class="vkCrown" aria-hidden="true">👑</div>
+        <h2>بهجاوي LIVE</h2>
+        <p>مرحبا بيك فبهجاوي ❤️<br>تلاقى مع صحابك، دخل للغرف الصوتية وخلي الجو شاعل.</p>
+        <button class="vkCta" type="button" data-tab="rooms">🎧 إكشف الغرف</button>
+        <div class="vkFlag" style="margin-top:9px">🇲🇦 مراكش · غرف صوتية مباشرة</div>
+      </div>
+
       <div class="searchRow">
         <label class="searchBar">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
@@ -89,6 +98,14 @@
         <span class="secPill" id="friendsCountPill">0 متصل</span>
       </div>
       <div class="friendRail" id="friendRail"></div>
+
+      <div class="secHead vkDiscHead"><h2>اكتشف بهجاوي ⭐</h2></div>
+      <div class="vkTiles">
+        <button class="vkTile" type="button" data-tab="rooms"><span class="ti" aria-hidden="true">🎙️</span><span>الغرف</span></button>
+        <button class="vkTile" type="button" data-tab="games"><span class="ti" aria-hidden="true">🎲</span><span>الألعاب</span></button>
+        <button class="vkTile" type="button" data-tab="radio"><span class="ti" aria-hidden="true">📻</span><span>الإذاعة</span></button>
+        <button class="vkTile" type="button" data-tab="me"><span class="ti" aria-hidden="true">👥</span><span>الأصدقاء</span></button>
+      </div>
 
       <div class="card startCard" id="startCard">
         <span class="label">بدا ف 30 ثانية</span>
@@ -174,7 +191,9 @@
         <h2>ألعاب الغرف</h2>
       </div>
       <p class="hint" style="margin:0 0 12px">الألعاب ما هيش الشاشة الرئيسية: كل لعبة كتلعب داخل غرفة صوتية بين لاعبين حقيقيين.</p>
+      <div class="gamesSub"><span class="label">🎮 ألعاب فردية — العب بوحدك</span></div>
       <div id="soloHub" class="soloHub"></div>
+      <div class="gamesSub"><span class="label">🎙️ ألعاب جماعية داخل الغرف الصوتية</span></div>
       <div id="gamesList" class="gameGrid"></div>
     </div>
   </section>
@@ -208,6 +227,11 @@
         <span class="meAv" id="meAv">ب</span>
         <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز بهجاوي</i></span>
       </div>
+      <div class="meStats">
+        <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>كوينز بهجاوي</span></div>
+        <div class="meStat"><span class="si2" aria-hidden="true">🎙️</span><b id="meStatRooms">0</b><span>غرف شاعلة دابا</span></div>
+        <div class="meStat"><span class="si2" aria-hidden="true">👥</span><b id="meStatFriends">0</b><span>متصلون دابا</span></div>
+      </div>
       <div class="card">
         <span class="label">سميتك فالغرف</span>
         <div class="joinRow" style="margin-top:8px">
@@ -230,9 +254,28 @@
           <button class="meLink" type="button" data-tab="radio"><span aria-hidden="true">📻</span><span>الإذاعة</span></button>
         </div>
       </div>
-      <div class="card">
-        <span class="label">شنو خدام</span>
+      <div class="card meListA" id="mePagesCard">
+        <a class="meRow" href="#meFriendsCard"><span class="mi3" aria-hidden="true">👥</span><span>أصدقائي<small>الناس المتصلين دابا فالغرف</small></span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meNotifCard"><span class="mi3" aria-hidden="true">🔔</span><span>الرسائل والإشعارات<small>أحداث الغرفة كتوصلك فهاد البلاصة وفالجرس الفوقاني</small></span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">🪙</span><span>محفظتي والمستوى والإنجازات<small>الكوينز ديالك والإنجازات الحقيقية</small></span><span class="arr">‹</span></a>
+        <a class="meRow" href="#adminCard"><span class="mi3" aria-hidden="true">🛡️</span><span>لوحة الإدارة والمراقبة<small>الرتب والحظر فالغرف — تجربة محلية</small></span><span class="arr">‹</span></a>
+      </div>
+      <div class="card" id="meFriendsCard">
+        <span class="label">👥 الأصدقاء المتصلين دابا</span>
+        <div id="meFriendsList" style="margin-top:8px"></div>
+        <p class="hint" style="margin:6px 0 0">هادو غير الناس اللي فغرفتك دابا. الأصدقاء الدائمين والرسائل الخاصة بين شخصين ما زال ما خدامين — ما كنعرضوش أرقام وهمية.</p>
+      </div>
+      <div class="card" id="meWalletCard">
+        <span class="label">🪙 المحفظة والمستوى والإنجازات</span>
+        <div class="walletRow"><span aria-hidden="true">🪙</span><span>رصيد كوينز بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
+        <div class="walletRow"><span aria-hidden="true">🏆</span><span>المستوى ونقاط الخبرة والإنجازات</span><span style="margin-inline-start:auto;text-align:end">فبطاقة «النقط والمستوى» لتحت — محلية على جهازك</span></div>
+        <div class="walletRow"><span aria-hidden="true">🎁</span><span>الهدايا والألعاب</span><span style="margin-inline-start:auto">من داخل الغرفة</span></div>
+        <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية وما كاين حتى شراء. الرصيد مربوط بالسيرفر إلا دخلتي بالحساب ديالك.</p>
+      </div>
+      <div class="card" id="meNotifCard">
+        <span class="label">🔔 الرسائل والإشعارات</span>
         <ul class="notesList" id="notesList2"></ul>
+        <p class="hint" style="margin:8px 0 0">رسائل الشات والرسائل الصوتية كيتم فداخل الغرفة. الجرس الفوقاني كيعرض آخر أحداث الغرفة. الرسائل الخاصة بين شخصين ما زال ما خداماش.</p>
       </div>
       <div class="card" id="adminCard">
         <span class="label">🛡️ إدارة الموقع</span>

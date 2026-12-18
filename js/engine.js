@@ -2944,10 +2944,12 @@ function renderVoice(){
         var isMe = r.id === app.peerId;
         var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
         var gt = giftTotalsFor(r.id).coins || 0;
-        h += '<button class="seatBtn on' + (isMe ? " mine" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
+        var isHostSeat = !!(app.hostId && r.id === app.hostId);
+        h += '<button class="seatBtn on' + (isMe ? " mine" : "") + (isHostSeat ? " hostseat" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
              '" type="button" data-seat="' + i + '" aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "") +
              (gt ? " · " + gt + " " + t("giftCoin") : "")) + '">' +
              (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
+             (isHostSeat ? '<span class="crown2" aria-hidden="true">👑</span>' : "") +
              '<span class="mi2" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
              '<span class="av2" aria-hidden="true">' + esc((r.name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
              '<span class="nm2">' + esc(r.name || "?") + '</span>' +
