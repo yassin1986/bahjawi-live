@@ -970,7 +970,7 @@ function onDrop(){
 
 /* دخول / رجوع */
 function hello(){
-  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId(), adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
+  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId() });
   clearTimeout(hello._t);
   hello._t = setTimeout(function(){
     if(!app.joined || app.isHost || app.screen === "home" || !app.code) return;
@@ -1007,7 +1007,7 @@ function myIndexInOrder(){
 function emptyState(hostId){
   return {
     v: 1, hostId: hostId, phase: "lobby", game: null,
-    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, adminRole: adminMyClaim() }],
+    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myWalletUserId() }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
     giftTotals: {}
@@ -1019,7 +1019,7 @@ function snapshot(){
   s.v = app.version;
   s.hostId = app.peerId;
   s.players = players().map(function(p){
-    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), adminRole:p.adminRole||"member" };
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null };
   });
   try{ if(typeof appRadioSync !== "undefined" && appRadioSync) s.radio = { id:appRadioSync.id || null, at:appRadioSync.at || 0, from:appRadioSync.from || "" }; }catch(e){}
   return s;
@@ -1266,13 +1266,13 @@ function touchPeer(m){
   if(!p && app.isHost){
     pruneGone();
     if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
-    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, adminRole:adminClaimFromMsg(m) });
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m) });
     broadcastState();
     showToast(t("joinToast", { n: String(m.name || "?").slice(0,16) }));
-  }else if(p && (m.name || m.adminRole)){
+  }else if(p && (m.name || m.wu)){
     var _ch = false;
     if(m.name && p.name !== m.name){ p.name = String(m.name).slice(0,16); _ch = true; }
-    if(m.adminRole){ var _r = adminClaimFromMsg(m); if(p.adminRole !== _r){ p.adminRole = _r; _ch = true; } }
+    if(m.wu){ var _u = adminWalletUidFromMsg(m); if(_u && p.walletUserId !== _u){ p.walletUserId = _u; _ch = true; } }
     if(_ch){ if(app.isHost) broadcastState(); else paint(); }
   }
 }
@@ -1292,10 +1292,10 @@ function handleHello(m){
   if(!p){
     pruneGone();
     if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
-    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, adminRole:adminClaimFromMsg(m) });
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m) });
   }else{
     p.name = (m.name || p.name || "?").slice(0,16);
-    p.adminRole = adminClaimFromMsg(m);
+    p.walletUserId = adminWalletUidFromMsg(m) || p.walletUserId || null;
     p.online = true;
   }
   app.version++;
@@ -1402,10 +1402,10 @@ function becomeHost(){
   }
   base.hostId = app.peerId;
   base.players = (base.players || []).map(function(p){
-    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), adminRole:p.adminRole||"member" };
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null };
   });
   if(!findIn(base.players, app.peerId)){
-    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, adminRole:adminMyClaim() });
+    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, walletUserId:myWalletUserId() });
   }
   app.st = base;
   app.isHost = true;
@@ -2578,36 +2578,58 @@ function hostSeatClear(i){
   if(!app.isHost || !app.st) return;
   normSeats(app.st); app.st.seats[i] = null; broadcastState();
 }
-/* --- إشراف الموقع فالمعاينة: الرتبة هنا claim محلي تجريبي من المتصفح
-       (BHAdmin)، ماشي تحقق خادمي. المضيف كيتحقق غير من البلاصة فـ st.players
-       وكينفذ بـ hostRemovePlayer/hostSeatClear. الحماية الحقيقية كتحتاج
-       نفس auth.uid + RPCs (database/admin-members-v1.sql). --- */
-function adminMyClaim(){ return (window.BHAdmin ? BHAdmin.myRole() : "member"); }
-function adminClaimFromMsg(m){
-  var r = m && m.adminRole;
-  return (window.BHAdmin && BHAdmin.isModeratorRole(r)) ? r : "member";
+/* --- إشراف الموقع (Phase 1): ما كنتيقوش حتى فـ claim رتبة جاي من
+       الأقران. المرسل كيدّعي غير auth.uid ديالو (wu)، والمضيف كيتحقق
+       من الخادم بـ RPC admin_role_of قبل ما ينفذ (hostRemovePlayer /
+       hostSeatClear). إلا كان الـRPC ما كاينش بعد (migration ما تطبقش)
+       ولا الرد ماشي مشرف، كنرفضو fail-closed.
+       ملحوظة صدق: wu باقي claim يقدر يتزور بنسخ uid ديال مشرف شوهد
+       فالغرفة — الربط الكامل كيحتاج هوية الغرفة مربوطة بـ auth.uid،
+       وهو عمل مرحلة جاية. فهاد المرحلة حتى ادعاء adminRole ما كيمرّر. --- */
+function adminWalletUidFromMsg(m){
+  var u = m && m.wu;
+  return (typeof u === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u)) ? u : null;
 }
-function adminModeratorRoleOf(id){
-  var p = findPlayer(id);
-  if(p && window.BHAdmin && BHAdmin.isModeratorRole(p.adminRole)) return p.adminRole;
-  if(id === app.hostId) return "room"; /* مضيف الغرفة عندو نفس إشراف الغرفة */
-  return null;
+function adminMyClaim(){ return (window.BHAdmin ? BHAdmin.myRole() : "member"); } /* للعرض ديال رتبتي بوحدها، من الخادم */
+function adminSenderUid(m){
+  var p = m ? findPlayer(m.from) : null;
+  if(p && p.walletUserId) return p.walletUserId;
+  return adminWalletUidFromMsg(m);
+}
+function adminVerifySenderRole(uid){
+  try{
+    if(!uid || !window.BahjawiServerWallet || typeof window.BahjawiServerWallet.rpc !== "function") return Promise.resolve(null);
+    return window.BahjawiServerWallet.rpc("admin_role_of", { p_user: uid }).then(function(r){
+      if(!r || !r.ok) return null;
+      var role = Array.isArray(r.data) ? r.data[0] : r.data;
+      if(role && typeof role === "object") role = role.role || role.admin_role || null;
+      return (window.BHAdmin && BHAdmin.isModeratorRole(role)) ? role : null;
+    }).catch(function(){ return null; });
+  }catch(e){ return Promise.resolve(null); }
 }
 function hostOnAdminRemove(m){
   if(!app.isHost || !app.st || !m || !m.target || m.target === m.from) return;
-  if(!adminModeratorRoleOf(m.from)){ send({ t:"toast", to:m.from, msg:t("adminDenied") }); return; }
-  if(hostRemovePlayer(m.target)) send({ t:"toast", to:m.from, msg:t("adminRemoved") });
+  var from = m.from;
+  adminVerifySenderRole(adminSenderUid(m)).then(function(role){
+    if(!app.isHost || !app.st) return;
+    if(!role){ send({ t:"toast", to:from, msg:t("adminDenied") }); return; }
+    if(hostRemovePlayer(m.target)) send({ t:"toast", to:from, msg:t("adminRemoved") });
+  });
 }
 function hostOnAdminSeatClear(m){
   if(!app.isHost || !app.st || !m) return;
   var i = Number(m.idx);
   if(!(i >= 0 && i < SEAT_N)) return;
-  normSeats(app.st);
-  var rec = app.st.seats[i];
-  if(!rec || rec.id === m.from) return;
-  if(!adminModeratorRoleOf(m.from)){ send({ t:"toast", to:m.from, msg:t("adminDenied") }); return; }
-  hostSeatClear(i);
-  send({ t:"toast", to:m.from, msg:t("adminSeatCleared") });
+  var from = m.from;
+  adminVerifySenderRole(adminSenderUid(m)).then(function(role){
+    if(!app.isHost || !app.st) return;
+    if(!role){ send({ t:"toast", to:from, msg:t("adminDenied") }); return; }
+    normSeats(app.st);
+    var rec = app.st.seats[i];
+    if(!rec || rec.id === from) return;
+    hostSeatClear(i);
+    send({ t:"toast", to:from, msg:t("adminSeatCleared") });
+  });
 }
 /* المضيف كيحيّد لاعب نهائياً: مقاعدو + سجل اللاعب (غير فاللوبي، فاللعبة كنخليو الجولة) */
 function hostRemovePlayer(id){
@@ -2814,7 +2836,7 @@ function openSeatSheet(i){
     if(!rec && !mine) h += '<button class="btn" type="button" data-sh="sit">' + esc(t("shSit")) + '</button>';
     if(!rec) h += '<button class="btn ghost" type="button" data-sh="' + (locked ? "unlock" : "lock") + '">' + esc(t(locked ? "shUnlock" : "shLock")) + '</button>';
   }else if(window.BHAdmin && BHAdmin.canModerateRoom() && rec && !mine){
-    h += '<p class="hint" style="margin:4px 0 0">مشرف: هاد الأزرار كتصيفط طلب للمضيف، هو اللي كينفذ فالمعاينة.</p>';
+    h += '<p class="hint" style="margin:4px 0 0">مشرف: هاد الأزرار كتصيفط طلب للمضيف، وهو كيتحقق من رتبتك فالخادم قبل التنفيذ.</p>';
     h += '<button class="btn ghost" type="button" data-sh="adminKick">' + esc(t("shAdminKick")) + '</button>';
     if(app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="adminRemove">' + esc(t("shAdminRemove")) + '</button>';
   }else if(mine){
@@ -3056,7 +3078,7 @@ function renderRoom(){
     else { stt = t("offlineLabel"); scls = "off"; }
     var tags = "";
     if(p.id === st.hostId) tags += '<span class="tag host">' + esc(t("host")) + '</span>';
-    if(p.adminRole && window.BHAdmin && BHAdmin.isModeratorRole(p.adminRole)) tags += '<span class="tag">' + esc(BHAdmin.roleLabel(p.adminRole)) + '</span>';
+    if(p.id === app.peerId && window.BHAdmin && BHAdmin.isModeratorRole(BHAdmin.myRole())) tags += '<span class="tag">' + esc(BHAdmin.roleLabel(BHAdmin.myRole())) + '</span>';
     if(p.id === app.peerId) tags += '<span class="tag you">' + esc(t("you")) + '</span>';
     if(st.order && st.order.length && st.order.indexOf(p.id) === -1 && st.phase !== "lobby")
       tags += '<span class="tag spec">' + esc(t("spec")) + '</span>';
@@ -3748,7 +3770,7 @@ $("radioStopBtn").addEventListener("click", function(){ radioStop(); });
     store(LS_NICK, app.nick);
     if($("nickInput")) $("nickInput").value = app.nick;
     if($("nickInput2")) $("nickInput2").value = app.nick;
-    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId(), adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
+    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId() });
     lobbyAnnounce();
     renderHomeRooms();
     row.hidden = true;
@@ -3764,7 +3786,7 @@ $("nickSave").addEventListener("click", function(){
   store(LS_NICK, app.nick);
   if($("nickInput")) $("nickInput").value = app.nick;
   showToast(t("nickSaved"));
-  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId(), adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
+  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId() });
   lobbyAnnounce();
   renderHomeRooms();
   try{ paint(); }catch(e){}
@@ -4172,13 +4194,14 @@ async function sendGift(id, toId, qty){
   var total = g.cost * qty;
   if(sendGift._busy) return false;                                       /* نقرة مزدوجة ما تعاودش الخصم */
   sendGift._busy = true;
+  var _idemKey = "gift-" + app.peerId + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
   /* محفظة الخادم: الخصم كيدوز فالـRPC (ذري)، والكاش كيتزامن من الرد. إلا كان الوضع محلي، كنخصمو من الكاش كيفما كان قبل. */
   var srvDone = false;
   if(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "server"){
     var sres = null;
     try{
       sres = await window.BahjawiServerWallet.sendGift({
-        roomId:app.code, recipientUuid:(toRec.walletUserId || null), giftKey:g.id, qty:qty
+        roomId:app.code, recipientUuid:(toRec.walletUserId || null), giftKey:g.id, qty:qty, idempotencyKey:_idemKey
       });
     }catch(e){ sres = null; }
     if(!sres || !sres.ok){ sendGift._busy = false; showToast(t("giftNoCoins")); return false; }
@@ -4399,7 +4422,7 @@ setInterval(function(){
 setInterval(function(){
   if(app.joined && app.conn === "live"){
     rtabRegister(app.code);
-    send({ t:"ping", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, adminRole:(window.BHAdmin ? BHAdmin.myRole() : "member") });
+    send({ t:"ping", from:app.peerId, name:app.nick, joinedAt:app.joinedAt });
   }
 }, PING_MS);
 

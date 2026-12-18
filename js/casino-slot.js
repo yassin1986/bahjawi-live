@@ -102,10 +102,14 @@
       async function spin(){
         if(busy) return;
         var srv = null;
-        if(!api.demo() && api.serverPlay){
+        if(!api.demo()){
+          busy = true; spinBtn.disabled = true;
           try{ srv = await api.serverPlay("slot", stake, null); }catch(e){ srv = null; }
-          if(srv && srv.insufficient){ setMsg(api.t("stakeErr"), "bad"); return; }
-          if(srv && srv.error) srv = null;
+          if(!srv || srv.error || srv.insufficient){
+            busy = false; spinBtn.disabled = false;
+            setMsg((srv && srv.insufficient) ? api.t("stakeErr") : api.serverErr(), "bad");
+            return;
+          }
         }
         if(!srv && api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
         busy = true; spinBtn.disabled = true; clearHit(); setMsg("");

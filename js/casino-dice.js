@@ -99,12 +99,14 @@
         if(busy) return;
         var myBet = betId;
         var srv = null;
-        if(!api.demo() && api.serverPlay){
+        if(!api.demo()){
           busy = true;
           try{ srv = await api.serverPlay("dice", stake, myBet); }catch(e){ srv = null; }
-          if(srv && srv.insufficient){ busy = false; setMsg(api.t("stakeErr"), "bad"); return; }
-          if(srv && srv.error) srv = null;
-          if(!srv && api.stake(stake) === -1){ busy = false; setMsg(api.t("stakeErr"), "bad"); return; }
+          if(!srv || srv.error || srv.insufficient){
+            busy = false;
+            setMsg((srv && srv.insufficient) ? api.t("stakeErr") : api.serverErr(), "bad");
+            return;
+          }
         }else{
           if(api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
           busy = true;
