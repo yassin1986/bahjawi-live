@@ -86,6 +86,7 @@ window.CasinoCore = (function(){
     serverTag:  { ar:"خادم ✓", fr:"serveur ✓", en:"server ✓" },
     localTag:   { ar:"محلي تجريبي", fr:"local démo", en:"local demo" },
     serverNote: { ar:"محفظة الخادم مفعّلة: العجلة والسلوت والروليت والنرد كيتسجلو فالخادم. بلاك جاك وبينغو باقيين فالوضع المحلي التجريبي فهاد المرحلة.", fr:"Portefeuille serveur actif : roue, slot, roulette et dés sont enregistrés côté serveur. Blackjack et bingo restent en mode local démo à ce stade.", en:"Server wallet active: wheel, slot, roulette and dice settle on the server. Blackjack and bingo stay in local demo mode at this stage." },
+    serverErr:  { ar:"تعذر الاتصال بالخادم، ما تلعبات حتى جولة وما تقطع والو. عاود المحاولة.", fr:"Serveur injoignable : la manche n'a pas été jouée et rien n'a été débité. Réessaie.", en:"Couldn't reach the server — no round was played and nothing was charged. Try again." },
     bjLocal:    { ar:"هاد اللعبة كتلعب محليا فالمتصفح فهاد المرحلة (تجريبي)، بلا تسجيل بالخادم.", fr:"Ce jeu reste local dans le navigateur à ce stade (démo), sans enregistrement serveur.", en:"This game stays local in the browser at this stage (demo), with no server settlement." },
     balance:    { ar:"رصيد بهجاوي", fr:"Solde Bahjawi", en:"Bahjawi balance" },
     demoRound: { ar:"جولة مجانية · بلا خصم وبلا ربح", fr:"Manche gratuite · sans mise ni gain", en:"Free round · no stake, no payout" },
@@ -170,11 +171,15 @@ window.CasinoCore = (function(){
   function serverPlay(game, bet, choice){
     if(S.demo) return Promise.resolve(null);
     try{
-      if(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "server")
-        return window.BahjawiServerWallet.casinoPlay(game, bet, choice);
+      if(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "server"){
+        /* مفتاح idempotency ثابت لكل دور (إيماءة) — نفس الدور ما كيتعاودش */
+        var key = "casino-" + game + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
+        return window.BahjawiServerWallet.casinoPlay(game, bet, choice, key);
+      }
     }catch(e){}
     return Promise.resolve(null);
   }
+  function serverErrText(){ return tr(TX.serverErr); }
   function setDemo(on){ S.demo = !!on; save(); }
 
   /* خصم الرهان من نفس محفظة الغرفة والهدايا: فالوضع المجاني ما كينقصش */
@@ -236,7 +241,7 @@ window.CasinoCore = (function(){
       t: t, tr: tr, esc: esc, fmt: fmt, clamp: clamp, lang: lang,
       bal: bal, setBal: setBal, demo: isDemo, setDemo: setDemo,
       stake: stake, pay: pay, record: record, history: history, best: bestWin,
-      serverPlay: serverPlay, serverMode: srvMode,
+      serverPlay: serverPlay, serverMode: srvMode, serverErr: serverErrText,
       sfx: sfx, coinName: function(){ return "🪙"; }
     };
   }
@@ -379,7 +384,7 @@ window.CasinoCore = (function(){
       sfx: sfx,
       bal: bal, setBal: setBal, demo: isDemo, setDemo: setDemo,
       stake: stake, pay: pay,
-      serverPlay: serverPlay, serverMode: srvMode,
+      serverPlay: serverPlay, serverMode: srvMode, serverErr: serverErrText,
       record: function(r){ var row = record(r); paintInlineHist(); paintBal(); return row; },
       history: function(limit){ return history(cur ? cur.id : null, limit); },
       best: function(){ return bestWin(cur ? cur.id : null); },

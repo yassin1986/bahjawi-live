@@ -11,6 +11,11 @@
    · الهدايا والكازينو (العجلة/السلوت/الروليت/النرد) والمكافأة
      اليومية كيدوزو بالـRPC. بلاك جاك وبينغو كيبقاو محليين فهاد
      المرحلة (مكتوبين بوضوح فالواجهة).
+   · Phase 1: فشل casino_play ما كيرجعش صامتاً للعب المحلي — كيرجع
+     {error} والألعاب كتوقف برسالة واضحة بلا خصم. Idempotency دابا
+     فالواجهة (مفتاح ثابت لكل إيماءة + منع التكرار فالجلسة)، والمفتاح
+     الخادمي p_idempotency_key كيسالا فـ database/phase1-wallet-security-v1.sql
+     حتى يتطبق بموافقة ياسين. سجل my_ledger مربوط بواجهة المحفظة.
    ============================================================= */
 (function(){
   var LS_SESSION = "bh_sb_session_v1";
@@ -112,6 +117,7 @@
     return n;
   }
   function notify(){
+    try{ if(window.BHAdmin && BHAdmin.refreshServerRole) BHAdmin.refreshServerRole(); }catch(e){}
     try{ if(typeof window.paintWalletVal === "function") window.paintWalletVal(); }catch(e){}
     try{ if(typeof window.CasinoCoreRefreshBal === "function") window.CasinoCoreRefreshBal(); }catch(e){}
     paintBadge();
@@ -246,6 +252,27 @@
     return (d && (d.message || d.error_description || d.error)) || ("HTTP " + (r ? r.status : "?"));
   }
 
+  /* Idempotency فالواجهة (Phase 1): نفس المفتاح = نفس العملية.
+     النقر المزدوج/إعادة نفس الإيماءة كيرجع نفس الوعد أو النتيجة
+     المخزنة فالجلسة، وما كيعاودش يخصم. الحماية الخادمية الكاملة
+     (p_idempotency_key + قيد فريد) فالـmigration حتى يتطبق. */
+  var _pendingOps = {}, _doneOps = {};
+  function opTrack(key, promise){
+    if(!key || !promise || typeof promise.then !== "function") return promise;
+    _pendingOps[key] = promise;
+    promise.then(function(r){
+      delete _pendingOps[key];
+      if(r && r.ok) _doneOps[key] = r;
+    }).catch(function(){ delete _pendingOps[key]; });
+    return promise;
+  }
+  function opCached(key){
+    if(!key) return null;
+    if(_pendingOps[key]) return _pendingOps[key];
+    if(_doneOps[key]) return Promise.resolve(_doneOps[key]);
+    return null;
+  }
+
   function sendGift(opts){
     opts = opts || {};
     var giftKey = opts.giftKey || opts.id || null;
@@ -253,6 +280,9 @@
     var recip = isUuid(opts.recipientUuid) ? opts.recipientUuid : null;
     if(state.mode !== "server") return Promise.resolve({ ok:false, local:true });
     if(recip && recip === state.userId) return Promise.resolve({ ok:false, error:"cannot gift yourself" });
+    var _idem = opts.idempotencyKey || null;
+    var _cached = opCached(_idem);
+    if(_cached) return _cached;
     var doneN = 0, last = null;
     function step(){
       if(doneN >= qty) return Promise.resolve({ ok:true, coins:state.balance, credited:(last && last.credited) });
@@ -268,19 +298,23 @@
         return step();
       });
     }
-    return step();
+    var _gp = step();
+    _gp.then(function(r){ if(r && r.ok) refreshLedgerUi(); }).catch(function(){});
+    return opTrack(_idem, _gp);
   }
 
-  function casinoPlay(game, bet, choice){
+  function casinoPlay(game, bet, choice, idempotencyKey){
     if(state.mode !== "server") return Promise.resolve(null);
+    var _cachedC = opCached(idempotencyKey);
+    if(_cachedC) return _cachedC;
     var body = { p_game:String(game || ""), p_bet:Math.floor(Number(bet) || 0), p_choice:(choice == null ? null : String(choice)) };
-    return authed("POST", "/rest/v1/rpc/casino_play", body).then(function(r){
+    var _cp = authed("POST", "/rest/v1/rpc/casino_play", body).then(function(r){
       var d = Array.isArray(r.data) ? r.data[0] : r.data;
       if(!r.ok || !d){
         var m = errMsg(r);
         state.lastError = m;
         if(/insufficient/i.test(m)) return { insufficient:true, error:m };
-        return null; /* RPC ما خدامش: الألعاب كترجع للوضع المحلي */
+        return { error:m }; /* Phase 1: فشل صريح، الألعاب كتوقف بلا لعب محلي */
       }
       var coinsVal = (d.coins != null ? d.coins : (d.balance != null ? d.balance : d.balance_after));
       if(coinsVal != null) setCache(coinsVal);
@@ -296,6 +330,71 @@
       });
       return out;
     });
+    _cp.then(function(r){ if(r && r.ok) refreshLedgerUi(); }).catch(function(){});
+    return opTrack(idempotencyKey, _cp);
+  }
+
+  /* ---------- سجل العمليات my_ledger (Phase 1) ---------- */
+  var LEDGER_LABELS = {
+    daily_reward:"مكافأة يومية", gift:"هدية", gift_out:"هدية خرجة", gift_in:"هدية داخلة",
+    casino:"كازينو", welcome:"هدية البداية", admin:"إشراف", refund:"استرجاع"
+  };
+  function escLedger(s){
+    return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]; });
+  }
+  function myLedger(limit){
+    if(state.mode !== "server") return Promise.resolve({ ok:false, error:"local" });
+    var lim = Math.max(1, Math.min(50, Math.floor(Number(limit) || 20)));
+    return rpc("my_ledger", {}).then(function(r){
+      if(!r.ok) return { ok:false, error:r.error || "ledger_failed" };
+      var rows = Array.isArray(r.data) ? r.data.slice() : (r.data ? [r.data] : []);
+      rows.sort(function(a, b){
+        var ta = Date.parse((a && (a.created_at || a.at)) || 0) || 0;
+        var tb = Date.parse((b && (b.created_at || b.at)) || 0) || 0;
+        return tb - ta;
+      });
+      return { ok:true, rows:rows.slice(0, lim) };
+    }).catch(function(e){ return { ok:false, error:String(e && e.message || e) }; });
+  }
+  function ledgerRowText(r){
+    if(!r || typeof r !== "object") return "عملية";
+    var amt = (r.delta != null ? Number(r.delta) : (r.amount != null ? Number(r.amount) : (r.coins_delta != null ? Number(r.coins_delta) : null)));
+    var kind = r.kind || r.type || r.reason || r.game || "عملية";
+    var label = LEDGER_LABELS[kind] || String(kind);
+    var ref = r.ref ? " · " + String(r.ref) : "";
+    var when = "";
+    var d = r.created_at || r.at || null;
+    if(d){
+      var dt = new Date(d);
+      if(!isNaN(dt.getTime())){
+        var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+        when = " · " + dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate()) + " " + pad(dt.getHours()) + ":" + pad(dt.getMinutes());
+      }
+    }
+    var balTxt = (r.balance_after != null) ? " · الرصيد: " + Math.round(Number(r.balance_after) || 0) : "";
+    var amtTxt = (amt == null || isNaN(amt)) ? "" : ((amt > 0 ? "+" : (amt < 0 ? "−" : "")) + Math.abs(Math.round(amt)) + " 🪙");
+    return [amtTxt, label + ref, when ? when.slice(3) : "", balTxt].filter(Boolean).join(" ");
+  }
+  function paintLedger(){
+    var box = null;
+    try{ box = document.getElementById("walletLedger"); }catch(e){}
+    if(!box) return;
+    if(state.mode !== "server"){
+      box.innerHTML = '<p class="hint">سجل العمليات كيبان ملي تكون محفظة الخادم مفعلة. فالوضع المحلي ما كاينة حتى عملية خادمية.</p>';
+      return;
+    }
+    box.innerHTML = '<p class="hint">كنحمّلو آخر العمليات…</p>';
+    myLedger(20).then(function(res){
+      if(!res.ok){ box.innerHTML = '<p class="hint">ما قدرتش نحمّل السجل دابا. عاود المحاولة بالزر.</p>'; return; }
+      if(!res.rows.length){ box.innerHTML = '<p class="hint">ما كاينة حتى عملية بعد فهاد الحساب.</p>'; return; }
+      var h = '<ul class="notesList" style="margin:4px 0 0">';
+      res.rows.forEach(function(r){ h += "<li>" + escLedger(ledgerRowText(r)) + "</li>"; });
+      h += "</ul>";
+      box.innerHTML = h;
+    });
+  }
+  function refreshLedgerUi(){
+    try{ if(document.getElementById("walletLedger")) paintLedger(); }catch(e){}
   }
 
   /* ---------- حساب حقيقي بالبريد الإلكتروني وكلمة السر ---------- */
@@ -363,9 +462,12 @@
     return ensureProfile(preferred).then(function(){ return probeMine(); }).then(function(){ notify(); return state; });
   }
 
+  var _dailyBusy = false;
   function claimDaily(){
     if(state.mode !== "server") return Promise.resolve({ ok:false, local:true });
-    return authed("POST", "/rest/v1/rpc/claim_daily_reward", {}).then(function(r){
+    if(_dailyBusy) return Promise.resolve({ ok:false, error:"busy" });
+    _dailyBusy = true;
+    var _dp = authed("POST", "/rest/v1/rpc/claim_daily_reward", {}).then(function(r){
       var d = Array.isArray(r.data) ? r.data[0] : r.data;
       if(!r.ok || !d) return { ok:false, error:errMsg(r) };
       var awarded = Math.round(Number(d.awarded != null ? d.awarded : (d.reward || 0)) || 0);
@@ -379,6 +481,8 @@
         coins:state.balance
       };
     });
+    _dp.then(function(){ _dailyBusy = false; refreshLedgerUi(); }).catch(function(){ _dailyBusy = false; });
+    return _dp;
   }
 
   /* ---------- الواجهة: باج الوضع + زر المكافأة اليومية ---------- */
@@ -429,6 +533,8 @@
     }catch(e){}
   }
   document.addEventListener("click", function(ev){
+    var lb = ev.target && ev.target.closest ? ev.target.closest("#ledgerRefreshBtn") : null;
+    if(lb){ paintLedger(); return; }
     var b = ev.target && ev.target.closest ? ev.target.closest("#dailyClaimBtn") : null;
     if(!b) return;
     claimDaily().then(function(res){
@@ -452,7 +558,7 @@
     return ensureSession(false)
       .then(function(s){ state.userId = s.user.id; return ensureProfile(); })
       .then(function(){ return probeMine(); })
-      .then(function(){ notify(); return state; })
+      .then(function(){ notify(); refreshLedgerUi(); return state; })
       .catch(function(e){
         state.mode = "local";
         state.lastError = String(e && e.message || e);
@@ -478,6 +584,8 @@
     ensureProfileNamed: ensureProfileNamed,
     sendGift: sendGift,
     casinoPlay: casinoPlay,
+    myLedger: myLedger,
+    refreshLedger: paintLedger,
     sync: syncFromServer,
     setCacheBalance: setCache,
     state: state

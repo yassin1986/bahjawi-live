@@ -16,6 +16,12 @@
      member  عضو: كيشوف رتبتو بوحدها، ما عندو حتى زر إشراف.
    إشراف الغرفة كيمشي عبر المضيف (hostRemovePlayer / hostSeatClear
    فـ engine.js) حيت حالة الغرفة كلها عند المضيف فهاد المعمارية.
+   ---------------------------------------------------------
+   PHASE 1 (معاينة، بلا نشر): الرتبة اللي كتفتح أفعال الغرفة فالواجهة
+   ما بقاتش تجي من هاد اللوحة المحلية. BHAdmin.myRole() كيرجع غير
+   الرتبة الموثقة من الخادم بـ RPC admin_my_role (نفس جلسة المحفظة)،
+   وmember إلا ما توثقاتش (fail-closed). تبديل الهوية هنا كيبدّل
+   غير عرض اللوحة المحلي، ما كيمنح حتى صلاحية فالغرف.
    ========================================================= */
 
 (function(){
@@ -81,9 +87,46 @@ function adminOwnerCount(s){
 function adminMyMember(){ var s = adminLoad(); return adminFind(s.meId, s); }
 function adminMyRole(){ var m = adminMyMember(); return m ? m.role : "member"; }
 
+/* الرتبة الموثقة من الخادم (Phase 1): admin_my_role كيرجع رتبة
+   صاحب الجلسة الحالي من admin_members. بلا جلسة خادم ولا رد صالح،
+   كنبقاو member (fail-closed) حتى يعاود المحفظة التحقق. */
+var adminServerRoleState = { role:"member", verified:false, uid:null, promise:null };
+function adminServerRole(){ return adminServerRoleState.verified ? adminServerRoleState.role : "member"; }
+function adminRefreshServerRole(){
+  try{
+    var W = window.BahjawiServerWallet;
+    if(!W || typeof W.rpc !== "function" || W.mode() !== "server"){
+      adminServerRoleState = { role:"member", verified:false, uid:null, promise:null };
+      return Promise.resolve("member");
+    }
+    var uid = (typeof W.userId === "function") ? W.userId() : null;
+    if(adminServerRoleState.uid === uid && adminServerRoleState.promise) return adminServerRoleState.promise;
+    if(adminServerRoleState.uid === uid && adminServerRoleState.verified) return Promise.resolve(adminServerRoleState.role);
+    var st = { role:"member", verified:false, uid:uid, promise:null };
+    var pr = W.rpc("admin_my_role", {}).then(function(r){
+      var role = (r && r.ok) ? (Array.isArray(r.data) ? r.data[0] : r.data) : null;
+      if(adminRoleValid(role)){ st.role = role; st.verified = true; }
+      if(adminServerRoleState.uid === uid) adminServerRoleState = st;
+      try{ if(typeof paint === "function") paint(); }catch(e){}
+      try{ adminRender(); }catch(e){}
+      return adminServerRole();
+    }).catch(function(){
+      if(adminServerRoleState.uid === uid) adminServerRoleState = st;
+      return "member";
+    });
+    st.promise = pr;
+    adminServerRoleState = st;
+    return pr;
+  }catch(e){ return Promise.resolve("member"); }
+}
+
 function adminCanModerateRoom(){
   try{ if(typeof app !== "undefined" && app && app.isHost) return true; }catch(e){}
-  return adminIsModeratorRole(adminMyRole());
+  return adminIsModeratorRole(adminServerRole());
+}
+function adminMyWalletUid(){
+  try{ if(window.BahjawiServerWallet && BahjawiServerWallet.userId) return BahjawiServerWallet.userId() || null; }catch(e){}
+  return null;
 }
 
 /* طلب إشراف كيمشي للمضيف: هو اللي كينفذ (بلا ما الغشاش يفرض راسو مباشرة فالمعاينة) */
@@ -93,7 +136,8 @@ function adminRequestRemovePlayer(id){
     if(typeof app !== "undefined" && app && app.isHost && typeof hostRemovePlayer === "function"){
       return !!hostRemovePlayer(id);
     }
-    if(typeof send === "function"){ send({ t:"adminRemove", from:app.peerId, target:id }); return true; }
+    if(!adminIsModeratorRole(adminServerRole())) return false;
+    if(typeof send === "function"){ send({ t:"adminRemove", from:app.peerId, target:id, wu:adminMyWalletUid() }); return true; }
   }catch(e){}
   return false;
 }
@@ -102,7 +146,8 @@ function adminRequestClearSeat(i){
     if(typeof app !== "undefined" && app && app.isHost && typeof hostSeatClear === "function"){
       hostSeatClear(i); return true;
     }
-    if(typeof send === "function"){ send({ t:"adminSeatClear", from:app.peerId, idx:i }); return true; }
+    if(!adminIsModeratorRole(adminServerRole())) return false;
+    if(typeof send === "function"){ send({ t:"adminSeatClear", from:app.peerId, idx:i, wu:adminMyWalletUid() }); return true; }
   }catch(e){}
   return false;
 }
@@ -140,9 +185,12 @@ function adminRender(){
     h += '<option value="' + escA(m.id) + '"' + (m.id === s.meId ? " selected" : "") + '>' + escA(m.name) + ' — ' + escA(ADMIN_ROLES[m.role].label) + '</option>';
   });
   h += '</select></div>';
-  h += '<p class="hint" style="margin:4px 0 0">التبديل كيبدّل غير صلاحيتي فهاد المتصفح باش تجرب: مالك / مشرف عام / مشرف غرفة / عضو. فالحي، الرتبة غادي تجي من الخادم وماشي اختيار حر.</p>';
-  h += '<div class="adminMeLine">رتبتي دابا: <b>' + escA(ADMIN_ROLES[myRole].label) + '</b>' +
-       (canMod ? ' · كنقدر نحيّد لاعب ونفرّغ مقعد فالغرفة (عبر المضيف)' : ' · ما عندي حتى صلاحية إشراف') + '</div>';
+  h += '<p class="hint" style="margin:4px 0 0">التبديل كيبدّل غير العرض المحلي ديال هاد اللوحة، ما كيمنح حتى صلاحية فالغرفة. صلاحية الغرفة كتجي من الرتبة الموثقة من الخادم (admin_my_role)، والمضيف كيعاود يتحقق منها فالخادم قبل التنفيذ.</p>';
+  var srvRole = adminServerRole();
+  h += '<div class="adminMeLine">رتبتي التجريبية هنا: <b>' + escA(ADMIN_ROLES[myRole].label) + '</b>' +
+       ' · الرتبة الموثقة من الخادم دابا: <b>' + escA(ADMIN_ROLES[srvRole].label) + '</b>' +
+       (adminServerRoleState.verified ? '' : ' (ما توثقاتش بعد من الخادم)') +
+       (adminIsModeratorRole(srvRole) ? ' · أفعال الإشراف فالغرفة مفتوحة ليك فالواجهة، والمضيف كيتحقق فالخادم قبل التنفيذ' : ' · ما عندك حتى فعل إشراف فالغرفة من هاد الحساب') + '</div>';
 
   /* اللائحة */
   h += '<div class="gap"></div><span class="label">أعضاء الإدارة (تجريبيين)</span>';
@@ -269,7 +317,10 @@ window.BHAdmin = {
   roles: ADMIN_ROLES,
   isModeratorRole: adminIsModeratorRole,
   roleValid: adminRoleValid,
-  myRole: adminMyRole,
+  myRole: adminServerRole,
+  myRoleVerified: function(){ return !!adminServerRoleState.verified; },
+  refreshServerRole: adminRefreshServerRole,
+  demoRole: adminMyRole,
   myMember: adminMyMember,
   canModerateRoom: adminCanModerateRoom,
   roleLabel: function(r){ return adminRoleValid(r) ? ADMIN_ROLES[r].label : ADMIN_ROLES.member.label; },
@@ -281,4 +332,5 @@ window.BHAdmin = {
 
 /* رسم أولي إلا كانت اللوحة موجودة (renderMeTab كيعاود يرسم ملي كتتحل «أنا») */
 try{ adminRender(); }catch(e){}
+try{ adminRefreshServerRole(); }catch(e){}
 })();
