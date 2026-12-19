@@ -268,6 +268,11 @@
     var keepTop = function(){
       var w = anchor.parentElement;
       if(!w) return;
+      var hero = document.getElementById("bhProfileHero");
+      if(hero && hero.parentElement === w){
+        if(anchor.previousElementSibling !== hero) w.insertBefore(anchor, hero.nextSibling);
+        return;
+      }
       if(w.firstElementChild !== anchor) w.insertBefore(anchor, w.firstElementChild);
     };
     keepTop();

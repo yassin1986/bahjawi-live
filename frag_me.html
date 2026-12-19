@@ -4,7 +4,58 @@
       <p data-i18n="meIntro">سميتك، اللغة، وشنو خدام بجد فهاد المعاينة.</p>
     </div>
     <div class="wrap">
-      <div class="card">
+      <div id="bhProfileHero">
+        <div class="bhHeroTop">
+          <span class="meAv bhHeroAv" id="meAv">ب</span>
+          <div class="bhHeroTx">
+            <div class="bhNameRow">
+              <b id="meName">ضيف بهجاوي</b>
+              <button class="bhEditBtn" type="button" id="bhEditNickBtn" aria-label="بدّل السمية" title="بدّل السمية">✎</button>
+            </div>
+            <div class="bhIdRow">
+              <span id="bhAccountId">ID: …</span>
+              <button class="bhCopyBtn" type="button" id="bhCopyIdBtn" aria-label="نسخ ID" hidden>⧉</button>
+            </div>
+            <i id="meCoins">🪙 500 كوينز بهجاوي</i>
+            <div class="bhBadges">
+              <span class="bhBadge" id="bhLevelPill">⭐ Lv 1</span>
+              <span class="bhBadge" id="bhWinsPill">🏆 0 فوز</span>
+              <span class="bhBadge" id="bhGiftsPill">🎁 0 هدية</span>
+              <span class="bhBadge bhFlag" aria-label="المغرب">🇲🇦</span>
+            </div>
+          </div>
+        </div>
+        <div class="bhStats">
+          <div class="bhStat"><b id="meStatCoins">0</b><span>كوينز بهجاوي</span></div>
+          <div class="bhStat"><b id="bhStatGifts">0</b><span>هدايا توصلت بيها</span></div>
+          <div class="bhStat"><b id="meStatRooms">0</b><span>غرف شاعلة دابا</span></div>
+          <div class="bhStat"><b id="meStatFriends">0</b><span>متصلون دابا</span></div>
+        </div>
+        <div class="bhBanner">
+          <span class="bhBannerEmblem" aria-hidden="true">🏅</span>
+          <span class="bhBannerTx"><b>مستواك فبهجاوي</b><small id="bhBannerLevel">Lv 1 · 0 نقطة</small></span>
+          <button class="bhBannerBtn" type="button" data-bh-scroll="bhLevelSlot">شوف مستواك</button>
+        </div>
+        <div class="bhWalletCards">
+          <button class="bhWalletCard bhPurple" type="button" data-bh-scroll="bhLevelSlot" aria-label="النقط والمستوى">
+            <span class="bhWIcon" aria-hidden="true">⭐</span>
+            <span>النقط</span><b id="bhPointsVal">0</b><em>مستوى <span id="bhLevelVal2">1</span></em>
+          </button>
+          <button class="bhWalletCard bhGold" type="button" data-bh-scroll="bhDailyCard" aria-label="كوينز بهجاوي">
+            <span class="bhWIcon" aria-hidden="true">🪙</span>
+            <span>كوينز بهجاوي</span><b id="bhGoldCoins">0</b><em>محفظتك</em>
+          </button>
+        </div>
+        <div class="bhQuick4">
+          <button type="button" data-bh-scroll="avaCard"><span class="bhQIcon" aria-hidden="true">👤</span><span>الصورة</span></button>
+          <button type="button" data-bh-scroll="bhDailyCard"><span class="bhQIcon" aria-hidden="true">📅</span><span>المكافأة اليومية</span></button>
+          <button type="button" data-bh-scroll="bhDailyCard"><span class="bhQIcon" aria-hidden="true">🪙</span><span>محفظتي</span></button>
+          <button type="button" data-bh-scroll="bhLevelSlot"><span class="bhQIcon" aria-hidden="true">🏆</span><span>مستواي</span></button>
+        </div>
+      </div>
+      <div id="bhLevelSlot"></div>
+      <div id="bhAuthSlot"></div>
+      <div class="card" id="bhNickCard">
         <span class="label" data-i18n="nickLabel">سميتك</span>
         <input type="text" id="nickInput2" maxlength="16" autocomplete="nickname" data-i18n-ph="nickPh" placeholder="مثلا ياسين">
         <div class="gap"></div>
@@ -38,7 +89,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="bhDailyCard">
         <span class="label">المكافأة اليومية</span>
         <p class="hint" id="dailyStatus" style="margin:8px 0">…</p>
         <button class="btn" type="button" id="dailyClaimBtn">خذ مكافأة اليوم</button>

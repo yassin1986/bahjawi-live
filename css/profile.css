@@ -1,0 +1,127 @@
+/* profile.css — صفحة «أنا» بهجاوي (معاينة T908)
+   تنظيم لقطة المرجع بهوية بهجاوي الأصلية: بنفسجي ملكي + ذهبي مغربي،
+   خلفية تراس مراكش من أصول المشروع نفسه. كل القواعد محصورة فـ#bhProfileHero. */
+#bhProfileHero,
+#bhProfileHero *{ box-sizing:border-box; }
+#bhProfileHero{
+  position:relative; overflow:hidden;
+  margin:2px 0 14px; padding:20px 16px 16px;
+  border-radius:26px; border:1px solid rgba(233,189,88,.38);
+  color:#fff8ef;
+  background:
+    linear-gradient(180deg, rgba(46,13,74,.82), rgba(22,3,44,.94)),
+    url("../assets/rooms/terrace-sunset.jpg") center/cover no-repeat,
+    #2a0a4a;
+  box-shadow:0 18px 44px -18px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,233,168,.14);
+}
+#bhProfileHero::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(420px 200px at 85% -10%, rgba(245,197,66,.20), transparent 60%),
+    radial-gradient(360px 220px at 8% 110%, rgba(139,92,246,.28), transparent 60%);
+}
+#bhProfileHero > *{ position:relative; }
+
+.bhHeroTop{ display:flex; align-items:flex-start; gap:14px; min-width:0; }
+#bhProfileHero .bhHeroAv{ width:76px; height:76px; flex:0 0 76px; font-size:30px; }
+#bhProfileHero .bhHeroAv .meAvIn img{ width:100%; height:100%; object-fit:cover; display:block; }
+.bhHeroTx{ min-width:0; flex:1; }
+.bhNameRow{ display:flex; align-items:center; gap:8px; min-width:0; }
+.bhNameRow b{ font-size:21px; line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bhEditBtn{
+  flex:0 0 30px; width:30px; height:30px; border-radius:50%; cursor:pointer;
+  border:1px solid rgba(233,189,88,.55); background:rgba(233,189,88,.14); color:#ffe9a8;
+  font-size:14px; line-height:1; display:grid; place-items:center;
+}
+.bhEditBtn:active{ background:rgba(233,189,88,.32); }
+.bhIdRow{ display:flex; align-items:center; gap:7px; margin-top:3px; font-size:12.5px; color:rgba(255,248,233,.85); direction:ltr; text-align:left; }
+.bhCopyBtn{
+  flex:0 0 auto; width:22px; height:22px; border-radius:7px; cursor:pointer;
+  border:1px solid rgba(255,248,233,.35); background:rgba(255,248,233,.10); color:#ffe9a8;
+  font-size:12px; line-height:1; display:grid; place-items:center; padding:0;
+}
+.bhCopyBtn[hidden]{ display:none; }
+#bhProfileHero #meCoins{ display:block; margin-top:5px; font-style:normal; font-size:12.5px; font-weight:800; color:#f5c542; }
+.bhBadges{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+.bhBadge{
+  font-size:11px; font-weight:800; color:#ffe9a8; padding:3px 9px; border-radius:999px;
+  border:1px solid rgba(233,189,88,.45); background:rgba(16,2,32,.55);
+}
+.bhBadge.bhFlag{ font-size:13px; padding:2px 8px; }
+
+.bhStats{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:18px; text-align:center; }
+.bhStat b{ display:block; font-size:19px; color:#ffe9a8; line-height:1.2; overflow:hidden; text-overflow:ellipsis; }
+.bhStat span{ display:block; font-size:10.5px; font-weight:700; color:rgba(255,248,233,.78); margin-top:2px; line-height:1.35; }
+
+.bhBanner{
+  margin-top:14px; display:flex; align-items:center; gap:12px;
+  padding:14px 16px; border-radius:20px;
+  border:1px solid rgba(255,233,168,.55);
+  background:linear-gradient(120deg, #8b3ff5, #5b1596 55%, #a55eff);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 10px 24px -12px rgba(0,0,0,.6);
+}
+.bhBannerTx{ flex:1; min-width:0; }
+.bhBannerTx b{ display:block; font-size:18px; letter-spacing:.01em; }
+.bhBannerTx small{ display:block; font-size:12px; color:rgba(255,248,233,.88); margin-top:2px; }
+.bhBannerEmblem{ font-size:36px; line-height:1; filter:drop-shadow(0 4px 8px rgba(0,0,0,.35)); }
+.bhBannerBtn{
+  flex:0 0 auto; cursor:pointer; border:0; border-radius:999px; padding:10px 18px;
+  font-family:inherit; font-size:13.5px; font-weight:900; color:#4a2d00;
+  background:linear-gradient(180deg,#ffe9a8,#e9bd58); box-shadow:0 6px 16px -6px rgba(0,0,0,.5);
+}
+.bhBannerBtn:active{ transform:scale(.96); }
+
+.bhWalletCards{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+.bhWalletCard{
+  position:relative; overflow:hidden; cursor:pointer; text-align:start;
+  border-radius:20px; padding:13px 14px 12px; min-height:86px;
+  border:1px solid rgba(255,233,168,.6); font-family:inherit;
+  box-shadow:0 10px 22px -12px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.bhWalletCard:active{ transform:scale(.98); }
+.bhWalletCard > span:first-child{ display:block; font-size:12.5px; font-weight:800; }
+.bhWalletCard b{ display:block; font-size:25px; line-height:1.25; margin-top:1px; }
+.bhWalletCard em{ display:block; font-style:normal; font-size:11px; font-weight:700; opacity:.85; }
+.bhWalletCard .bhWIcon{ position:absolute; inset-inline-end:10px; top:10px; font-size:30px; line-height:1; }
+.bhWalletCard.bhPurple{ color:#34105e; background:linear-gradient(150deg,#e3d3ff,#a678ff); }
+.bhWalletCard.bhGold{ color:#54360a; background:linear-gradient(150deg,#ffedb5,#e9bd58); }
+
+.bhQuick4{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:12px;
+  background:rgba(10,2,24,.52); border:1px solid rgba(255,248,233,.10);
+  border-radius:20px; padding:11px 6px 9px;
+}
+.bhQuick4 button{
+  background:none; border:0; cursor:pointer; font-family:inherit; color:#fff8ef;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  font-size:10.5px; font-weight:800; padding:2px 1px; min-width:0;
+}
+.bhQuick4 button:active{ opacity:.75; }
+.bhQIcon{
+  width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
+  font-size:22px; border:1px solid rgba(255,233,168,.45);
+  background:linear-gradient(150deg, rgba(245,197,66,.35), rgba(139,92,246,.35));
+}
+.bhQuick4 button:nth-child(2) .bhQIcon{ background:linear-gradient(150deg, rgba(139,92,246,.55), rgba(59,17,99,.55)); }
+.bhQuick4 button:nth-child(3) .bhQIcon{ background:linear-gradient(150deg, rgba(245,197,66,.65), rgba(217,166,61,.5)); }
+.bhQuick4 button:nth-child(4) .bhQIcon{ background:linear-gradient(150deg, rgba(94,234,172,.35), rgba(20,120,80,.4)); }
+
+/* صورة المستخدم فزر «حسابي» ديال الشريط السفلي */
+.navMeAv{
+  width:26px; height:26px; border-radius:50%; overflow:hidden; flex:none;
+  display:grid; place-items:center; margin:0 auto;
+  border:1.5px solid rgba(233,189,88,.65); background:rgba(233,189,88,.12);
+}
+.navMeAv .meAvIn{ width:100%; height:100%; font-size:12px; }
+.navMeAv .meAvIn img{ width:100%; height:100%; object-fit:cover; display:block; }
+.navMeAv svg{ width:20px; height:20px; }
+
+#bhLevelSlot:empty{ display:none; }
+#bhLevelSlot .bj3{ margin-top:0; }
+
+@media (max-width:380px){
+  #bhProfileHero .bhHeroAv{ width:66px; height:66px; flex-basis:66px; }
+  .bhNameRow b{ font-size:19px; }
+  .bhStat b{ font-size:17px; }
+  .bhWalletCard b{ font-size:22px; }
+}

@@ -386,7 +386,9 @@
       if(w1){
         var c1 = document.createElement("div");
         c1.className = "card bj3"; c1.id = "bj3Me";
-        w1.insertBefore(c1, w1.firstChild);
+        var slotMe = document.getElementById("bhLevelSlot");
+        if(slotMe) slotMe.appendChild(c1);
+        else w1.insertBefore(c1, w1.firstChild);
       }
     }
     var rm = document.getElementById("vRoom");
