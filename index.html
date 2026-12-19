@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
-<link rel="stylesheet" href="css/roomui.css?v=roomui5">
+<link rel="stylesheet" href="css/roomui.css?v=roomui6">
 </head>
 <body>
 
@@ -343,11 +343,16 @@
       <div id="bgPanel" hidden></div>
       <div id="avaPanelRoom" hidden>
         <div class="card avaRoomCard">
-          <div class="rowBetween"><span class="label">صوري الشخصية</span><span class="bgTag">تبان فالمقعد والشات</span></div>
+          <div class="rowBetween"><span class="label">صوري الشخصية</span><span class="bgTag">تبان فالمقعد والشات</span><button class="btn sm ghost" type="button" id="avaCloseRoom" aria-label="سد">✕</button></div>
+          <div class="avaPreviewRow"><span class="avaPreview" id="avaPreviewRoom" aria-label="معاينة الصورة"></span><span class="hint" id="avaPreviewNote" style="margin:0">اختار صورة وغادي تبان المعاينة هنا قبل الحفظ</span></div>
           <div class="avaPresets" id="avaPresetsRoom" role="group" aria-label="صور جاهزة"></div>
           <div class="row avaActions">
             <label class="btn sm primary avaUpload" for="avaFileRoom">📷 رفع صورة من الهاتف</label>
             <button class="btn sm ghost" type="button" id="avaRemoveRoom">حيّد الصورة</button>
+          </div>
+          <div class="row avaActions" style="margin-top:8px">
+            <button class="btn sm primary" type="button" id="avaApplyRoom">اعتماد الصورة</button>
+            <button class="btn sm ghost" type="button" id="avaCancelRoom">إلغاء</button>
           </div>
           <input type="file" id="avaFileRoom" accept="image/*" hidden>
         </div>
@@ -374,7 +379,7 @@
           <span class="ctlIco" id="listenIco" aria-hidden="true">🔊</span>
           <span>سماعة</span>
         </button>
-        <button class="ctlBtn refCtlBtn" type="button" id="chatToggle" aria-label="دردشة">
+        <button class="ctlBtn refCtlBtn" type="button" id="chatToggle" aria-label="دردشة" aria-pressed="true">
           <span class="ctlIco" aria-hidden="true">💬</span>
           <span>دردشة</span>
         </button>

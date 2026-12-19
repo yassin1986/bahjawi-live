@@ -107,6 +107,10 @@
   var BG_PRESETS = [
     { k:"default", label:"بهجاوي الأصلية", img:null },
     { k:"terrace", label:"تراس مراكش عند الغروب", img:"assets/rooms/terrace-sunset.jpg" },
+    { k:"jemaa", label:"جامع الفنا", img:"assets/rooms/jemaa-night.jpg" },
+    { k:"riad", label:"رياض مغربي تقليدي", img:"assets/rooms/riad.jpg" },
+    { k:"lounge", label:"جلسة مغربية فاخرة", img:"assets/rooms/lounge-night.jpg" },
+    { k:"night", label:"ليلة بنفسجية ذهبية", img:"assets/rooms/night-gold.jpg" },
     { k:"sahra", label:"صحراء مراكش", img:"assets/rooms/sahra.jpg" },
     { k:"atay", label:"أتاي مغربي", img:"assets/rooms/atay.jpg" },
     { k:"gnawa", label:"كناوة", img:"assets/rooms/gnawa.jpg" },
@@ -164,7 +168,7 @@
     }).join("");
     box.innerHTML =
       '<div class="bgPanelCard card">' +
-        '<div class="rowBetween"><span class="label">خلفية الغرفة</span><span class="bgTag">معاينة قبل الاعتماد</span></div>' +
+        '<div class="rowBetween"><span class="label">خلفية الغرفة</span><span class="bgTag">معاينة قبل الاعتماد</span><button class="btn sm ghost" type="button" id="bgClose" aria-label="سد">✕</button></div>' +
         '<p class="hint" id="bgNote" style="margin:6px 0 8px"></p>' +
         '<div class="bgGrid">' + thumbs + '</div>' +
         '<div class="row avaActions">' +
@@ -183,7 +187,7 @@
         var st = $("bgStatus"); if(st) st.textContent = "معاينة: " + t.textContent.trim() + " — اضغط اعتماد باش تطبق.";
         return;
       }
-      if(ev.target.closest && ev.target.closest("#bgCancel")){
+      if(ev.target.closest && (ev.target.closest("#bgCancel") || ev.target.closest("#bgClose"))){
         pendingBg = null;
         applyBg((typeof app !== "undefined" && app.st && app.st.bg) || null);
         box.hidden = true; return;
@@ -219,6 +223,23 @@
     markBgPanel();
   }
   /* ========= الصورة الشخصية داخل الغرفة + أزرار سريعة ========= */
+  /* معاينة الصورة قبل الحفظ داخل الغرفة (T895) */
+  var pendingAvatar = null;
+  function clearPendingMarks(){
+    Array.prototype.forEach.call(document.querySelectorAll("#avaPresetsRoom .avaPresetRoom"), function(b){ b.classList.remove("pending"); });
+  }
+  function showAvatarPreview(v){
+    var box = $("avaPreviewRoom"); if(!box) return;
+    if(typeof bhAvatarHTML === "function") box.innerHTML = bhAvatarHTML((typeof app !== "undefined" && app.nick) || "ب", v, "avaPreviewIn");
+    else box.textContent = "ب";
+    var nt = $("avaPreviewNote");
+    if(nt) nt.textContent = v ? "هادي المعاينة قبل الحفظ — اضغط «اعتماد الصورة» باش تسجلها" : "ما عندك حتى صورة دابا، اختار وحدة ولا رفع صورة";
+  }
+  function setPendingAvatar(v, btn){
+    pendingAvatar = v; clearPendingMarks();
+    if(btn) btn.classList.add("pending");
+    showAvatarPreview(v);
+  }
   function initAvatarRoom(){
     var box = $("avaPresetsRoom");
     if(box && typeof BH_AVATAR_PRESETS !== "undefined"){
@@ -228,8 +249,7 @@
       box.addEventListener("click", function(ev){
         var b = ev.target.closest ? ev.target.closest("[data-av]") : null;
         if(!b) return;
-        saveAvatar("preset:" + b.getAttribute("data-av"));
-        toast("تسجلت صورتك");
+        setPendingAvatar("preset:" + b.getAttribute("data-av"), b);
       });
     }
     var file = $("avaFileRoom");
@@ -240,17 +260,35 @@
         if(d.length >= 90000) return imageToDataURL(f, { square:true, maxW:144, q:0.62 });
         return d;
       }).then(function(d){
-        if(typeof bhAvatarOk === "function" && bhAvatarOk(d)){ saveAvatar(d); toast("تسجلت صورتك"); }
+        if(typeof bhAvatarOk === "function" && bhAvatarOk(d)){ setPendingAvatar(d, null); }
         else toast("الصورة كبيرة بزاف، جرّب وحدة أخرى");
       }).catch(function(){ toast("ما قدرناش نقراو الصورة"); });
     });
     var rm = $("avaRemoveRoom");
-    if(rm) rm.addEventListener("click", function(){ saveAvatar(""); toast("تحيّدت صورتك"); });
+    if(rm) rm.addEventListener("click", function(){ saveAvatar(""); pendingAvatar = null; clearPendingMarks(); showAvatarPreview(""); toast("تحيّدت صورتك"); });
     var picBtn = $("myPicBtn"), picPanel = $("avaPanelRoom");
     if(picBtn && picPanel) picBtn.addEventListener("click", function(){
       picPanel.hidden = !picPanel.hidden;
-      if(!picPanel.hidden){ var bp = $("bgPanel"); if(bp) bp.hidden = true; }
+      if(!picPanel.hidden){
+        var bp = $("bgPanel"); if(bp) bp.hidden = true;
+        pendingAvatar = null; clearPendingMarks();
+        showAvatarPreview((typeof app !== "undefined" && app.avatar) || "");
+      }
     });
+    var avApply = $("avaApplyRoom");
+    if(avApply) avApply.addEventListener("click", function(){
+      if(!pendingAvatar){ toast("اختار صورة بعدا"); return; }
+      saveAvatar(pendingAvatar); pendingAvatar = null; clearPendingMarks();
+      var pp = $("avaPanelRoom"); if(pp) pp.hidden = true;
+      toast("تسجلت صورتك");
+    });
+    var avCancel = $("avaCancelRoom");
+    if(avCancel) avCancel.addEventListener("click", function(){
+      pendingAvatar = null; clearPendingMarks();
+      showAvatarPreview((typeof app !== "undefined" && app.avatar) || "");
+    });
+    var avClose = $("avaCloseRoom");
+    if(avClose) avClose.addEventListener("click", function(){ var pp2 = $("avaPanelRoom"); if(pp2) pp2.hidden = true; });
     var bg2 = $("bgBtn2");
     if(bg2) bg2.addEventListener("click", function(){ var b1 = $("bgBtn"); if(b1) b1.click(); });
   }
@@ -293,6 +331,51 @@
     if(btn && box) btn.addEventListener("click", function(){
       if(!box.innerHTML) buildBgPanel(); else markBgPanel();
       box.hidden = !box.hidden;
+      if(!box.hidden){ var ap = $("avaPanelRoom"); if(ap) ap.hidden = true; }
+    });
+  }
+  function initSheets(){
+    function closeBtn(box){
+      if(!box || box.querySelector(".sheetCloseBtn")) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "sheetCloseBtn"; b.textContent = "✕";
+      b.setAttribute("aria-label", "سد");
+      b.addEventListener("click", function(){ box.classList.remove("sheetOpen"); });
+      box.appendChild(b);
+    }
+    ["hostBox","tabBox","roomInfoCard","roundBox"].forEach(function(id){ closeBtn($(id)); });
+    var rb = $("roundBox");
+    if(rb && window.MutationObserver){
+      var mo = new MutationObserver(function(){ closeBtn(rb); });
+      mo.observe(rb, { childList:true });
+    }
+    var tray = $("rwPillRow");
+    if(tray && !$("roomToolsBtn")){
+      var tb = document.createElement("button");
+      tb.type = "button"; tb.className = "chipBtn"; tb.id = "roomToolsBtn";
+      tb.textContent = "🛠️ أدوات الغرفة";
+      tb.addEventListener("click", function(){
+        var target = (typeof app !== "undefined" && app.isHost) ? $("hostBox") : $("roundBox");
+        if(target) target.classList.add("sheetOpen");
+      });
+      tray.appendChild(tb);
+      var ib = document.createElement("button");
+      ib.type = "button"; ib.className = "chipBtn"; ib.id = "roomInfoBtn";
+      ib.textContent = "🏠 معلومات الغرفة";
+      ib.addEventListener("click", function(){ var rc = $("roomInfoCard"); if(rc) rc.classList.toggle("sheetOpen"); });
+      tray.appendChild(ib);
+    }
+  }
+  function initResize(){
+    var t = null;
+    window.addEventListener("resize", function(){
+      if(t) clearTimeout(t);
+      t = setTimeout(function(){
+        try{
+          var vr = $("vRoom");
+          if(vr && !vr.hidden && typeof renderVoice === "function"){ renderVoice._g = null; renderVoice(); }
+        }catch(e){}
+      }, 120);
     });
   }
   window.BHRoomUI = { applyBg:applyBg, onBgMsg:onBgMsg, saveAvatar:saveAvatar, refreshAvatarUI:refreshAvatarUI, refreshGiftStrip:refreshGiftStrip };
@@ -302,4 +385,6 @@
   initGiftStrip();
   refreshGiftStrip();
   initBg();
+  initSheets();
+  initResize();
 })();

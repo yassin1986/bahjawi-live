@@ -543,7 +543,7 @@
       gPick = tgt.dataset.gpick; paintGiftSheet(); return;
     }
     if(tgt.id === "chatToggle"){
-      var cc = $("chatCard"); if(cc){ cc.classList.toggle("collapsed"); if(!cc.classList.contains("collapsed")){ var cl=$("chatInput"); if(cl) cl.focus(); } }
+      var cc = $("chatCard"); if(cc){ cc.classList.toggle("collapsed"); tgt.setAttribute("aria-pressed", cc.classList.contains("collapsed") ? "false" : "true"); if(!cc.classList.contains("collapsed")){ var cl=$("chatInput"); if(cl) cl.focus(); } }
       return;
     }
     if(tgt.id === "gameToggle"){ openGames(); return; }
@@ -551,7 +551,7 @@
     if(tgt.id === "gamesSoloBtn"){
       closeGames();
       var ob = $("openTabBtn"); if(ob) ob.click();
-      var tb = $("tabBox"); if(tb) setTimeout(function(){ try{ tb.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }, 60);
+      var tb = $("tabBox"); if(tb) tb.classList.add("sheetOpen");
       return;
     }
     if(tgt.dataset.roomhubTab){ roomHubTab = tgt.dataset.roomhubTab; paintGamesSheet(); return; }
@@ -587,7 +587,7 @@
       paintGamesSheet(); closeGames();
       var gName = GAME_AR[app.selGame] || app.selGame;
       if(app.isHost){
-        var hb2 = $("hostBox"); if(hb2){ hb2.classList.remove("collapsed"); try{ hb2.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
+        var hb2 = $("hostBox"); if(hb2){ hb2.classList.remove("collapsed"); hb2.classList.add("sheetOpen"); }
         try{ showToast("ختارتي " + gName + "، اضغط بدا اللعبة"); }catch(e){}
       } else {
         try{ showToast("المضيف هو اللي كيختار ويبدا اللعبة"); }catch(e){}

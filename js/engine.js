@@ -3072,9 +3072,42 @@ function renderVoice(){
     var seats = (st && st.seats) || [], locked = (st && st.locked) || {};
     var seatNNow = seats.length;
     grid.setAttribute("data-n", String(seatNNow));
-    grid.style.gridTemplateColumns = seatNNow <= 8 ? "repeat(4,1fr)" : "repeat(5,1fr)";
-    grid.style.setProperty("--seat-av", seatNNow > 24 ? "38px" : seatNNow > 16 ? "48px" : "58px");
-    grid.style.setProperty("--seat-host-av", seatNNow > 24 ? "48px" : seatNNow > 16 ? "62px" : "76px");
+    /* T895: حجم المقعد محسوب من العدد وحجم الشاشة الفعلي المتاح للمسرح،
+       ماشي ثابت — 20 مقعد بأكبر حجم ممكن، و30 كتتكيف (6 أعمدة + سكرول داخلي للمسرح فقط) */
+    var _cols = seatNNow <= 8 ? 4 : seatNNow > 24 ? 6 : 5;
+    grid.style.gridTemplateColumns = "repeat(" + _cols + ",1fr)";
+    (function(){
+      var _av = seatNNow > 24 ? 40 : seatNNow > 16 ? 50 : 60;
+      try{
+        var _inner = grid.closest ? grid.closest(".rwInner") : null;
+        var _stage = grid.closest ? grid.closest(".rwStage") : null;
+        var _w = window.innerWidth || 360;
+        var _availH = 0;
+        if(_inner && _stage){
+          var _used = 0, _kids = _inner.children, _ki;
+          for(_ki=0;_ki<_kids.length;_ki++){
+            var _kid = _kids[_ki];
+            if(_kid === _stage || _kid === grid) continue;
+            if(_kid.id === "bgPanel" || _kid.id === "avaPanelRoom" || _kid.id === "hostBox" || _kid.id === "tabBox" || _kid.id === "roomInfoCard" || _kid.id === "roundBox") continue;
+            if(_kid.hidden) continue;
+            var _cs = window.getComputedStyle(_kid);
+            if(_cs.position === "absolute" || _cs.position === "fixed" || _cs.display === "none") continue;
+            _used += _kid.offsetHeight + (parseFloat(_cs.marginTop) || 0) + (parseFloat(_cs.marginBottom) || 0);
+          }
+          var _ctlH = 0, _sc = $("seatCtl");
+          if(_sc && !_sc.hidden) _ctlH = _sc.offsetHeight + 8;
+          _availH = _inner.clientHeight - _used - _ctlH - 18;
+        }
+        var _rows = Math.max(1, Math.ceil(seatNNow / _cols));
+        if(_availH > 40) _av = Math.min(_av, Math.floor(_availH / _rows) - 27);
+        var _cellW = Math.floor((_w - 28) / _cols);
+        _av = Math.min(_av, Math.floor(_cellW * 0.8));
+        if(_w >= 901) _av = Math.min(_av + 4, 64);
+        _av = Math.max(28, _av);
+      }catch(e){}
+      grid.style.setProperty("--seat-av", _av + "px");
+      grid.style.setProperty("--seat-host-av", Math.round(_av * 1.32) + "px");
+    })();
     var mine = mySeatIdx(), spk = LK_CFG.speakers || [];
     var h = "";
     for(var i=0;i<seatNNow;i++){
@@ -3355,6 +3388,8 @@ function renderRoundBox(){
   if(!list.length){ box.hidden = true; return; }
   box.hidden = false;
   var playing = st.phase === "play";
+  /* T895: جدول الجولة كيفتح كـBottom Sheet مرة وحدة فبداية كل جولة */
+  if(playing && box._autoRound !== st.round){ box._autoRound = st.round; box.classList.add("sheetOpen"); }
   var order = st.order || [], outIds = st.out || [], queueIds = st.queue || [];
   var h = '<div class="rbHead"><span class="label">' + esc(t("rbTitle")) + '</span>' +
     (playing ? '<span class="chip gold">' + esc(t("roundWord")) + " " + st.round + '</span>' : '') + '</div>';
