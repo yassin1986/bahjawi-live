@@ -262,3 +262,10 @@ html[dir="ltr"] .csRules{padding:0 0 0 16px}
 @media (prefers-reduced-motion:reduce){
   .csHalo,.csStar,.csReel.rolling,.csDie.roll{animation:none}
 }
+
+/* Super Slot 777 — premium pilot marquee (original presentation) */
+.s777marq{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:16px;border:1px solid rgba(233,189,88,.55);background:linear-gradient(180deg,#2a1a08,#17100a);color:#ffd76a;font-weight:900;letter-spacing:.06em;font-size:clamp(15px,4.6vw,22px);text-shadow:0 0 14px rgba(255,190,40,.45);white-space:nowrap}
+.s777marq span{color:#ff5d8f;font-size:.8em}
+.s777marq.jackpot{animation:s777Pulse .8s ease-in-out 3;border-color:#ffe9a8;box-shadow:0 0 24px rgba(255,200,60,.55)}
+@keyframes s777Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+@media (prefers-reduced-motion:reduce){.s777marq.jackpot{animation:none}}
