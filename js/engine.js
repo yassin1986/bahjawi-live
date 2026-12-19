@@ -3077,13 +3077,17 @@ function renderVoice(){
     var _cols = seatNNow <= 8 ? 4 : seatNNow > 24 ? 6 : 5;
     grid.style.gridTemplateColumns = "repeat(" + _cols + ",1fr)";
     (function(){
-      var _av = seatNNow > 24 ? 40 : seatNNow > 16 ? 50 : 60;
+      var _av = seatNNow > 24 ? 38 : seatNNow > 16 ? 48 : 58;
       try{
         var _inner = grid.closest ? grid.closest(".rwInner") : null;
         var _stage = grid.closest ? grid.closest(".rwStage") : null;
         var _w = window.innerWidth || 360;
+        var _rows = Math.max(1, Math.ceil(seatNNow / _cols));
         var _availH = 0;
-        if(_inner && _stage){
+        if(grid.clientHeight > 40){
+          /* الارتفاع الحقيقي للشبكة من التخطيط المرن ناقص الحشوة والفراغات بين الصفوف */
+          _availH = grid.clientHeight - 20 - (_rows - 1) * 7;
+        }else if(_inner && _stage){
           var _used = 0, _kids = _inner.children, _ki;
           for(_ki=0;_ki<_kids.length;_ki++){
             var _kid = _kids[_ki];
@@ -3096,14 +3100,14 @@ function renderVoice(){
           }
           var _ctlH = 0, _sc = $("seatCtl");
           if(_sc && !_sc.hidden) _ctlH = _sc.offsetHeight + 8;
-          _availH = _inner.clientHeight - _used - _ctlH - 18;
+          _availH = _inner.clientHeight - _used - _ctlH - 20;
         }
-        var _rows = Math.max(1, Math.ceil(seatNNow / _cols));
-        if(_availH > 40) _av = Math.min(_av, Math.floor(_availH / _rows) - 27);
+        /* الاسم كيركب فوق أسفل الصورة (absolute)، فكل صف كيساوي ارتفاع الصورة تقريباً
+           وصف المضيف كبر بـ32% — هكذا كيبانو 20 مقعد كاملين بلا سكرول داخلي قدر الإمكان */
+        if(_availH > 40) _av = Math.min(_av, Math.floor(_availH / (_rows + 0.32)));
         var _cellW = Math.floor((_w - 28) / _cols);
-        _av = Math.min(_av, Math.floor(_cellW * 0.8));
-        if(_w >= 901) _av = Math.min(_av + 4, 64);
-        _av = Math.max(28, _av);
+        _av = Math.min(_av, Math.floor(_cellW * 0.82));
+        _av = Math.max(24, Math.min(64, _av));
       }catch(e){}
       grid.style.setProperty("--seat-av", _av + "px");
       grid.style.setProperty("--seat-host-av", Math.round(_av * 1.32) + "px");

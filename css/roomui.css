@@ -82,7 +82,9 @@ body.inroom #vRoom .refTop{order:1;flex:none}
 body.inroom #vRoom .refQuickRow{order:2;flex:none}
 body.inroom #vRoom .rwState{order:3;display:none}
 body.inroom #vRoom #roomBanner{order:4;display:none}
-body.inroom #vRoom #soloBox,body.inroom #vRoom #guestBox{order:5;flex:0 1 auto;min-height:0;max-height:16dvh;overflow-y:auto;margin:0 0 6px}
+body.inroom #vRoom #soloBox,body.inroom #vRoom #guestBox{order:5;flex:0 1 auto;min-height:0;max-height:11dvh;overflow-y:auto;margin:0 0 4px;padding:6px 12px}
+body.inroom #vRoom #soloBox .banner{margin:0 0 4px;padding:5px 10px}
+body.inroom #vRoom #soloBox .hint,body.inroom #vRoom #guestBox .hint{font-size:11.5px;line-height:1.55;margin:0}
 body.inroom #vRoom .rwStage{order:6;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:transparent;border:0;box-shadow:none;padding:2px 2px 0}
 body.inroom #vRoom .chatCard{order:7;flex:none;display:flex;flex-direction:column;min-height:0;background:transparent;border:0;box-shadow:none;padding:0;margin-top:4px}
 body.inroom #vRoom .refGiftStrip{order:8;flex:none}
@@ -135,12 +137,12 @@ body.inroom #vRoom #hostBox.sheetOpen:not([hidden]),body.inroom #vRoom #tabBox.s
 .seatRange{font-size:9.5px;color:#cfc4e8;direction:ltr}
 
 /* المسرح والمقاعد: الشبكة هي منطقة السكرول الوحيدة للمقاعد */
-body.inroom #vRoom .seatGrid{flex:1 1 auto;min-height:0;display:grid;align-items:start;align-content:start;gap:10px 4px;overflow-y:auto;padding:12px 2px 6px;box-sizing:border-box}
-.refSeat{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;color:#fff;font-family:inherit;cursor:pointer;min-width:0}
+body.inroom #vRoom .seatGrid{flex:1 1 auto;min-height:0;display:grid;align-items:start;align-content:start;gap:7px 4px;overflow-y:auto;padding:14px 2px 6px;box-sizing:border-box}
+.refSeat{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:0;position:relative;color:#fff;font-family:inherit;cursor:pointer;min-width:0}
 .refAvWrap{position:relative;display:inline-block;line-height:0}
 /* الحجم كيتحكم فيه المحرك (--seat-av) حسب العدد وحجم الشاشة؛
    !important هنا غير باش كيهزم قواعد !important القديمة فـsocial/veeki (نفس القاعدة الوحيدة) */
-.refSeat .av2{width:var(--seat-av,48px) !important;height:var(--seat-av,48px) !important;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--seat-av,48px) * .38);font-weight:900;color:#fff;border:3px solid rgba(255,255,255,.55);overflow:hidden;background:linear-gradient(150deg,#6c3ce9,#2a1458);box-shadow:0 8px 18px rgba(0,0,0,.42)}
+body.inroom #vRoom .seatGrid .refSeat .av2{width:var(--seat-av,48px) !important;height:var(--seat-av,48px) !important;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--seat-av,48px) * .38);font-weight:900;color:#fff;border:3px solid rgba(255,255,255,.55);overflow:hidden;background:linear-gradient(150deg,#6c3ce9,#2a1458);box-shadow:0 8px 18px rgba(0,0,0,.42)}
 .refSeat .av2 img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 .refSeat:nth-child(4n+1) .av2{border-color:#ffb3d1}
 .refSeat:nth-child(4n+2) .av2{border-color:#7dd7ff}
@@ -148,23 +150,24 @@ body.inroom #vRoom .seatGrid{flex:1 1 auto;min-height:0;display:grid;align-items
 .refSeat:nth-child(4n) .av2{border-color:#9dffb0}
 .refSeat.mine .av2{border-color:#e9bd58;box-shadow:0 0 0 2px rgba(233,189,88,.35),0 8px 18px rgba(0,0,0,.42)}
 .refSeat.speaking .av2{box-shadow:0 0 0 3px rgba(46,230,168,.30),0 0 22px rgba(46,230,168,.55)}
-.refSeat.hostseat .av2{width:var(--seat-host-av,62px) !important;height:var(--seat-host-av,62px) !important;border-color:#ffd75e;box-shadow:0 0 0 3px rgba(255,215,94,.28),0 0 24px rgba(255,190,70,.55)}
+body.inroom #vRoom .seatGrid .refSeat.hostseat .av2{width:var(--seat-host-av,62px) !important;height:var(--seat-host-av,62px) !important;border-color:#ffd75e;box-shadow:0 0 0 3px rgba(255,215,94,.28),0 0 24px rgba(255,190,70,.55)}
 .refSeat .micBadge{position:absolute;right:1px;bottom:1px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:10px;line-height:1;border:1.5px solid rgba(255,255,255,.75);background:#241536;z-index:2}
 .refSeat .micBadge.on{background:#17b85f}
 .refSeat .micBadge.off{background:#d62f45}
 .refSeat .refCrownSeat{position:absolute;top:-17px;left:50%;transform:translateX(-50%) rotate(-6deg);font-size:21px;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));line-height:1}
-.refSeat .hostBadge{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffd75e,#e2a91f);color:#3a2403;font-size:9.5px;font-weight:900;border-radius:999px;padding:1px 9px;line-height:1.6;z-index:3;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4)}
-.refSeat .refName{background:rgba(10,4,24,.76);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 11px;font-size:11px;font-weight:800;color:#fff;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.7;margin-top:4px}
+.refSeat .hostBadge{position:absolute;top:calc(100% - 21px);left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffd75e,#e2a91f);color:#3a2403;font-size:9.5px;font-weight:900;border-radius:999px;padding:1px 9px;line-height:1.6;z-index:3;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.refSeat .refName{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--seat-av,48px) - 8px);margin:0;z-index:2;background:rgba(10,4,24,.80);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:1px 9px;font-size:11px;font-weight:800;color:#fff;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
+body.inroom #vRoom .seatGrid .refSeat.hostseat .refName{top:calc(var(--seat-host-av,62px) - 8px)}
 .refSeat .refName.host{color:#ffd75e}
 .refSeat .hd2{position:absolute;top:-6px;inset-inline-start:2px;font-size:13px;z-index:3;line-height:1}
-.refSeatMeta{display:inline-flex;gap:4px;align-items:center;line-height:1.4}
+.refSeatMeta{display:inline-flex;gap:4px;align-items:center;line-height:1.4;margin-top:15px}
 .refSeat .seatGift{font-size:9px;font-weight:900;color:#ffe9a8;background:rgba(233,189,88,.18);border:1px solid rgba(233,189,88,.4);border-radius:999px;padding:1px 7px}
-.refSeat .refEmptyAv{width:var(--seat-av,48px) !important;height:var(--seat-av,48px) !important;border-radius:50%;border:2px dashed rgba(255,255,255,.60);background:rgba(18,6,36,.42);color:#fff;display:grid;place-items:center;font-size:27px;font-weight:300;line-height:1}
-.refSeat .refFreeLb{font-size:10px;color:rgba(255,255,255,.82);font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+body.inroom #vRoom .seatGrid .refSeat .refEmptyAv{width:var(--seat-av,48px) !important;height:var(--seat-av,48px) !important;border-radius:50%;border:2px dashed rgba(255,255,255,.60);background:rgba(18,6,36,.42);color:#fff;display:grid;place-items:center;font-size:calc(var(--seat-av,48px) * .55);font-weight:300;line-height:1}
+.refSeat .refFreeLb{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--seat-av,48px) + 3px);font-size:10px;color:rgba(255,255,255,.85);font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.7);white-space:nowrap;z-index:2}
 .refSeat:active{transform:scale(.95)}
 
 /* الشات: فقاعات شفافة؛ الطي كيخبي اللائحة بوحدها والإدخال كيبقى */
-body.inroom #vRoom .chatCard .chatList{background:transparent;border:0;padding:2px;height:clamp(52px,15dvh,116px);overflow-y:auto;flex:none}
+body.inroom #vRoom .chatCard .chatList{background:transparent;border:0;padding:2px;height:clamp(44px,11dvh,84px);overflow-y:auto;flex:none}
 body.inroom #vRoom .chatCard.collapsed{display:flex}
 body.inroom #vRoom .chatCard.collapsed .chatList{display:none}
 .refChatEmpty{background:rgba(12,4,24,.66);border-radius:16px;padding:9px 12px;color:rgba(255,255,255,.75);font-size:12px}
@@ -214,10 +217,10 @@ body.inroom #vRoom .vPill{background:rgba(12,5,28,.82);color:#fff;border-radius:
 }
 @media(max-width:900px){
   body.inroom #vRoom .refCtlBtn .ctlIco{width:44px;height:44px}
-  body.inroom #vRoom .chatCard .chatList{height:clamp(48px,14dvh,92px)}
+  body.inroom #vRoom .chatCard .chatList{height:clamp(40px,10dvh,72px)}
 }
 @media(max-height:700px){
-  body.inroom #vRoom .chatCard .chatList{height:clamp(42px,12dvh,72px)}
+  body.inroom #vRoom .chatCard .chatList{height:clamp(38px,10dvh,60px)}
   body.inroom #vRoom .refCtlBtn .ctlIco{width:42px;height:42px;font-size:19px}
   body.inroom #vRoom .refSeat .refName{font-size:10px}
   body.inroom #vRoom .refPill{padding:5px 9px;font-size:11px;line-height:1.35}
