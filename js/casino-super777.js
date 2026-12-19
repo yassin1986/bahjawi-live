@@ -68,13 +68,21 @@
         return '<span>' + s.e + ' ×2<b>' + s.p2 + '</b></span>';
       }).join("");
 
+      var bulbs = "";
+      for(var bi = 0; bi < 14; bi++) bulbs += '<i class="s777bulb" style="--d:' + (bi * 0.08).toFixed(2) + 's"></i>';
+
       stage.innerHTML =
-        '<div class="s777marq" aria-hidden="true"><span>★</span><b>SUPER SLOT 777</b><span>★</span></div>' +
-        '<div class="csReels">' +
-          '<div class="csReel" data-reel="0"><span class="csReelSpin">7️⃣💎⭐🍒🍋</span><b data-face>7️⃣</b></div>' +
-          '<div class="csReel" data-reel="1"><span class="csReelSpin">⭐🍒🔔💎7️⃣</span><b data-face>💎</b></div>' +
-          '<div class="csReel" data-reel="2"><span class="csReelSpin">🍋🔔7️⃣⭐🍒</span><b data-face>⭐</b></div>' +
+        '<div class="s777cabinet" data-ui="cabinet">' +
+        '<div class="s777marq" aria-hidden="true"><div class="s777bulbs">' + bulbs + '</div><div class="s777title"><span>★</span><b>SUPER SLOT 777</b><span>★</span></div></div>' +
+        '<div class="s777body">' +
+          '<div class="csReels">' +
+            '<div class="csReel" data-reel="0"><span class="csReelSpin">7️⃣💎⭐🍒🍋</span><b data-face>7️⃣</b><span class="s777shine"></span></div>' +
+            '<div class="csReel" data-reel="1"><span class="csReelSpin">⭐🍒🔔💎7️⃣</span><b data-face>💎</b><span class="s777shine"></span></div>' +
+            '<div class="csReel" data-reel="2"><span class="csReelSpin">🍋🔔7️⃣⭐🍒</span><b data-face>⭐</b><span class="s777shine"></span></div>' +
+          '</div>' +
+          '<button class="s777lever" type="button" data-ui="lever" aria-label="' + api.esc(api.tr({ar:"دور 777",fr:"Tourner 777",en:"Spin 777"})) + '"><span class="s777leverArm"><i></i></span><em>777</em></button>' +
         '</div>' +
+        '<div class="s777fx" data-ui="fx" aria-hidden="true"></div>' +
         '<div class="csRow between" style="margin-top:11px">' +
           '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
           '<span class="csP" style="margin:0">🪙 <b data-ui="stake">25</b></span>' +
@@ -83,7 +91,9 @@
         '<div class="csPay">' + payRows + '</div>' +
         '<p class="csMsg" data-ui="msg"></p>' +
         '<button class="csBtn primary block" type="button" data-ui="spin">' +
-          api.esc(api.tr({ar:"دور 777",fr:"Tourner 777",en:"Spin 777"})) + '</button>';
+          api.esc(api.tr({ar:"دور 777",fr:"Tourner 777",en:"Spin 777"})) + '</button>' +
+        '<div class="s777splash" data-ui="splash" aria-hidden="true"><div class="s777splash7">777</div><div class="s777splashT">SUPER SLOT</div><div class="s777splashAr">جاري التحميل…</div><div class="s777load"><i></i></div></div>' +
+        '</div>';
 
       var reels = [].slice.call(stage.querySelectorAll("[data-reel]"));
       var faces = reels.map(function(r){ return r.querySelector("[data-face]"); });
@@ -92,6 +102,28 @@
       var msg = stage.querySelector("[data-ui=msg]");
       var spinBtn = stage.querySelector("[data-ui=spin]");
       var marq = stage.querySelector(".s777marq");
+      var cab = stage.querySelector("[data-ui=cabinet]");
+      var fx = stage.querySelector("[data-ui=fx]");
+      var splash = stage.querySelector("[data-ui=splash]");
+      var leverBtn = stage.querySelector("[data-ui=lever]");
+      if(splash){
+        timers.push(setTimeout(function(){ if(splash) splash.classList.add("gone"); timers.push(setTimeout(function(){ if(splash) splash.remove(); }, 500)); }, 1500));
+      }
+      function burstFx(big){
+        if(!fx) return;
+        var colsFx = ["#ffd76a","#ff5d8f","#57d7ff","#fff3c4","#7ce7d8","#ff8a3c"];
+        var html = "";
+        var countFx = big ? 44 : 26;
+        for(var fi = 0; fi < countFx; fi++){
+          var leftFx = (6 + Math.random() * 88).toFixed(1);
+          var dxFx = Math.round((Math.random() - 0.5) * 220);
+          var rotFx = Math.round(Math.random() * 640 - 320);
+          var delFx = (Math.random() * 0.25).toFixed(2);
+          html += '<span class="s777bit" style="left:' + leftFx + '%;--c:' + colsFx[fi % colsFx.length] + ';--dx:' + dxFx + 'px;--r:' + rotFx + 'deg;animation-delay:' + delFx + 's"></span>';
+        }
+        fx.innerHTML = html;
+        timers.push(setTimeout(function(){ fx.innerHTML = ""; if(cab) cab.classList.remove("win"); }, 2000));
+      }
 
       function paintChips(){
         chipsBox.innerHTML = STAKES.map(function(v){
@@ -100,7 +132,7 @@
         stage.querySelector("[data-ui=stake]").textContent = stake;
       }
       function setMsg(txt, cls){ msg.textContent = txt || ""; msg.className = "csMsg" + (cls ? " " + cls : ""); }
-      function clearHit(){ reels.forEach(function(r){ r.classList.remove("hit"); }); if(marq) marq.classList.remove("jackpot"); }
+      function clearHit(){ reels.forEach(function(r){ r.classList.remove("hit"); }); if(marq) marq.classList.remove("jackpot"); if(cab) cab.classList.remove("win"); }
       function chipsBusy(off){
         Array.prototype.forEach.call(chipsBox.querySelectorAll("button"), function(b){ b.disabled = !!off; });
       }
@@ -121,6 +153,7 @@
         busy = true; spinBtn.disabled = true; clearHit(); setMsg("");
         chipsBusy(true);
         api.sfx("spin");
+        if(leverBtn){ leverBtn.classList.add("pulled"); leverBtn.disabled = true; timers.push(setTimeout(function(){ leverBtn.classList.remove("pulled"); }, 480)); }
 
         var out = null;
         if(srv && srv.symbols && srv.symbols.length === 3){
@@ -144,7 +177,7 @@
       }
 
       function settle(out, srv){
-        busy = false; spinBtn.disabled = false; chipsBusy(false);
+        busy = false; spinBtn.disabled = false; if(leverBtn) leverBtn.disabled = false; chipsBusy(false);
         var a = out[0], b = out[1], c = out[2];
         var profit = 0, tag = "·", jackpot = false;
 
@@ -169,6 +202,8 @@
         if(profit > 0){
           if(!srv) api.pay(profit);
           api.sfx("win");
+          if(cab) cab.classList.add("win");
+          burstFx(jackpot);
           if(jackpot) api.sfx("coin");
           var head = jackpot
             ? api.tr({ar:"🎉 777 JACKPOT! الجائزة الكبرى",fr:"🎉 JACKPOT 777 !",en:"🎉 777 JACKPOT!"})
@@ -189,12 +224,12 @@
       stage.addEventListener("click", function(ev){
         var b = ev.target.closest("button"); if(!b) return;
         if(b.dataset.stake){ if(busy) return; stake = Number(b.dataset.stake); api.sfx("click"); paintChips(); return; }
-        if(b === spinBtn) spin();
+        if(b === spinBtn || b === leverBtn) spin();
       });
 
       paintChips();
 
-      return { destroy: function(){ busy = false; timers.forEach(clearTimeout); timers.length = 0; } };
+      return { destroy: function(){ busy = false; timers.forEach(clearTimeout); timers.length = 0; if(fx) fx.innerHTML = ""; } };
     }
   });
 })();
