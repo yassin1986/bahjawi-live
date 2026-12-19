@@ -105,6 +105,8 @@
   function bgImgOk(d){ return typeof d === "string" && d.indexOf("data:image/jpeg;base64,") === 0 && d.length < 600000; }
   function applyBg(bg){
     var room = $("vRoom"); if(!room) return;
+    var panel = $("bgPanel");
+    if(pendingBg && panel && !panel.hidden && bg !== pendingBg) bg = pendingBg;
     room.style.removeProperty("--room-bg-img");
     room.setAttribute("data-bg", "");
     if(!bg) return;
