@@ -710,6 +710,21 @@ var CONTENT = {
 var LS_LANG = "bjmp.lang", LS_NICK = "bjmp.nick", SS_PEER = "bjmp.peer", SS_JOIN = "bjmp.joined";
 function store(k, v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function sstore(k, v){ try{ if(v===undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k,v); }catch(e){ return null; } }
+var LS_AVATAR = "bjmp.avatar";
+var BH_AVATAR_PRESETS = ["gold","red","green","blue","purple","desert"];
+function bhAvatarOk(v){
+  if(!v || typeof v !== "string") return "";
+  if(v.indexOf("preset:") === 0) return BH_AVATAR_PRESETS.indexOf(v.slice(7)) >= 0 ? v : "";
+  if(v.indexOf("data:image/jpeg;base64,") === 0 && v.length < 90000) return v;
+  return "";
+}
+function bhAvatarHTML(name, av, cls){
+  var a = bhAvatarOk(av);
+  var ini = esc((name || "?").trim().charAt(0).toUpperCase() || "?");
+  if(a.indexOf("data:") === 0) return '<span class="' + cls + ' bhAvImg" aria-hidden="true"><img alt="" src="' + a + '"></span>';
+  var pc = a.indexOf("preset:") === 0 ? a.slice(7) : "";
+  return '<span class="' + cls + ' bhAvPreset' + (pc ? " bhAv-" + pc : "") + '" aria-hidden="true">' + ini + '</span>';
+}
 function uid(){
   var a = new Uint8Array(9); (window.crypto || window.msCrypto).getRandomValues(a);
   return Array.prototype.map.call(a, function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
@@ -777,6 +792,7 @@ window.addEventListener("pageshow", function(ev){
 var app = {
   lang: (store(LS_LANG) || "ar"),
   nick: (store(LS_NICK) || ""),
+  avatar: (store(LS_AVATAR) || ""),
   screen: "home",
   peerId: sstore(SS_PEER) || (function(){ var id = uid(); sstore(SS_PEER, id); return id; })(),
   joinedAt: Number(sstore(SS_JOIN) || 0) || (function(){ var t = now(); sstore(SS_JOIN, String(t)); return t; })(),
@@ -1015,7 +1031,7 @@ function onDrop(){
 
 /* دخول / رجوع */
 function hello(){
-  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myAuthUid() });
+  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myAuthUid(), av:bhAvatarOk(app.avatar) || null });
   clearTimeout(hello._t);
   hello._t = setTimeout(function(){
     if(!app.joined || app.isHost || app.screen === "home" || !app.code) return;
@@ -1052,7 +1068,7 @@ function myIndexInOrder(){
 function emptyState(hostId){
   return {
     v: 1, hostId: hostId, phase: "lobby", game: null,
-    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid() }],
+    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid(), avatar: bhAvatarOk(app.avatar) || null }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
     giftTotals: {}
@@ -1064,7 +1080,7 @@ function snapshot(){
   s.v = app.version;
   s.hostId = app.peerId;
   s.players = players().map(function(p){
-    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null };
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null, avatar:p.avatar||null };
   });
   try{ if(typeof appRadioSync !== "undefined" && appRadioSync) s.radio = { id:appRadioSync.id || null, at:appRadioSync.at || 0, from:appRadioSync.from || "" }; }catch(e){}
   return s;
@@ -1095,6 +1111,7 @@ function persistHost(){
 function onMsg(m){
   if(!m || m.from === app.peerId) return;
   app.seen[m.from] = now();
+  if(m.t === "roombg"){ if(window.BHRoomUI) BHRoomUI.onBgMsg(m); return; }
   if(m.t === "seatReq"){ if(app.isHost) hostOnSeatReq(m); return; }
   if(m.t === "radio"){
     if(typeof applyRadioRemote === "function") applyRadioRemote(m);
@@ -1323,13 +1340,14 @@ function touchPeer(m){
   if(!p && app.isHost){
     pruneGone();
     if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
-    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m) });
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m), avatar:bhAvatarOk(m.av)||null });
     broadcastState();
     showToast(t("joinToast", { n: String(m.name || "?").slice(0,16) }));
-  }else if(p && (m.name || m.wu)){
+  }else if(p && (m.name || m.wu || m.av !== undefined)){
     var _ch = false;
     if(m.name && p.name !== m.name){ p.name = String(m.name).slice(0,16); _ch = true; }
     if(m.wu){ var _u = adminWalletUidFromMsg(m); if(_u && p.walletUserId !== _u){ p.walletUserId = _u; _ch = true; } }
+    if(m.av !== undefined){ var _av = bhAvatarOk(m.av); if(p.avatar !== _av){ p.avatar = _av || null; _ch = true; } }
     if(_ch){ if(app.isHost) broadcastState(); else paint(); }
   }
 }
@@ -1349,9 +1367,10 @@ function handleHello(m){
   if(!p){
     pruneGone();
     if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
-    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m) });
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m), avatar:bhAvatarOk(m.av)||null });
   }else{
     p.name = (m.name || p.name || "?").slice(0,16);
+    if(m.av !== undefined) p.avatar = bhAvatarOk(m.av) || null;
     p.walletUserId = adminWalletUidFromMsg(m) || p.walletUserId || null;
     p.online = true;
   }
@@ -1460,10 +1479,10 @@ function becomeHost(){
   }
   base.hostId = app.peerId;
   base.players = (base.players || []).map(function(p){
-    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null };
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null, avatar:p.avatar||null };
   });
   if(!findIn(base.players, app.peerId)){
-    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, walletUserId:myAuthUid() });
+    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, walletUserId:myAuthUid(), avatar:bhAvatarOk(app.avatar)||null });
   }
   app.st = base;
   app.isHost = true;
@@ -2319,6 +2338,7 @@ function pushChat(m){
   if(!m.body && !voice) return;
   app.chat.push({
     from: m.from || "?",
+    avatar: bhAvatarOk(m.avatar || m.av) || ((findPlayer(m.from) || {}).avatar) || null,
     name: String(m.name || "?").slice(0, 16),
     body: String(m.body || "").slice(0, CHAT_LEN),
     voice: voice,
@@ -2341,8 +2361,8 @@ function sendChat(){
   var h2 = $("chatHint"); if(h2) h2.hidden = true;
   var nm = String(app.nick || "?").slice(0, 16);
   var at = now();
-  pushChat({ from: app.peerId, name: nm, body: body, at: at });
-  send({ t: "chat", from: app.peerId, name: nm, body: body, at: at });
+  pushChat({ from: app.peerId, name: nm, body: body, at: at, avatar: app.avatar });
+  send({ t: "chat", from: app.peerId, name: nm, body: body, at: at, av: bhAvatarOk(app.avatar) || null });
   el.value = "";
   return true;
 }
@@ -2360,7 +2380,7 @@ function vmAssemble(m){
   if(!app._vmParts) app._vmParts = {};
   var box = app._vmParts[id];
   if(!box){
-    box = app._vmParts[id] = { at: m.at || now(), name: String(m.name || "?").slice(0, 16), dur: m.dur || 0, mime: mime, parts: parts, chunks: new Array(parts) };
+    box = app._vmParts[id] = { at: m.at || now(), name: String(m.name || "?").slice(0, 16), avatar: bhAvatarOk(m.av) || null, dur: m.dur || 0, mime: mime, parts: parts, chunks: new Array(parts) };
     box.timer = setTimeout(function(){ if(app._vmParts) delete app._vmParts[id]; }, 20000);
   }
   if(parts !== box.parts || mime !== box.mime) return;
@@ -2368,7 +2388,7 @@ function vmAssemble(m){
   for(var i = 0; i < box.parts; i++){ if(!box.chunks[i]) return; }
   var full = box.chunks.join("");
   clearTimeout(box.timer); delete app._vmParts[id];
-  pushChat({ from: m.from, name: box.name, body: "", voice: { data: full, mime: box.mime, dur: box.dur }, at: box.at });
+  pushChat({ from: m.from, name: box.name, body: "", voice: { data: full, mime: box.mime, dur: box.dur }, at: box.at, avatar: box.avatar });
 }
 function sendVoiceMessage(blob, dur, mime){
   if(app.conn !== "live" || !app.joined){ vmHint(t("chatOff")); return false; }
@@ -2383,10 +2403,10 @@ function sendVoiceMessage(blob, dur, mime){
       var nm = String(app.nick || "?").slice(0, 16), at = now(), id = app.peerId + "-" + at;
       var total = Math.ceil(data.length / VOICE_CHUNK), ok = true;
       for(var i = 0; i < total; i++){
-        if(!send({ t: "chatVoicePart", id: id, from: app.peerId, name: nm, at: at, dur: dur, mime: base, idx: i, parts: total, data: data.slice(i * VOICE_CHUNK, (i + 1) * VOICE_CHUNK) })) ok = false;
+        if(!send({ t: "chatVoicePart", id: id, from: app.peerId, name: nm, at: at, dur: dur, mime: base, av: bhAvatarOk(app.avatar) || null, idx: i, parts: total, data: data.slice(i * VOICE_CHUNK, (i + 1) * VOICE_CHUNK) })) ok = false;
       }
       if(!ok){ vmHint(t("chatOff")); return; }
-      pushChat({ from: app.peerId, name: nm, body: "", voice: { data: data, mime: base, dur: dur }, at: at });
+      pushChat({ from: app.peerId, name: nm, body: "", voice: { data: data, mime: base, dur: dur }, at: at, avatar: app.avatar });
     }catch(e){ vmHint(t("vmNoSupport")); }
   };
   rd.onerror = function(){ vmHint(t("vmNoSupport")); };
@@ -2456,9 +2476,9 @@ function renderChat(){
   var h = "";
   app.chat.forEach(function(m){
     if(m.voice){
-      h += '<div class="chatMsg voiceMsg' + (m.me ? " me" : "") + '"><b>' + esc(m.name) + '</b><span class="vmRow"><audio controls preload="metadata" src="data:' + esc(m.voice.mime) + ';base64,' + esc(m.voice.data) + '"></audio><span class="vmDur">' + vmFmt(m.voice.dur) + '</span></span></div>';
+      h += '<div class="chatMsg voiceMsg' + (m.me ? " me" : "") + '">' + bhAvatarHTML(m.name, m.avatar || (findPlayer(m.from) || {}).avatar, "cmAv") + '<b>' + esc(m.name) + '</b><span class="vmRow"><audio controls preload="metadata" src="data:' + esc(m.voice.mime) + ';base64,' + esc(m.voice.data) + '"></audio><span class="vmDur">' + vmFmt(m.voice.dur) + '</span></span></div>';
     }else{
-      h += '<div class="chatMsg' + (m.me ? " me" : "") + '"><b>' + esc(m.name) + '</b>' + esc(m.body) + '</div>';
+      h += '<div class="chatMsg' + (m.me ? " me" : "") + '">' + bhAvatarHTML(m.name, m.avatar || (findPlayer(m.from) || {}).avatar, "cmAv") + '<b>' + esc(m.name) + '</b><span class="cmBody">' + esc(m.body) + '</span></div>';
     }
   });
   box.innerHTML = h;
@@ -2633,6 +2653,10 @@ function hostSeatSet(i, rec){
   normSeats(app.st);
   if(rec && rec.id) clearOtherSeats(app.st, rec.id, i);
   if(rec && rec.id === app.peerId && !rec.walletUserId) rec.walletUserId = myAuthUid();
+  if(rec && rec.id){
+    if(rec.id === app.peerId && !rec.avatar) rec.avatar = bhAvatarOk(app.avatar) || null;
+    if(!rec.avatar){ var _pp = findPlayer(rec.id); if(_pp && _pp.avatar) rec.avatar = _pp.avatar; }
+  }
   if(rec && !rec.at) rec.at = now();
   app.st.seats[i] = rec; broadcastState();
 }
@@ -2743,7 +2767,7 @@ function hostOnSeatReq(m){
     broadcastState(); return;
   }
   clearOtherSeats(st, m.from, i);
-  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false, walletUserId:(m.wu || null), at:now() };
+  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false, walletUserId:(m.wu || null), avatar:bhAvatarOk(m.av) || ((findPlayer(m.from)||{}).avatar) || null, at:now() };
   send({ t:"seatAns", from:app.peerId, to:m.from, ok:true, idx:i });
   broadcastState();
 }
@@ -2795,7 +2819,7 @@ function seatTap(i){
   if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
   lkWarm();
-  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid() });
+  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid(), av:bhAvatarOk(app.avatar)||null });
   showToast(t("seatAsked"));
 }
 
@@ -2821,7 +2845,7 @@ function askMic(){
       showToast(t("micGranted"));
       return;
     }
-    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick, wu:myAuthUid() });
+    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick, wu:myAuthUid(), av:bhAvatarOk(app.avatar)||null });
     send({ t:"micAsk", from:app.peerId, want:true });
     showToast(t("seatAsked"));
     return;
@@ -2923,7 +2947,7 @@ function openSeatSheet(i){
     if(a === "close"){ closeSeatSheet(); return; }
     if(a === "grant"){
       var on = !(rec && rec.mic);
-      hostSeatSet(i, { id:rec.id, name:rec.name, mic:on, hand:false, walletUserId:(rec.walletUserId || null) });
+      hostSeatSet(i, { id:rec.id, name:rec.name, mic:on, hand:false, walletUserId:(rec.walletUserId || null), avatar:rec.avatar||null });
       send({ t:"micAns", from:app.peerId, to:rec.id, on:on });
     }
     if(a === "kick"){ hostSeatClear(i); }
@@ -2983,8 +3007,8 @@ function renderVoice(){
              (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
              (isHostSeat ? '<span class="crown2" aria-hidden="true">👑</span>' : "") +
              '<span class="mi2" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
-             '<span class="av2" aria-hidden="true">' + esc((r.name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
-             '<span class="nm2">' + esc(r.name || "?") + '</span>' +
+             bhAvatarHTML(r.name, r.avatar || (findPlayer(r.id) || {}).avatar, "av2") +
+             '<span class="nm2">' + esc(r.name || "?") + '</span>' + (r.level ? '<span class="seatLvl">Lv ' + esc(r.level) + '</span>' : "") + (r.vip ? '<span class="seatLvl vip">VIP</span>' : "") +
              (gt ? '<span class="seatGift" title="' + esc(t("giftReceived")) + '">🪙 ' + (gt > 999 ? (Math.round(gt / 100) / 10) + "k" : gt) + '</span>' : "") +
              '</button>';
       }else if(locked[i]){
@@ -3008,7 +3032,7 @@ function renderVoice(){
     if(lbox){
       var chips = '<span class="lChip">👂 ' + esc(t("listening")) + '</span>';
       players().filter(function(p){ return isOnline(p) && seatedIds().indexOf(p.id) === -1; }).forEach(function(p){
-        chips += '<span class="lChip">' + esc(p.name || "?") + '</span>';
+        chips += '<span class="lChip">' + bhAvatarHTML(p.name, p.avatar, "lAv") + esc(p.name || "?") + '</span>';
       });
       if(lbox.innerHTML !== chips) lbox.innerHTML = chips;
     }
@@ -3130,6 +3154,7 @@ function renderRoom(){
      وبلا هاد السطر الصفحة كتطيح فالفراغ */
   var st = app.st || { players: [], phase: "lobby", scores: {}, order: [], game: null, hostId: null, round: 0 };
   $("roomCode").textContent = app.code || "------";
+  try{ if(window.BHRoomUI) BHRoomUI.applyBg(st.bg); }catch(e){}
   var banner = "";
   if(app.conn !== "live") banner = '<div class="banner"><span class="dot warn"></span>' + esc(t(app.conn === "offline" ? "connOffline" : "connReconnect")) + '</div>';
   else if(app.isHost) banner = '<div class="banner ok"><span class="dot live"></span>' + esc(t("host")) + ' · ' + esc(t("connLive")) + '</div>';
@@ -3152,13 +3177,15 @@ function renderRoom(){
     else { stt = t("offlineLabel"); scls = "off"; }
     var tags = "";
     if(p.id === st.hostId) tags += '<span class="tag host">' + esc(t("host")) + '</span>';
+    if(p.level) tags += '<span class="tag lvl">Lv ' + esc(p.level) + '</span>';
+    if(p.vip) tags += '<span class="tag vip">VIP</span>';
     if(p.id === app.peerId && window.BHAdmin && BHAdmin.isModeratorRole(BHAdmin.myRole())) tags += '<span class="tag">' + esc(BHAdmin.roleLabel(BHAdmin.myRole())) + '</span>';
     if(p.id === app.peerId) tags += '<span class="tag you">' + esc(t("you")) + '</span>';
     if(st.order && st.order.length && st.order.indexOf(p.id) === -1 && st.phase !== "lobby")
       tags += '<span class="tag spec">' + esc(t("spec")) + '</span>';
     var sc = (st.scores && st.scores[p.id]) || 0;
     html += '<div class="pRow ' + (p.id === app.peerId ? "me " : "") + (on ? "" : "off") + '">' +
-      '<div class="pAv">' + esc((p.name || "?").trim().charAt(0).toUpperCase()) + '</div>' +
+      bhAvatarHTML(p.name, p.id === app.peerId ? bhAvatarOk(app.avatar) : p.avatar, "pAv") +
       '<div class="pMeta"><div class="pName">' + esc(p.name || "?") + '</div>' +
       '<div class="pState ' + scls + '"><span class="dot ' + (scls === "on" ? "live" : (scls === "wait" ? "warn" : "dead")) + '"></span>' + esc(stt) + '</div>' +
       '<div class="pTags">' + tags + '</div></div>' +

@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
+<link rel="stylesheet" href="css/roomui.css?v=roomui1">
 </head>
 <body>
 
@@ -245,6 +246,20 @@
           <button type="button" data-lang="en">English</button>
         </div>
       </div>
+      <div class="card" id="avaCard">
+        <span class="label">الصورة الشخصية</span>
+        <div class="avaTop">
+          <span id="myAvatarPrev" class="myAvWrap"></span>
+          <div class="avaTopTx"><b>اختار صورتك</b><span>كتبان حدا سميتك فالغرفة، المقاعد والشات.</span></div>
+        </div>
+        <div class="avaPresets" id="avaPresets" role="group" aria-label="صور جاهزة"></div>
+        <div class="row avaActions">
+          <label class="btn sm primary avaUpload" for="avaFile">📷 رفع صورة من الهاتف</label>
+          <button class="btn sm ghost" type="button" id="avaRemove">حيّد الصورة</button>
+        </div>
+        <input type="file" id="avaFile" accept="image/*" hidden>
+        <p class="hint" id="avaNote">المعاينة دابا: الصورة كتحفظ فهاد الجهاز وكتتبدل فالغرفة. الحفظ الدائم عند كلشي كيحتاج تطبيق Migration منفصل (الملف جاهز فالمشروع وما تطبقش).</p>
+      </div>
       <div class="card">
         <span class="label">تنقل سريع</span>
         <div class="meGrid">
@@ -315,6 +330,7 @@
       <div class="rwState"><span class="dot warn" id="roomStateDot" aria-hidden="true"></span><span id="roomStateTxt" role="status" aria-live="polite"></span></div>
       <div id="roomBanner"></div>
 
+      <div id="bgPanel" hidden></div>
       <div class="rwStage">
         <p class="stageMeta" id="stageMeta"></p>
         <div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد الميك"></div>
@@ -355,6 +371,7 @@
         <button class="chipBtn" type="button" id="leaveSeatBtn" hidden>قف من المقعد</button>
         <button class="chipBtn" type="button" id="vRetry" hidden>عاود جرّب الصوت</button>
         <button class="chipBtn" type="button" id="renBtn">✎ بدّل السميّة</button>
+        <button class="chipBtn" type="button" id="bgBtn">🎨 الخلفية</button>
       </div>
       <div class="renRow" id="renRow" hidden>
         <input type="text" id="renInput" maxlength="16" autocomplete="nickname" placeholder="سميتك">
@@ -613,7 +630,8 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=groupfix1phase1"></script>
+<script src="js/engine.js?v=roomui1"></script>
+<script src="js/roomui.js?v=roomui1"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
 <script src="js/shell.js?v=radio1"></script>

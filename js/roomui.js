@@ -1,0 +1,216 @@
+/* roomui.js — صور شخصية + خلفيات غرف (معاينة مستقلة T887)
+   الحفظ فالمعاينة: صورة المستخدم فlocalStorage ديال هاد الجهاز،
+   وكتتبدل فالغرفة الحية عبر hello/seatReq/chat. الحفظ الدائم عند
+   كلشي كيحتاج Migration منفصل (database/room-ui-avatar-background-v1.sql
+   — ملف فالمشروع فقط، ما تطبقش على الإنتاج). */
+(function(){
+  "use strict";
+  function $(id){ return document.getElementById(id); }
+  function toast(m){ if(typeof showToast === "function") showToast(m); }
+  function esc2(s){ return typeof esc === "function" ? esc(s) : String(s == null ? "" : s); }
+
+  /* ========= الصورة الشخصية ========= */
+  function refreshAvatarUI(){
+    if(typeof app === "undefined") return;
+    var prev = $("myAvatarPrev");
+    if(prev && typeof bhAvatarHTML === "function") prev.innerHTML = bhAvatarHTML(app.nick || "ب", app.avatar, "myAvIn");
+    var ma = $("meAv");
+    if(ma && ma.innerHTML && ma.textContent === (app.nick || "ب").trim().charAt(0)) { /* social.js كيحدّثو فpaint */ }
+    Array.prototype.forEach.call(document.querySelectorAll("#avaPresets .avaPreset"), function(b){
+      b.classList.toggle("on", app.avatar === "preset:" + b.getAttribute("data-av"));
+    });
+  }
+  function saveAvatar(v){
+    if(typeof app === "undefined") return;
+    app.avatar = (typeof bhAvatarOk === "function") ? bhAvatarOk(v) : "";
+    try{
+      if(app.avatar) store(LS_AVATAR, app.avatar);
+      else localStorage.removeItem(LS_AVATAR);
+    }catch(e){}
+    refreshAvatarUI();
+    try{ if(app.code && typeof hello === "function") hello(); }catch(e){}
+    try{ renderChat._sig = null; renderChat(); }catch(e){}
+    try{ renderVoice._g = null; renderVoice(); }catch(e){}
+    try{ if(typeof paint === "function") paint(); }catch(e){}
+  }
+  function imageToDataURL(file, opt){
+    return new Promise(function(res, rej){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var maxW = opt.maxW || 900, q = opt.q || 0.72;
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var cw = w, ch = h, sx = 0, sy = 0;
+          if(opt.square){ var m = Math.min(w, h); cw = ch = m; sx = (w - m) / 2; sy = (h - m) / 2; }
+          var scale = Math.min(1, maxW / cw);
+          var tw = Math.max(8, Math.round(cw * scale)), th = Math.max(8, Math.round(ch * scale));
+          var c = document.createElement("canvas"); c.width = tw; c.height = th;
+          var ctx = c.getContext("2d");
+          ctx.fillStyle = "#191008"; ctx.fillRect(0, 0, tw, th);
+          ctx.drawImage(img, sx, sy, cw, ch, 0, 0, tw, th);
+          URL.revokeObjectURL(url);
+          res(c.toDataURL("image/jpeg", q));
+        }catch(e){ URL.revokeObjectURL(url); rej(e); }
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error("img")); };
+      img.src = url;
+    });
+  }
+  function initAvatar(){
+    var box = $("avaPresets");
+    if(box && typeof BH_AVATAR_PRESETS !== "undefined"){
+      box.innerHTML = BH_AVATAR_PRESETS.map(function(id){
+        return '<button type="button" class="avaPreset bhAvPreset bhAv-' + id + '" data-av="' + id + '" aria-label="' + id + '"><span aria-hidden="true">' + esc2((typeof app !== "undefined" && app.nick || "ب").trim().charAt(0).toUpperCase() || "ب") + '</span></button>';
+      }).join("");
+      box.addEventListener("click", function(ev){
+        var b = ev.target.closest ? ev.target.closest("[data-av]") : null;
+        if(!b) return;
+        saveAvatar("preset:" + b.getAttribute("data-av"));
+        toast("تسجلت صورتك");
+      });
+    }
+    var file = $("avaFile");
+    if(file) file.addEventListener("change", function(){
+      var f = file.files && file.files[0]; file.value = "";
+      if(!f) return;
+      imageToDataURL(f, { square:true, maxW:192, q:0.78 }).then(function(d){
+        if(d.length >= 90000) return imageToDataURL(f, { square:true, maxW:144, q:0.62 });
+        return d;
+      }).then(function(d){
+        if(typeof bhAvatarOk === "function" && bhAvatarOk(d)){ saveAvatar(d); toast("تسجلت صورتك"); }
+        else toast("الصورة كبيرة بزاف، جرّب وحدة أخرى");
+      }).catch(function(){ toast("ما قدرناش نقراو الصورة"); });
+    });
+    var rm = $("avaRemove");
+    if(rm) rm.addEventListener("click", function(){ saveAvatar(""); toast("تحيّدت صورتك"); });
+    ["nickInput","nickInput2","renInput"].forEach(function(id){
+      var el = $(id);
+      if(el) el.addEventListener("input", function(){ refreshAvatarUI(); });
+    });
+    refreshAvatarUI();
+  }
+
+  /* ========= خلفيات الغرفة ========= */
+  var BG_PRESETS = [
+    { k:"default", label:"بهجاوي الأصلية", img:null },
+    { k:"sahra", label:"صحراء مراكش", img:"assets/rooms/sahra.jpg" },
+    { k:"atay", label:"أتاي مغربي", img:"assets/rooms/atay.jpg" },
+    { k:"gnawa", label:"كناوة", img:"assets/rooms/gnawa.jpg" },
+    { k:"saha", label:"سهرة وساحة", img:"assets/rooms/saha.jpg" },
+    { k:"dahk", label:"ضحك", img:"assets/rooms/dahk.jpg" },
+    { k:"quiz", label:"مسابقات", img:"assets/rooms/quiz.jpg" }
+  ];
+  var pendingBg = null;
+  function bgImgOk(d){ return typeof d === "string" && d.indexOf("data:image/jpeg;base64,") === 0 && d.length < 600000; }
+  function applyBg(bg){
+    var room = $("vRoom"); if(!room) return;
+    room.style.removeProperty("--room-bg-img");
+    room.setAttribute("data-bg", "");
+    if(!bg) return;
+    var url = "";
+    if(bg.custom && bgImgOk(bg.custom)) url = bg.custom;
+    else if(bg.k === "custom"){
+      try{ var s = localStorage.getItem("bjmp.roombg." + (app.code || "")); if(bgImgOk(s)) url = s; }catch(e){}
+    }else{
+      for(var i=0;i<BG_PRESETS.length;i++){ if(BG_PRESETS[i].k === bg.k && BG_PRESETS[i].img){ url = BG_PRESETS[i].img; break; } }
+    }
+    if(url){
+      room.style.setProperty("--room-bg-img", 'url("' + url + '")');
+      room.setAttribute("data-bg", bg.k || "custom");
+    }
+  }
+  function onBgMsg(m){
+    if(!m) return;
+    if(m.k === "custom"){
+      if(bgImgOk(m.img)){
+        try{ localStorage.setItem("bjmp.roombg." + (app.code || ""), m.img); }catch(e){}
+        applyBg({ k:"custom" });
+      }
+      return;
+    }
+    if(m.k) applyBg({ k:m.k });
+  }
+  function markBgPanel(){
+    var cur = pendingBg && pendingBg.k ? pendingBg.k : "";
+    Array.prototype.forEach.call(document.querySelectorAll("#bgPanel [data-bgk]"), function(b){
+      b.classList.toggle("on", b.getAttribute("data-bgk") === cur);
+    });
+    var note = $("bgNote");
+    if(note) note.textContent = (typeof app !== "undefined" && app.isHost)
+      ? "اختار خلفية وشوف المعاينة، عاد اضغط «اعتماد الخلفية» باش تطبق على كلشي فالغرفة."
+      : "غير صاحب الغرفة يقدر يبدّل الخلفية. تقدر غير تعاين هنا قبل ما يعتمدها هو.";
+  }
+  function buildBgPanel(){
+    var box = $("bgPanel"); if(!box) return;
+    var thumbs = BG_PRESETS.map(function(p){
+      var bg = p.img ? "background-image:url('" + p.img + "')" : "";
+      return '<button type="button" class="bgThumb" data-bgk="' + p.k + '" style="' + bg + '"><span>' + esc2(p.label) + '</span></button>';
+    }).join("");
+    box.innerHTML =
+      '<div class="bgPanelCard card">' +
+        '<div class="rowBetween"><span class="label">خلفية الغرفة</span><span class="bgTag">معاينة قبل الاعتماد</span></div>' +
+        '<p class="hint" id="bgNote" style="margin:6px 0 8px"></p>' +
+        '<div class="bgGrid">' + thumbs + '</div>' +
+        '<div class="row avaActions">' +
+          '<label class="btn sm primary avaUpload" for="bgFile">📷 رفع صورة من الهاتف</label>' +
+          '<button class="btn sm ghost" type="button" id="bgApply">اعتماد الخلفية</button>' +
+          '<button class="btn sm ghost" type="button" id="bgCancel">إلغاء</button>' +
+        '</div>' +
+        '<input type="file" id="bgFile" accept="image/*" hidden>' +
+        '<p class="hint" id="bgStatus">للدابا الخلفية الأصلية ديال بهجاوي.</p>' +
+      '</div>';
+    box.addEventListener("click", function(ev){
+      var t = ev.target.closest ? ev.target.closest("[data-bgk]") : null;
+      if(t){
+        pendingBg = { k:t.getAttribute("data-bgk") };
+        applyBg(pendingBg); markBgPanel();
+        var st = $("bgStatus"); if(st) st.textContent = "معاينة: " + t.textContent.trim() + " — اضغط اعتماد باش تطبق.";
+        return;
+      }
+      if(ev.target.closest && ev.target.closest("#bgCancel")){
+        pendingBg = null;
+        applyBg((typeof app !== "undefined" && app.st && app.st.bg) || null);
+        box.hidden = true; return;
+      }
+      if(ev.target.closest && ev.target.closest("#bgApply")){
+        if(typeof app === "undefined" || !app.isHost){ toast("غير صاحب الغرفة يقدر يبدّل الخلفية"); return; }
+        if(!pendingBg){ toast("اختار خلفية بعدا"); return; }
+        if(!app.st){ toast("انتظر حتى توصل حالة الغرفة"); return; }
+        if(pendingBg.custom){
+          try{ localStorage.setItem("bjmp.roombg." + (app.code || ""), pendingBg.custom); }catch(e){}
+          app.st.bg = { k:"custom" };
+          if(typeof send === "function") send({ t:"roombg", from:app.peerId, k:"custom", img:pendingBg.custom });
+        }else{
+          app.st.bg = { k:pendingBg.k };
+          if(typeof send === "function") send({ t:"roombg", from:app.peerId, k:pendingBg.k });
+        }
+        if(typeof broadcastState === "function") broadcastState();
+        applyBg(app.st.bg); pendingBg = null; box.hidden = true;
+        toast("تطبقات الخلفية فالغرفة");
+      }
+    });
+    var bf = $("bgFile");
+    if(bf) bf.addEventListener("change", function(){
+      var f = bf.files && bf.files[0]; bf.value = "";
+      if(!f) return;
+      imageToDataURL(f, { maxW:900, q:0.62 }).then(function(d){
+        if(!bgImgOk(d)){ toast("الصورة كبيرة بزاف"); return; }
+        pendingBg = { k:"custom", custom:d };
+        applyBg(pendingBg); markBgPanel();
+        var st = $("bgStatus"); if(st) st.textContent = "معاينة: صورتك — اضغط اعتماد باش تطبق على الغرفة.";
+      }).catch(function(){ toast("ما قدرناش نقراو الصورة"); });
+    });
+    markBgPanel();
+  }
+  function initBg(){
+    var btn = $("bgBtn"), box = $("bgPanel");
+    if(btn && box) btn.addEventListener("click", function(){
+      if(!box.innerHTML) buildBgPanel(); else markBgPanel();
+      box.hidden = !box.hidden;
+    });
+  }
+  window.BHRoomUI = { applyBg:applyBg, onBgMsg:onBgMsg, saveAvatar:saveAvatar, refreshAvatarUI:refreshAvatarUI };
+  initAvatar();
+  initBg();
+})();

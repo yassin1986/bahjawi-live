@@ -11,6 +11,24 @@
         <button class="btn" type="button" id="nickSave" data-i18n="nickSave">حفظ السميّة</button>
       </div>
 
+      <div class="card" id="avaCard">
+        <span class="label">الصورة الشخصية</span>
+        <div class="avaTop">
+          <span id="myAvatarPrev" class="myAvWrap"></span>
+          <div class="avaTopTx">
+            <b>اختار صورتك</b>
+            <span>كتبان حدا سميتك فالغرفة، المقاعد والشات.</span>
+          </div>
+        </div>
+        <div class="avaPresets" id="avaPresets" role="group" aria-label="صور جاهزة"></div>
+        <div class="row avaActions">
+          <label class="btn sm primary avaUpload" for="avaFile">📷 رفع صورة من الهاتف</label>
+          <button class="btn sm ghost" type="button" id="avaRemove">حيّد الصورة</button>
+        </div>
+        <input type="file" id="avaFile" accept="image/*" hidden>
+        <p class="hint" id="avaNote">المعاينة دابا: الصورة كتحفظ فهاد الجهاز وكتتبدل فالغرفة. الحفظ الدائم عند كلشي كيحتاج تطبيق Migration منفصل (الملف جاهز فالمشروع وما تطبقش).</p>
+      </div>
+
       <div class="card">
         <span class="label" data-i18n="meLang">اللغة</span>
         <div class="langRow" id="langRow">

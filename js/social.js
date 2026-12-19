@@ -276,7 +276,7 @@
     var chip = $("homeCoinsChip");
     if(chip && typeof coinsGet === "function") chip.innerHTML = '<span>🪙</span><b>' + coinsGet() + '</b>';
     var mn = $("meName"); if(mn) mn.textContent = app.nick || "ضيف بهجاوي";
-    var ma = $("meAv"); if(ma) ma.textContent = initial(app.nick || "ب");
+    var ma = $("meAv"); if(ma){ if(window.bhAvatarHTML) ma.innerHTML = bhAvatarHTML(app.nick || "ب", app.avatar, "meAvIn"); else ma.textContent = initial(app.nick || "ب"); }
     var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " كوينز بهجاوي";
     var msc = $("meStatCoins"); if(msc && typeof coinsGet === "function") msc.textContent = String(coinsGet());
     var mwv = $("meWalletVal"); if(mwv && typeof coinsGet === "function") mwv.textContent = String(coinsGet());
@@ -300,7 +300,7 @@
     if(nm) nm.textContent = rdy ? rdy.title : (app.nick || "غرفتي");
     var lsn = $("rwListeners");
     if(lsn) lsn.textContent = (online().length || 1) + " فالغرفة";
-    var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
+    var av = $("rwHostAv"); if(av){ var _hp = null; try{ _hp = ((app.st && app.st.players) || []).filter(function(p){ return p.id === (app.st && app.st.hostId); })[0]; }catch(e){} if(window.bhAvatarHTML) av.innerHTML = bhAvatarHTML(_hp ? _hp.name : (app.nick || "ب"), _hp ? (_hp.id === app.peerId ? bhAvatarOk(app.avatar) : _hp.avatar) : app.avatar, "rwAvIn"); else av.textContent = initial(app.nick || "ب"); }
     var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
   }
 
