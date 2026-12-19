@@ -62,22 +62,25 @@ body.inroom #vRoom .card{background:rgba(14,5,8,.78);backdrop-filter:blur(10px);
   body.inroom #vRoom{height:100dvh !important;min-height:0}
   body.inroom .rwInner{height:100% !important;min-height:0;display:flex !important;flex-direction:column;overflow:hidden !important;padding:6px 12px calc(8px + env(safe-area-inset-bottom))}
   body.inroom .rwTop,body.inroom .rwState,body.inroom #roomBanner,body.inroom .rwPillRow,body.inroom #vHint{flex:none}
-  body.inroom .rwStage{flex:0 1 auto !important;min-height:110px;overflow-y:auto;justify-content:flex-start !important;padding:10px 6px 8px}
+  body.inroom #app{height:100dvh !important;overflow:hidden !important}
+  body.inroom #roomBanner{max-height:44px;overflow:hidden}
+  body.inroom .rwStage{flex:0 1 auto !important;min-height:100px;overflow-y:auto;justify-content:flex-start !important;padding:10px 6px 8px}
   body.inroom .seatGrid{gap:10px 4px}
   body.inroom .listeners{margin-top:8px;max-height:64px;overflow-y:auto}
   body.inroom #bgPanel{flex:none;max-height:42dvh;overflow-y:auto}
   body.inroom .rwCtl{flex:none;margin-top:0 !important;padding-top:2px}
-  body.inroom .chatCard{flex:1 1 auto !important;min-height:96px;display:flex;flex-direction:column;margin-top:8px}
+  body.inroom .chatCard{flex:1 1 auto !important;min-height:96px;display:flex;flex-direction:column;margin-top:6px !important}
   body.inroom .chatCard.collapsed{display:none}
   body.inroom #chatList{flex:1 1 auto !important;min-height:0 !important;max-height:none !important;overflow-y:auto !important;-webkit-overflow-scrolling:touch}
   body.inroom .chatRow{flex:none}
-  body.inroom #hostBox,body.inroom #tabBox,body.inroom #soloBox,body.inroom #guestBox,body.inroom #roomInfoCard,body.inroom #roundBox{flex:0 1 auto !important;min-height:0;max-height:36dvh;overflow-y:auto;margin-top:8px}
+  body.inroom #hostBox,body.inroom #tabBox,body.inroom #soloBox,body.inroom #guestBox,body.inroom #roomInfoCard,body.inroom #roundBox{flex:0 1 auto !important;min-height:44px;max-height:26dvh;overflow-y:auto;margin-top:6px !important}
   body.inroom .ctlBtn{min-height:52px}
   body.inroom .ctlBtn .micIco{width:52px;height:52px}
 }
 @media(max-width:900px) and (max-height:700px){
   body.inroom .seatBtn .av2,body.inroom .seatBtn.free .si,body.inroom .seatBtn.locked .si{width:42px !important;height:42px !important;font-size:15px !important}
   body.inroom .seatBtn .mi2{top:26px !important}
+  body.inroom #vHint{display:none}
   body.inroom .stageMeta{display:none}
   body.inroom .listeners{display:none}
 }
@@ -87,11 +90,15 @@ body.inroom #vRoom .card{background:rgba(14,5,8,.78);backdrop-filter:blur(10px);
   body.inroom #vRoom{height:100dvh !important;min-height:0}
   body.inroom .rwInner{height:100% !important;min-height:0;display:flex !important;flex-direction:column;overflow:hidden !important}
   body.inroom .rwTop,body.inroom .rwState,body.inroom #roomBanner,body.inroom .rwPillRow,body.inroom #vHint{flex:none}
-  body.inroom .rwStage{flex:0 1 auto;min-height:118px;max-height:38dvh;overflow-y:auto}
+  body.inroom #app{height:100dvh !important;overflow:hidden !important}
+  body.inroom #roomBanner{max-height:44px;overflow:hidden}
+  body.inroom .rwStage{flex:0 1 auto;min-height:100px;max-height:32dvh;overflow-y:auto}
   body.inroom #bgPanel{flex:none;max-height:44dvh;overflow-y:auto}
   body.inroom .rwCtl{flex:none}
-  body.inroom .chatCard{flex:1 1 auto !important;min-height:110px;display:flex;flex-direction:column}
+  body.inroom .chatCard{flex:1 1 auto !important;min-height:110px;display:flex;flex-direction:column;margin-top:6px !important}
   body.inroom .chatCard.collapsed{display:none}
   body.inroom #chatList{flex:1;min-height:0;max-height:none;overflow-y:auto}
-  body.inroom #hostBox,body.inroom #tabBox,body.inroom #soloBox,body.inroom #guestBox,body.inroom #roomInfoCard,body.inroom #roundBox{flex:0 1 auto !important;min-height:0;max-height:32dvh;overflow-y:auto}
+  body.inroom #hostBox,body.inroom #tabBox,body.inroom #soloBox,body.inroom #guestBox,body.inroom #roomInfoCard,body.inroom #roundBox{flex:0 1 auto !important;min-height:44px;max-height:24dvh;overflow-y:auto;margin-top:6px !important}
 }
+
+html:has(body.inroom){overflow:hidden !important}
