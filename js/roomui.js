@@ -126,6 +126,10 @@
     if(pendingBg && panel && !panel.hidden && bg !== pendingBg) bg = pendingBg;
     room.style.removeProperty("--room-bg-img");
     room.setAttribute("data-bg", "");
+    if(!bg){
+      /* خلفية جاهزة مخزنة على هاد الجهاز من اختيار سابق فهاد الغرفة */
+      try{ var sp = localStorage.getItem("bjmp.roombg." + ((typeof app !== "undefined" && app.code) || "")); if(sp && sp.indexOf("preset:") === 0) bg = { k:sp.slice(7) }; }catch(e){}
+    }
     if(!bg) return;
     var url = "";
     if(bg.custom && bgImgOk(bg.custom)) url = bg.custom;
@@ -201,6 +205,7 @@
           app.st.bg = { k:"custom" };
           if(typeof send === "function") send({ t:"roombg", from:app.peerId, k:"custom", img:pendingBg.custom });
         }else{
+          try{ localStorage.setItem("bjmp.roombg." + (app.code || ""), "preset:" + pendingBg.k); }catch(e){}
           app.st.bg = { k:pendingBg.k };
           if(typeof send === "function") send({ t:"roombg", from:app.peerId, k:pendingBg.k });
         }
@@ -286,6 +291,7 @@
     if(avCancel) avCancel.addEventListener("click", function(){
       pendingAvatar = null; clearPendingMarks();
       showAvatarPreview((typeof app !== "undefined" && app.avatar) || "");
+      var pp3 = $("avaPanelRoom"); if(pp3) pp3.hidden = true;
     });
     var avClose = $("avaCloseRoom");
     if(avClose) avClose.addEventListener("click", function(){ var pp2 = $("avaPanelRoom"); if(pp2) pp2.hidden = true; });
