@@ -145,7 +145,7 @@
              : (((typeof t === "function" && t(g.key)) || g.lb || g.id));
       var tier = g.tier || "s";
       h += '<button class="giftTile tier-' + tier + '" type="button" data-gift="' + esc(g.id) + '">' +
-        '<span class="gi" aria-hidden="true">' + g.ico + '</span>' +
+        '<span class="gi" aria-hidden="true">' + ((typeof bhGiftVisual === "function") ? bhGiftVisual(g) : g.ico) + '</span>' +
         '<b>' + esc(nm) + '</b>' +
         '<span class="price">' + g.cost + ' كوينز تجريبية</span>' +
         '<span class="state">كتبان متحركة فالغرفة · الشراء الحقيقي ماشي متوفر</span>' +

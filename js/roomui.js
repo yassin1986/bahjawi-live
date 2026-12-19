@@ -316,7 +316,7 @@
     });
     if(picks.length < 3) picks = cat.slice(0, 6);
     var h = picks.map(function(g){
-      return '<button type="button" class="refGiftItem" data-refgift="' + esc2(g.id) + '" aria-label="' + esc2((typeof giftLabel === "function") ? giftLabel(g) : g.id) + '"><span aria-hidden="true">' + g.ico + '</span><b>' + g.cost + '</b></button>';
+      return '<button type="button" class="refGiftItem" data-refgift="' + esc2(g.id) + '" aria-label="' + esc2((typeof giftLabel === "function") ? giftLabel(g) : g.id) + '"><span aria-hidden="true">' + ((typeof bhGiftVisual === "function") ? bhGiftVisual(g) : g.ico) + '</span><b>' + g.cost + '</b></button>';
     }).join("");
     if(box.innerHTML !== h) box.innerHTML = h;
   }

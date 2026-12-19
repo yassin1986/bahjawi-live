@@ -1,0 +1,52 @@
+/* ===== T910: realistic original gift images (assets/gifts/<id>.webp) =====
+   .gVis wraps the emoji fallback; the <img class=gImg> covers it when loaded.
+   If an image fails to load, .gImgBad hides it and the emoji shows again. */
+.gVis{position:relative;display:inline-grid;place-items:center;width:48px;height:48px;line-height:1;flex:none}
+.gVis .gImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:28%;
+  box-shadow:0 3px 12px rgba(0,0,0,.55),0 0 0 1px rgba(255,233,168,.28);background:#2a1250}
+.gImgBad{display:none !important}
+
+/* giftBox (engine renderGifts) */
+.giftBtn .gVis{width:48px;height:48px;font-size:21px}
+.giftBtn.tier-p .gVis{width:56px;height:56px}
+.giftBtn.tier-g .gVis{width:62px;height:62px}
+
+/* gift sheet (social paintGiftSheet) */
+.gsItem .gVis{width:60px;height:60px;font-size:26px}
+.gsItem.tier-m .gVis{width:64px;height:64px}
+.gsItem.tier-p .gVis{width:70px;height:70px;font-size:32px}
+.gsItem.tier-g .gVis{width:66px;height:66px;font-size:40px}
+.gsItem .gVis .gImg{border-radius:26%}
+.gsItem.on .gVis .gImg{box-shadow:0 4px 16px rgba(0,0,0,.6),0 0 0 2px rgba(233,189,88,.85),0 0 18px rgba(233,189,88,.35)}
+
+/* store tiles (v4) */
+.giftTile .gVis{width:58px;height:58px;font-size:24px}
+.giftTile.tier-p .gVis{width:66px;height:66px;font-size:30px}
+.giftTile.tier-g .gVis{width:74px;height:74px;font-size:38px}
+
+/* room quick strip (roomui) */
+.refGiftItem .gVis{width:34px;height:34px;font-size:16px}
+.refGiftItem .gVis .gImg{border-radius:30%}
+
+/* banner sent by a real send */
+.giftBanner .gVis{width:38px;height:38px;font-size:17px}
+.giftBanner.tier-g .gVis{width:48px;height:48px;font-size:22px}
+.giftBanner .gbTotal{color:var(--gold2);font-weight:900;white-space:nowrap}
+
+/* flying gift + burst */
+.giftFly .gVis{width:58px;height:58px;font-size:30px}
+.giftFly.tier-g .gVis{width:88px;height:88px;font-size:46px}
+.giftFly .gVis .gImg{border-radius:30%;box-shadow:0 6px 22px rgba(0,0,0,.65),0 0 0 2px rgba(255,233,168,.5),0 0 26px rgba(233,189,88,.45)}
+.giftBurst .gVis{width:56px;height:56px;font-size:30px}
+.giftBurst.tier-g .gVis{width:78px;height:78px;font-size:44px}
+.giftBurst .gVis .gImg{border-radius:30%}
+
+.flySpark{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffe9a8;pointer-events:none;
+  box-shadow:0 0 8px 2px rgba(255,220,130,.8);animation:flySparkPulse .55s ease-in-out infinite alternate}
+@keyframes flySparkPulse{from{opacity:.25;transform:scale(.6)}to{opacity:1;transform:scale(1.25)}}
+
+.giftConfetti{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:2px;pointer-events:none;z-index:2}
+
+@media (prefers-reduced-motion: reduce){
+  .flySpark,.giftConfetti{display:none !important}
+}

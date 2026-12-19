@@ -352,7 +352,7 @@
       var tier = giftTierOf(g);
       var dis = coins < g.cost ? ' style="opacity:.5"' : "";
       return '<button class="gsItem tier-' + tier + sel + '" type="button" data-gpick="' + E(g.id) + '"' + dis + '>' +
-        '<span class="gi">' + g.ico + '</span><span class="gn">' + E(giftName(g)) + '</span>' +
+        '<span class="gi">' + ((typeof bhGiftVisual === "function") ? bhGiftVisual(g) : g.ico) + '</span><span class="gn">' + E(giftName(g)) + '</span>' +
         '<span class="gc">' + g.cost + ' 🪙</span></button>';
     }).join("");
     paintGiftTo();

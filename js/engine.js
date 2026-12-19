@@ -4505,6 +4505,19 @@ function giftLabel(g){
 }
 function giftTier(g){ return (g && g.tier) || "s"; }
 function giftQtyOk(q){ q = Number(q) || 1; return GIFT_QTY.indexOf(q) !== -1 ? q : 1; }
+/* صورة واقعية أصلية لكل هدية فالكتالوغ (assets/gifts/<id>.webp)، والإيموجي كيبقى
+   احتياطي إلا ما تحمّلاتش الصورة. الـid والثمن ما كيتبدلوش بهاد الإضافة. */
+function bhGiftImg(g, cls){
+  if(!g || !g.id) return "";
+  var src = "assets/gifts/" + g.id + ".webp";
+  return '<img class="gImg ' + (cls || "") + '" src="' + src + '" alt="" loading="lazy" decoding="async" onerror="this.classList.add(\'gImgBad\')">';
+}
+window.bhGiftImg = bhGiftImg;
+function bhGiftVisual(g){
+  if(!g) return "";
+  return '<span class="gVis" aria-hidden="true">' + (g.ico || "") + bhGiftImg(g) + '</span>';
+}
+window.bhGiftVisual = bhGiftVisual;
 /* مجموع الهدايا ديال شخص فهاد الغرفة/الجلسة — كيتخزن فحالة الغرفة (المضيف) */
 function giftTotalsMap(){
   var st = app.st; if(!st) return {};
@@ -4546,7 +4559,7 @@ function renderGifts(){
   h += '<div class="giftBar">';
   GIFT_CATALOG.forEach(function(g){
     h += '<button class="giftBtn tier-' + giftTier(g) + '" type="button" data-gift="' + esc(g.id) + '"' + (coins < g.cost ? " disabled" : "") + '>' +
-      '<span class="gi">' + g.ico + '</span>' + esc(giftLabel(g)) + '<small>' + g.cost + ' 🪙</small></button>';
+      '<span class="gi">' + bhGiftVisual(g) + '</span>' + esc(giftLabel(g)) + '<small>' + g.cost + ' 🪙</small></button>';
   });
   h += '</div>';
   h += '<p class="hint" style="margin:8px 0 0">' + esc(t("giftDemo")) + '</p>';
@@ -4659,9 +4672,10 @@ function giftBanner(fromId, toId, g, qty){
   el.setAttribute("role", "status");
   var sender = giftPersonName(fromId) || "?";
   var who = toId ? giftPersonName(toId) : "";
-  el.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>' +
+  el.innerHTML = '<span class="gbIco" aria-hidden="true">' + bhGiftVisual(g) + '</span>' +
     '<span class="gbTxt"><b>' + esc(sender) + '</b> ' + esc(t("giftSentVerb")) + ' ' +
     esc(giftLabel(g)) + ' <span class="gbQty">×<span class="gbNum">1</span></span>' +
+    ' <span class="gbTotal">' + (g.cost * qty) + ' 🪙</span>' +
     (who ? ' ' + esc(t("giftTo")) + ' <b>' + esc(who) + '</b>' : '') + '</span>';
   host.appendChild(el);
   var num = el.querySelector(".gbNum");
@@ -4696,12 +4710,33 @@ function giftBurstAt(el, g){
   var ring = document.createElement("div");
   ring.className = "giftBurst tier-" + giftTier(g);
   ring.style.left = cx + "px"; ring.style.top = cy + "px";
-  ring.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>';
+  var bitsHtml = "";
+  for(var bi = 0; bi < 10; bi++){ bitsHtml += '<span class="giftConfetti" style="background:' + ["#ffe9a8", "#e9bd58", "#d883ff", "#7fe0c3", "#ff9db1"][bi % 5] + '"></span>'; }
+  ring.innerHTML = '<span class="gbIco" aria-hidden="true">' + bhGiftVisual(g) + '</span>' + bitsHtml;
   document.body.appendChild(ring);
+  try{
+    var bits = ring.querySelectorAll(".giftConfetti");
+    for(var bj = 0; bj < bits.length; bj++){
+      var ang = (bj / bits.length) * Math.PI * 2 + (bj % 3) * 0.35;
+      var dist = 34 + (bj % 4) * 9;
+      bits[bj].animate([
+        { transform: "translate(-50%,-50%) rotate(0deg) scale(1)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + Math.round(Math.cos(ang) * dist) + "px), calc(-50% + " + Math.round(Math.sin(ang) * dist) + "px)) rotate(" + (140 + bj * 40) + "deg) scale(.6)", opacity: 0 }
+      ], { duration: 750, easing: "cubic-bezier(.17,.84,.44,1)" });
+    }
+  }catch(e){}
   var seatBtn = el.closest ? el.closest(".seatBtn") : null;
   if(seatBtn){
     seatBtn.classList.add("giftPulse");
     setTimeout(function(){ try{ seatBtn.classList.remove("giftPulse"); }catch(e){} }, 1100);
+    var coinEl = seatBtn.querySelector(".seatGift");
+    if(coinEl && coinEl.animate){
+      try{ coinEl.animate([
+        { transform: "translateX(-50%) scale(1)" },
+        { transform: "translateX(-50%) scale(1.5)", offset: .35 },
+        { transform: "translateX(-50%) scale(1)" }
+      ], { duration: 700, easing: "ease-out" }); }catch(e){}
+    }
   }
   setTimeout(function(){ try{ ring.remove(); }catch(e){} }, 1200);
 }
@@ -4729,7 +4764,7 @@ function giftCelebrate(m, seatIdx, local){
   }
   var fly = document.createElement("div");
   fly.className = "giftFly tier-" + giftTier(g);
-  fly.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>';
+  fly.innerHTML = '<span class="gbIco" aria-hidden="true">' + bhGiftVisual(g) + '</span><span class="flySpark" style="left:-6px;top:34%"></span><span class="flySpark" style="left:-14px;top:58%"></span><span class="flySpark" style="right:-8px;top:44%"></span>';
   fly.style.left = sx + "px"; fly.style.top = sy + "px";
   document.body.appendChild(fly);
   var dx = tx - sx, dy = ty - sy;
@@ -4737,10 +4772,10 @@ function giftCelebrate(m, seatIdx, local){
     { transform: "translate(-50%,-50%) scale(.55)", opacity: .2, offset: 0 },
     { transform: "translate(calc(-50% + " + (dx * 0.55) + "px), calc(-50% + " + (dy * 0.55 - 44) + "px)) scale(1.25)", opacity: 1, offset: .55 },
     { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.7)", opacity: .9, offset: 1 }
-  ], { duration: 560, easing: "cubic-bezier(.25,.8,.3,1)" });
+  ], { duration: 780, easing: "cubic-bezier(.25,.8,.3,1)" });
   var done = function(){ try{ fly.remove(); }catch(e){} giftBurstAt(target, g); };
-  try{ anim.onfinish = done; }catch(e){ setTimeout(done, 580); }
-  setTimeout(function(){ try{ if(fly.parentNode) fly.remove(); }catch(e){} }, 900);
+  try{ anim.onfinish = done; }catch(e){ setTimeout(done, 800); }
+  setTimeout(function(){ try{ if(fly.parentNode) fly.remove(); }catch(e){} }, 1100);
 }
 
 /* ---------- الدقة المراكشية (WebAudio، عند اللاعب بوحدو) ---------- */
