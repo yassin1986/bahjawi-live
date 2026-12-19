@@ -24,6 +24,51 @@
 
   function pick(){ return BAG[Math.floor(Math.random() * BAG.length)]; }
   function symById(id){ for(var i = 0; i < SYM.length; i++) if(SYM[i].id === id) return SYM[i]; return null; }
+  var svgSeq = 0;
+  /* رموز SVG أصلية لامعة (كرز/ليمون/جرس/نجمة/جوهرة/7) — نفس id والعقد، العرض فقط كيتبدل */
+  function symSvg(id){
+    var u = "s777g" + (++svgSeq), h = "";
+    if(id === "coffee"){
+      h = '<defs><radialGradient id="'+u+'r" cx="35%" cy="28%" r="82%"><stop offset="0%" stop-color="#ffb3c2"/><stop offset="45%" stop-color="#e01e4f"/><stop offset="100%" stop-color="#8f0f30"/></radialGradient><linearGradient id="'+u+'l" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6fd67f"/><stop offset="100%" stop-color="#178a42"/></linearGradient></defs>'
+        + '<path d="M24 34 Q28 16 46 10" fill="none" stroke="#178a42" stroke-width="3.5" stroke-linecap="round"/>'
+        + '<path d="M44 28 Q42 16 46 10" fill="none" stroke="#178a42" stroke-width="3" stroke-linecap="round"/>'
+        + '<path d="M46 10 Q37 3 29 8 Q37 17 46 10Z" fill="url(#'+u+'l)" stroke="#0d5c2c" stroke-width="1"/>'
+        + '<circle cx="23" cy="43" r="14" fill="url(#'+u+'r)" stroke="#6e0a24" stroke-width="1.6"/>'
+        + '<circle cx="44" cy="38" r="12" fill="url(#'+u+'r)" stroke="#6e0a24" stroke-width="1.6"/>'
+        + '<ellipse cx="18" cy="37" rx="4.5" ry="3" fill="#ffffff" opacity=".75" transform="rotate(-25 18 37)"/>'
+        + '<ellipse cx="40" cy="33" rx="3.8" ry="2.5" fill="#ffffff" opacity=".7" transform="rotate(-25 40 33)"/>';
+    }else if(id === "pot"){
+      h = '<defs><radialGradient id="'+u+'y" cx="35%" cy="28%" r="85%"><stop offset="0%" stop-color="#fff3a6"/><stop offset="50%" stop-color="#ffd23c"/><stop offset="100%" stop-color="#e09a10"/></radialGradient><linearGradient id="'+u+'l" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6fd67f"/><stop offset="100%" stop-color="#178a42"/></linearGradient></defs>'
+        + '<path d="M32 22 Q36 10 49 11 Q45 22 32 22Z" fill="url(#'+u+'l)" stroke="#0d5c2c" stroke-width="1"/>'
+        + '<ellipse cx="32" cy="36" rx="20" ry="13" transform="rotate(-18 32 36)" fill="url(#'+u+'y)" stroke="#9c6a10" stroke-width="1.6"/>'
+        + '<circle cx="13" cy="42" r="3.4" fill="#f3c54a" stroke="#9c6a10" stroke-width="1"/>'
+        + '<circle cx="51" cy="30" r="3.4" fill="#f3c54a" stroke="#9c6a10" stroke-width="1"/>'
+        + '<ellipse cx="25" cy="30" rx="7" ry="3.2" fill="#ffffff" opacity=".55" transform="rotate(-18 25 30)"/>';
+    }else if(id === "cheb"){
+      h = '<defs><linearGradient id="'+u+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe9a8"/><stop offset="45%" stop-color="#f3c54a"/><stop offset="100%" stop-color="#b8862b"/></linearGradient></defs>'
+        + '<circle cx="32" cy="11" r="4" fill="#c99236" stroke="#7a4a10" stroke-width="1.2"/>'
+        + '<path d="M24 20 Q24 14 32 14 Q40 14 40 20 L42 38 Q42 42 37 42 L27 42 Q22 42 22 38 Z" fill="url(#'+u+'g)" stroke="#7a4a10" stroke-width="1.6"/>'
+        + '<path d="M19 42 Q32 49 45 42 L47 49 Q32 56 17 49 Z" fill="url(#'+u+'g)" stroke="#7a4a10" stroke-width="1.6"/>'
+        + '<circle cx="32" cy="53" r="4.4" fill="#8a5a10" stroke="#5e3d12" stroke-width="1"/>'
+        + '<path d="M27 20 Q26 28 27 38" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>';
+    }else if(id === "star"){
+      h = '<defs><linearGradient id="'+u+'s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff3c4"/><stop offset="55%" stop-color="#f3c54a"/><stop offset="100%" stop-color="#c2263f"/></linearGradient></defs>'
+        + '<polygon points="32,8 37.9,23.9 54.8,24.6 41.5,35.1 46.1,51.4 32,42 17.9,51.4 22.5,35.1 9.2,24.6 26.1,23.9" fill="url(#'+u+'s)" stroke="#8a5a10" stroke-width="1.8" stroke-linejoin="round"/>'
+        + '<polygon points="32,14 35.5,25 41,27 33,31.5 35,43 32,36 29,43 31,31.5 23,27 28.5,25" fill="#ffffff" opacity=".35"/>';
+    }else if(id === "moon"){
+      h = '<defs><linearGradient id="'+u+'d" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#b8f6ff"/><stop offset="45%" stop-color="#35c8e8"/><stop offset="100%" stop-color="#0b7ea8"/></linearGradient></defs>'
+        + '<path d="M14 22 L24 12 H40 L50 22 L32 54 Z" fill="url(#'+u+'d)" stroke="#0b5e6e" stroke-width="1.8" stroke-linejoin="round"/>'
+        + '<path d="M14 22 H50 M24 12 L28 22 L32 54 M40 12 L36 22 L32 54 M28 22 H36" fill="none" stroke="#ffffff" stroke-opacity=".65" stroke-width="1.4"/>'
+        + '<path d="M20 20 L28 14 H32 L26 22 Z" fill="#ffffff" opacity=".55"/>'
+        + '<path d="M48 8 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8 -4.2 -4.2 -1.8 4.2 -1.8Z" fill="#fff3c4"/>';
+    }else{
+      h = '<defs><linearGradient id="'+u+'7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff6cf"/><stop offset="48%" stop-color="#f3c54a"/><stop offset="82%" stop-color="#e01e4f"/><stop offset="100%" stop-color="#ff7a3c"/></linearGradient></defs>'
+        + '<text x="32" y="50" text-anchor="middle" font-family="Arial, sans-serif" font-size="47" font-weight="900" fill="rgba(40,5,30,.45)">7</text>'
+        + '<text x="32" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-size="47" font-weight="900" fill="url(#'+u+'7)" stroke="#5e0a2e" stroke-width="1.4" style="paint-order:stroke">7</text>'
+        + '<circle cx="12" cy="14" r="2.2" fill="#ffe9a8"/><circle cx="53" cy="20" r="1.8" fill="#57d7ff"/><circle cx="50" cy="50" r="2" fill="#ffd76a"/>';
+    }
+    return '<svg class="s777sym" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' + h + '</svg>';
+  }
 
   CasinoCore.register({
     id: "super777",
@@ -60,12 +105,12 @@
       ]
     },
     mount: function(stage, api){
-      var stake = 25, busy = false, timers = [];
+      var stake = 25, busy = false, timers = [], lastWin = 0;
 
       var payRows = SYM.map(function(s){
-        return '<span>' + s.e + ' ×3<b>' + s.p3 + '</b></span>';
+        return '<span>' + symSvg(s.id) + ' ×3<b>' + s.p3 + '</b></span>';
       }).join("") + SYM.filter(function(s){ return s.p2 > 0; }).map(function(s){
-        return '<span>' + s.e + ' ×2<b>' + s.p2 + '</b></span>';
+        return '<span>' + symSvg(s.id) + ' ×2<b>' + s.p2 + '</b></span>';
       }).join("");
 
       var bulbs = "";
@@ -76,21 +121,22 @@
         '<div class="s777marq" aria-hidden="true"><div class="s777bulbs">' + bulbs + '</div><div class="s777title"><span>★</span><b>SUPER SLOT 777</b><span>★</span></div></div>' +
         '<div class="s777body">' +
           '<div class="csReels">' +
-            '<div class="csReel" data-reel="0"><span class="csReelSpin">7️⃣💎⭐🍒🍋</span><b data-face>7️⃣</b><span class="s777shine"></span></div>' +
-            '<div class="csReel" data-reel="1"><span class="csReelSpin">⭐🍒🔔💎7️⃣</span><b data-face>💎</b><span class="s777shine"></span></div>' +
-            '<div class="csReel" data-reel="2"><span class="csReelSpin">🍋🔔7️⃣⭐🍒</span><b data-face>⭐</b><span class="s777shine"></span></div>' +
+            '<div class="csReel" data-reel="0"><span class="csReelSpin s777spinStrip">' + symSvg("khamsa") + symSvg("moon") + symSvg("star") + '</span><b data-face>' + symSvg("khamsa") + '</b><span class="s777shine"></span></div>' +
+            '<div class="csReel" data-reel="1"><span class="csReelSpin s777spinStrip">' + symSvg("star") + symSvg("coffee") + symSvg("cheb") + '</span><b data-face>' + symSvg("moon") + '</b><span class="s777shine"></span></div>' +
+            '<div class="csReel" data-reel="2"><span class="csReelSpin s777spinStrip">' + symSvg("pot") + symSvg("cheb") + symSvg("khamsa") + '</span><b data-face>' + symSvg("star") + '</b><span class="s777shine"></span></div>' +
           '</div>' +
           '<button class="s777lever" type="button" data-ui="lever" aria-label="' + api.esc(api.tr({ar:"دور 777",fr:"Tourner 777",en:"Spin 777"})) + '"><span class="s777leverArm"><i></i></span><em>777</em></button>' +
         '</div>' +
         '<div class="s777fx" data-ui="fx" aria-hidden="true"></div>' +
-        '<div class="csRow between" style="margin-top:11px">' +
-          '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
-          '<span class="csP" style="margin:0">🪙 <b data-ui="stake">25</b></span>' +
+        '<div class="s777meters" style="margin-top:11px">' +
+          '<div class="s777meter"><span>' + api.esc(api.tr({ar:"الرصيد",fr:"Solde",en:"Balance"})) + '</span><b data-ui="balv">—</b></div>' +
+          '<div class="s777meter"><span>' + api.esc(api.t("bet")) + '</span><b>🪙 <i data-ui="stake">25</i><b data-ui="betv" hidden>25</b></b></div>' +
+          '<div class="s777meter win"><span>' + api.esc(api.tr({ar:"الربح",fr:"Gain",en:"Win"})) + '</span><b data-ui="winv">0</b></div>' +
         '</div>' +
         '<div class="csChips" data-ui="chips"></div>' +
         '<div class="csPay">' + payRows + '</div>' +
         '<p class="csMsg" data-ui="msg"></p>' +
-        '<button class="csBtn primary block" type="button" data-ui="spin">' +
+        '<button class="csBtn primary block s777spinBtn" type="button" data-ui="spin">' +
           api.esc(api.tr({ar:"دور 777",fr:"Tourner 777",en:"Spin 777"})) + '</button>' +
         '<div class="s777splash" data-ui="splash" aria-hidden="true"><div class="s777splash7">777</div><div class="s777splashT">SUPER SLOT</div><div class="s777splashAr">جاري التحميل…</div><div class="s777load"><i></i></div></div>' +
         '</div>';
@@ -113,7 +159,7 @@
         if(!fx) return;
         var colsFx = ["#ffd76a","#ff5d8f","#57d7ff","#fff3c4","#7ce7d8","#ff8a3c"];
         var html = "";
-        var countFx = big ? 44 : 26;
+        var countFx = big ? 64 : 26;
         for(var fi = 0; fi < countFx; fi++){
           var leftFx = (6 + Math.random() * 88).toFixed(1);
           var dxFx = Math.round((Math.random() - 0.5) * 220);
@@ -125,11 +171,17 @@
         timers.push(setTimeout(function(){ fx.innerHTML = ""; if(cab) cab.classList.remove("win"); }, 2000));
       }
 
+      function paintMeters(){
+        var balEl = stage.querySelector("[data-ui=balv]"); if(balEl) balEl.textContent = api.fmt(api.bal());
+        var betEl = stage.querySelector("[data-ui=betv]"); if(betEl) betEl.textContent = stake;
+        var winEl = stage.querySelector("[data-ui=winv]"); if(winEl) winEl.textContent = api.fmt(lastWin);
+        var stakeEl = stage.querySelector("[data-ui=stake]"); if(stakeEl) stakeEl.textContent = stake;
+      }
       function paintChips(){
         chipsBox.innerHTML = STAKES.map(function(v){
           return '<button class="csChip' + (v === stake ? " on" : "") + '" type="button" data-stake="' + v + '">' + v + '</button>';
         }).join("");
-        stage.querySelector("[data-ui=stake]").textContent = stake;
+        paintMeters();
       }
       function setMsg(txt, cls){ msg.textContent = txt || ""; msg.className = "csMsg" + (cls ? " " + cls : ""); }
       function clearHit(){ reels.forEach(function(r){ r.classList.remove("hit"); }); if(marq) marq.classList.remove("jackpot"); if(cab) cab.classList.remove("win"); }
@@ -150,7 +202,7 @@
           }
         }
         if(!srv && api.stake(stake) === -1){ busy = false; spinBtn.disabled = false; setMsg(api.t("stakeErr"), "bad"); return; }
-        busy = true; spinBtn.disabled = true; clearHit(); setMsg("");
+        busy = true; spinBtn.disabled = true; clearHit(); setMsg(""); lastWin = 0; paintMeters();
         chipsBusy(true);
         api.sfx("spin");
         if(leverBtn){ leverBtn.classList.add("pulled"); leverBtn.disabled = true; timers.push(setTimeout(function(){ leverBtn.classList.remove("pulled"); }, 480)); }
@@ -167,7 +219,7 @@
         });
         out.forEach(function(s, i){
           timers.push(setTimeout(function(){
-            faces[i].textContent = s.e;
+            faces[i].innerHTML = symSvg(s.id);
             reels[i].classList.remove("rolling");
             spinners[i].style.display = "none";
             api.sfx("tick");
@@ -218,6 +270,8 @@
           api.record({ g:"super777", bet:stake, delta: api.demo() ? 0 : -stake, out:"loss",
             detail: a.e + b.e + c.e });
         }
+        lastWin = profit > 0 ? profit : 0;
+        paintMeters();
         if(api.refreshBal) api.refreshBal();
       }
 

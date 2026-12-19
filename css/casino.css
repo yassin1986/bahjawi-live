@@ -356,3 +356,35 @@ html[dir="ltr"] .csRules{padding:0 0 0 16px}
 @media (prefers-reduced-motion:reduce){
   .s777cabinet.win,.s777marq.jackpot,.s777cabinet .csReel.rolling,.s777cabinet .csReel.rolling .csReelSpin,.s777cabinet .csReel.hit,.s777shine,.s777bulb,.s777splash7{animation:none}
 }
+
+/* Super Slot 777 — T923 rebuild: SVG symbols, meters, splash photo, payline */
+.s777sym{display:block;filter:drop-shadow(0 3px 4px rgba(80,40,0,.35))}
+.s777cabinet .csReel b .s777sym{width:64px;height:64px}
+.s777cabinet .csReelSpin{writing-mode:horizontal-tb;text-orientation:mixed}
+.s777spinStrip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;opacity:.55}
+.s777spinStrip .s777sym{width:34px;height:34px;flex:none}
+.s777cabinet .csPay .s777sym{width:22px;height:22px;flex:none}
+.s777cabinet .csPay span{align-items:center}
+.s777meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;position:relative;z-index:1}
+.s777meter{padding:8px 6px;border-radius:13px;text-align:center;min-width:0;
+  border:1px solid rgba(233,189,88,.42);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,240,190,.16)}
+.s777meter span{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.s777meter b{font-size:15px;font-weight:900;color:#fff3d2;font-variant-numeric:tabular-nums}
+.s777meter i{font-style:normal}
+.s777meter.win{border-color:rgba(53,208,192,.5)}
+.s777meter.win b{color:#8ff0dd}
+.s777spinBtn{min-height:56px;font-size:17px;border-radius:16px;margin-top:10px;position:relative;z-index:1;
+  box-shadow:0 8px 20px rgba(233,189,88,.28),inset 0 1px 0 rgba(255,255,255,.5)}
+.s777cabinet .csReels{position:relative}
+.s777cabinet .csReels::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,77,109,.6) 18%,rgba(255,77,109,.6) 82%,transparent)}
+.s777splash{background:
+  radial-gradient(120% 90% at 50% 38%, rgba(255,93,143,.30), transparent 62%),
+  linear-gradient(180deg,rgba(10,3,18,.62),rgba(10,3,18,.12) 34%,rgba(10,3,18,.20) 68%,rgba(10,3,18,.78)),
+  url("../assets/premium2/slot777-splash.webp") center top / cover no-repeat,
+  linear-gradient(180deg,#33104a,#180826 65%,#0d0416)}
+@media (max-width:380px){
+  .s777cabinet .csReel b .s777sym{width:54px;height:54px}
+  .s777meter b{font-size:13.5px}
+}

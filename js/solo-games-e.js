@@ -7,24 +7,59 @@
   if(!window.BJSolo) return;
   function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
   function circle(c,x,y,r){ c.beginPath(); c.arc(x,y,r,0,6.2832); }
+  /* أصول المعاينة الجديدة: صور شاشة الافتتاح الأصلية بلا نصوص، فوقها العنوان وشريط التحميل */
+  function loadPremiumImg(src){ var im=new Image(); im.src=src; return im; }
+  var MARR_IMG=loadPremiumImg("assets/premium2/marrakech-splash.webp");
+  var ZEL_IMG=loadPremiumImg("assets/premium2/zellij-splash.webp");
+  function drawCover(c,im,w,h){
+    if(!im||!im.complete||!im.naturalWidth)return false;
+    var ir=im.naturalWidth/im.naturalHeight, r=w/h, dw, dh;
+    if(ir>r){dh=h;dw=h*ir;}else{dw=w;dh=w/ir;}
+    c.drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);
+    return true;
+  }
+  function drawLoadBar(c,prog,label){
+    c.textAlign="center";c.textBaseline="alphabetic";
+    c.fillStyle="#ffe9a8";c.font="bold 13px sans-serif";c.fillText(label||"جاري التحميل...",200,408);
+    rr(c,66,418,268,17,9);c.fillStyle="#12081c";c.fill();c.strokeStyle="rgba(233,189,88,.85)";c.lineWidth=1.5;c.stroke();
+    if(prog>0){
+      c.save();rr(c,69,421,262,11,6);c.clip();
+      var colsL=["#57d7ff","#7ce7d8","#e9bd58","#ffb03c"];
+      var fw=262*Math.max(0.03,prog);
+      for(var cx=-8;cx<fw;cx+=18){c.fillStyle=colsL[Math.floor(cx/18)%4<0?0:((Math.floor(cx/18)%4)+4)%4];c.fillRect(cx,421,18,11);}
+      c.restore();
+    }
+    c.fillStyle="#ffd76a";c.font="bold 11px sans-serif";c.textAlign="right";c.fillText(Math.round(Math.min(1,prog)*100)+"%",334,452);c.textAlign="center";
+  }
+  function splashTitle(c,txt,sub){
+    c.textAlign="center";c.textBaseline="alphabetic";
+    var gt=c.createLinearGradient(0,0,0,150);gt.addColorStop(0,"rgba(10,4,24,.78)");gt.addColorStop(1,"rgba(10,4,24,0)");
+    c.fillStyle=gt;c.fillRect(0,0,400,150);
+    var gb=c.createLinearGradient(0,350,0,500);gb.addColorStop(0,"rgba(8,3,16,0)");gb.addColorStop(1,"rgba(8,3,16,.85)");
+    c.fillStyle=gb;c.fillRect(0,350,400,150);
+    c.save();c.shadowColor="rgba(255,190,40,.85)";c.shadowBlur=24;c.shadowOffsetY=6;
+    var tg=c.createLinearGradient(0,30,0,88);tg.addColorStop(0,"#fff6cf");tg.addColorStop(0.5,"#f3c54a");tg.addColorStop(1,"#b8862b");
+    c.fillStyle=tg;c.font="900 44px sans-serif";c.fillText(txt,200,80);c.restore();
+    c.fillStyle="#ffe9a8";c.font="bold 13px sans-serif";c.fillText(sub||"",200,104);
+  }
 
   var THEMES = [
-    { name:"أزقة المدينة القديمة",
+    { name:"أزقة المدينة القديمة", pal:{sky0:"#2b123f",sky1:"#47203e",sky2:"#180d1c",floorA:"#342238",floorB:"#281a2e",wall0:"#cf9250",wall1:"#8a5a33",accent:"#e9bd58"},
       start:"مراكش تأسسات سنة 1070م من طرف المرابطين وكانت عاصمة إمبراطوريتهم · جيب المفتاح 🔑 وحل الباب 🚪",
       done:"معلومة تاريخية: المدينة القديمة لمراكش مسجلة تراثاً عالمياً عند اليونسكو منذ سنة 1985." },
-    { name:"رياض القصبة وقصر البديع",
+    { name:"رياض القصبة وقصر البديع", pal:{sky0:"#4a1d5e",sky1:"#6e2a4a",sky2:"#22102e",floorA:"#3d2340",floorB:"#2c1830",wall0:"#dcb36a",wall1:"#9c6a28",accent:"#ffd76a"},
       start:"قصر البديع فمراكش بناه السلطان أحمد المنصور الذهبي ابتداءً من 1578م · الحارس كيطاردك هنا 🛡️",
       done:"معلومة تاريخية: صومعة الكتبية من عهد الموحدين فالقرن 12م، وكتطل على المدينة القديمة كاملة." },
-    { name:"سوق السمارين وجامع الفنا",
+    { name:"سوق السمارين وجامع الفنا", pal:{sky0:"#123047",sky1:"#1d3a4a",sky2:"#0b1626",floorA:"#26343c",floorB:"#1c2830",wall0:"#c97b4a",wall1:"#8a4f2e",accent:"#ff9a5c"},
       start:"ساحة جامع الفنا قلب مراكش النابض بالحكايات والحلقات · اجمع العملات الذهبية فالطريق 🪙",
       done:"معلومة تاريخية: ساحة جامع الفنا مشهورة عالمياً بحكاياتها الفرجوية ومأكولاتها الليلية." },
-    { name:"أسوار وبوابات المدينة الحمراء",
+    { name:"أسوار وبوابات المدينة الحمراء", pal:{sky0:"#1c0f33",sky1:"#33204a",sky2:"#12081f",floorA:"#33231f",floorB:"#241816",wall0:"#d9a05f",wall1:"#96682f",accent:"#ffd76a"},
       start:"أسوار مراكش الحمراء عبرت عليها أجيال كاملة · المفتاح والكنز مخبيين فالمتاهة 🧱",
       done:"ساليتي! كنز مراكش ولى ديالك. المرحلة الجاية أصعب: متاهة أكبر وحارس أسرع." }
   ];
 
   function marrakechGame(api){
-    var cols,rows,cell,ox,oy,walls,player,keyPos,hasKey,doorPos,doorOpen,chestPos,coins,guard,lives,lvl,dead,guardT,steps,animT,token,theme;
+    var cols,rows,cell,ox,oy,walls,player,keyPos,hasKey,doorPos,doorOpen,chestPos,coins,guard,lives,lvl,dead,guardT,steps,animT,token,theme,pal,timeLeft,lastMoveAt,lanterns;
     var pRender,gRender,particles,face,gFace,splashAt,interacted,doorOpenAt,chestWinAt;
     function k2(x,y){ return x+","+y; }
     var DIRS=[{dx:0,dy:-1,w:"n",o:"s"},{dx:0,dy:1,w:"s",o:"n"},{dx:1,dy:0,w:"e",o:"w"},{dx:-1,dy:0,w:"w",o:"e"}];
@@ -65,7 +100,7 @@
     function reset(level){
       lvl=level;token=(token||0)+1;dead=false;lives=3;steps=0;guardT=0;animT=0;
       pRender={x:0,y:0};gRender=null;particles=[];face={x:1,y:0};gFace={x:-1,y:0};splashAt=window.performance?performance.now():Date.now();interacted=false;doorOpenAt=0;chestWinAt=0;
-      theme=THEMES[(level-1)%THEMES.length];
+      theme=THEMES[(level-1)%THEMES.length];pal=theme.pal||THEMES[0].pal;timeLeft=240+Math.min(60,(level-1)*20);lastMoveAt=window.performance?performance.now():Date.now();lanterns=[];
       cols=Math.min(13,7+level*2);if(cols%2===0)cols++;
       rows=Math.min(11,6+level);
       cell=Math.floor(Math.min(372/cols,392/rows));
@@ -125,16 +160,21 @@
         var gx=Math.floor(Math.random()*cols),gy=Math.floor(Math.random()*rows);
         if(!(gx===0&&gy===0)&&!(gx===keyPos.x&&gy===keyPos.y)&&!(gx===chestPos.x&&gy===chestPos.y)&&!(gx===doorPos.x&&gy===doorPos.y))coins.push({x:gx,y:gy,taken:false});
       }
+      for(var li=0;li<Math.min(7,Math.floor(cols*rows/7));li++){
+        var lx=1+Math.floor(Math.random()*Math.max(1,cols-2)),ly=1+Math.floor(Math.random()*Math.max(1,rows-2));
+        if((lx===0&&ly===0)||(keyPos&&lx===keyPos.x&&ly===keyPos.y)||(doorPos&&lx===doorPos.x&&ly===doorPos.y)||(chestPos&&lx===chestPos.x&&ly===chestPos.y))continue;
+        lanterns.push({x:lx,y:ly,ph:Math.random()*6.28});
+      }
       guard=level>=2?farthest(player,[player,keyPos,chestPos,doorPos],[chestPos,doorPos]):null;
       pRender={x:0,y:0};gRender=guard?{x:guard.x,y:guard.y}:null;
       api.msg(theme.start);
       expose();
     }
     function expose(){
-      try{window.__BJ_MARRAKECH__={state:function(){return{player:{x:player.x,y:player.y},key:{x:keyPos.x,y:keyPos.y},door:doorPos?{x:doorPos.x,y:doorPos.y}:null,chest:{x:chestPos.x,y:chestPos.y},hasKey:hasKey,doorOpen:doorOpen,lives:lives,steps:steps,guard:guard?{x:guard.x,y:guard.y}:null,cols:cols,rows:rows,cell:cell,ox:ox,oy:oy};}};}catch(e){}
+      try{window.__BJ_MARRAKECH__={state:function(){return{player:{x:player.x,y:player.y},key:{x:keyPos.x,y:keyPos.y},door:doorPos?{x:doorPos.x,y:doorPos.y}:null,chest:{x:chestPos.x,y:chestPos.y},hasKey:hasKey,doorOpen:doorOpen,lives:lives,steps:steps,timeLeft:Math.ceil(timeLeft||0),walls:walls,coins:coins?coins.map(function(g){return{x:g.x,y:g.y,taken:g.taken};}):[],guard:guard?{x:guard.x,y:guard.y}:null,cols:cols,rows:rows,cell:cell,ox:ox,oy:oy};}};}catch(e){}
     }
     function move(dx,dy){
-      interacted=true;face={x:dx,y:dy};
+      interacted=true;face={x:dx,y:dy};lastMoveAt=window.performance?performance.now():Date.now();
       if(dead)return;
       var wn=dx===1?"e":dx===-1?"w":dy===1?"s":"n";
       if(walls[k2(player.x,player.y)][wn]){api.sfx("bounce");return;}
@@ -146,7 +186,7 @@
         if(!hasKey){api.msg("الباب الخشبي مقفل — خاصك المفتاح 🔑 الذهبي أولاً");api.sfx("hurt");return;}
         doorOpen=true;doorOpenAt=window.performance?performance.now():Date.now();burstAt(doorPos,18,["#ffe9a8","#e9bd58","#fff3c4"],80,1.0);api.addScore(30,"coin");api.msg("تحل الباب! كنز مراكش قريب 💎");
       }
-      player.x=nx;player.y=ny;steps++;api.sfx("click");
+      player.x=nx;player.y=ny;steps++;api.sfx("click");burstAt({x:nx,y:ny},3,["#c9a06a","#8a6a42","#e9bd58"],26,0.45);
       if(!hasKey&&nx===keyPos.x&&ny===keyPos.y){hasKey=true;burstAt(keyPos,16,["#ffe9a8","#e9bd58","#57d7ff"],70,0.9);api.addScore(25,"coin");api.msg("خديتي المفتاح الذهبي 🔑 دابا للباب الخشبي 🚪");}
       coins.forEach(function(g){if(!g.taken&&g.x===nx&&g.y===ny){g.taken=true;burstAt(g,8,["#ffe9a8","#e9bd58"],50,0.6);api.addScore(15,"coin");}});
       if(nx===chestPos.x&&ny===chestPos.y){
@@ -228,6 +268,12 @@
     }
     function drawSplashM(c,now,age){
       var prog=Math.min(1,age/1500);
+      if(drawCover(c,MARR_IMG,400,500)){
+        splashTitle(c,"كنوز مراكش",theme?theme.name:"");
+        drawLoadBar(c,prog,"جاري التحميل...");
+        c.fillStyle="#f0dcff";c.font="11px sans-serif";c.textAlign="center";c.fillText("المفتاح الذهبي ثم الباب ثم صندوق الكنز",200,478);
+        return;
+      }
       var rg=c.createRadialGradient(200,195,30,200,230,360);
       rg.addColorStop(0,"#5a1a6e");rg.addColorStop(0.45,"#2e0b42");rg.addColorStop(1,"#15061f");
       c.fillStyle=rg;c.fillRect(0,0,400,500);
@@ -261,6 +307,7 @@
 
     function update(dt){
       animT+=dt;
+      if(!dead&&timeLeft!=null){timeLeft-=dt;if(timeLeft<=0){timeLeft=0;dead=true;api.msg("سالا الوقت 🌙 الليل طاح على المدينة — جرّب مرة أخرى");expose();api.gameOver();return;}}
       var k=1-Math.exp(-13*dt);
       if(player&&pRender){var tpc=center(player);pRender.x+=(tpc.x-(ox+pRender.x*cell+cell/2))/cell*k;pRender.y+=(tpc.y-(oy+pRender.y*cell+cell/2))/cell*k;}
       if(guard&&gRender){var tgc=center(guard);gRender.x+=(tgc.x-(ox+gRender.x*cell+cell/2))/cell*k;gRender.y+=(tgc.y-(oy+gRender.y*cell+cell/2))/cell*k;}
@@ -429,8 +476,9 @@
     function draw(c){
       var now=window.performance?performance.now():Date.now();
       if(splashAt&&!interacted&&!dead&&now-splashAt<1900){drawSplashM(c,now,now-splashAt);return;}
+      pal=pal||THEMES[0].pal;
       var g=c.createLinearGradient(0,0,0,500);
-      g.addColorStop(0,"#2b123f");g.addColorStop(0.45,"#47203e");g.addColorStop(1,"#180d1c");
+      g.addColorStop(0,pal.sky0);g.addColorStop(0.45,pal.sky1);g.addColorStop(1,pal.sky2);
       c.fillStyle=g;c.fillRect(0,0,400,500);
       for(var st=0;st<26;st++){
         c.fillStyle="rgba(255,233,168,"+(0.20+0.55*Math.abs(Math.sin(now/700+st*1.3)))+")";
@@ -458,7 +506,7 @@
       c.fillStyle=pg3;c.fill();c.strokeStyle="rgba(233,189,88,.45)";c.lineWidth=1.6;c.stroke();
       for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
         var X=ox+x*cell,Y=oy+y*cell;
-        c.fillStyle=(x===0&&y===0)?"#43304f":((x+y)%2?"#342238":"#281a2e");
+        c.fillStyle=(x===0&&y===0)?"#4a3358":((x+y)%2?pal.floorA:pal.floorB);
         c.fillRect(X,Y,cell,cell);
         c.fillStyle="rgba(255,255,255,.045)";c.fillRect(X,Y,cell,2);
         c.fillStyle="rgba(0,0,0,.16)";c.fillRect(X,Y+cell-2,cell,2);
@@ -474,6 +522,20 @@
         c.save();c.translate(p.x,p.y);c.scale(spin2,1);
         circle(c,0,0,cell*0.17);var cg=c.createRadialGradient(-cell*0.05,-cell*0.06,2,0,0,cell*0.18);cg.addColorStop(0,"#fff3c4");cg.addColorStop(0.6,"#e9bd58");cg.addColorStop(1,"#b8862b");c.fillStyle=cg;c.fill();c.strokeStyle="#8a6a10";c.lineWidth=1.5;c.stroke();
         c.rotate(0.785);c.fillStyle="rgba(138,106,16,.85)";var ss=cell*0.09;c.fillRect(-ss/2,-ss/2,ss,ss);c.restore();});
+      (lanterns||[]).forEach(function(ln){
+        var lp=center(ln),fl=0.75+0.25*Math.sin(now/240+ln.ph);
+        var lg2=c.createRadialGradient(lp.x,lp.y,2,lp.x,lp.y,cell*0.52);
+        lg2.addColorStop(0,"rgba(255,190,80,"+(0.30*fl)+")");lg2.addColorStop(1,"rgba(255,190,80,0)");
+        c.fillStyle=lg2;circle(c,lp.x,lp.y,cell*0.52);c.fill();
+        c.strokeStyle="#3a2410";c.lineWidth=1.6;c.beginPath();c.moveTo(lp.x,lp.y-cell*0.34);c.lineTo(lp.x,lp.y-cell*0.18);c.stroke();
+        rr(c,lp.x-cell*0.11,lp.y-cell*0.18,cell*0.22,cell*0.30,4);
+        var ltg=c.createLinearGradient(lp.x-cell*0.11,lp.y,lp.x+cell*0.11,lp.y);
+        ltg.addColorStop(0,"#8a5a10");ltg.addColorStop(0.5,"#ffe9a8");ltg.addColorStop(1,"#8a5a10");
+        c.fillStyle=ltg;c.fill();c.strokeStyle="#5e3d12";c.lineWidth=1.2;c.stroke();
+        c.strokeStyle="rgba(60,30,5,.7)";c.lineWidth=1;
+        c.beginPath();c.moveTo(lp.x-cell*0.11,lp.y-cell*0.03);c.lineTo(lp.x+cell*0.11,lp.y-cell*0.03);c.moveTo(lp.x,lp.y-cell*0.18);c.lineTo(lp.x,lp.y+cell*0.12);c.stroke();
+        circle(c,lp.x,lp.y-cell*0.02,cell*0.045);c.fillStyle="#fff3c4";c.fill();
+      });
       var tp=center(chestPos);drawChest(c,tp.x,tp.y,cell);
       if(doorPos){var dp=center(doorPos);drawArchDoor(c,dp.x,dp.y,cell*0.66,cell*0.84,doorOpen);}
       if(!hasKey){var kp=center(keyPos),kby=Math.sin(now/320)*cell*0.05;
@@ -491,7 +553,7 @@
         c.stroke();
       }
       wallPass(3,"rgba(0,0,0,.42)",Math.max(3,cell*0.15));
-      var wg2=c.createLinearGradient(0,oy,0,oy+rows*cell);wg2.addColorStop(0,"#cf9250");wg2.addColorStop(1,"#8a5a33");
+      var wg2=c.createLinearGradient(0,oy,0,oy+rows*cell);wg2.addColorStop(0,pal.wall0);wg2.addColorStop(1,pal.wall1);
       wallPass(0,wg2,Math.max(3,cell*0.13));
       wallPass(-1.6,"rgba(240,199,120,.75)",Math.max(1.2,cell*0.045));
       c.fillStyle="rgba(50,28,8,.65)";
@@ -502,11 +564,26 @@
         drawGuard(c,ggR.x,ggR.y,cell,Math.abs(ggR.x-ggT.x)+Math.abs(ggR.y-ggT.y)>2);}
       drawPlayer(c,ppR.x,ppR.y,cell,movingP);
       drawParticles(c);
+      /* الدليل عمي الطيب: ميدالية فوق يسار + تلميح ملي اللاعب كيوقف */
+      circle(c,30,34,20);c.fillStyle="#1d1026";c.fill();c.strokeStyle="#e9bd58";c.lineWidth=2;c.stroke();
+      circle(c,30,36,10);c.fillStyle="#f2c79b";c.fill();
+      c.beginPath();c.moveTo(21,32);c.lineTo(23,22);c.lineTo(37,22);c.lineTo(39,32);c.closePath();c.fillStyle="#c0392b";c.fill();
+      c.fillStyle="#17b3a6";c.beginPath();c.moveTo(20,44);c.quadraticCurveTo(30,38,40,44);c.lineTo(40,52);c.lineTo(20,52);c.closePath();c.fill();
+      c.fillStyle="#1d1220";circle(c,26,36,1.4);c.fill();circle(c,34,36,1.4);c.fill();
+      c.strokeStyle="#7a4a2a";c.lineWidth=1.2;c.beginPath();c.arc(30,39,4,0.3,Math.PI-0.3);c.stroke();
+      c.fillStyle="#ffe9a8";c.font="bold 8px sans-serif";c.textAlign="center";c.fillText("عمي الطيب",30,64);
+      if(lastMoveAt&&now-(window.performance?performance.now()-0:0)>=0&& (window.performance?performance.now():Date.now())-lastMoveAt>3800&&!dead){
+        var hint=!hasKey?"المفتاح الذهبي بعيد.. تبع الممرات المفتوحة 🔑":(!doorOpen?"عندك المفتاح! رجع للباب الخشبي 🚪":"الكنز ورا الباب.. بشوية بشوية 💎");
+        c.save();c.beginPath();c.moveTo(48,66);c.lineTo(58,72);c.lineTo(48,80);c.closePath();c.fillStyle="rgba(255,248,225,.96)";c.fill();c.restore();
+        rr(c,56,56,268,30,10);c.fillStyle="rgba(255,248,225,.96)";c.fill();c.strokeStyle="#c99236";c.lineWidth=1.2;c.stroke();
+        c.fillStyle="#33200a";c.font="bold 11px sans-serif";c.textAlign="left";c.fillText(hint,66,75);
+      }
       var vg=c.createRadialGradient(200,250,180,200,250,360);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.30)");
       c.fillStyle=vg;c.fillRect(0,0,400,500);
-      rr(c,10,456,196,30,15);c.fillStyle="rgba(10,4,18,.58)";c.fill();c.strokeStyle="rgba(233,189,88,.35)";c.lineWidth=1;c.stroke();
+      rr(c,10,456,252,30,15);c.fillStyle="rgba(10,4,18,.62)";c.fill();c.strokeStyle="rgba(233,189,88,.4)";c.lineWidth=1;c.stroke();
       c.fillStyle="#fff7ef";c.font="bold 12px sans-serif";c.textAlign="left";
-      c.fillText(hasKey?"🔑 عندك المفتاح":"🔑 جيب المفتاح",20,476);
+      var tlS=Math.max(0,Math.ceil(timeLeft||0)),tTxt="⏳ "+Math.floor(tlS/60)+":"+("0"+(tlS%60)).slice(-2);
+      c.fillText((hasKey?"🔑 عندك المفتاح":"🔑 جيب المفتاح")+" · "+tTxt,20,476);
       c.setLineDash([]);
     }
     var touchFrom=null;
@@ -530,7 +607,7 @@
       },
       control:function(a,down){if(!down)return;if(a==="up")move(0,-1);else if(a==="down")move(0,1);else if(a==="left")move(-1,0);else if(a==="right")move(1,0);},
       key:function(kk,down){if(!down)return;if(kk==="ArrowUp"||kk==="w")move(0,-1);else if(kk==="ArrowDown"||kk==="s")move(0,1);else if(kk==="ArrowLeft"||kk==="a")move(-1,0);else if(kk==="ArrowRight"||kk==="d")move(1,0);},
-      hud:function(){return "❤️".repeat(Math.max(0,lives))+" · "+(hasKey?"🔑 عندك":"🔑 بلا مفتاح")+" · خطوات "+steps;},
+      hud:function(){var tlS2=Math.max(0,Math.ceil(timeLeft||0));return "❤️".repeat(Math.max(0,lives))+" · "+(hasKey?"🔑 عندك":"🔑 بلا مفتاح")+" · خطوات "+steps+" · ⏳ "+Math.floor(tlS2/60)+":"+("0"+(tlS2%60)).slice(-2);},
       stop:function(){}
     };
   }
@@ -549,6 +626,12 @@
     var splashAt,interacted,swapAt,swapA,swapB,winAt;
     function drawSplashZ(c,now,age){
       var prog=Math.min(1,age/1500);
+      if(drawCover(c,ZEL_IMG,400,500)){
+        splashTitle(c,"تحدي الزليج","فن النجمة الثمانية المغربي");
+        drawLoadBar(c,prog,"جاري التحميل...");
+        c.fillStyle="#cfe8ff";c.font="11px sans-serif";c.textAlign="center";c.fillText("طابق اللوحة الكبيرة مع النموذج الصغير",200,478);
+        return;
+      }
       var rg=c.createRadialGradient(200,190,30,200,230,360);
       rg.addColorStop(0,"#14555a");rg.addColorStop(0.5,"#1b1030");rg.addColorStop(1,"#0b0716");
       c.fillStyle=rg;c.fillRect(0,0,400,500);
@@ -608,7 +691,7 @@
       movesLimit=mism*2+16;moves=movesLimit;
       mini=n<=4?13:n===5?11:9;
       miniOx=Math.round((400-n*mini)/2);miniOy=52;
-      var headerH=miniOy+n*mini+22;
+      var headerH=miniOy+n*mini+42;
       cell=Math.floor(Math.min(356/n,(486-headerH)/n));
       ox=Math.round((400-n*cell)/2);oy=headerH;
       api.msg("بدّل أي جوج بلاطات باللمس حتى تولي اللوحة مطابقة للنموذج · الزليج فن هندسي مغربي دقيق");
@@ -672,6 +755,16 @@
       if(hex){c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=Math.max(1.5,r*0.16);c.stroke();}
       else{c.fillStyle="rgba(255,255,255,.28)";c.fill();}
       c.restore();
+      /* تفصيلة داخلية أصغر + جوهرة مركزية ذهبية (للعبة الكبيرة كتزيد العمق) */
+      if(r>7){
+        motifPath(c,shape,x,y,r*0.48);
+        c.strokeStyle=(shape==="hex")?"rgba(255,255,255,.55)":"rgba(20,10,20,.45)";
+        c.lineWidth=Math.max(0.9,r*0.07);c.stroke();
+        var gemR=Math.max(1.8,r*0.13);
+        var gg4=c.createRadialGradient(x-gemR*0.35,y-gemR*0.35,0.5,x,y,gemR);
+        gg4.addColorStop(0,"#fff3c4");gg4.addColorStop(0.55,"#f3c54a");gg4.addColorStop(1,"#b8862b");
+        circle(c,x,y,gemR);c.fillStyle=gg4;c.fill();c.strokeStyle="rgba(90,50,5,.8)";c.lineWidth=0.9;c.stroke();
+      }
     }
     function draw(c){
       var now=window.performance?performance.now():Date.now();
@@ -694,6 +787,11 @@
       }
       c.fillStyle="#cbb8d8";c.font="10px sans-serif";
       c.fillText("النموذج",200,miniOy+n*mini+15);
+      var progZ=n*n?correct/(n*n):0, barY=miniOy+n*mini+19;
+      rr(c,72,barY,220,8,4);c.fillStyle="rgba(10,6,16,.85)";c.fill();c.strokeStyle="rgba(233,189,88,.45)";c.lineWidth=1;c.stroke();
+      if(progZ>0){rr(c,74,barY+2,Math.max(6,216*progZ),4,2);var pgz=c.createLinearGradient(72,0,292,0);pgz.addColorStop(0,"#14b4aa");pgz.addColorStop(0.6,"#e9bd58");pgz.addColorStop(1,"#ffd76a");c.fillStyle=pgz;c.fill();}
+      c.fillStyle="#ffd76a";c.font="bold 10px sans-serif";c.textAlign="left";
+      c.fillText(Math.round(progZ*100)+"%",297,barY+8);c.textAlign="center";
       var bx0=ox-11,by0=oy-11,bw3=n*cell+22,bh3=n*cell+22;
       rr(c,bx0+3,by0+5,bw3,bh3,16);c.fillStyle="rgba(0,0,0,.5)";c.fill();
       rr(c,bx0,by0,bw3,bh3,16);
@@ -704,6 +802,15 @@
         c.save();c.translate(cp[0],cp[1]);c.rotate(0.785);c.fillStyle="#e9bd58";c.fillRect(-5,-5,10,10);
         c.fillStyle="#0e7c7b";c.fillRect(-2.5,-2.5,5,5);c.restore();
       });
+      /* مسامير معينة زليجية على محيط الإطار (ذهبي/فيروزي متناوبين) */
+      for(var di=0;di<n;di++){
+        var dcx=ox+(di+0.5)*cell,dcy=oy+(di+0.5)*cell,dcCol=di%2?"#14b4aa":"#e9bd58";
+        [[dcx,by0],[dcx,by0+bh3],[bx0,dcy],[bx0+bw3,dcy]].forEach(function(sp3){
+          c.save();c.translate(sp3[0],sp3[1]);c.rotate(0.785);
+          c.fillStyle=dcCol;c.fillRect(-4,-4,8,8);
+          c.fillStyle="#120d18";c.fillRect(-1.8,-1.8,3.6,3.6);c.restore();
+        });
+      }
       for(var yy=0;yy<n;yy++)for(var xx=0;xx<n;xx++){
         var idx=yy*n+xx,v=board[idx],T=ZTYPES[v];
         var X=ox+xx*cell+3,Y=oy+yy*cell+3,S=cell-6;
@@ -794,7 +901,7 @@
   window.BJSolo.register({
     id:"marrakech",ico:"🏛️",name:"كنوز مراكش",
     desc:"مغامرة أزقة مراكش التاريخية",
-    how:"تحرك بالأزرار ولا بالسحب فمتاهة الأزقة. جيب المفتاح الذهبي 🔑، حل الباب الخشبي 🚪، ووصل لصندوق الكنز 💎. اجمع العملات 🪙 فالطريق، وتفادى حارس المدينة 🛡️ من المرحلة 2 (عندك 3 ❤️). كل مرحلة فيها معلومة تاريخية صحيحة على مراكش.",
+    how:"تحرك بالأزرار ولا بالسحب فمتاهة الأزقة. جيب المفتاح الذهبي 🔑، حل الباب الخشبي 🚪، ووصل لصندوق الكنز 💎. اجمع العملات 🪙 فالطريق، وتفادى حارس المدينة 🛡️ من المرحلة 2 (عندك 3 ❤️). عمي الطيب الدليل كيعطيك تلميح ملي توقف، وعندك وقت الليل قبل ما يسالي ⏳. كل مرحلة فيها معلومة تاريخية صحيحة على مراكش.",
     controls:[{a:"up",label:"▲"},{a:"left",label:"◀"},{a:"down",label:"▼"},{a:"right",label:"▶"}]
   },marrakechGame);
   window.BJSolo.register({

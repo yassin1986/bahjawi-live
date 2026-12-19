@@ -176,6 +176,8 @@
     cur = { meta: meta, inst: meta.factory(api) };
     level = 1; score = 0; gState = "ready"; lastHud = "";
     var ov = $("soloOverlay"); ov.hidden = false;
+    ov.dataset.game = id;
+    ov.classList.toggle("premiumSolo", id === "marrakech" || id === "zellij");
     document.body.classList.add("soloOpen");
     $("soloTitle").textContent = meta.ico + " " + meta.name;
     $("soloSub").textContent = "بوحدك · بلا غرفة · بلا كوينز";
@@ -193,7 +195,7 @@
     cur = null; gState = "ready";
     if(raf) cancelAnimationFrame(raf); raf = null;
     setMusic(false);
-    var ov = $("soloOverlay"); if(ov) ov.hidden = true;
+    var ov = $("soloOverlay"); if(ov){ ov.hidden = true; ov.dataset.game = ""; ov.classList.remove("premiumSolo"); }
     document.body.classList.remove("soloOpen");
     panel("");
     paintHub();
@@ -300,7 +302,7 @@
     var box = $("soloHub"); if(!box) return;
     var cards = order.map(function(id){
       var m = registry[id];
-      return '<button class="soloCard" type="button" data-solo-open="' + esc(id) + '">' +
+      return '<button class="soloCard" type="button" data-solo-open="' + esc(id) + '" data-game="' + esc(id) + '">' +
         '<span class="si" aria-hidden="true">' + m.ico + '</span><b>' + esc(m.name) + '</b>' +
         '<span>' + esc(m.desc) + '</span>' +
         '<span class="sb">🏆 ' + bestOf(id) + ' · مرحلة ' + lvlOf(id) + '</span></button>';

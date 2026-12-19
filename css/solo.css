@@ -45,3 +45,19 @@
 .soloCtl:active,.soloCtl.down{border-color:var(--gold);background:rgba(233,189,88,.22);transform:scale(.97)}
 body.soloOpen{overflow:hidden}
 @media (min-width:700px){.soloGrid{grid-template-columns:repeat(4,1fr)}}
+
+/* Premium pilots (T923 rebuild): Moroccan gradient cards + tactile controls */
+.soloCard[data-game="marrakech"]{border-color:rgba(233,189,88,.65);
+  background:radial-gradient(120% 130% at 85% 0%,rgba(233,189,88,.28),transparent 55%),radial-gradient(100% 120% at 0% 110%,rgba(255,77,109,.16),transparent 60%),linear-gradient(165deg,#341452,#1c0b2e 70%)}
+.soloCard[data-game="zellij"]{border-color:rgba(20,180,170,.55);
+  background:radial-gradient(120% 130% at 85% 0%,rgba(20,180,170,.26),transparent 55%),radial-gradient(100% 120% at 0% 110%,rgba(233,189,88,.14),transparent 60%),linear-gradient(165deg,#0d3336,#0a1826 70%)}
+.soloCard[data-game="marrakech"] .si,.soloCard[data-game="zellij"] .si{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;font-size:24px;
+  border:1px solid rgba(255,217,106,.65);background:radial-gradient(circle at 35% 28%,rgba(255,243,196,.35),rgba(18,8,28,.55));
+  box-shadow:inset 0 1px 0 rgba(255,240,190,.25),0 6px 14px rgba(0,0,0,.4)}
+#soloOverlay.premiumSolo .soloStage{border-color:rgba(233,189,88,.5);
+  box-shadow:0 0 0 1px rgba(233,189,88,.18),0 0 26px rgba(233,189,88,.14),var(--shadow)}
+#soloOverlay[data-game="marrakech"] .soloCtl{min-height:64px;border-radius:18px;font-size:18px;font-weight:900;
+  border-color:rgba(233,189,88,.6);color:#ffe9a8;
+  background:linear-gradient(180deg,rgba(233,189,88,.22),rgba(233,189,88,.06));
+  box-shadow:inset 0 1px 0 rgba(255,240,190,.2),0 6px 14px rgba(0,0,0,.35)}
+#soloOverlay[data-game="marrakech"] .soloCtl:active,#soloOverlay[data-game="marrakech"] .soloCtl.down{background:linear-gradient(180deg,rgba(233,189,88,.4),rgba(233,189,88,.14))}
