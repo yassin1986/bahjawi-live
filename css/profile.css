@@ -34,7 +34,7 @@
   font-size:14px; line-height:1; display:grid; place-items:center;
 }
 .bhEditBtn:active{ background:rgba(233,189,88,.32); }
-.bhIdRow{ display:flex; align-items:center; gap:7px; margin-top:3px; font-size:12.5px; color:rgba(255,248,233,.85); direction:ltr; text-align:left; }
+.bhIdRow{ display:flex; align-items:center; gap:7px; margin-top:3px; font-size:12.5px; color:rgba(255,248,233,.85); }
 .bhCopyBtn{
   flex:0 0 auto; width:22px; height:22px; border-radius:7px; cursor:pointer;
   border:1px solid rgba(255,248,233,.35); background:rgba(255,248,233,.10); color:#ffe9a8;
@@ -82,7 +82,7 @@
 .bhWalletCard > span:first-child{ display:block; font-size:12.5px; font-weight:800; }
 .bhWalletCard b{ display:block; font-size:25px; line-height:1.25; margin-top:1px; }
 .bhWalletCard em{ display:block; font-style:normal; font-size:11px; font-weight:700; opacity:.85; }
-.bhWalletCard .bhWIcon{ position:absolute; inset-inline-end:10px; top:10px; font-size:30px; line-height:1; }
+.bhWalletCard .bhWIcon{ position:absolute; inset-inline-end:8px; top:8px; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:rgba(255,255,255,.35); font-size:26px; line-height:1; }
 .bhWalletCard.bhPurple{ color:#34105e; background:linear-gradient(150deg,#e3d3ff,#a678ff); }
 .bhWalletCard.bhGold{ color:#54360a; background:linear-gradient(150deg,#ffedb5,#e9bd58); }
 
@@ -119,8 +119,20 @@
 #bhLevelSlot:empty{ display:none; }
 #bhLevelSlot .bj3{ margin-top:0; }
 
+@media (max-width:430px){
+  #bhProfileHero{ padding:16px 12px; }
+  #bhProfileHero .bhHeroAv{ width:64px; height:64px; flex-basis:64px; }
+  .bhBadges{ gap:5px; }
+  .bhBadge{ font-size:10.5px; padding:2px 7px; }
+  .bhBadge.bhFlag{ font-size:11px; padding:1px 6px; }
+  .bhBanner{ gap:8px; padding:10px 12px; }
+  .bhBannerEmblem{ font-size:28px; }
+  .bhBannerTx b{ font-size:16px; white-space:nowrap; }
+  .bhBannerTx small{ font-size:11px; }
+  .bhBannerBtn{ padding:8px 12px; font-size:12.5px; }
+}
+
 @media (max-width:380px){
-  #bhProfileHero .bhHeroAv{ width:66px; height:66px; flex-basis:66px; }
   .bhNameRow b{ font-size:19px; }
   .bhStat b{ font-size:17px; }
   .bhWalletCard b{ font-size:22px; }
