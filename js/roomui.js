@@ -31,6 +31,15 @@
       else localStorage.removeItem(LS_AVATAR);
     }catch(e){}
     refreshAvatarUI();
+    /* حدّث سجلات اللاعب والمقعد ديالي فالحالة المحلية، وإلا المضيف كيبث الأفاتار القديم
+       وrenderVoice كيرسم من السجل القديم (الصورة الجديدة كانت كتبان فالهيدر بوحدو) */
+    try{
+      if(app.st){
+        (app.st.players || []).forEach(function(pp){ if(pp.id === app.peerId) pp.avatar = app.avatar || null; });
+        (app.st.seats || []).forEach(function(rr){ if(rr && rr.id === app.peerId) rr.avatar = app.avatar || null; });
+        if(app.isHost && typeof broadcastState === "function") broadcastState();
+      }
+    }catch(e){}
     try{ if(app.code && typeof hello === "function") hello(); }catch(e){}
     try{ renderChat._sig = null; renderChat(); }catch(e){}
     try{ renderVoice._g = null; renderVoice(); }catch(e){}
