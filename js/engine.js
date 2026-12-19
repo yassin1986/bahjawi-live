@@ -1015,7 +1015,7 @@ function onDrop(){
 
 /* دخول / رجوع */
 function hello(){
-  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId() });
+  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myAuthUid() });
   clearTimeout(hello._t);
   hello._t = setTimeout(function(){
     if(!app.joined || app.isHost || app.screen === "home" || !app.code) return;
@@ -1052,7 +1052,7 @@ function myIndexInOrder(){
 function emptyState(hostId){
   return {
     v: 1, hostId: hostId, phase: "lobby", game: null,
-    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myWalletUserId() }],
+    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid() }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
     giftTotals: {}
@@ -1463,7 +1463,7 @@ function becomeHost(){
     return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null };
   });
   if(!findIn(base.players, app.peerId)){
-    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, walletUserId:myWalletUserId() });
+    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, walletUserId:myAuthUid() });
   }
   app.st = base;
   app.isHost = true;
@@ -2632,7 +2632,7 @@ function hostSeatSet(i, rec){
   if(!app.isHost || !app.st) return;
   normSeats(app.st);
   if(rec && rec.id) clearOtherSeats(app.st, rec.id, i);
-  if(rec && rec.id === app.peerId && !rec.walletUserId) rec.walletUserId = myWalletUserId();
+  if(rec && rec.id === app.peerId && !rec.walletUserId) rec.walletUserId = myAuthUid();
   if(rec && !rec.at) rec.at = now();
   app.st.seats[i] = rec; broadcastState();
 }
@@ -2645,9 +2645,12 @@ function hostSeatClear(i){
        من الخادم بـ RPC admin_role_of قبل ما ينفذ (hostRemovePlayer /
        hostSeatClear). إلا كان الـRPC ما كاينش بعد (migration ما تطبقش)
        ولا الرد ماشي مشرف، كنرفضو fail-closed.
-       ملحوظة صدق: wu باقي claim يقدر يتزور بنسخ uid ديال مشرف شوهد
-       فالغرفة — الربط الكامل كيحتاج هوية الغرفة مربوطة بـ auth.uid،
-       وهو عمل مرحلة جاية. فهاد المرحلة حتى ادعاء adminRole ما كيمرّر. --- */
+       v3: المرسل كيجيب إثبات مرة وحدة من الخادم بجلسّتو الحقيقية
+       (admin_request_proof مربوط بـauth.uid ديالو فالخادم) والمضيف
+       كيستهلكو بـadmin_verify_proof وعاد كيتأكد بـadmin_role_of.
+       wu بوحدو ما بقاش كافي: نسخ UID مشرف شوهد فالغرفة بلا إثبات
+       صالح كيترفض، وبلا RPCs ديال v3 إشراف الغرفة عن بعد كيترفض
+       fail-closed حتى يتطبق الـSQL. --- */
 function adminWalletUidFromMsg(m){
   var u = m && m.wu;
   return (typeof u === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(u)) ? u : null;
@@ -2658,21 +2661,28 @@ function adminSenderUid(m){
   if(p && p.walletUserId) return p.walletUserId;
   return adminWalletUidFromMsg(m);
 }
-function adminVerifySenderRole(uid){
+function adminVerifySenderRole(uid, proofNonce, proofActor){
   try{
     if(!uid || !window.BahjawiServerWallet || typeof window.BahjawiServerWallet.rpc !== "function") return Promise.resolve(null);
-    return window.BahjawiServerWallet.rpc("admin_role_of", { p_user: uid }).then(function(r){
-      if(!r || !r.ok) return null;
-      var role = Array.isArray(r.data) ? r.data[0] : r.data;
-      if(role && typeof role === "object") role = role.role || role.admin_role || null;
-      return (window.BHAdmin && BHAdmin.isModeratorRole(role)) ? role : null;
+    /* v3: بلا إثبات خادمي صالح (nonce + فاعل مطابق) ما كاين حتى تنفيذ */
+    if(!proofNonce || (proofActor && proofActor !== uid)) return Promise.resolve(null);
+    return window.BahjawiServerWallet.rpc("admin_verify_proof", { p_nonce: proofNonce, p_actor: uid }).then(function(pr){
+      var prole = pr && pr.ok ? (Array.isArray(pr.data) ? pr.data[0] : pr.data) : null;
+      if(prole && typeof prole === "object") prole = prole.role || null;
+      if(!(window.BHAdmin && BHAdmin.isModeratorRole(prole))) return null;
+      return window.BahjawiServerWallet.rpc("admin_role_of", { p_user: uid }).then(function(r){
+        if(!r || !r.ok) return null;
+        var role = Array.isArray(r.data) ? r.data[0] : r.data;
+        if(role && typeof role === "object") role = role.role || role.admin_role || null;
+        return (window.BHAdmin && BHAdmin.isModeratorRole(role)) ? role : null;
+      }).catch(function(){ return null; });
     }).catch(function(){ return null; });
   }catch(e){ return Promise.resolve(null); }
 }
 function hostOnAdminRemove(m){
   if(!app.isHost || !app.st || !m || !m.target || m.target === m.from) return;
   var from = m.from;
-  adminVerifySenderRole(adminSenderUid(m)).then(function(role){
+  adminVerifySenderRole(adminSenderUid(m), m.proof, m.proofActor).then(function(role){
     if(!app.isHost || !app.st) return;
     if(!role){ send({ t:"toast", to:from, msg:t("adminDenied") }); return; }
     if(hostRemovePlayer(m.target)) send({ t:"toast", to:from, msg:t("adminRemoved") });
@@ -2683,7 +2693,7 @@ function hostOnAdminSeatClear(m){
   var i = Number(m.idx);
   if(!(i >= 0 && i < SEAT_N)) return;
   var from = m.from;
-  adminVerifySenderRole(adminSenderUid(m)).then(function(role){
+  adminVerifySenderRole(adminSenderUid(m), m.proof, m.proofActor).then(function(role){
     if(!app.isHost || !app.st) return;
     if(!role){ send({ t:"toast", to:from, msg:t("adminDenied") }); return; }
     normSeats(app.st);
@@ -2785,7 +2795,7 @@ function seatTap(i){
   if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
   lkWarm();
-  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myWalletUserId() });
+  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid() });
   showToast(t("seatAsked"));
 }
 
@@ -2811,7 +2821,7 @@ function askMic(){
       showToast(t("micGranted"));
       return;
     }
-    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick, wu:myWalletUserId() });
+    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick, wu:myAuthUid() });
     send({ t:"micAsk", from:app.peerId, want:true });
     showToast(t("seatAsked"));
     return;
@@ -3834,7 +3844,7 @@ $("radioStopBtn").addEventListener("click", function(){ radioStop(); });
     store(LS_NICK, app.nick);
     if($("nickInput")) $("nickInput").value = app.nick;
     if($("nickInput2")) $("nickInput2").value = app.nick;
-    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId() });
+    if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myAuthUid() });
     lobbyAnnounce();
     renderHomeRooms();
     row.hidden = true;
@@ -3850,7 +3860,7 @@ $("nickSave").addEventListener("click", function(){
   store(LS_NICK, app.nick);
   if($("nickInput")) $("nickInput").value = app.nick;
   showToast(t("nickSaved"));
-  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myWalletUserId() });
+  if(app.code) send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myAuthUid() });
   lobbyAnnounce();
   renderHomeRooms();
   try{ paint(); }catch(e){}
@@ -4274,6 +4284,11 @@ function myWalletUserId(){
   try{ if(window.BahjawiServerWallet) return window.BahjawiServerWallet.userId() || null; }catch(e){}
   return null;
 }
+/* v3: هوية auth الحقيقية ديال هاد الجهاز - نفس UID جلسة Supabase
+   (إيميل ولا anonymous، بجوجهم auth.uid حقيقي فالخادم). الـwu اللي
+   كيتبعت فالغرفة كيجي غير من هنا. peerId المحلي هوية عرض/اتصال
+   ماشي هوية صلاحية، وعمر ماكيجي الادعاء من رسالة جاية. */
+function myAuthUid(){ return myWalletUserId(); }
 
 function renderGifts(){
   var box = $("giftBox"); if(!box) return;

@@ -128,6 +128,24 @@ function adminMyWalletUid(){
   try{ if(window.BahjawiServerWallet && BahjawiServerWallet.userId) return BahjawiServerWallet.userId() || null; }catch(e){}
   return null;
 }
+/* v3: نفس UID الجلسة الحقيقية (auth.uid) - هو اللي كيتقارن فالخادم
+   مع الفاعل ديال الـproof. ما كنجيبوهش من أي ادعاء ديال الغرفة. */
+function adminMyAuthUid(){ return adminMyWalletUid(); }
+
+/* v3: إثبات إشراف من الخادم، مرة وحدة، مربوط بـauth.uid ديال المرسل.
+   الخادم ما كيعطيه غير للمشرفين الحقيقيين بجلسّتهم. المضيف كيستهلكو
+   فأول تحقق، فالnonce المسروق/المنسوخ ما كينفعش مرة أخرى. */
+function adminRequestProof(){
+  try{
+    var W = window.BahjawiServerWallet;
+    if(!W || typeof W.rpc !== "function" || W.mode() !== "server") return Promise.resolve(null);
+    return W.rpc("admin_request_proof", {}).then(function(r){
+      if(!r || !r.ok) return null;
+      var d = Array.isArray(r.data) ? r.data[0] : r.data;
+      return (d && d.nonce) ? d : null;
+    }).catch(function(){ return null; });
+  }catch(e){ return Promise.resolve(null); }
+}
 
 /* طلب إشراف كيمشي للمضيف: هو اللي كينفذ (بلا ما الغشاش يفرض راسو مباشرة فالمعاينة) */
 function adminRequestRemovePlayer(id){
@@ -137,7 +155,11 @@ function adminRequestRemovePlayer(id){
       return !!hostRemovePlayer(id);
     }
     if(!adminIsModeratorRole(adminServerRole())) return false;
-    if(typeof send === "function"){ send({ t:"adminRemove", from:app.peerId, target:id, wu:adminMyWalletUid() }); return true; }
+    adminRequestProof().then(function(pr){
+      if(typeof send !== "function") return;
+      send({ t:"adminRemove", from:app.peerId, target:id, wu:adminMyAuthUid(), proof:(pr && pr.nonce) || null, proofActor:(pr && pr.actor) || null });
+    });
+    return true;
   }catch(e){}
   return false;
 }
@@ -147,7 +169,11 @@ function adminRequestClearSeat(i){
       hostSeatClear(i); return true;
     }
     if(!adminIsModeratorRole(adminServerRole())) return false;
-    if(typeof send === "function"){ send({ t:"adminSeatClear", from:app.peerId, idx:i, wu:adminMyWalletUid() }); return true; }
+    adminRequestProof().then(function(pr){
+      if(typeof send !== "function") return;
+      send({ t:"adminSeatClear", from:app.peerId, idx:i, wu:adminMyAuthUid(), proof:(pr && pr.nonce) || null, proofActor:(pr && pr.actor) || null });
+    });
+    return true;
   }catch(e){}
   return false;
 }

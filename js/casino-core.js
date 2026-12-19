@@ -173,7 +173,9 @@ window.CasinoCore = (function(){
     try{
       if(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "server"){
         /* مفتاح idempotency ثابت لكل دور (إيماءة) — نفس الدور ما كيتعاودش */
-        var key = "casino-" + game + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
+        var key = null;
+        try{ key = (window.crypto && typeof crypto.randomUUID === "function") ? crypto.randomUUID() : null; }catch(e){ key = null; }
+        if(!key) key = "casino-" + game + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
         return window.BahjawiServerWallet.casinoPlay(game, bet, choice, key);
       }
     }catch(e){}

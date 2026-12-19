@@ -14,7 +14,7 @@
    · Phase 1: فشل casino_play ما كيرجعش صامتاً للعب المحلي — كيرجع
      {error} والألعاب كتوقف برسالة واضحة بلا خصم. Idempotency دابا
      فالواجهة (مفتاح ثابت لكل إيماءة + منع التكرار فالجلسة)، والمفتاح
-     الخادمي p_idempotency_key كيسالا فـ database/phase1-wallet-security-v1.sql
+     الخادمي p_idempotency_key فـ database/phase1-wallet-security-v3.sql (DRAFT محلي، كيتنشر غير مورا تطبيق الـSQL بموافقة ياسين)
      حتى يتطبق بموافقة ياسين. سجل my_ledger مربوط بواجهة المحفظة.
    ============================================================= */
 (function(){
@@ -255,7 +255,7 @@
   /* Idempotency فالواجهة (Phase 1): نفس المفتاح = نفس العملية.
      النقر المزدوج/إعادة نفس الإيماءة كيرجع نفس الوعد أو النتيجة
      المخزنة فالجلسة، وما كيعاودش يخصم. الحماية الخادمية الكاملة
-     (p_idempotency_key + قيد فريد) فالـmigration حتى يتطبق. */
+     (p_idempotency_key + قيد فريد) كتصيفط دابا من الكلاينت، ولكن الحماية الخادمية كتبدا غير ملي يتطبق الـSQL v3 بموافقة ياسين. */
   var _pendingOps = {}, _doneOps = {};
   function opTrack(key, promise){
     if(!key || !promise || typeof promise.then !== "function") return promise;
@@ -273,6 +273,17 @@
     return null;
   }
 
+  /* مفتاح عملية جديد: UUID حقيقي، واحد لكل إيماءة مالية جديدة */
+  function newOperationKey(){
+    try{ if(window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID(); }catch(e){}
+    try{
+      var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
+      a[6] = (a[6] & 15) | 64; a[8] = (a[8] & 63) | 128;
+      var h = Array.prototype.map.call(a, function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+      return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+    }catch(e){ return "op-" + Date.now().toString(36) + "-" + Math.floor(Math.random()*1e9).toString(36); }
+  }
+
   function sendGift(opts){
     opts = opts || {};
     var giftKey = opts.giftKey || opts.id || null;
@@ -280,13 +291,13 @@
     var recip = isUuid(opts.recipientUuid) ? opts.recipientUuid : null;
     if(state.mode !== "server") return Promise.resolve({ ok:false, local:true });
     if(recip && recip === state.userId) return Promise.resolve({ ok:false, error:"cannot gift yourself" });
-    var _idem = opts.idempotencyKey || null;
+    var _idem = opts.idempotencyKey || newOperationKey(); /* v3: مفتاح لكل إيماءة؛ الخارجي كيعطيه باش إعادة المحاولة تعاود بنفسو */
     var _cached = opCached(_idem);
     if(_cached) return _cached;
     var doneN = 0, last = null;
     function step(){
       if(doneN >= qty) return Promise.resolve({ ok:true, coins:state.balance, credited:(last && last.credited) });
-      var body = { p_room_id:String(opts.roomId || ""), p_recipient_id:recip, p_gift_key:giftKey };
+      var body = { p_room_id:String(opts.roomId || ""), p_recipient_id:recip, p_gift_key:giftKey, p_idempotency_key:(_idem + ":u" + doneN) }; /* v3: مفتاح لكل وحدة هدية */
       return authed("POST", "/rest/v1/rpc/send_gift", body).then(function(r){
         var d = Array.isArray(r.data) ? r.data[0] : r.data;
         if(!r.ok || !d || d.ok === false){
@@ -305,9 +316,10 @@
 
   function casinoPlay(game, bet, choice, idempotencyKey){
     if(state.mode !== "server") return Promise.resolve(null);
+    idempotencyKey = idempotencyKey || newOperationKey(); /* v3: كل عملية مالية كتصيفط مفتاح */
     var _cachedC = opCached(idempotencyKey);
     if(_cachedC) return _cachedC;
-    var body = { p_game:String(game || ""), p_bet:Math.floor(Number(bet) || 0), p_choice:(choice == null ? null : String(choice)) };
+    var body = { p_game:String(game || ""), p_bet:Math.floor(Number(bet) || 0), p_choice:(choice == null ? null : String(choice)), p_idempotency_key:idempotencyKey };
     var _cp = authed("POST", "/rest/v1/rpc/casino_play", body).then(function(r){
       var d = Array.isArray(r.data) ? r.data[0] : r.data;
       if(!r.ok || !d){
@@ -332,6 +344,25 @@
     });
     _cp.then(function(r){ if(r && r.ok) refreshLedgerUi(); }).catch(function(){});
     return opTrack(idempotencyKey, _cp);
+  }
+
+  /* play_instant_game (v3): نفس نمط الكازينو - مفتاح لكل عملية،
+     نفس المفتاح فإعادة محاولة نفس العملية. بلا مستدعي حالي فالواجهة. */
+  function instantPlay(game, bet, idempotencyKey){
+    if(state.mode !== "server") return Promise.resolve(null);
+    var key = idempotencyKey || newOperationKey();
+    var _cachedI = opCached(key);
+    if(_cachedI) return _cachedI;
+    var body = { p_game:String(game || ""), p_bet:Math.floor(Number(bet) || 0), p_idempotency_key:key };
+    var _ip = authed("POST", "/rest/v1/rpc/play_instant_game", body).then(function(r){
+      var d = Array.isArray(r.data) ? r.data[0] : r.data;
+      if(!r.ok || !d) return { error:errMsg(r) };
+      var coinsVal = (d.coins != null ? d.coins : d.balance);
+      if(coinsVal != null) setCache(coinsVal);
+      return { ok:true, r1:d.r1, r2:d.r2, win:d.win, coins:(coinsVal != null ? Number(coinsVal) : state.balance), idempotent_replay:!!d.idempotent_replay };
+    });
+    _ip.then(function(r){ if(r && r.ok) refreshLedgerUi(); }).catch(function(){});
+    return opTrack(key, _ip);
   }
 
   /* ---------- سجل العمليات my_ledger (Phase 1) ---------- */
@@ -587,6 +618,7 @@
     ensureProfileNamed: ensureProfileNamed,
     sendGift: sendGift,
     casinoPlay: casinoPlay,
+    instantPlay: instantPlay,
     myLedger: myLedger,
     refreshLedger: paintLedger,
     sync: syncFromServer,
