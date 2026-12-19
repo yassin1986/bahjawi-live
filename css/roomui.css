@@ -246,6 +246,11 @@ body.inroom #vRoom .vPill{background:rgba(12,5,28,.82);color:#fff;border-radius:
   body.inroom #vRoom .refCtlBtn{gap:2px;font-size:10px}
   body.inroom #vRoom .refCtlBtn .ctlIco{width:36px;height:36px;font-size:17px}
   body.inroom #vRoom .refSeat .refName{font-size:10px}
+  body.inroom #vRoom #bgPanel .bgPanelCard,body.inroom #vRoom #avaPanelRoom .avaRoomCard{padding:10px 12px}
+  body.inroom #vRoom #bgPanel .bgGrid{grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 8px}
+  body.inroom #vRoom #bgPanel .bgThumb{height:46px}
+  body.inroom #vRoom #bgPanel .bgThumb span{font-size:9.5px;padding:10px 4px 4px}
+  body.inroom #vRoom #bgPanel #bgNote,body.inroom #vRoom #bgPanel #bgStatus{font-size:10.5px;line-height:1.45}
   body.inroom #vRoom .refPill{padding:5px 9px;font-size:11px;line-height:1.35}
   body.inroom #vRoom .refTop{margin-bottom:6px}
   body.inroom #vRoom .refQuickRow{margin-bottom:6px}
