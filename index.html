@@ -411,7 +411,9 @@
           <button type="button" id="seatMinus" aria-label="نقص عدد المقاعد">−</button>
           <b id="seatNow">20</b>
           <button type="button" id="seatPlus" aria-label="زيد عدد المقاعد">+</button>
+          <input type="range" id="seatRange" min="5" max="30" step="1" value="20" aria-label="عدد المقاعد">
           <span class="seatRange">5 – 30</span>
+          <span class="seatCtlNote" id="seatCtlNote" hidden></span>
         </div>
         <div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد الميك"></div>
         <div class="listeners" id="listeners"></div>
@@ -419,7 +421,7 @@
 
       <div class="rwCtl refCtl">
         <button class="ctlBtn micCtl refCtlBtn" type="button" id="micBtn" aria-pressed="false">
-          <span class="ctlIco micIco" id="micIco" aria-hidden="true">🎙️</span>
+          <span class="micAv" id="micAv" aria-hidden="true"></span><span class="ctlIco micIco" id="micIco" aria-hidden="true">🎙️</span>
           <span id="micBtnTxt">ميكروفون</span>
         </button>
         <button class="ctlBtn refCtlBtn" type="button" id="listenBtn" aria-pressed="true" aria-label="السماعة">

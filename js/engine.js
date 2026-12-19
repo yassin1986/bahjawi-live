@@ -1077,6 +1077,7 @@ function emptyState(hostId){
 
 function snapshot(){
   var s = app.st || emptyState(app.peerId);
+  try{ normSeats(s); }catch(e){}
   s.v = app.version;
   s.hostId = app.peerId;
   s.players = players().map(function(p){
@@ -1194,7 +1195,7 @@ function onMsg(m){
     var cb = String(m.body == null ? "" : m.body).replace(/\s+/g, " ").trim().slice(0, CHAT_LEN);
     if(!cb) return;
     var cn = String(m.name || (findPlayer(m.from) || {}).name || "?").slice(0, 16);
-    pushChat({ from: m.from, name: cn, body: cb, at: m.at || now() });
+    pushChat({ from: m.from, name: cn, body: cb, at: m.at || now(), avatar: bhAvatarOk(m.av) || null });
     return;
   }
 
@@ -2601,71 +2602,62 @@ function seatCount(st){
   normSeats(st);
   return st.seats ? st.seats.length : SEAT_DEFAULT;
 }
+/* العدد اللي اختارو المضيف (5-30) بوحدو، بلا الخلط مع عدد المقاعد المعروضة:
+   المقاعد المعروضة = max(المختار، أعلى مقعد مشغول+1) باش حتى واحد ما كيتحيّد ملي ينقص العدد */
+function rawSeatWant(st){
+  if(!st) return SEAT_DEFAULT;
+  if(st.seatWant != null) return clampSeatN(st.seatWant);
+  if(st.seatN != null) return clampSeatN(st.seatN);
+  var old0 = Array.isArray(st.seats) ? st.seats : [];
+  return old0.length ? clampSeatN(old0.length) : SEAT_DEFAULT;
+}
+function seatWantCount(st){
+  if(!st) return SEAT_DEFAULT;
+  normSeats(st);
+  return rawSeatWant(st);
+}
+function seatRecOccupied(st, rec){
+  if(!rec || !rec.id) return false;
+  if(typeof app !== "undefined" && rec.id === app.peerId) return true;
+  var pool = (st && Array.isArray(st.players)) ? st.players : players();
+  for(var i=0;i<pool.length;i++){ if(pool[i] && pool[i].id === rec.id) return true; }
+  return false;
+}
 function normSeats(st){
   if(!st) return;
   if(!st.locked || typeof st.locked !== "object") st.locked = {};
   var old = Array.isArray(st.seats) ? st.seats : [];
-  var desired;
-  if(st.seatN != null) desired = clampSeatN(st.seatN);
-  else{
-    desired = SEAT_DEFAULT;
-    var lastOcc = -1;
-    for(var k=0;k<old.length;k++){ if(old[k]) lastOcc = k; }
-    if(lastOcc >= desired){
-      var empties = 0, over = 0, q;
-      for(q=0;q<desired;q++){ if(!old[q] || seatIsGhost(old[q])) empties++; }
-      for(q=desired;q<old.length;q++){ if(old[q] && !seatIsGhost(old[q])) over++; }
-      if(over > empties) desired = Math.min(SEAT_MAX, lastOcc + 1);
-    }
-  }
+  var want = rawSeatWant(st);
+  var highest = -1;
+  for(var k=0;k<old.length;k++){ if(seatRecOccupied(st, old[k])) highest = k; }
+  var disp = Math.min(SEAT_MAX, Math.max(want, highest + 1));
   var a = [];
-  for(var i=0;i<desired;i++) a.push(old[i] || null);
-  var freeIdx = [];
-  for(var e=0;e<desired;e++){ if(!a[e] || seatIsGhost(a[e])) freeIdx.push(e); }
-  for(var j=desired;j<old.length;j++){
-    if(!old[j]) continue;
-    if(freeIdx.length){ a[freeIdx.shift()] = old[j]; }
-    else { a[j] = old[j]; }
-  }
-  var end = a.length;
-  while(end > desired && !a[end-1]) end--;
-  if(end < a.length) a.length = end;
-  for(var lk in st.locked){ if(Number(lk) >= a.length) delete st.locked[lk]; }
+  for(var i=0;i<disp;i++) a.push(old[i] || null);   /* نفس المقعد فنفس البلاصة: ما كنحرّك حتى واحد */
+  for(var lk in st.locked){ if(Number(lk) >= disp) delete st.locked[lk]; }
   st.seats = a;
-  st.seatN = a.length;
+  st.seatWant = want;
+  st.seatN = want;
   return st.seats;
 }
 function setSeatCount(next){
   if(!app.isHost || !app.st) return false;
   normSeats(app.st);
-  var cur = app.st.seats.length;
   var desired = clampSeatN(next);
-  if(desired === cur){ renderVoice(); return true; }
-  if(desired > cur){
-    app.st.seatN = desired;
-    normSeats(app.st);
-    broadcastState();
-    renderVoice._g = null; renderVoice();
-    showToast("تزادو المقاعد: " + app.st.seats.length);
-    return true;
-  }
-  var st = app.st, overflow = [], empties = [], i;
-  for(i=desired;i<cur;i++){ if(st.seats[i] && !seatIsGhost(st.seats[i])) overflow.push(i); }
-  for(i=0;i<desired;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) empties.push(i); }
-  if(overflow.length > empties.length){
-    showToast("ما يقدرش ينقصو المقاعد دابا: كاينين ناس قالسين الفوق. نقّص ملي يفضاو.");
-    renderVoice();
-    return false;
-  }
-  for(var m=0;m<overflow.length;m++){ st.seats[empties[m]] = st.seats[overflow[m]]; }
-  st.seatN = desired;
-  normSeats(app.st);
+  if(desired === rawSeatWant(app.st)){ renderVoice(); return true; }
+  var was = rawSeatWant(app.st);
+  app.st.seatWant = desired;
+  app.st.seatN = desired;
+  normSeats(app.st);   /* كيحيّد غير المقاعد الخاوية الفوقانية؛ الجالسين كيبقاو فنفس مقعدهم */
   broadcastState();
   renderVoice._g = null; renderVoice();
-  showToast("نقصو المقاعد: " + app.st.seats.length);
+  if(app.st.seats.length > desired){
+    showToast("نقصو المقاعد لـ " + desired + " — الناس اللي قالسين الفوق باقين فبلاصتهم");
+  }else{
+    showToast((desired > was ? "تزادو المقاعد: " : "نقصو المقاعد: ") + desired);
+  }
   return true;
 }
-window.BHSeatCount = { get:function(){ return seatCount(app.st); }, set:setSeatCount, min:SEAT_MIN, max:SEAT_MAX, def:SEAT_DEFAULT };
+window.BHSeatCount = { get:function(){ return seatWantCount(app.st); }, set:setSeatCount, min:SEAT_MIN, max:SEAT_MAX, def:SEAT_DEFAULT, want:function(st){ return seatWantCount(st || app.st); }, display:function(){ return seatCount(app.st); } };
 function mySeatIdx(){
   var st = app.st; if(!st || !st.seats) return -1;
   for(var i=0;i<st.seats.length;i++){ if(st.seats[i] && st.seats[i].id === app.peerId) return i; }
@@ -2674,7 +2666,8 @@ function mySeatIdx(){
 function seatAt(i){ var st=app.st; normSeats(st); return (st && st.seats[i]) || null; }
 function firstFreeSeat(){
   var st=app.st; if(!st) return -1; normSeats(st);
-  for(var i=0;i<st.seats.length;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
+  var want = rawSeatWant(st);   /* المقاعد الخاوية فوق العدد المختار ما كيتاخدوش */
+  for(var i=0;i<want && i<st.seats.length;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
   return -1;
 }
 function seatedIds(){
@@ -2832,6 +2825,8 @@ function hostOnSeatReq(m){
   normSeats(st);
   var i = Number(m.idx);
   if(!(i >= 0 && i < seatCount(st))) return;
+  var _alreadyHere = st.seats[i] && st.seats[i].id === m.from;
+  if(i >= seatWantCount(st) && !_alreadyHere){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"locked" }); return; }
   if(st.locked[i]){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"locked" }); return; }
   if(st.seats[i] && st.seats[i].id !== m.from && !seatIsGhost(st.seats[i])){
     var already = mySeatIdxOf(m.from, st);
@@ -2890,6 +2885,7 @@ function seatTap(i){
   if(rec && rec.id === app.peerId){ openSeatSheet(i); return; }
   if(app.isHost || (rec && window.BHAdmin && BHAdmin.canModerateRoom())){ openSeatSheet(i); return; }
   if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
+  if(i >= seatWantCount(st)){ showToast(t("seatLocked")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
   lkWarm();
   send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid(), av:bhAvatarOk(app.avatar)||null });
@@ -3188,6 +3184,7 @@ function renderVoice(){
     try{ fitSeatGrid(grid); }catch(e){}
     scheduleSeatFit(grid);
     var mine = mySeatIdx(), spk = LK_CFG.speakers || [];
+    var wantNow = seatWantCount(st);
     var h = "";
     for(var i=0;i<seatNNow;i++){
       var r = seats[i];
@@ -3197,8 +3194,8 @@ function renderVoice(){
         var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
         var gt = giftTotalsFor(r.id).coins || 0;
         var isHostSeat = !!(app.hostId && r.id === app.hostId);
-        h += '<button class="seatBtn on refSeat' + (isMe ? " mine" : "") + (isHostSeat ? " hostseat" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
-             '" type="button" data-seat="' + i + '"' + (isHostSeat ? ' style="order:-1"' : "") + ' aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "") +
+        h += '<button class="seatBtn on refSeat' + (isMe ? " mine" : "") + (isHostSeat ? " hostseat" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") + (i >= wantNow ? " beyondSeat" : "") +
+             '" type="button" data-seat="' + i + '"' + (i >= wantNow ? ' data-beyond="1"' : "") + (isHostSeat ? ' style="order:-1"' : "") + ' aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "") +
              (gt ? " · " + gt + " " + t("giftCoin") : "")) + '">' +
              (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
              '<span class="refAvWrap">' +
@@ -3210,22 +3207,26 @@ function renderVoice(){
              '<span class="nm2 refName' + (isHostSeat ? " host" : "") + '">' + esc(r.name || "?") + '</span>' +
              ((r.level || r.vip || gt) ? '<span class="refSeatMeta">' + (r.level ? '<span class="seatLvl">Lv ' + esc(r.level) + '</span>' : "") + (r.vip ? '<span class="seatLvl vip">VIP</span>' : "") + (gt ? '<span class="seatGift">🪙 ' + (gt > 999 ? (Math.round(gt / 100) / 10) + "k" : gt) + '</span>' : "") + '</span>' : "") +
              '</button>';
-      }else if(locked[i]){
+      }else if(locked[i] || i >= wantNow){
         h += '<button class="seatBtn locked refSeat" type="button" data-seat="' + i + '"><span class="refAvWrap"><span class="si refEmptyAv" aria-hidden="true">🔒</span></span><span class="lb refFreeLb">مقعد مقفل</span></button>';
       }else{
         h += '<button class="seatBtn free refSeat" type="button" data-seat="' + i + '" aria-label="مقعد شاغر ' + (i+1) + '"><span class="refAvWrap"><span class="si refEmptyAv" aria-hidden="true">+</span></span><span class="lb refFreeLb">مقعد شاغر</span></button>';
       }
     }
     if(h !== renderVoice._g){ grid.innerHTML = h; renderVoice._g = h; }
-    var _sn = $("seatNow"); if(_sn) _sn.textContent = String(seatNNow);
+    var _sn = $("seatNow"); if(_sn) _sn.textContent = String(wantNow);
     var _sctl = $("seatCtl"); if(_sctl) _sctl.hidden = !app.isHost;
     var _sm = $("seatMinus"), _sp = $("seatPlus");
-    if(_sm) _sm.disabled = seatNNow <= SEAT_MIN;
-    if(_sp) _sp.disabled = seatNNow >= SEAT_MAX;
+    if(_sm) _sm.disabled = wantNow <= SEAT_MIN;
+    if(_sp) _sp.disabled = wantNow >= SEAT_MAX;
+    var _sr = $("seatRange");
+    if(_sr && document.activeElement !== _sr) _sr.value = String(wantNow);
+    var _scn = $("seatCtlNote");
+    if(_scn){ if(seatNNow > wantNow){ _scn.hidden = false; _scn.textContent = "ناس باقين قالسين فالمقاعد الفوقانية حتى يفضّيو"; } else _scn.hidden = true; }
     var _rc = $("rwCount");
     if(_rc){
       var _online = players().filter(isOnline).length;
-      _rc.textContent = (_online || (app.code ? 1 : 0)) + " / " + seatNNow;
+      _rc.textContent = (_online || (app.code ? 1 : 0)) + " / " + wantNow;
     }
 
     var meta = $("stageMeta");
@@ -3262,6 +3263,8 @@ function renderVoice(){
     if(mt) mt.textContent = rec2 && rec2.mic ? t(liveOn ? "micOn" : "micOff") : t("micAsk");
     if(mi) mi.textContent = rec2 && rec2.mic ? (liveOn ? "🎙️" : "🔇") : "🎤";
   }
+  var mav = $("micAv");
+  if(mav && typeof bhAvatarHTML === "function"){ var _avs = bhAvatarOk(app.avatar) || ""; if(!mb || mb._avSig !== _avs){ if(mb) mb._avSig = _avs; mav.innerHTML = bhAvatarHTML(app.nick || "ب", _avs, "micAvIn"); } }
   var lb2 = $("listenBtn"), li2 = $("listenIco");
   if(lb2) lb2.setAttribute("aria-pressed", LK_CFG.listenMuted ? "false" : "true");
   if(li2) li2.textContent = LK_CFG.listenMuted ? "🔇" : "🔊";

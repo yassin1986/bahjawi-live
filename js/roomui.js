@@ -128,13 +128,13 @@
     room.setAttribute("data-bg", "");
     if(!bg){
       /* خلفية جاهزة مخزنة على هاد الجهاز من اختيار سابق فهاد الغرفة */
-      try{ var sp = localStorage.getItem("bjmp.roombg." + ((typeof app !== "undefined" && app.code) || "")); if(sp && sp.indexOf("preset:") === 0) bg = { k:sp.slice(7) }; }catch(e){}
+      try{ var sp = localStorage.getItem("bjmp.roombg." + ((typeof app !== "undefined" && app.code) || "")); if(sp && sp.indexOf("preset:") === 0) bg = { k:sp.slice(7) }; else if(bgImgOk(sp)) bg = { k:"custom" }; }catch(e){}
     }
     if(!bg) return;
     var url = "";
     if(bg.custom && bgImgOk(bg.custom)) url = bg.custom;
     else if(bg.k === "custom"){
-      try{ var s = localStorage.getItem("bjmp.roombg." + (app.code || "")); if(bgImgOk(s)) url = s; }catch(e){}
+      try{ var s = localStorage.getItem("bjmp.roombg." + (app.code || "")); if(bgImgOk(s)) url = s; else if(s && s.indexOf("preset:") === 0){ var _pk = s.slice(7); for(var pi=0;pi<BG_PRESETS.length;pi++){ if(BG_PRESETS[pi].k === _pk && BG_PRESETS[pi].img){ url = BG_PRESETS[pi].img; break; } } } }catch(e){}
     }else{
       for(var i=0;i<BG_PRESETS.length;i++){ if(BG_PRESETS[i].k === bg.k && BG_PRESETS[i].img){ url = BG_PRESETS[i].img; break; } }
     }
@@ -152,7 +152,7 @@
       }
       return;
     }
-    if(m.k) applyBg({ k:m.k });
+    if(m.k){ try{ localStorage.setItem("bjmp.roombg." + (app.code || ""), "preset:" + m.k); }catch(e){} applyBg({ k:m.k }); }
   }
   function markBgPanel(){
     var cur = pendingBg && pendingBg.k ? pendingBg.k : "";
@@ -300,10 +300,14 @@
   }
   /* ========= تحكم المضيف فعدد المقاعد ========= */
   function initSeatCtl(){
-    var minus = $("seatMinus"), plus = $("seatPlus");
+    var minus = $("seatMinus"), plus = $("seatPlus"), range = $("seatRange"), nowEl = $("seatNow");
     function cur(){ return (window.BHSeatCount && BHSeatCount.get) ? BHSeatCount.get() : 20; }
     if(minus) minus.addEventListener("click", function(){ if(window.BHSeatCount) BHSeatCount.set(cur() - 1); });
     if(plus) plus.addEventListener("click", function(){ if(window.BHSeatCount) BHSeatCount.set(cur() + 1); });
+    if(range){
+      range.addEventListener("input", function(){ if(nowEl) nowEl.textContent = range.value; });
+      range.addEventListener("change", function(){ if(window.BHSeatCount) BHSeatCount.set(Number(range.value)); });
+    }
   }
   /* ========= شريط الهدايا المختصر (نفس الكتالوغ الحقيقي) ========= */
   var REF_GIFT_IDS = ["rose","tea","drum","star","crown","car"];

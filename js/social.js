@@ -653,7 +653,8 @@
     if(seatedTried > 4) return;
     var v = $("vRoom"); if(!v || v.hidden) return;
     seatedTried++;
-    for(var i=0;i<14;i++){
+    var _lim14 = (typeof seatWantCount === "function") ? seatWantCount(st) : 14;
+    for(var i=0;i<Math.min(14, _lim14);i++){
       if(!st.seats[i] && !st.locked[i]){
         hostSeatSet(i, { id: app.peerId, name: app.nick || "?", mic:false, hand:false });
         break;
