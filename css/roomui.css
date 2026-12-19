@@ -297,3 +297,6 @@ body.inroom #vRoom #roomInfoCard{order:21 !important}
 /* T894 fix3: المسرح بلا سقف ارتفاع (القاعدة القديمة 32dvh كانت كتخنق الصفوف السفلية) */
 body.inroom #vRoom .rwStage{max-height:none !important;height:auto !important}
 @media(min-width:901px){body.inroom #vRoom .refSeat .refName{max-width:112px !important}}
+/* T894 fix4: شريط حالة الاتصال المكرر (العنوان فيه متصل والعدد) ما كيبانش فتنظيم الصورة، وكياكل 43px */
+body.inroom #vRoom #roomBanner{display:none !important}
+body.inroom #vRoom .seatGrid{padding-top:8px !important}
