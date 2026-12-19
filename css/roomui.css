@@ -224,8 +224,27 @@ body.inroom #vRoom .vPill{background:rgba(12,5,28,.82);color:#fff;border-radius:
   body.inroom #vRoom .chatCard .chatList{height:clamp(40px,10dvh,72px)}
 }
 @media(max-height:700px){
-  body.inroom #vRoom .chatCard .chatList{height:clamp(38px,10dvh,60px)}
-  body.inroom #vRoom .refCtlBtn .ctlIco{width:42px;height:42px;font-size:19px}
+  /* شاشات قصيرة: كنضغطو العناصر الثابتة شوية باش تبقى بلاصة حقيقية
+     للمقاعد داخل 100dvh — الشات والبار والهدايا كيبقاو باينين وقابلين للضغط.
+     حجم المقعد نفسه كيحسبو المحرك من الارتفاع المستقر (fitSeatGrid). */
+  body.inroom #vRoom #soloBox,body.inroom #vRoom #guestBox{max-height:48px;margin:0 0 2px;padding:4px 10px}
+  body.inroom #vRoom #soloBox .banner{margin:0 0 3px;padding:4px 8px;font-size:11px}
+  body.inroom #vRoom #soloBox .hint{font-size:10.5px;line-height:1.4}
+  body.inroom #vRoom .refHost{padding-top:4px;padding-bottom:4px}
+  body.inroom #vRoom .refThumb{width:34px;height:34px;flex-basis:34px}
+  body.inroom #vRoom .refQuickRow{gap:6px;margin-bottom:5px}
+  body.inroom #vRoom .refWelcome{padding:5px 8px;font-size:11px}
+  body.inroom #vRoom .refPill{padding:5px 7px;font-size:10.5px}
+  body.inroom #vRoom .seatCtl{margin:1px auto 4px;padding:3px 10px}
+  body.inroom #vRoom .seatGrid{gap:5px 4px;padding:12px 2px 4px}
+  body.inroom #vRoom .chatCard{margin-top:2px}
+  body.inroom #vRoom .chatCard .chatList{height:clamp(30px,7dvh,44px)}
+  body.inroom #vRoom .refGiftStrip{margin-top:4px;padding:4px 8px}
+  body.inroom #vRoom .refGiftItem{font-size:15px;padding:2px 5px}
+  body.inroom #vRoom .refGiftSpecial{padding:5px 9px}
+  body.inroom #vRoom .refCtl{margin-top:5px;padding:6px 8px 5px}
+  body.inroom #vRoom .refCtlBtn{gap:2px;font-size:10px}
+  body.inroom #vRoom .refCtlBtn .ctlIco{width:36px;height:36px;font-size:17px}
   body.inroom #vRoom .refSeat .refName{font-size:10px}
   body.inroom #vRoom .refPill{padding:5px 9px;font-size:11px;line-height:1.35}
   body.inroom #vRoom .refTop{margin-bottom:6px}

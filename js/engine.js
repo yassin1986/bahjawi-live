@@ -3063,6 +3063,108 @@ function loveFxAt(i){
   setTimeout(function(){ try{ d.remove(); }catch(e){} }, 1400);
 }
 
+/* T895 fix6: حجم المقاعد من التخطيط المستقر (settled layout).
+   المشكل القديم: الحساب كان كيقرا grid.clientHeight أثناء الرسم،
+   يقدر يكون قديم/غير مستقر وقت تغيير المقاسات ولا عدد المقاعد،
+   والحد `if(_availH > 40)` كان كيتخطى فالشاشات القصيرة ويخلي 48px
+   فوق شبكة صغيرة فتتركب الصفوف. الحل: حساب من الارتفاع الحقيقي
+   المستقر، إعادة حساب بـrequestAnimationFrame بعد التخطيط،
+   وعند الحاجة أعمدة أكثر (صفوف أقل) داخل منطقة المقاعد فقط —
+   حتى 24px حد أدنى مريح، بلا سكرول صفحة وبلا إخفاء الشات/البار. */
+function seatFitInfo(grid){
+  var st = app.st, seats = (st && st.seats) || [], hostSeated = false, hasMeta = false, i, r;
+  for(i = 0; i < seats.length; i++){
+    r = seats[i];
+    if(r && !seatIsGhost(r)){
+      if(app.hostId && r.id === app.hostId) hostSeated = true;
+      try{ if(r.level || r.vip || giftTotalsFor(r.id).coins) hasMeta = true; }catch(e){}
+    }
+  }
+  var n = seats.length || parseInt(grid.getAttribute("data-n") || "20", 10) || 20;
+  return { n:n, hostSeated:hostSeated, hasMeta:hasMeta };
+}
+function fitSeatGrid(grid){
+  if(!grid || !grid.isConnected) return 0;
+  var info = seatFitInfo(grid), n = info.n;
+  var gridH = grid.clientHeight, gridW = grid.clientWidth;
+  if(gridH <= 0 || gridW <= 0){
+    var stage = grid.closest ? grid.closest(".rwStage") : null;
+    if(stage){
+      var sc0 = $("seatCtl");
+      gridH = stage.clientHeight - ((sc0 && !sc0.hidden) ? sc0.offsetHeight + 8 : 0);
+      gridW = stage.clientWidth;
+    }
+  }
+  if(gridH <= 0 || gridW <= 0) return 0;
+  var prefCols = n <= 8 ? 4 : n > 24 ? 6 : 5;
+  var cap = n > 24 ? 38 : n > 16 ? 48 : 58;
+  var cs = null; try{ cs = window.getComputedStyle(grid); }catch(e){}
+  var padT = 14, padB = 6, padL = 2, padR = 2, rowGap = 7, colGap = 4;
+  if(cs){
+    var v;
+    v = parseFloat(cs.paddingTop); if(isFinite(v)) padT = v;
+    v = parseFloat(cs.paddingBottom); if(isFinite(v)) padB = v;
+    v = parseFloat(cs.paddingLeft); if(isFinite(v)) padL = v;
+    v = parseFloat(cs.paddingRight); if(isFinite(v)) padR = v;
+    v = parseFloat(cs.rowGap); if(isFinite(v)) rowGap = v;
+    v = parseFloat(cs.columnGap); if(isFinite(v)) colGap = v;
+  }
+  var best = null;
+  for(var cols = prefCols; cols <= 10; cols++){
+    var rows = Math.max(1, Math.ceil(n / cols));
+    var cellW = Math.floor((gridW - padL - padR - (cols - 1) * colGap) / cols);
+    if(cellW < 28) break;
+    var availH = gridH - padT - padB - (rows - 1) * rowGap - (info.hasMeta ? 15 : 0);
+    var extra = rows + (info.hostSeated ? 0.32 : 0);
+    var avH = availH > 0 ? Math.floor(availH / extra) : 0;
+    var av = Math.min(cap, avH, Math.floor(cellW * 0.82), 64);
+    var cand = { cols:cols, rows:rows, av:av, extra:extra };
+    if(av >= 24){ best = cand; break; }
+    if(!best || av > best.av) best = cand;
+  }
+  if(!best) best = { cols:prefCols, rows:Math.max(1, Math.ceil(n / prefCols)), av:cap, extra:Math.max(1, Math.ceil(n / prefCols)) };
+  var av = Math.max(18, Math.min(64, best.av));
+  function applyAv(v){
+    grid.style.gridTemplateColumns = "repeat(" + best.cols + ",1fr)";
+    grid.style.setProperty("--seat-av", v + "px");
+    grid.style.setProperty("--seat-host-av", Math.round(v * 1.32) + "px");
+  }
+  applyAv(av);
+  /* تصحيح بعد التخطيط الفعلي: إلا فاضت الصفوف (ما قدمت البيلات/الميتا)،
+     نقص الحجم حتى يدخلو كلهم فالشبكة بلا سكرول داخلي. */
+  for(var k = 0; k < 3; k++){
+    var sh = grid.scrollHeight, ch = grid.clientHeight;
+    if(ch <= 0 || sh <= ch + 1) break;
+    var reduce = Math.max(1, Math.ceil((sh - ch) / Math.max(1, best.extra)));
+    av -= reduce;
+    if(av < 18){ av = 18; applyAv(av); break; }
+    applyAv(av);
+  }
+  grid._seatFit = { cols:best.cols, rows:best.rows, av:av, hostAv:Math.round(av * 1.32), gridH:gridH };
+  return av;
+}
+function scheduleSeatFit(grid){
+  if(!grid || grid._seatFitRaf) return;
+  grid._seatFitRaf = requestAnimationFrame(function(){
+    grid._seatFitRaf = 0;
+    try{ fitSeatGrid(grid); }catch(e){}
+  });
+}
+(function(){
+  var queued = false;
+  function onResize(){
+    if(queued) return; queued = true;
+    requestAnimationFrame(function(){
+      queued = false;
+      var g = $("seatGrid");
+      if(g){ try{ fitSeatGrid(g); }catch(e){} }
+    });
+  }
+  window.addEventListener("resize", onResize);
+  window.addEventListener("orientationchange", onResize);
+  if(window.visualViewport && window.visualViewport.addEventListener) window.visualViewport.addEventListener("resize", onResize);
+})();
+
 /* --- الرسم ديال المرحلة --- */
 function renderVoice(){
   var st = app.st;
@@ -3074,44 +3176,13 @@ function renderVoice(){
     grid.setAttribute("data-n", String(seatNNow));
     /* T895: حجم المقعد محسوب من العدد وحجم الشاشة الفعلي المتاح للمسرح،
        ماشي ثابت — 20 مقعد بأكبر حجم ممكن، و30 كتتكيف (6 أعمدة + سكرول داخلي للمسرح فقط) */
-    var _cols = seatNNow <= 8 ? 4 : seatNNow > 24 ? 6 : 5;
-    grid.style.gridTemplateColumns = "repeat(" + _cols + ",1fr)";
-    (function(){
-      var _av = seatNNow > 24 ? 38 : seatNNow > 16 ? 48 : 58;
-      try{
-        var _inner = grid.closest ? grid.closest(".rwInner") : null;
-        var _stage = grid.closest ? grid.closest(".rwStage") : null;
-        var _w = window.innerWidth || 360;
-        var _rows = Math.max(1, Math.ceil(seatNNow / _cols));
-        var _availH = 0;
-        if(grid.clientHeight > 40){
-          /* الارتفاع الحقيقي للشبكة من التخطيط المرن ناقص الحشوة والفراغات بين الصفوف */
-          _availH = grid.clientHeight - 20 - (_rows - 1) * 7;
-        }else if(_inner && _stage){
-          var _used = 0, _kids = _inner.children, _ki;
-          for(_ki=0;_ki<_kids.length;_ki++){
-            var _kid = _kids[_ki];
-            if(_kid === _stage || _kid === grid) continue;
-            if(_kid.id === "bgPanel" || _kid.id === "avaPanelRoom" || _kid.id === "hostBox" || _kid.id === "tabBox" || _kid.id === "roomInfoCard" || _kid.id === "roundBox") continue;
-            if(_kid.hidden) continue;
-            var _cs = window.getComputedStyle(_kid);
-            if(_cs.position === "absolute" || _cs.position === "fixed" || _cs.display === "none") continue;
-            _used += _kid.offsetHeight + (parseFloat(_cs.marginTop) || 0) + (parseFloat(_cs.marginBottom) || 0);
-          }
-          var _ctlH = 0, _sc = $("seatCtl");
-          if(_sc && !_sc.hidden) _ctlH = _sc.offsetHeight + 8;
-          _availH = _inner.clientHeight - _used - _ctlH - 20;
-        }
-        /* الاسم كيركب فوق أسفل الصورة (absolute)، فكل صف كيساوي ارتفاع الصورة تقريباً
-           وصف المضيف كبر بـ32% — هكذا كيبانو 20 مقعد كاملين بلا سكرول داخلي قدر الإمكان */
-        if(_availH > 40) _av = Math.min(_av, Math.floor(_availH / (_rows + 0.32)));
-        var _cellW = Math.floor((_w - 28) / _cols);
-        _av = Math.min(_av, Math.floor(_cellW * 0.82));
-        _av = Math.max(24, Math.min(64, _av));
-      }catch(e){}
-      grid.style.setProperty("--seat-av", _av + "px");
-      grid.style.setProperty("--seat-host-av", Math.round(_av * 1.32) + "px");
-    })();
+    var _colsPref = seatNNow <= 8 ? 4 : seatNNow > 24 ? 6 : 5;
+    grid.style.gridTemplateColumns = "repeat(" + _colsPref + ",1fr)";
+    var _avProv = seatNNow > 24 ? 38 : seatNNow > 16 ? 48 : 58;
+    grid.style.setProperty("--seat-av", _avProv + "px");
+    grid.style.setProperty("--seat-host-av", Math.round(_avProv * 1.32) + "px");
+    try{ fitSeatGrid(grid); }catch(e){}
+    scheduleSeatFit(grid);
     var mine = mySeatIdx(), spk = LK_CFG.speakers || [];
     var h = "";
     for(var i=0;i<seatNNow;i++){
