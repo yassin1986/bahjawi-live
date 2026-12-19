@@ -142,7 +142,6 @@ body.inroom #vRoom .seatGrid{flex:1 1 auto;min-height:0;display:grid;align-items
 .refAvWrap{position:relative;display:inline-block;line-height:0}
 /* min-height قديم (66px) فـseatBtn كيخنق المقاعد الصغيرة — نفس استثناء !important ديال av2 */
 body.inroom #vRoom .seatGrid .refSeat{min-height:0 !important}
-body.inroom #vRoom .seatGrid .refSeat.hostseat .hostBadge{top:calc(100% - 32px)}
 /* الحجم كيتحكم فيه المحرك (--seat-av) حسب العدد وحجم الشاشة؛
    !important هنا غير باش كيهزم قواعد !important القديمة فـsocial/veeki (نفس القاعدة الوحيدة) */
 body.inroom #vRoom .seatGrid .refSeat .av2{width:var(--seat-av,48px) !important;height:var(--seat-av,48px) !important;border-radius:50%;display:grid;place-items:center;font-size:calc(var(--seat-av,48px) * .38);font-weight:900;color:#fff;border:3px solid rgba(255,255,255,.55);overflow:hidden;background:linear-gradient(150deg,#6c3ce9,#2a1458);box-shadow:0 8px 18px rgba(0,0,0,.42)}
@@ -158,7 +157,7 @@ body.inroom #vRoom .seatGrid .refSeat.hostseat .av2{width:var(--seat-host-av,62p
 .refSeat .micBadge.on{background:#17b85f}
 .refSeat .micBadge.off{background:#d62f45}
 .refSeat .refCrownSeat{position:absolute;top:-17px;left:50%;transform:translateX(-50%) rotate(-6deg);font-size:21px;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));line-height:1}
-.refSeat .hostBadge{position:absolute;top:calc(100% - 21px);left:50%;transform:translateX(-50%);background:linear-gradient(180deg,#ffd75e,#e2a91f);color:#3a2403;font-size:9.5px;font-weight:900;border-radius:999px;padding:1px 9px;line-height:1.6;z-index:3;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.refSeat .hostBadge{position:absolute;top:-7px;inset-inline-start:-9px;background:linear-gradient(180deg,#ffd75e,#e2a91f);color:#3a2403;font-size:8.5px;font-weight:900;border-radius:999px;padding:1px 7px;line-height:1.5;z-index:4;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4)}
 .refSeat .refName{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--seat-av,48px) - 8px);margin:0;z-index:2;background:rgba(10,4,24,.80);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:1px 9px;font-size:11px;font-weight:800;color:#fff;max-width:104px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
 body.inroom #vRoom .seatGrid .refSeat.hostseat .refName{top:calc(var(--seat-host-av,62px) - 8px)}
 .refSeat .refName.host{color:#ffd75e}
