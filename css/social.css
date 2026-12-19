@@ -676,8 +676,7 @@ input[type=text]:focus,.codeInput:focus,.chatIn:focus{border-color:rgba(233,189,
 }
 
 /* 30 مقعد: 5 أعمدة بأفاتار كبير بحال الصورة المرجعية (شبكة مقاعد الغرفة) */
-body.inroom .seatGrid{grid-template-columns:repeat(5,1fr) !important;gap:12px 4px !important;}
-@media(min-width:760px){body.inroom .seatGrid{grid-template-columns:repeat(5,1fr) !important;gap:16px 10px !important;}}
+/* T895 fix7: أعمدة/فراغات شبكة المقاعد كيحكمها المحرك (fitSeatGrid) + roomui.css بوحدهما */
 body.inroom .seatBtn .av2,body.inroom .seatBtn.free .si,body.inroom .seatBtn.locked .si{width:48px !important;height:48px !important;font-size:16px !important;}
 body.inroom .seatBtn .nm2{font-size:9.5px !important;max-width:60px !important;}
 body.inroom .seatBtn .lb{font-size:9px !important;}

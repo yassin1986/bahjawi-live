@@ -3133,9 +3133,13 @@ function fitSeatGrid(grid){
   /* تصحيح بعد التخطيط الفعلي: إلا فاضت الصفوف (ما قدمت البيلات/الميتا)،
      نقص الحجم حتى يدخلو كلهم فالشبكة بلا سكرول داخلي. */
   for(var k = 0; k < 3; k++){
-    var sh = grid.scrollHeight, ch = grid.clientHeight;
-    if(ch <= 0 || sh <= ch + 1) break;
-    var reduce = Math.max(1, Math.ceil((sh - ch) / Math.max(1, best.extra)));
+    var sr = grid.querySelectorAll(".refSeat");
+    if(!sr.length) break;
+    var gr = grid.getBoundingClientRect(), maxB = 0, si;
+    for(si = 0; si < sr.length; si++){ var sb = sr[si].getBoundingClientRect().bottom; if(sb > maxB) maxB = sb; }
+    var ov = Math.round(maxB - gr.bottom);
+    if(ov <= 1) break;
+    var reduce = Math.max(1, Math.ceil(ov / Math.max(1, best.extra)));
     av -= reduce;
     if(av < 18){ av = 18; applyAv(av); break; }
     applyAv(av);

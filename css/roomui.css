@@ -137,7 +137,7 @@ body.inroom #vRoom #hostBox.sheetOpen:not([hidden]),body.inroom #vRoom #tabBox.s
 .seatRange{font-size:9.5px;color:#cfc4e8;direction:ltr}
 
 /* المسرح والمقاعد: الشبكة هي منطقة السكرول الوحيدة للمقاعد */
-body.inroom #vRoom .seatGrid{flex:1 1 auto;min-height:0;display:grid;align-items:start;align-content:start;gap:7px 4px;overflow-y:auto;padding:14px 2px 6px;box-sizing:border-box}
+body.inroom #vRoom .seatGrid{flex:1 1 auto;min-height:0;display:grid;align-items:start;align-content:start;gap:7px 4px;overflow-y:auto;padding:16px 2px 16px;box-sizing:border-box}
 .refSeat{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:0;position:relative;color:#fff;font-family:inherit;cursor:pointer;min-width:0}
 .refAvWrap{position:relative;display:inline-block;line-height:0}
 /* min-height قديم (66px) فـseatBtn كيخنق المقاعد الصغيرة — نفس استثناء !important ديال av2 */
@@ -236,7 +236,7 @@ body.inroom #vRoom .vPill{background:rgba(12,5,28,.82);color:#fff;border-radius:
   body.inroom #vRoom .refWelcome{padding:5px 8px;font-size:11px}
   body.inroom #vRoom .refPill{padding:5px 7px;font-size:10.5px}
   body.inroom #vRoom .seatCtl{margin:1px auto 4px;padding:3px 10px}
-  body.inroom #vRoom .seatGrid{gap:5px 4px;padding:12px 2px 4px}
+  body.inroom #vRoom .seatGrid{gap:5px 4px;padding:12px 2px 16px}
   body.inroom #vRoom .chatCard{margin-top:2px}
   body.inroom #vRoom .chatCard .chatList{height:clamp(30px,7dvh,44px)}
   body.inroom #vRoom .refGiftStrip{margin-top:4px;padding:4px 8px}
