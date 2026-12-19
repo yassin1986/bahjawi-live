@@ -300,3 +300,5 @@ body.inroom #vRoom .rwStage{max-height:none !important;height:auto !important}
 /* T894 fix4: شريط حالة الاتصال المكرر (العنوان فيه متصل والعدد) ما كيبانش فتنظيم الصورة، وكياكل 43px */
 body.inroom #vRoom #roomBanner{display:none !important}
 body.inroom #vRoom .seatGrid{padding-top:8px !important}
+/* T894 fix6: لوحات الصورة/الخلفية أعلى باش زر الاعتماد ما يبقاش نص مقصوص */
+body.inroom #vRoom #bgPanel,body.inroom #vRoom #avaPanelRoom{max-height:54dvh !important}
