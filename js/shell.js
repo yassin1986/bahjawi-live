@@ -459,6 +459,7 @@ function initApp(){
       });
     }
     var mb2 = $("micBtn"); if(mb2 && !mb2._wired){ mb2._wired = true; mb2.addEventListener("click", askMic); }
+    var lb3 = $("listenBtn"); if(lb3 && !lb3._wired){ lb3._wired = true; lb3.addEventListener("click", function(){ if(typeof toggleListen === "function") toggleListen(); }); }
     var hb2 = $("handBtn"); if(hb2 && !hb2._wired){ hb2._wired = true; hb2.addEventListener("click", toggleHand); }
     var lsb2 = $("leaveSeatBtn"); if(lsb2 && !lsb2._wired){ lsb2._wired = true; lsb2.addEventListener("click", leaveSeat); }
     var sheet = $("seatSheet");

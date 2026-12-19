@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
-<link rel="stylesheet" href="css/roomui.css?v=roomui3">
+<link rel="stylesheet" href="css/roomui.css?v=roomui4">
 </head>
 <body>
 
@@ -312,66 +312,95 @@
   <section id="vRoom" class="view roomWorld" hidden>
     <div class="rwInner">
 
-      <div class="rwTop">
-        <button class="roundBtn xb" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
+      <div class="rwTop refTop">
+        <button class="roundBtn xb refRoundBtn" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
-        <div class="rwHost">
-          <div class="rwAv" id="rwHostAv">🎙️</div>
-          <div class="rwHostTx">
+        <button class="roundBtn refRoundBtn" type="button" id="headShareBtn" aria-label="شارك الغرفة">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 12h10M13 5l7 7-7 7" transform="scale(-1,1) translate(-24,0)"/><path d="M15 5h6v6"/></svg>
+        </button>
+        <div class="rwHost refHost">
+          <div class="rwAv refThumb" id="rwHostAv">🎙️</div>
+          <span class="refCrown" aria-hidden="true">👑</span>
+          <div class="rwHostTx refHostTx">
             <b id="rwHostName">الغرفة</b>
-            <span><i id="roomCode">------</i> · <em id="rwListeners">0 سامع</em></span>
+            <span class="refId">ID: <i id="roomCode">------</i></span>
           </div>
-          <button class="plusMini" type="button" id="copyBtn" title="نسخ الكود">+</button>
+          <div class="refCount" aria-live="polite"><b id="rwCount">0 / 20</b><span><span class="refOnlineDot" aria-hidden="true"></span>متصل</span></div>
         </div>
-        <div class="rwCoins"><span>🪙</span><b id="rwCoinsVal">0</b></div>
+        <div class="rwCoins refCoins"><span>🪙</span><b id="rwCoinsVal">0</b></div>
+      </div>
+
+      <div class="refQuickRow">
+        <button class="refPill" type="button" id="myPicBtn"><span aria-hidden="true">👤</span> صوري الشخصية</button>
+        <div class="refWelcome"><span aria-hidden="true">❤️</span> أهلاً وسهلاً بكم في غرفة بهجاوي لايف</div>
+        <button class="refPill" type="button" id="bgBtn2"><span aria-hidden="true">🖼️</span> خلفية الغرفة</button>
       </div>
 
       <div class="rwState"><span class="dot warn" id="roomStateDot" aria-hidden="true"></span><span id="roomStateTxt" role="status" aria-live="polite"></span></div>
       <div id="roomBanner"></div>
 
       <div id="bgPanel" hidden></div>
+      <div id="avaPanelRoom" hidden>
+        <div class="card avaRoomCard">
+          <div class="rowBetween"><span class="label">صوري الشخصية</span><span class="bgTag">تبان فالمقعد والشات</span></div>
+          <div class="avaPresets" id="avaPresetsRoom" role="group" aria-label="صور جاهزة"></div>
+          <div class="row avaActions">
+            <label class="btn sm primary avaUpload" for="avaFileRoom">📷 رفع صورة من الهاتف</label>
+            <button class="btn sm ghost" type="button" id="avaRemoveRoom">حيّد الصورة</button>
+          </div>
+          <input type="file" id="avaFileRoom" accept="image/*" hidden>
+        </div>
+      </div>
       <div class="rwStage">
         <p class="stageMeta" id="stageMeta"></p>
+        <div class="seatCtl" id="seatCtl" hidden>
+          <span class="seatCtlLb">المقاعد</span>
+          <button type="button" id="seatMinus" aria-label="نقص عدد المقاعد">−</button>
+          <b id="seatNow">20</b>
+          <button type="button" id="seatPlus" aria-label="زيد عدد المقاعد">+</button>
+          <span class="seatRange">5 – 30</span>
+        </div>
         <div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد الميك"></div>
         <div class="listeners" id="listeners"></div>
       </div>
 
-      <div class="rwCtl">
-        <button class="ctlBtn" type="button" id="chatToggle" aria-label="الشات">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5h16v10H9l-5 4z"/></svg>
-          <span>شات</span>
+      <div class="rwCtl refCtl">
+        <button class="ctlBtn micCtl refCtlBtn" type="button" id="micBtn" aria-pressed="false">
+          <span class="ctlIco micIco" id="micIco" aria-hidden="true">🎙️</span>
+          <span id="micBtnTxt">ميكروفون</span>
         </button>
-        <button class="ctlBtn micCtl" type="button" id="micBtn" aria-pressed="false">
-          <span class="micIco" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
-          </span>
-          <span id="micBtnTxt">طلب الميك</span>
+        <button class="ctlBtn refCtlBtn" type="button" id="listenBtn" aria-pressed="true" aria-label="السماعة">
+          <span class="ctlIco" id="listenIco" aria-hidden="true">🔊</span>
+          <span>سماعة</span>
         </button>
-        <button class="ctlBtn" type="button" id="handBtn" aria-pressed="false">
-          <span aria-hidden="true" style="font-size:19px">✋</span>
-          <span id="handBtnTxt">طلب الكلمة</span>
+        <button class="ctlBtn refCtlBtn" type="button" id="chatToggle" aria-label="دردشة">
+          <span class="ctlIco" aria-hidden="true">💬</span>
+          <span>دردشة</span>
         </button>
-        <button class="ctlBtn" type="button" id="giftOpen" aria-label="هدايا">
-          <span aria-hidden="true" style="font-size:19px">🎁</span>
-          <span>هدية</span>
+        <button class="ctlBtn refCtlBtn" type="button" id="giftOpen" aria-label="هدايا">
+          <span class="ctlIco" aria-hidden="true">🎁</span>
+          <span>هدايا</span>
         </button>
-        <button class="ctlBtn" type="button" id="gameToggle" aria-label="ألعاب">
-          <span aria-hidden="true" style="font-size:19px">🎲</span>
+        <button class="ctlBtn refCtlBtn" type="button" id="gameToggle" aria-label="ألعاب">
+          <span class="ctlIco" aria-hidden="true">🎲</span>
           <span>ألعاب</span>
         </button>
-        <button class="ctlBtn" type="button" id="shareBtn" aria-label="شارك">
-          <span aria-hidden="true" style="font-size:19px">🔗</span>
-          <span>شارك</span>
+        <button class="ctlBtn refCtlBtn" type="button" id="roomSettingsBtn" aria-label="إعدادات" aria-expanded="false">
+          <span class="ctlIco" aria-hidden="true">⚙️</span>
+          <span>إعدادات</span>
         </button>
       </div>
 
-      <div class="rwPillRow">
+      <div class="rwPillRow refTray" id="rwPillRow">
         <span class="vPill" id="vPill" data-state="idle"><span class="dot" id="vDot" aria-hidden="true"></span><span id="vPillTxt" role="status" aria-live="polite">…</span></span>
+        <button class="chipBtn" type="button" id="handBtn" aria-pressed="false" hidden><span aria-hidden="true">✋</span> <span id="handBtnTxt">طلب الكلمة</span></button>
         <button class="chipBtn" type="button" id="leaveSeatBtn" hidden>قف من المقعد</button>
         <button class="chipBtn" type="button" id="vRetry" hidden>عاود جرّب الصوت</button>
         <button class="chipBtn" type="button" id="renBtn">✎ بدّل السميّة</button>
         <button class="chipBtn" type="button" id="bgBtn">🎨 الخلفية</button>
+        <button class="chipBtn" type="button" id="shareBtn">🔗 شارك الغرفة</button>
+        <button class="chipBtn" type="button" id="copyBtn" title="نسخ الكود">⧉ نسخ الكود</button>
       </div>
       <div class="renRow" id="renRow" hidden>
         <input type="text" id="renInput" maxlength="16" autocomplete="nickname" placeholder="سميتك">
@@ -395,6 +424,11 @@
           <button class="btn sm primary" type="submit" id="chatSendBtn">صيفط</button>
         </form>
         <p class="hint" id="chatHint" hidden></p>
+      </div>
+
+      <div class="refGiftStrip" id="refGiftStrip" aria-label="هدايا مختصرة">
+        <div class="refGiftList" id="refGiftList"></div>
+        <button class="refGiftSpecial" type="button" id="refGiftOpen">🎁 هدية مميزة <span aria-hidden="true">‹</span></button>
       </div>
 
       <div class="card" id="hostBox">
@@ -630,8 +664,8 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=roomui3"></script>
-<script src="js/roomui.js?v=roomui3"></script>
+<script src="js/engine.js?v=roomui4"></script>
+<script src="js/roomui.js?v=roomui4"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
 <script src="js/shell.js?v=radio1"></script>

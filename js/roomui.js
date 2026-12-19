@@ -19,6 +19,9 @@
     Array.prototype.forEach.call(document.querySelectorAll("#avaPresets .avaPreset"), function(b){
       b.classList.toggle("on", app.avatar === "preset:" + b.getAttribute("data-av"));
     });
+    Array.prototype.forEach.call(document.querySelectorAll("#avaPresetsRoom .avaPresetRoom"), function(b){
+      b.classList.toggle("on", app.avatar === "preset:" + b.getAttribute("data-av"));
+    });
   }
   function saveAvatar(v){
     if(typeof app === "undefined") return;
@@ -94,6 +97,7 @@
   /* ========= خلفيات الغرفة ========= */
   var BG_PRESETS = [
     { k:"default", label:"بهجاوي الأصلية", img:null },
+    { k:"terrace", label:"تراس مراكش عند الغروب", img:"assets/rooms/terrace-sunset.jpg" },
     { k:"sahra", label:"صحراء مراكش", img:"assets/rooms/sahra.jpg" },
     { k:"atay", label:"أتاي مغربي", img:"assets/rooms/atay.jpg" },
     { k:"gnawa", label:"كناوة", img:"assets/rooms/gnawa.jpg" },
@@ -205,6 +209,76 @@
     });
     markBgPanel();
   }
+  /* ========= الصورة الشخصية داخل الغرفة + أزرار سريعة ========= */
+  function initAvatarRoom(){
+    var box = $("avaPresetsRoom");
+    if(box && typeof BH_AVATAR_PRESETS !== "undefined"){
+      box.innerHTML = BH_AVATAR_PRESETS.map(function(id){
+        return '<button type="button" class="avaPreset avaPresetRoom bhAvPreset bhAv-' + id + '" data-av="' + id + '" aria-label="' + id + '"><span aria-hidden="true">' + esc2((typeof app !== "undefined" && app.nick || "ب").trim().charAt(0).toUpperCase() || "ب") + '</span></button>';
+      }).join("");
+      box.addEventListener("click", function(ev){
+        var b = ev.target.closest ? ev.target.closest("[data-av]") : null;
+        if(!b) return;
+        saveAvatar("preset:" + b.getAttribute("data-av"));
+        toast("تسجلت صورتك");
+      });
+    }
+    var file = $("avaFileRoom");
+    if(file) file.addEventListener("change", function(){
+      var f = file.files && file.files[0]; file.value = "";
+      if(!f) return;
+      imageToDataURL(f, { square:true, maxW:192, q:0.78 }).then(function(d){
+        if(d.length >= 90000) return imageToDataURL(f, { square:true, maxW:144, q:0.62 });
+        return d;
+      }).then(function(d){
+        if(typeof bhAvatarOk === "function" && bhAvatarOk(d)){ saveAvatar(d); toast("تسجلت صورتك"); }
+        else toast("الصورة كبيرة بزاف، جرّب وحدة أخرى");
+      }).catch(function(){ toast("ما قدرناش نقراو الصورة"); });
+    });
+    var rm = $("avaRemoveRoom");
+    if(rm) rm.addEventListener("click", function(){ saveAvatar(""); toast("تحيّدت صورتك"); });
+    var picBtn = $("myPicBtn"), picPanel = $("avaPanelRoom");
+    if(picBtn && picPanel) picBtn.addEventListener("click", function(){
+      picPanel.hidden = !picPanel.hidden;
+      if(!picPanel.hidden){ var bp = $("bgPanel"); if(bp) bp.hidden = true; }
+    });
+    var bg2 = $("bgBtn2");
+    if(bg2) bg2.addEventListener("click", function(){ var b1 = $("bgBtn"); if(b1) b1.click(); });
+  }
+  /* ========= تحكم المضيف فعدد المقاعد ========= */
+  function initSeatCtl(){
+    var minus = $("seatMinus"), plus = $("seatPlus");
+    function cur(){ return (window.BHSeatCount && BHSeatCount.get) ? BHSeatCount.get() : 20; }
+    if(minus) minus.addEventListener("click", function(){ if(window.BHSeatCount) BHSeatCount.set(cur() - 1); });
+    if(plus) plus.addEventListener("click", function(){ if(window.BHSeatCount) BHSeatCount.set(cur() + 1); });
+  }
+  /* ========= شريط الهدايا المختصر (نفس الكتالوغ الحقيقي) ========= */
+  var REF_GIFT_IDS = ["rose","tea","drum","star","crown","car"];
+  function refreshGiftStrip(){
+    var box = $("refGiftList"); if(!box) return;
+    var cat = (typeof GIFT_CATALOG !== "undefined" && GIFT_CATALOG) ? GIFT_CATALOG : [];
+    var picks = [];
+    REF_GIFT_IDS.forEach(function(id){
+      for(var i=0;i<cat.length;i++){ if(cat[i].id === id){ picks.push(cat[i]); break; } }
+    });
+    if(picks.length < 3) picks = cat.slice(0, 6);
+    var h = picks.map(function(g){
+      return '<button type="button" class="refGiftItem" data-refgift="' + esc2(g.id) + '" aria-label="' + esc2((typeof giftLabel === "function") ? giftLabel(g) : g.id) + '"><span aria-hidden="true">' + g.ico + '</span><b>' + g.cost + '</b></button>';
+    }).join("");
+    if(box.innerHTML !== h) box.innerHTML = h;
+  }
+  function initGiftStrip(){
+    var box = $("refGiftList");
+    if(box) box.addEventListener("click", function(ev){
+      var b = ev.target.closest ? ev.target.closest("[data-refgift]") : null;
+      if(!b) return;
+      var id = b.getAttribute("data-refgift");
+      if(typeof openGiftsWith === "function") openGiftsWith(id, null);
+      else { var gb = $("giftOpen"); if(gb) gb.click(); }
+    });
+    var sp = $("refGiftOpen");
+    if(sp) sp.addEventListener("click", function(){ var gb = $("giftOpen"); if(gb) gb.click(); });
+  }
   function initBg(){
     var btn = $("bgBtn"), box = $("bgPanel");
     if(btn && box) btn.addEventListener("click", function(){
@@ -212,7 +286,11 @@
       box.hidden = !box.hidden;
     });
   }
-  window.BHRoomUI = { applyBg:applyBg, onBgMsg:onBgMsg, saveAvatar:saveAvatar, refreshAvatarUI:refreshAvatarUI };
+  window.BHRoomUI = { applyBg:applyBg, onBgMsg:onBgMsg, saveAvatar:saveAvatar, refreshAvatarUI:refreshAvatarUI, refreshGiftStrip:refreshGiftStrip };
   initAvatar();
+  initAvatarRoom();
+  initSeatCtl();
+  initGiftStrip();
+  refreshGiftStrip();
   initBg();
 })();

@@ -1071,7 +1071,7 @@ function emptyState(hostId){
     players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid(), avatar: bhAvatarOk(app.avatar) || null }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
-    giftTotals: {}
+    giftTotals: {}, seatN: 20
   };
 }
 
@@ -2464,27 +2464,35 @@ function startVoiceMsg(){
     }, 200);
   }).catch(function(){ vmHint(t("vmDenied")); });
 }
+function chatTime(at){
+  try{
+    var d = new Date(Number(at) || now());
+    var hh = String(d.getHours()).padStart(2,"0"), mm = String(d.getMinutes()).padStart(2,"0");
+    return hh + ":" + mm;
+  }catch(e){ return ""; }
+}
 function renderChat(){
   var box = $("chatList"); if(!box) return;
   var sig = app.chat.length + ":" + (app.chat.length ? app.chat[app.chat.length - 1].at : 0);
   if(renderChat._sig === sig) return;
   renderChat._sig = sig;
   if(!app.chat.length){
-    box.innerHTML = '<div class="chatEmpty">' + esc(t("chatEmpty")) + '</div>';
+    box.innerHTML = '<div class="chatEmpty refChatEmpty">' + esc(t("chatEmpty")) + '</div>';
     return;
   }
   var h = "";
   app.chat.forEach(function(m){
+    var isHostMsg = !!(app.hostId && m.from === app.hostId);
+    var head = '<span class="cmHead"><b class="cmName' + (isHostMsg ? " host" : "") + '">' + (isHostMsg ? "👑 " : "") + esc(m.name) + '</b><time class="cmTime">' + chatTime(m.at) + '</time></span>';
     if(m.voice){
-      h += '<div class="chatMsg voiceMsg' + (m.me ? " me" : "") + '">' + bhAvatarHTML(m.name, m.avatar || (findPlayer(m.from) || {}).avatar, "cmAv") + '<b>' + esc(m.name) + '</b><span class="vmRow"><audio controls preload="metadata" src="data:' + esc(m.voice.mime) + ';base64,' + esc(m.voice.data) + '"></audio><span class="vmDur">' + vmFmt(m.voice.dur) + '</span></span></div>';
+      h += '<div class="chatMsg refChatMsg voiceMsg' + (m.me ? " me" : "") + '">' + bhAvatarHTML(m.name, m.avatar || (findPlayer(m.from) || {}).avatar, "cmAv") + '<span class="cmBody">' + head + '<span class="vmRow"><audio controls preload="metadata" src="data:' + esc(m.voice.mime) + ';base64,' + esc(m.voice.data) + '"></audio><span class="vmDur">' + vmFmt(m.voice.dur) + '</span></span></span></div>';
     }else{
-      h += '<div class="chatMsg' + (m.me ? " me" : "") + '">' + bhAvatarHTML(m.name, m.avatar || (findPlayer(m.from) || {}).avatar, "cmAv") + '<b>' + esc(m.name) + '</b><span class="cmBody">' + esc(m.body) + '</span></div>';
+      h += '<div class="chatMsg refChatMsg' + (m.me ? " me" : "") + '">' + bhAvatarHTML(m.name, m.avatar || (findPlayer(m.from) || {}).avatar, "cmAv") + '<span class="cmBody">' + head + '<span class="cmText">' + esc(m.body) + '</span></span></div>';
     }
   });
   box.innerHTML = h;
   box.scrollTop = box.scrollHeight;
 }
-
 function paint(){
   if(!app.code && TABS.indexOf(app.screen) === -1) app.screen = "home";
   /* بعد كل تحديث للحالة: نطبقو قرار الصوت ديال المضيف (سماح/قطع) */
@@ -2559,7 +2567,7 @@ var LK_CFG = {
   endpoint: "https://lingering-snow-a8bb.karimsoultan618.workers.dev/token",
   key: "APIJbFxEvRihoKh",
   cdn: "https://cdn.jsdelivr.net/npm/livekit-client@2.9.0/dist/livekit-client.umd.min.js",
-  lib: null, room: null, state: "idle", err: "", mic: false, code: null, speakers: []
+  lib: null, room: null, state: "idle", err: "", mic: false, code: null, speakers: [], listenMuted: false
 };
 
 function lkLoadLib(){
@@ -2581,18 +2589,83 @@ function lkSetState(s, err){ LK_CFG.state = s; LK_CFG.err = err || ""; renderVoi
    الحالة كتعيش ف st.seats / st.locked عند المضيف،
    والصوت كيدوز عبر LiveKit: المقعد كيعطي الحق فالمايك.
    ========================================================= */
-var SEAT_N = 30;
+var SEAT_MIN = 5, SEAT_MAX = 30, SEAT_DEFAULT = 20;
 
+function clampSeatN(n){
+  n = Math.round(Number(n));
+  if(!isFinite(n)) return SEAT_DEFAULT;
+  return Math.max(SEAT_MIN, Math.min(SEAT_MAX, n));
+}
+function seatCount(st){
+  if(!st) return SEAT_DEFAULT;
+  normSeats(st);
+  return st.seats ? st.seats.length : SEAT_DEFAULT;
+}
 function normSeats(st){
   if(!st) return;
-  if(!st.seats || st.seats.length !== SEAT_N){
-    var a = [], old = st.seats || [];
-    for(var i=0;i<SEAT_N;i++) a.push(old[i] || null);
-    st.seats = a;
-  }
   if(!st.locked || typeof st.locked !== "object") st.locked = {};
+  var old = Array.isArray(st.seats) ? st.seats : [];
+  var desired;
+  if(st.seatN != null) desired = clampSeatN(st.seatN);
+  else{
+    desired = SEAT_DEFAULT;
+    var lastOcc = -1;
+    for(var k=0;k<old.length;k++){ if(old[k]) lastOcc = k; }
+    if(lastOcc >= desired){
+      var empties = 0, over = 0, q;
+      for(q=0;q<desired;q++){ if(!old[q] || seatIsGhost(old[q])) empties++; }
+      for(q=desired;q<old.length;q++){ if(old[q] && !seatIsGhost(old[q])) over++; }
+      if(over > empties) desired = Math.min(SEAT_MAX, lastOcc + 1);
+    }
+  }
+  var a = [];
+  for(var i=0;i<desired;i++) a.push(old[i] || null);
+  var freeIdx = [];
+  for(var e=0;e<desired;e++){ if(!a[e] || seatIsGhost(a[e])) freeIdx.push(e); }
+  for(var j=desired;j<old.length;j++){
+    if(!old[j]) continue;
+    if(freeIdx.length){ a[freeIdx.shift()] = old[j]; }
+    else { a[j] = old[j]; }
+  }
+  var end = a.length;
+  while(end > desired && !a[end-1]) end--;
+  if(end < a.length) a.length = end;
+  for(var lk in st.locked){ if(Number(lk) >= a.length) delete st.locked[lk]; }
+  st.seats = a;
+  st.seatN = a.length;
   return st.seats;
 }
+function setSeatCount(next){
+  if(!app.isHost || !app.st) return false;
+  normSeats(app.st);
+  var cur = app.st.seats.length;
+  var desired = clampSeatN(next);
+  if(desired === cur){ renderVoice(); return true; }
+  if(desired > cur){
+    app.st.seatN = desired;
+    normSeats(app.st);
+    broadcastState();
+    renderVoice._g = null; renderVoice();
+    showToast("تزادو المقاعد: " + app.st.seats.length);
+    return true;
+  }
+  var st = app.st, overflow = [], empties = [], i;
+  for(i=desired;i<cur;i++){ if(st.seats[i] && !seatIsGhost(st.seats[i])) overflow.push(i); }
+  for(i=0;i<desired;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) empties.push(i); }
+  if(overflow.length > empties.length){
+    showToast("ما يقدرش ينقصو المقاعد دابا: كاينين ناس قالسين الفوق. نقّص ملي يفضاو.");
+    renderVoice();
+    return false;
+  }
+  for(var m=0;m<overflow.length;m++){ st.seats[empties[m]] = st.seats[overflow[m]]; }
+  st.seatN = desired;
+  normSeats(app.st);
+  broadcastState();
+  renderVoice._g = null; renderVoice();
+  showToast("نقصو المقاعد: " + app.st.seats.length);
+  return true;
+}
+window.BHSeatCount = { get:function(){ return seatCount(app.st); }, set:setSeatCount, min:SEAT_MIN, max:SEAT_MAX, def:SEAT_DEFAULT };
 function mySeatIdx(){
   var st = app.st; if(!st || !st.seats) return -1;
   for(var i=0;i<st.seats.length;i++){ if(st.seats[i] && st.seats[i].id === app.peerId) return i; }
@@ -2601,7 +2674,7 @@ function mySeatIdx(){
 function seatAt(i){ var st=app.st; normSeats(st); return (st && st.seats[i]) || null; }
 function firstFreeSeat(){
   var st=app.st; if(!st) return -1; normSeats(st);
-  for(var i=0;i<SEAT_N;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
+  for(var i=0;i<st.seats.length;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
   return -1;
 }
 function seatedIds(){
@@ -2715,7 +2788,7 @@ function hostOnAdminRemove(m){
 function hostOnAdminSeatClear(m){
   if(!app.isHost || !app.st || !m) return;
   var i = Number(m.idx);
-  if(!(i >= 0 && i < SEAT_N)) return;
+  if(!(i >= 0 && i < seatCount(app.st))) return;
   var from = m.from;
   adminVerifySenderRole(adminSenderUid(m), m.proof, m.proofActor).then(function(role){
     if(!app.isHost || !app.st) return;
@@ -2758,7 +2831,7 @@ function hostOnSeatReq(m){
   if(app.kickedIds && app.kickedIds[m.from]) return;
   normSeats(st);
   var i = Number(m.idx);
-  if(!(i >= 0 && i < SEAT_N)) return;
+  if(!(i >= 0 && i < seatCount(st))) return;
   if(st.locked[i]){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"locked" }); return; }
   if(st.seats[i] && st.seats[i].id !== m.from && !seatIsGhost(st.seats[i])){
     var already = mySeatIdxOf(m.from, st);
@@ -2871,6 +2944,12 @@ function toggleMyMic(){
   lp.setMicrophoneEnabled(!lp.isMicrophoneEnabled).then(renderVoice).catch(function(e){
     LK_CFG.err = String((e && e.message) || e); renderVoice();
   });
+}
+function toggleListen(){
+  LK_CFG.listenMuted = !LK_CFG.listenMuted;
+  try{ document.querySelectorAll("#vAudio audio").forEach(function(el){ el.muted = LK_CFG.listenMuted; }); }catch(e){}
+  renderVoice();
+  showToast(LK_CFG.listenMuted ? "تسكّت السماعة" : "تشعلات السماعة");
 }
 function toggleHand(){
   var i = mySeatIdx();
@@ -2991,38 +3070,56 @@ function renderVoice(){
   var grid = $("seatGrid");
   if(grid){
     var seats = (st && st.seats) || [], locked = (st && st.locked) || {};
+    var seatNNow = seats.length;
+    grid.setAttribute("data-n", String(seatNNow));
+    grid.style.gridTemplateColumns = seatNNow <= 8 ? "repeat(4,1fr)" : "repeat(5,1fr)";
+    grid.style.setProperty("--seat-av", seatNNow > 24 ? "38px" : seatNNow > 16 ? "48px" : "58px");
+    grid.style.setProperty("--seat-host-av", seatNNow > 24 ? "48px" : seatNNow > 16 ? "62px" : "76px");
     var mine = mySeatIdx(), spk = LK_CFG.speakers || [];
     var h = "";
-    for(var i=0;i<SEAT_N;i++){
+    for(var i=0;i<seatNNow;i++){
       var r = seats[i];
-      if(r && seatIsGhost(r)) r = null;   /* شبح الخروج: الصورة كتختفي ملي يمشي النبض، بلا ما نتسناو المضيف */
+      if(r && seatIsGhost(r)) r = null;
       if(r){
         var isMe = r.id === app.peerId;
         var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
         var gt = giftTotalsFor(r.id).coins || 0;
         var isHostSeat = !!(app.hostId && r.id === app.hostId);
-        h += '<button class="seatBtn on' + (isMe ? " mine" : "") + (isHostSeat ? " hostseat" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
-             '" type="button" data-seat="' + i + '" aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "") +
+        h += '<button class="seatBtn on refSeat' + (isMe ? " mine" : "") + (isHostSeat ? " hostseat" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
+             '" type="button" data-seat="' + i + '"' + (isHostSeat ? ' style="order:-1"' : "") + ' aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "") +
              (gt ? " · " + gt + " " + t("giftCoin") : "")) + '">' +
              (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
-             (isHostSeat ? '<span class="crown2" aria-hidden="true">👑</span>' : "") +
-             '<span class="mi2" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
+             '<span class="refAvWrap">' +
+             (isHostSeat ? '<span class="crown2 refCrownSeat" aria-hidden="true">👑</span>' : "") +
              bhAvatarHTML(r.name, r.avatar || (findPlayer(r.id) || {}).avatar, "av2") +
-             '<span class="nm2">' + esc(r.name || "?") + '</span>' + (r.level ? '<span class="seatLvl">Lv ' + esc(r.level) + '</span>' : "") + (r.vip ? '<span class="seatLvl vip">VIP</span>' : "") +
-             (gt ? '<span class="seatGift" title="' + esc(t("giftReceived")) + '">🪙 ' + (gt > 999 ? (Math.round(gt / 100) / 10) + "k" : gt) + '</span>' : "") +
+             '<span class="micBadge ' + (r.mic ? "on" : "off") + '" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
+             (isHostSeat ? '<span class="hostBadge">المضيف</span>' : "") +
+             '</span>' +
+             '<span class="nm2 refName' + (isHostSeat ? " host" : "") + '">' + esc(r.name || "?") + '</span>' +
+             ((r.level || r.vip || gt) ? '<span class="refSeatMeta">' + (r.level ? '<span class="seatLvl">Lv ' + esc(r.level) + '</span>' : "") + (r.vip ? '<span class="seatLvl vip">VIP</span>' : "") + (gt ? '<span class="seatGift">🪙 ' + (gt > 999 ? (Math.round(gt / 100) / 10) + "k" : gt) + '</span>' : "") + '</span>' : "") +
              '</button>';
       }else if(locked[i]){
-        h += '<button class="seatBtn locked" type="button" data-seat="' + i + '"><span class="si" aria-hidden="true">🔒</span><span class="lb">' + esc(t("seatLockedShort")) + '</span></button>';
+        h += '<button class="seatBtn locked refSeat" type="button" data-seat="' + i + '"><span class="refAvWrap"><span class="si refEmptyAv" aria-hidden="true">🔒</span></span><span class="lb refFreeLb">مقعد مقفل</span></button>';
       }else{
-        h += '<button class="seatBtn free" type="button" data-seat="' + i + '"><span class="si" aria-hidden="true">🎤</span><span class="lb">' + esc(t("seatFreeShort")) + '</span></button>';
+        h += '<button class="seatBtn free refSeat" type="button" data-seat="' + i + '" aria-label="مقعد شاغر ' + (i+1) + '"><span class="refAvWrap"><span class="si refEmptyAv" aria-hidden="true">+</span></span><span class="lb refFreeLb">مقعد شاغر</span></button>';
       }
     }
     if(h !== renderVoice._g){ grid.innerHTML = h; renderVoice._g = h; }
+    var _sn = $("seatNow"); if(_sn) _sn.textContent = String(seatNNow);
+    var _sctl = $("seatCtl"); if(_sctl) _sctl.hidden = !app.isHost;
+    var _sm = $("seatMinus"), _sp = $("seatPlus");
+    if(_sm) _sm.disabled = seatNNow <= SEAT_MIN;
+    if(_sp) _sp.disabled = seatNNow >= SEAT_MAX;
+    var _rc = $("rwCount");
+    if(_rc){
+      var _online = players().filter(isOnline).length;
+      _rc.textContent = (_online || (app.code ? 1 : 0)) + " / " + seatNNow;
+    }
 
     var meta = $("stageMeta");
     if(meta){
       var onMic = 0, pending = 0;
-      for(var j2=0;j2<SEAT_N;j2++){ var r2 = seats[j2]; if(r2 && !seatIsGhost(r2)){ if(r2.mic) onMic++; if(r2.hand) pending++; } }
+      for(var j2=0;j2<seats.length;j2++){ var r2 = seats[j2]; if(r2 && !seatIsGhost(r2)){ if(r2.mic) onMic++; if(r2.hand) pending++; } }
       var listen = players().filter(function(p){ return isOnline(p) && seatedIds().indexOf(p.id) === -1; }).length;
       var mtxt = t("stageMeta", { a:onMic, b:listen });
       if(pending) mtxt += " · " + pending + " " + t("pending");
@@ -3046,15 +3143,16 @@ function renderVoice(){
 
   var i2 = mySeatIdx(), rec2 = i2 >= 0 ? seatAt(i2) : null;
   var liveOn = !!(LK_CFG.room && LK_CFG.room.localParticipant && LK_CFG.room.localParticipant.isMicrophoneEnabled);
-  var mb = $("micBtn"), mt = $("micBtnTxt");
+  var mb = $("micBtn"), mt = $("micBtnTxt"), mi = $("micIco");
   if(mb){
     mb.disabled = LK_CFG.state !== "ready" && LK_CFG.state !== "idle";
     mb.setAttribute("aria-pressed", liveOn ? "true" : "false");
-    mb.textContent = "🎙️ ";
-    var span = document.createElement("span"); span.id = "micBtnTxt";
-    span.textContent = rec2 && rec2.mic ? t(liveOn ? "micOn" : "micOff") : t("micAsk");
-    mb.appendChild(span);
+    if(mt) mt.textContent = rec2 && rec2.mic ? t(liveOn ? "micOn" : "micOff") : t("micAsk");
+    if(mi) mi.textContent = rec2 && rec2.mic ? (liveOn ? "🎙️" : "🔇") : "🎤";
   }
+  var lb2 = $("listenBtn"), li2 = $("listenIco");
+  if(lb2) lb2.setAttribute("aria-pressed", LK_CFG.listenMuted ? "false" : "true");
+  if(li2) li2.textContent = LK_CFG.listenMuted ? "🔇" : "🔊";
   var hb = $("handBtn"), ht = $("handBtnTxt");
   if(hb){
     hb.hidden = !(rec2);
@@ -3108,7 +3206,7 @@ function voiceEnter(code){
     room.on(LK.RoomEvent.TrackSubscribed, function(track){
       if(track.kind !== "audio") return;
       var box = $("vAudio"); if(!box) return;
-      var el = track.attach(); el.autoplay = true; el.setAttribute("playsinline", ""); box.appendChild(el);
+      var el = track.attach(); el.autoplay = true; el.muted = !!LK_CFG.listenMuted; el.setAttribute("playsinline", ""); box.appendChild(el);
       try{ el.play().catch(function(){}); }catch(e){}
       renderVoice();
     });
@@ -3542,6 +3640,12 @@ $("shareBtn").addEventListener("click", function(){
   var url = location.origin + location.pathname + "?room=" + (app.code || "");
   if(navigator.share){ navigator.share({ title:"Bahjawi Live", text: app.code, url: url }).catch(function(){}); return; }
   copyText(url, function(ok){ showToast(ok ? t("shareCopied") : url); });
+});
+if($("headShareBtn")) $("headShareBtn").addEventListener("click", function(){ var _b = $("shareBtn"); if(_b) _b.click(); });
+if($("roomSettingsBtn")) $("roomSettingsBtn").addEventListener("click", function(){
+  var tray = $("rwPillRow"); if(!tray) return;
+  var open = tray.classList.toggle("open");
+  this.setAttribute("aria-expanded", open ? "true" : "false");
 });
 function copyText(txt, cb){
   try{
@@ -4336,6 +4440,7 @@ function renderGifts(){
     esc(t(DK.on ? "dakkaOff" : "dakkaBtn")) + '</button>' +
     '<p class="hint" style="margin:6px 0 0">' + esc(t("dakkaNote")) + '</p>';
   if(h !== renderGifts._sig){ box.innerHTML = h; renderGifts._sig = h; }
+  try{ if(window.BHRoomUI && BHRoomUI.refreshGiftStrip) BHRoomUI.refreshGiftStrip(); }catch(e){}
 }
 
 /* إرسال هدية: مستلم + كمية. الخصم مرة وحدة بالمجموع، وما كاينش رصيد سالب. */
