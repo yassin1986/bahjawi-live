@@ -3925,7 +3925,7 @@ $("backBtn").addEventListener("click", function(){
     /* T915: جدول الترتيب/لوحة المضيف كيبقاو محلولين من بداية الجولة؛
        نسدوهم ملي نرجعو للغرفة باش ما يغطيوش أزرار التحكم فاللخر.
        _autoRound باقي كيسجل الجولة، فما غاديش يعاود يتحل حتى لجولة جديدة. */
-    var _rb=$("roundBox"); if(_rb) _rb.classList.remove("sheetOpen");
+    var _rb=$("roundBox"); if(_rb){ _rb.classList.remove("sheetOpen"); _rb._autoRound = app.st.round; }
     var _hb2=$("hostBox"); if(_hb2) _hb2.classList.remove("sheetOpen");
     app.screen = "room"; paint();
   }
