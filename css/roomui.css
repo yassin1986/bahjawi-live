@@ -262,3 +262,23 @@ body.inroom #vRoom .vPill{background:rgba(12,5,28,.82);color:#fff;border-radius:
   body.inroom #vRoom .refTop{margin-bottom:6px}
   body.inroom #vRoom .refQuickRow{margin-bottom:6px}
 }
+
+/* ===== شاشة اللعبة داخل الغرفة (T915: إصلاح عرض المتفرج فالهاتف) =====
+   السبب المقاس فالهاتف (~360px): social.css كيجعل .specBar
+   display:flex فـ.sbRow كيتضغط كعنصر flex صغير، النص (.sbTx
+   min-width:0) كي-collapse لعرض كلمة وحدة، والزر (width:100%
+   مع flex:none فـbase.css) كياكل العرض كامل وكيدور فالوسط فوق
+   النص. كذلك body.inroom كيقطع #app بـ100dvh بلا سكرول،
+   فاللوحة كتقطع تحت الشاشة. الإصلاح: المتفرج بلوك عادي، النص
+   سطر كامل والزر تحت منو فالهاتف، وشاشة اللعبة كتسكرول داخلياً
+   كأمان، واللوحة XO كتتصغر باش تكمل فالشاشة. */
+body.inroom #vGame{height:100%;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+#vGame .specBar{display:block;margin:0 0 10px}
+#vGame .specBar .sbRow{flex-wrap:wrap;align-items:center}
+#vGame .specBar .sbTx{flex:1 1 200px;min-width:0}
+#vGame .specBar .btn{flex:1 1 150px;width:auto;min-width:0;white-space:normal}
+#vGame #gameTop{margin-bottom:8px}
+#vGame .card{padding:12px}
+#vGame .turnBar{margin-bottom:8px;padding:8px 12px}
+#vGame .xoBoard{max-width:min(320px,36dvh);margin-top:2px}
+#vGame .scores{margin-top:10px}
