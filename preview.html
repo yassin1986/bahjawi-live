@@ -1,33 +1,90 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b0705"><title>بهجاوي لايف — معاينة الغرفة</title>
-<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/social.css"><link rel="stylesheet" href="css/room-pro.css">
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24103d">
+<title>بهجاوي لايف — معاينة تنظيم الغرفة</title>
+<link rel="stylesheet" href="css/fonts.css">
 <style>
-.previewRibbon{position:relative;z-index:20;margin:8px auto 0;max-width:520px;padding:8px 12px;border:1px solid rgba(255,212,92,.5);border-radius:12px;background:rgba(16,8,26,.94);color:#fff2c2;font:700 12px/1.5 system-ui;text-align:center}
-.previewTools{position:relative;z-index:3;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0;padding:5px;border:1px solid rgba(255,224,150,.2);border-radius:14px;background:rgba(24,10,44,.56);color:#fff;font:600 11px system-ui}
-.previewTools button{border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.09);color:white;padding:6px 10px;font:inherit;min-height:32px;cursor:pointer}
-.previewTools button[aria-pressed="true"]{border-color:#ffd45c;background:rgba(255,212,92,.2)}
-.previewTools .previewLabel{width:100%;text-align:center;color:rgba(255,245,220,.8)}
-.previewSeats{display:contents}
-.previewMock{display:inline-block;margin:3px auto;padding:3px 8px;border-radius:999px;background:rgba(11,3,22,.7);color:#fff1c2;font-size:10px}
-#previewChat .chatMsg{color:#f7efff}
-#previewChat .chatMsg b{color:#ffd45c}
-@media(max-height:720px){.previewRibbon{margin-top:3px;padding:4px 8px;font-size:10px}.previewTools{margin:2px 0;padding:3px;gap:3px}.previewTools button{min-height:28px;padding:4px 8px}}
-</style></head><body class="inroom">
-<main id="app"><section id="vRoom" class="view roomWorld"><div class="rwInner">
-<div class="rwTop">
-<button class="roundBtn xb" type="button" disabled aria-label="رجوع">×</button>
-<div class="rwHost"><div class="rwAv"><img src="assets/avatars/host_marrakech.jpg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div><div class="rwHostTx"><b>صالون الزليج</b><span><i>DEMO-01</i> · <em>4 أمثلة</em></span></div></div>
-<button class="rwBgBtn" type="button" disabled aria-label="الخلفية">▧</button><div class="rwCoins"><span>🪙</span><b>—</b></div>
-</div>
-<div class="rwSubStatus"><div class="rwState"><span class="dot warn"></span><span>وضع المعاينة</span></div><div class="rwSpeakerBar"><span class="rwEq"><i></i><i></i><i></i></span><span>مؤشر شكلي فقط — ما كاينش صوت</span></div></div>
-<div id="roomBanner"></div>
-<div class="rwStage"><p class="stageMeta">مقاعد الميك · أمثلة شكلية فقط</p><div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد تجريبية"></div><div class="seatStageFoot"><div class="listeners">هنا غادي يبانوا السامعين فالتطبيق</div><button class="seatMoreBtn" id="seatMoreBtn" type="button" aria-expanded="false">عرض باقي المقاعد</button></div></div>
-<div class="previewTools"><span class="previewLabel">بدّل الخلفية محلياً لمعاينتها (ما كتتحفظش)</span><button type="button" data-bg="marrakech_sunset.jpg" aria-pressed="true">غروب مراكش</button><button type="button" data-bg="zellige_lounge.jpg" aria-pressed="false">صالون الزليج</button><button type="button" data-bg="riad_royal.jpg" aria-pressed="false">رياض ملكي</button></div>
-<div class="rwCtl"><button class="ctlBtn" disabled><span>▤</span><span>شات</span></button><button class="ctlBtn micCtl" disabled><span>🎙️</span><span>طلب الميك</span></button><button class="ctlBtn" disabled><span>✋</span><span>طلب الكلمة</span></button><button class="ctlBtn" disabled><span>🎁</span><span>هدية</span></button><button class="ctlBtn" disabled><span>🎲</span><span>ألعاب</span></button><button class="ctlBtn" disabled><span>🔗</span><span>شارك</span></button></div>
-<div class="rwPillRow"><span class="vPill"><span class="dot"></span><span>معاينة شكلية</span></span><span class="previewMock">لا اتصال حي</span></div>
-<div class="card chatCard" id="previewChat"><div class="chatList"><div class="chatMsg"><b>مثال 1</b>مرحبا بكم فبهجاوي 👋</div><div class="chatMsg"><b>مثال 2</b>هاد الرسالة شكلية، ما كتتصيفطش.</div></div><div class="chatRow"><input class="chatIn" disabled placeholder="الشات غير متصل فالمعاينة"><button class="btn sm primary" disabled>صيفط</button></div></div>
-</div></section></main>
+:root{--ink:#fff8ef;--gold:#e9bd58;--gold2:#f5d98c;--purple:#281342;--glass:rgba(29,13,48,.78);--line:rgba(245,217,140,.38);--stage-bg:url("assets/rooms/marrakech_sunset.jpg");color-scheme:dark}
+*{box-sizing:border-box}
+html{min-height:100%;background:#180b2b}
+body{margin:0;min-height:100svh;color:var(--ink);font-family:Tajawal,"Noto Sans Arabic",system-ui,sans-serif;background:linear-gradient(180deg,rgba(18,6,34,.68),rgba(35,12,47,.44) 48%,rgba(15,7,28,.94)),var(--stage-bg) center 36%/cover fixed no-repeat;overflow-x:hidden}
+button{font:inherit}
+.page{width:min(100%,920px);margin:auto;padding:10px clamp(10px,3vw,24px) calc(18px + env(safe-area-inset-bottom))}
+.previewNotice{margin:0 auto 8px;padding:7px 12px;border:1px solid rgba(245,217,140,.48);border-radius:999px;text-align:center;background:rgba(20,8,34,.82);color:#fff0c9;font-size:12px;font-weight:800;line-height:1.45}
+.roomTop{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--line);border-radius:19px;background:rgba(28,12,48,.78);backdrop-filter:blur(16px);box-shadow:0 9px 26px #10051e66}
+.closeMark{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;border:1px solid #ffffff25;border-radius:50%;background:#ffffff0e;color:#fff;font-size:19px}
+.seal{width:37px;height:37px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;border:1px solid #e9bd58aa;background:linear-gradient(145deg,#54286c,#211137);color:var(--gold2);font-size:19px;font-weight:900;box-shadow:inset 0 0 0 3px #e9bd5822}
+.roomInfo{min-width:0;flex:1}.roomTitle{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.roomMeta{font-size:10.5px;color:#f4dfb0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topPill{padding:5px 9px;border:1px solid #e9bd5866;border-radius:999px;background:#e9bd581a;color:#ffe6a5;font-size:10px;font-weight:900;white-space:nowrap}
+.roomIntro{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 2px 7px}.roomIntro p{margin:0;color:#f7ecd7;font-size:11px}.roomState{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid #ffffff25;border-radius:999px;background:#1c0d30c9;font-size:10px;font-weight:800;white-space:nowrap}.statusDot{width:7px;height:7px;border-radius:50%;background:#e9bd58;box-shadow:0 0 8px #e9bd58}
+.panel{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(245,217,140,.37);border-radius:25px;background:linear-gradient(140deg,rgba(36,18,58,.78),rgba(17,9,35,.72));backdrop-filter:blur(15px);box-shadow:0 14px 34px #11051f66,inset 0 1px #ffffff18}
+.seatPanel{padding:11px 9px 9px}.seatPanel:before{content:"";position:absolute;z-index:-1;inset:13px 10px 10px;border:1px solid rgba(233,189,88,.22);border-radius:220px 220px 18px 18px;pointer-events:none}.seatPanel:after{content:"";position:absolute;z-index:-1;inset:0;opacity:.12;pointer-events:none;background:repeating-linear-gradient(45deg,transparent 0 17px,rgba(245,217,140,.36) 17px 18px,transparent 18px 35px),repeating-linear-gradient(-45deg,transparent 0 17px,rgba(245,217,140,.22) 17px 18px,transparent 18px 35px);mask-image:linear-gradient(180deg,#000,transparent 85%)}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:1px 3px 6px}.panelHead strong{display:block;font-size:14px;font-weight:900}.panelHead small{display:block;margin-top:1px;color:#f2dfb6;font-size:10px}.capacity{padding:4px 9px;border:1px solid #e9bd5866;border-radius:999px;background:#381f4b99;color:#ffe7ac;font-size:10px;font-weight:900;white-space:nowrap}
+.seatGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px 2px;max-width:630px;margin:0 auto;align-items:start}.seat{min-width:0;min-height:57px;padding:2px 1px 3px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;color:#fff}.seatMark{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(233,189,88,.66);border-radius:50%;background:radial-gradient(circle at 35% 25%,#593c6555,#1a0d2dbb 70%);box-shadow:inset 0 0 0 3px #e9bd5818,0 4px 12px #10051f77;color:#f0d583}.seatMark svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.seatNum{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 5px;border:1px solid #ffffff20;border-radius:999px;background:#180b2bc7;color:#f4e8d5;font-size:8px;font-weight:700;line-height:1.3}
+.stageFoot{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:6px 3px 0}.footTag{padding:3px 8px;border:1px solid #ffffff20;border-radius:999px;background:#160a28ad;color:#f5e7ce;font-size:9px;white-space:nowrap}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:8px 0 7px;padding:6px;border:1px solid #e9bd584d;border-radius:18px;background:rgba(21,9,37,.88);box-shadow:0 9px 22px #10041d66}.toolBtn{min-width:0;min-height:48px;padding:4px 2px;border:1px solid #ffffff20;border-radius:12px;background:linear-gradient(150deg,#ffffff10,#ffffff05);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:9px;font-weight:800;opacity:.78}.toolBtn .symbol{font-size:18px;line-height:1}.toolBtn.micTool{border-color:#e9bd5888;background:linear-gradient(150deg,#4a2b60,#2a1743);color:#ffeab1}
+.chatPanel{padding:8px 9px 9px}.chatHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 5px}.chatHead strong{font-size:12px}.offlineTag{padding:3px 7px;border:1px solid #ffffff20;border-radius:999px;background:#150923aa;color:#e5d8c7;font-size:9px;white-space:nowrap}.chatEmpty{min-height:54px;display:grid;place-items:center;padding:8px;border:1px solid #ffffff18;border-radius:14px;background:#10071eb0;color:#d9cdbf;font-size:11px;text-align:center}.chatCompose{display:flex;gap:5px;margin-top:6px}.chatCompose input{min-width:0;flex:1;height:36px;padding:0 11px;border:1px solid #ffffff24;border-radius:999px;background:#10071eaa;color:#eee;font-size:11px}.chatCompose button{min-width:54px;padding:0 10px;border:1px solid #e9bd5855;border-radius:999px;background:#4a2e59;color:#f6e7c5;font-size:10px;font-weight:800;opacity:.72}.backgroundBox{margin-top:7px;border:1px solid #ffffff22;border-radius:14px;background:#170c27aa}.backgroundBox summary{padding:7px 10px;color:#f2dfb5;font-size:10px;font-weight:800;cursor:pointer}.bgChoices{display:flex;flex-wrap:wrap;gap:5px;padding:0 8px 8px}.bgButton{min-height:30px;padding:4px 9px;border:1px solid #ffffff28;border-radius:999px;background:#ffffff0c;color:#fff3d8;font-size:9px;cursor:pointer}.bgButton[aria-pressed="true"]{border-color:#e9bd58;background:#e9bd5822;color:#ffe8ad}.bgButton:focus-visible{outline:2px solid #fff1bd;outline-offset:2px}
+.previewFoot{margin:8px 3px 0;color:#dfd2c4;font-size:10px;line-height:1.6;text-align:center}
+@media(min-width:720px){.page{padding-top:18px}.roomTop{padding:10px 14px}.roomTitle{font-size:17px}.seatPanel{padding:14px 16px 12px}.seatGrid{gap:8px 8px}.seat{min-height:67px}.seatMark{width:49px;height:49px}.seatMark svg{width:24px;height:24px}.seatNum{font-size:9px}.panelHead strong{font-size:16px}.chatPanel{padding:11px 13px}.chatEmpty{min-height:70px}.tools{gap:7px}.toolBtn{min-height:54px;font-size:10px}.toolBtn .symbol{font-size:20px}}
+@media(max-width:360px){.page{padding-inline:7px}.roomTop{gap:6px;padding:7px}.seatGrid{gap:4px 1px}.seatMark{width:36px;height:36px}.seatMark svg{width:18px;height:18px}.seat{min-height:53px}.seatNum{font-size:7.5px}.toolBtn{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="previewNotice">معاينة مستقلة · واجهة بصرية فقط · ما كاين اتصال بالخدمات الحية</div>
+  <header class="roomTop">
+    <span class="closeMark" aria-hidden="true">×</span>
+    <span class="seal" aria-hidden="true">ب</span>
+    <div class="roomInfo"><div class="roomTitle">بهجاوي لايف</div><div class="roomMeta">غرف صوتية مغربية · تنظيم الغرفة</div></div>
+    <span class="topPill">معاينة</span>
+  </header>
+  <div class="roomIntro"><p>مساحة للحوار واللمة المغربية</p><span class="roomState"><i class="statusDot"></i> لا توجد بيانات اتصال</span></div>
+
+  <section class="panel seatPanel" aria-labelledby="seatTitle">
+    <div class="panelHead"><div><strong id="seatTitle">مقاعد الميك</strong><small>كل المقاعد ظاهرة · ما كاين حتى عضو محمّل</small></div><span class="capacity" id="capacity">30 مقعداً</span></div>
+    <div class="seatGrid" id="seatGrid" role="group" aria-label="ثلاثون مقعداً فارغاً في المعاينة غير المتصلة"></div>
+    <div class="stageFoot"><span class="footTag">المقاعد 1–30 · بلا بيانات أعضاء</span></div>
+  </section>
+
+  <nav class="tools" aria-label="أدوات الغرفة غير متصلة في المعاينة">
+    <button class="toolBtn" type="button" disabled><span class="symbol" aria-hidden="true">💬</span><span>الشات</span></button>
+    <button class="toolBtn micTool" type="button" disabled><span class="symbol" aria-hidden="true">🎙️</span><span>الميك</span></button>
+    <button class="toolBtn" type="button" disabled><span class="symbol" aria-hidden="true">🎁</span><span>هدية</span></button>
+    <button class="toolBtn" type="button" disabled><span class="symbol" aria-hidden="true">🎲</span><span>ألعاب</span></button>
+    <button class="toolBtn" type="button" disabled><span class="symbol" aria-hidden="true">↗</span><span>مشاركة</span></button>
+  </nav>
+
+  <section class="panel chatPanel" aria-labelledby="chatTitle">
+    <div class="chatHead"><strong id="chatTitle">شات الغرفة</strong><span class="offlineTag">غير متصل في المعاينة</span></div>
+    <div class="chatEmpty" role="status">ما كايناش رسائل فالمعاينة؛ ما حملنا حتى بيانات أعضاء.</div>
+    <div class="chatCompose"><input disabled aria-label="الشات غير متصل" placeholder="الشات غير متصل فالمعاينة"><button disabled type="button">إرسال</button></div>
+  </section>
+
+  <details class="backgroundBox"><summary>بدّل خلفية المعاينة محلياً</summary><div class="bgChoices">
+    <button class="bgButton" type="button" data-bg="marrakech_sunset.jpg" aria-pressed="true">غروب مراكش</button>
+    <button class="bgButton" type="button" data-bg="zellige_lounge.jpg" aria-pressed="false">صالون الزليج</button>
+    <button class="bgButton" type="button" data-bg="riad_royal.jpg" aria-pressed="false">رياض مراكشي</button>
+  </div></details>
+  <p class="previewFoot">المصدر الحالي يثبت 30 مقعداً. إعداد المضيف لتغيير السعة بين 5 و30 غير موجود في main ولم يُنفّذ هنا. الصور/حالة الميك، الصوت الحقيقي، المزامنة، الشات، الهدايا والألعاب لا تُعرض أو تُختبر في هذه المعاينة.</p>
+</main>
 <script>
-(()=>{const grid=document.getElementById('seatGrid');const names=['المضيف التجريبي','عضو تجريبي 1','عضو تجريبي 2','عضو تجريبي 3'];const imgs=['host_marrakech.jpg','av_kaftan.jpg','av_music.jpg','av_hijab.jpg'];for(let i=0;i<30;i++){const b=document.createElement('button');b.type='button';b.className='seatBtn '+(i<4?'on':'free')+(i===0?' hostseat':'')+(i===2?' live2 speaking':'');b.disabled=true;b.setAttribute('aria-label',i<4?names[i]:'مقعد فارغ - مثال');if(i<4){const av=document.createElement('span');av.className='av2';const im=document.createElement('img');im.className='avImg';im.src='assets/avatars/'+imgs[i];im.alt='';av.appendChild(im);b.appendChild(av);if(i===0){const crown=document.createElement('span');crown.className='hostTag';crown.textContent='مضيف تجريبي';b.appendChild(crown)}const mic=document.createElement('span');mic.className='mi2';mic.textContent=i===2?'🎙':'🔇';b.appendChild(mic);const nm=document.createElement('span');nm.className='nm2';nm.textContent=names[i];b.appendChild(nm)}else{const seat=document.createElement('span');seat.className='si';seat.textContent='◇';b.appendChild(seat);const lb=document.createElement('span');lb.className='lb';lb.textContent='فارغ';b.appendChild(lb)}grid.appendChild(b)}
-document.querySelectorAll('[data-bg]').forEach(btn=>btn.addEventListener('click',()=>{document.documentElement.style.setProperty('--rw-bg-url','url("assets/rooms/'+btn.dataset.bg+'")');document.querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)))}));document.getElementById('seatMoreBtn').addEventListener('click',e=>{const on=grid.classList.toggle('show-all');e.currentTarget.setAttribute('aria-expanded',String(on));e.currentTarget.textContent=on?'إخفاء المقاعد الزائدة':'عرض باقي المقاعد'});
+(()=>{
+ const grid=document.getElementById('seatGrid');
+ const chair='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V8.2a2.2 2.2 0 0 1 4.4 0V12M11.4 10h4.3a2.2 2.2 0 0 1 0 4.4H7.8A2.8 2.8 0 0 1 5 11.6M7 14.4v2.8M16 14.4v2.8M7 17.2h9"/></svg>';
+ for(let i=1;i<=30;i++){
+  const cell=document.createElement('div');cell.className='seat';cell.setAttribute('role','img');cell.setAttribute('aria-label','مقعد رقم '+i+'، فارغ في المعاينة غير المتصلة');
+  const mark=document.createElement('span');mark.className='seatMark';mark.innerHTML=chair;cell.appendChild(mark);
+  const label=document.createElement('span');label.className='seatNum';label.textContent='مقعد '+i;cell.appendChild(label);
+  grid.appendChild(cell);
+ }
+ document.querySelectorAll('[data-bg]').forEach(button=>button.addEventListener('click',()=>{
+  document.documentElement.style.setProperty('--stage-bg','url("assets/rooms/'+button.dataset.bg+'")');
+  document.querySelectorAll('[data-bg]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+ }));
 })();
-</script></body></html>
+</script>
+</body>
+</html>
