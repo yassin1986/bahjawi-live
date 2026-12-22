@@ -39,6 +39,12 @@
     if(!o || !o.access_token || !o.refresh_token) return null;
     return o;
   }
+  function metaAvatar(u){
+    if(!u || !u.user_metadata) return "";
+    var m = u.user_metadata;
+    var v = m.avatar_url || m.picture || m.avatarUrl || "";
+    return (typeof v === "string") ? v : "";
+  }
   function writeSession(o){
     if(!o){ lsDel(LS_SESSION); return; }
     lsSet(LS_SESSION, JSON.stringify(o));
@@ -85,7 +91,7 @@
       refresh_token: d.refresh_token || (readSession() || {}).refresh_token || "",
       token_type: d.token_type || "bearer",
       expires_at: Date.now() + ttl,
-      user: { id: u.id || "", email: u.email || "", last_sign_in_at: u.last_sign_in_at || "", email_confirmed: !!(u.email_confirmed_at || (u.confirmed_at)) }
+      user: { id: u.id || "", email: u.email || "", last_sign_in_at: u.last_sign_in_at || "", email_confirmed: !!(u.email_confirmed_at || (u.confirmed_at)), avatar_url: metaAvatar(u) }
     };
   }
 
@@ -145,7 +151,7 @@
     if(!s) return Promise.reject(new Error("no_session"));
     return authFetch("/auth/v1/user", { token: s.access_token }).then(function(u){
       if(u && u.id){
-        s.user = { id: u.id, email: u.email || s.user.email, last_sign_in_at: u.last_sign_in_at || s.user.last_sign_in_at, email_confirmed: !!(u.email_confirmed_at || u.confirmed_at) };
+        s.user = { id: u.id, email: u.email || s.user.email, last_sign_in_at: u.last_sign_in_at || s.user.last_sign_in_at, email_confirmed: !!(u.email_confirmed_at || u.confirmed_at), avatar_url: metaAvatar(u) || (s.user && s.user.avatar_url) || "" };
         writeSession(s);
       }
       return s;
@@ -451,7 +457,7 @@
 
   function notify(s){
     try{
-      S.dispatchEvent(new CustomEvent("bh-auth", { detail: { signedIn: !!(s && s.user && s.user.id), uid: (s && s.user && s.user.id) || "", email: (s && s.user && s.user.email) || "" } }));
+      S.dispatchEvent(new CustomEvent("bh-auth", { detail: { signedIn: !!(s && s.user && s.user.id), uid: (s && s.user && s.user.id) || "", email: (s && s.user && s.user.email) || "", avatarUrl: (s && s.user && s.user.avatar_url) || "" } }));
     }catch(e){}
   }
 
@@ -493,6 +499,7 @@
     current: current,
     uid: function(){ var s = current(); return (s && s.user && s.user.id) || ""; },
     email: function(){ var s = current(); return (s && s.user && s.user.email) || ""; },
+    avatarUrl: function(){ var s = current(); return (s && s.user && s.user.avatar_url) || ""; },
     signIn: signIn,
     signUp: signUp,
     signOut: signOut,

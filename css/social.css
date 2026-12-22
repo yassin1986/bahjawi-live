@@ -935,3 +935,13 @@ body.inroom :is(.roundBtn,.plusMini,.ctlBtn,.chatRow button,.seatBtn){touch-acti
 }
 body.inroom .rwHostTx{overflow:hidden;}
 body.inroom .stageMeta:empty{display:none;}
+
+/* صور المشاركين · مرحلة المعاينة: الصورة فوق الحرف الأول */
+.av2,.meAv,.rwAv,.friendChip .av,.gsToP .av,.hAv{position:relative;}
+.av2{overflow:hidden;}
+.av2img,.avPhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;}
+.avPickRow{display:flex;align-items:center;gap:12px;margin-top:10px;}
+.avPickTx{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.avPickTx #avPickState{font-size:13px;font-weight:700;color:#fff8ef;}
+.avPickTx i{font-style:normal;font-size:11.5px;line-height:1.5;color:rgba(255,248,239,.72);}
+.avPickBtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}

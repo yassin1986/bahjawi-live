@@ -259,7 +259,7 @@
     var h = "";
     list.forEach(function(p){
       h += '<span class="friendChip online"><span class="av" style="background:' + grad(p.name||"?") + '">' +
-        E(initial(p.name)) + '</span>' + E(p.name || "?") + '</span>';
+        E(initial(p.name)) + (typeof avatarPhotoHtml === "function" ? avatarPhotoHtml(p.avatarUrl, "avPhoto") : "") + '</span>' + E(p.name || "?") + '</span>';
     });
     if(!h){
       h = '<span class="friendChip" style="opacity:.75">ما كاين حتى واحد متصل دابا · شارك كود الغرفة</span>';
@@ -276,7 +276,7 @@
     var chip = $("homeCoinsChip");
     if(chip && typeof coinsGet === "function") chip.innerHTML = '<span>🪙</span><b>' + coinsGet() + '</b>';
     var mn = $("meName"); if(mn) mn.textContent = app.nick || "ضيف بهجاوي";
-    var ma = $("meAv"); if(ma) ma.textContent = initial(app.nick || "ب");
+    var ma = $("meAv"); if(ma) ma.innerHTML = E(initial(app.nick || "ب")) + (typeof avatarPhotoHtml === "function" ? avatarPhotoHtml((typeof myAvatarUrl === "function" ? myAvatarUrl() : null), "avPhoto") : "");
     var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " كوينز بهجاوي";
     var msc = $("meStatCoins"); if(msc && typeof coinsGet === "function") msc.textContent = String(coinsGet());
     var mwv = $("meWalletVal"); if(mwv && typeof coinsGet === "function") mwv.textContent = String(coinsGet());
@@ -297,10 +297,11 @@
     if(!app.code) return;
     var nm = $("rwHostName");
     var rdy = READY_ROOMS.filter(function(x){ return x.code === app.code; })[0];
-    if(nm) nm.textContent = rdy ? rdy.title : (app.nick || "غرفتي");
+    var hostRec = (app.st && app.st.seats) ? app.st.seats.filter(function(r){ return r && r.id === app.hostId; })[0] : null;
+    if(nm) nm.textContent = rdy ? rdy.title : ((hostRec && hostRec.name) || app.nick || "غرفتي");
     var lsn = $("rwListeners");
     if(lsn) lsn.textContent = (online().length || 1) + " فالغرفة";
-    var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
+    var av = $("rwHostAv"); if(av) av.innerHTML = E(initial((hostRec && hostRec.name) || app.nick || "ب")) + (typeof avatarPhotoHtml === "function" ? avatarPhotoHtml(hostRec ? hostRec.avatarUrl : null, "avPhoto") : "");
     var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
   }
 
@@ -320,7 +321,7 @@
   function giftToSeats(){
     var st = app.st, out = [];
     if(!st || !st.seats) return out;
-    st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId && !(typeof seatIsGhost === "function" && seatIsGhost(r))) out.push({ id:r.id, name:r.name || "?" }); });
+    st.seats.forEach(function(r){ if(r && r.id && r.id !== app.peerId && !(typeof seatIsGhost === "function" && seatIsGhost(r))) out.push({ id:r.id, name:r.name || "?", avatarUrl:r.avatarUrl || null }); });
     return out;
   }
   function paintGiftTo(){
@@ -336,7 +337,7 @@
     var h = list.map(function(p){
       var on = p.id === gTo ? " on" : "";
       return '<button class="gsToP' + on + '" type="button" data-gto="' + E(p.id) + '" aria-pressed="' + (p.id === gTo) + '">' +
-        '<span class="av" style="background:' + grad(p.name) + '">' + E(initial(p.name)) + '</span>' +
+        '<span class="av" style="background:' + grad(p.name) + '">' + E(initial(p.name)) + (typeof avatarPhotoHtml === "function" ? avatarPhotoHtml(p.avatarUrl, "avPhoto") : "") + '</span>' +
         '<span class="nm">' + E(p.name) + '</span></button>';
     }).join("");
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
@@ -655,7 +656,7 @@
     seatedTried++;
     for(var i=0;i<14;i++){
       if(!st.seats[i] && !st.locked[i]){
-        hostSeatSet(i, { id: app.peerId, name: app.nick || "?", mic:false, hand:false });
+        hostSeatSet(i, { id: app.peerId, name: app.nick || "?", mic:false, hand:false, avatarUrl:(typeof myAvatarUrl === "function" ? myAvatarUrl() : null) });
         break;
       }
     }

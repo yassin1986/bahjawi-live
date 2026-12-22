@@ -13,7 +13,7 @@ body.visualOnly .roomWorld{animation:none!important;transform:none!important}
 </style><title>Bahjawi · local visual fixture</title></head><body class="inroom visualOnly">  <!-- ===================== الغرفة ===================== -->
   <section id="vRoom" class="view roomWorld">
     <div class="rwInner">
-<div class="visualFixtureNotice" role="note"><b>معاينة بصرية فقط</b><span>بيانات توضيحية · لا اتصال بـSupabase أو LiveKit · جميع الأزرار معطّلة</span></div>
+<div class="visualFixtureNotice" role="note"><b>معاينة بصرية فقط</b><span>بيانات توضيحية · صور المشاركين توضيحية مولّدة · لا اتصال بـSupabase أو LiveKit · جميع الأزرار معطّلة</span></div>
 
       <div class="rwTop">
         <button class="roundBtn xb" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
@@ -166,16 +166,41 @@ body.visualOnly .roomWorld{animation:none!important;transform:none!important}
 <script>
 /* Local visual fixture only; no network, auth, service SDKs, or app actions. */
 (function(){
+ const P1='assets/avatars-demo/person1.jpg', P2='assets/avatars-demo/person2.jpg';
+ /* مرآة مصغّرة لقاعدة قبول الصور في engine.js — لعرض بصري فقط، ماشي تنفيذ حقيقي */
+ function okAv(u){
+   if(typeof u!=='string') return null;
+   const s=u.trim();
+   if(!s||s.length>70000||/[\s<>"'`\\]/.test(s)) return null;
+   if(/^data:/i.test(s)){ if(s.length>48000) return null; const m=s.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/); return (m&&m[2].length%4===0)?s:null; }
+   if(s.length>2048||s.indexOf('..')!==-1) return null;
+   if(/^(\.\/)?assets\//.test(s)) return s;
+   if(s.charAt(0)==='/') return null;
+   let url=null; try{url=new URL(s);}catch(e){return null;}
+   if(!url||url.protocol!=='https:'||url.username||url.password) return null;
+   const h=String(url.hostname||'').toLowerCase();
+   if(h==='supabase.co'||h.endsWith('.supabase.co')||h.endsWith('.googleusercontent.com')) return s;
+   return null;
+ }
+ function photo(url,caseName){
+   const s=okAv(url);
+   return s?('<img class="av2img" src="'+s.replace(/"/g,'&quot;')+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-avcase="'+caseName+'">'):'';
+ }
+ /* مسجل قبل إدراج الصور: الصورة المعطّبة كتتحيّد ويبقى الحرف/الرقم */
+ document.addEventListener('error',function(e){const Tg=e.target; if(Tg&&Tg.tagName==='IMG'&&(Tg.classList.contains('avPhoto')||Tg.classList.contains('av2img'))){try{Tg.remove();}catch(_){}}},true);
+ const cases={0:[P1,'valid'],1:[P2,'valid'],2:[null,'missing'],4:['javascript:alert(1)','js-rejected'],5:['assets/avatars-demo/missing.jpg','broken'],7:['https://evil.example/avatar.jpg','blocked-host'],8:[null,'missing'],10:[null,'missing']};
  const grid=document.getElementById('seatGrid');
  const seatCount=Math.min(30,Math.max(5,Number(new URLSearchParams(location.search).get('seats'))||30));
- const speaking=new Set([2,7]);
  grid.innerHTML=Array.from({length:seatCount},(_,i)=>{
-   const taken=[0,1,2,4,5,7,8,10].includes(i);
+   const c=cases[i];
+   const taken=!!c;
    const name=taken?`ضيف ${i+1}`:'';
    const mic=[2,7].includes(i);
    const cls='seatBtn '+(taken?'on':'free')+(mic?' live2 speaking':'');
-   return `<button class="${cls}" type="button" disabled aria-label="مقعد توضيحي ${i+1}">${taken?`<span class="av2">${i+1}</span><span class="nm2">${name}</span><span class="mi2">${mic?'🎙️':'🔇'}</span>${i===0?'<span class="crown2">👑</span>':''}`:`<span class="si">🎤</span><span class="lb">مقعد ${i+1}</span>`}</button>`;
+   return `<button class="${cls}" type="button" disabled aria-label="مقعد توضيحي ${i+1}"${taken?` data-avcase="${c[1]}"`:''}>${taken?`<span class="av2">${i+1}${photo(c[0],c[1])}</span><span class="nm2">${name}</span><span class="mi2">${mic?'🎙️':'🔇'}</span>${i===0?'<span class="crown2">👑</span>':''}`:`<span class="si">🎤</span><span class="lb">مقعد ${i+1}</span>`}</button>`;
  }).join('');
+ const hav=document.getElementById('rwHostAv');
+ if(hav) hav.innerHTML='م'+photo(P1,'host-valid');
  document.getElementById('rwHostName').textContent='سهرة مراكشية · عرض بصري';
  document.getElementById('rwListeners').textContent='8 مشاركين توضيحيين';
  document.getElementById('roomCode').textContent='DEMO01';

@@ -825,6 +825,65 @@ function esc(s){
   });
 }
 function $(id){ return document.getElementById(id); }
+
+/* =========================================================
+   صور المشاركين · مرحلة المعاينة (بلا تغيير إنتاج)
+   المصدر: صورة محلية مختارة فـ«حسابي» (كتحفظ غير فالجهاز)
+   ولا صورة حساب Supabase/Google فـuser_metadata.
+   كتتعرض للمشاركين فالغرفة ملي العضو قالس فالمقعد.
+   القبول صارم: https من Supabase/Google فقط، مسارات assets
+   محلية، ولا data:image صغيرة من منتقي الصورة المحلي.
+========================================================= */
+var LS_AVATAR_LOCAL = "bjmp.avatar.local.v1";
+/* BJ-AVATAR-SANITIZE-START */
+function sanitizeAvatarUrl(u){
+  if(typeof u !== "string") return null;
+  var s = u.trim();
+  if(!s || s.length > 70000) return null;
+  if(/[\s<>"'`\\]/.test(s)) return null;
+  if(/^data:/i.test(s)){
+    if(s.length > 48000) return null;
+    var m = s.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
+    if(!m || m[2].length % 4 !== 0) return null;
+    return s;
+  }
+  if(s.length > 2048) return null;
+  if(s.indexOf("..") !== -1) return null;
+  if(/^(\.\/)?assets\//.test(s)) return s;
+  if(s.charAt(0) === "/") return null;
+  var url = null;
+  try{ url = new URL(s); }catch(e){ return null; }
+  if(!url || url.protocol !== "https:" || url.username || url.password) return null;
+  var h = String(url.hostname || "").toLowerCase();
+  if(h === "supabase.co" || h.endsWith(".supabase.co")) return s;
+  if(h.endsWith(".googleusercontent.com")) return s;
+  return null;
+}
+/* BJ-AVATAR-SANITIZE-END */
+function lsAvatarLocalGet(){
+  try{ return sanitizeAvatarUrl(window.localStorage.getItem(LS_AVATAR_LOCAL) || ""); }catch(e){ return null; }
+}
+function lsAvatarLocalSet(v){
+  try{
+    var s = sanitizeAvatarUrl(v);
+    if(s) window.localStorage.setItem(LS_AVATAR_LOCAL, s); else window.localStorage.removeItem(LS_AVATAR_LOCAL);
+    return s;
+  }catch(e){ return null; }
+}
+function myAvatarUrl(){
+  var l = lsAvatarLocalGet(); if(l) return l;
+  try{ if(window.BHAuth && typeof window.BHAuth.avatarUrl === "function") return sanitizeAvatarUrl(window.BHAuth.avatarUrl()); }catch(e){}
+  return null;
+}
+function avatarPhotoHtml(u, cls){
+  var s = sanitizeAvatarUrl(u);
+  return s ? '<img class="' + (cls || "avPhoto") + '" src="' + esc(s) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : "";
+}
+window.BJAvatar = { sanitize: sanitizeAvatarUrl, mine: myAvatarUrl, photoHtml: avatarPhotoHtml, localGet: lsAvatarLocalGet, localSet: lsAvatarLocalSet };
+document.addEventListener("error", function(ev){
+  var Tg = ev && ev.target;
+  if(Tg && Tg.tagName === "IMG" && (Tg.classList.contains("avPhoto") || Tg.classList.contains("av2img"))){ try{ Tg.remove(); }catch(e){} }
+}, true);
 function showToast(msg){
   var el = $("toast"); el.textContent = msg; el.classList.add("on");
   clearTimeout(showToast._t); showToast._t = setTimeout(function(){ el.classList.remove("on"); }, 2400);
@@ -1015,7 +1074,7 @@ function onDrop(){
 
 /* دخول / رجوع */
 function hello(){
-  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myAuthUid() });
+  send({ t:"hello", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, lang:app.lang, wu:myAuthUid(), av:myAvatarUrl() });
   clearTimeout(hello._t);
   hello._t = setTimeout(function(){
     if(!app.joined || app.isHost || app.screen === "home" || !app.code) return;
@@ -1052,7 +1111,7 @@ function myIndexInOrder(){
 function emptyState(hostId){
   return {
     v: 1, hostId: hostId, phase: "lobby", game: null,
-    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid() }],
+    players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid(), avatarUrl: myAvatarUrl() }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
     giftTotals: {}
@@ -1064,8 +1123,9 @@ function snapshot(){
   s.v = app.version;
   s.hostId = app.peerId;
   s.players = players().map(function(p){
-    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null };
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null, avatarUrl:sanitizeAvatarUrl(p.avatarUrl) };
   });
+  if(s.seats) s.seats.forEach(function(r){ if(r) r.avatarUrl = sanitizeAvatarUrl(r.avatarUrl); });
   try{ if(typeof appRadioSync !== "undefined" && appRadioSync) s.radio = { id:appRadioSync.id || null, at:appRadioSync.at || 0, from:appRadioSync.from || "" }; }catch(e){}
   return s;
 }
@@ -1323,13 +1383,14 @@ function touchPeer(m){
   if(!p && app.isHost){
     pruneGone();
     if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
-    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m) });
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m), avatarUrl:sanitizeAvatarUrl(m.av) });
     broadcastState();
     showToast(t("joinToast", { n: String(m.name || "?").slice(0,16) }));
-  }else if(p && (m.name || m.wu)){
+  }else if(p && (m.name || m.wu || m.av !== undefined)){
     var _ch = false;
     if(m.name && p.name !== m.name){ p.name = String(m.name).slice(0,16); _ch = true; }
     if(m.wu){ var _u = adminWalletUidFromMsg(m); if(_u && p.walletUserId !== _u){ p.walletUserId = _u; _ch = true; } }
+    if(m.av !== undefined){ var _av = sanitizeAvatarUrl(m.av); if(p.avatarUrl !== _av){ p.avatarUrl = _av; _ch = true; } var _si = mySeatIdxOf(m.from, app.st); if(_si >= 0 && app.st.seats[_si] && app.st.seats[_si].avatarUrl !== _av){ app.st.seats[_si].avatarUrl = _av; _ch = true; } }
     if(_ch){ if(app.isHost) broadcastState(); else paint(); }
   }
 }
@@ -1349,10 +1410,11 @@ function handleHello(m){
   if(!p){
     pruneGone();
     if(players().length >= MAX_PLAYERS){ send({t:"toast", to:m.from, msg:t("roomFull")}); return; }
-    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m) });
+    app.st.players.push({ id:m.from, name:(m.name||"?").slice(0,16), joinedAt:m.joinedAt||now(), score:0, online:true, walletUserId:adminWalletUidFromMsg(m), avatarUrl:sanitizeAvatarUrl(m.av) });
   }else{
     p.name = (m.name || p.name || "?").slice(0,16);
     p.walletUserId = adminWalletUidFromMsg(m) || p.walletUserId || null;
+    if(m.av !== undefined){ p.avatarUrl = sanitizeAvatarUrl(m.av); var _hsi = mySeatIdxOf(m.from, app.st); if(_hsi >= 0 && app.st.seats[_hsi]) app.st.seats[_hsi].avatarUrl = p.avatarUrl; }
     p.online = true;
   }
   app.version++;
@@ -1460,10 +1522,10 @@ function becomeHost(){
   }
   base.hostId = app.peerId;
   base.players = (base.players || []).map(function(p){
-    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null };
+    return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null, avatarUrl:(p.id === app.peerId ? myAvatarUrl() : sanitizeAvatarUrl(p.avatarUrl)) };
   });
   if(!findIn(base.players, app.peerId)){
-    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, walletUserId:myAuthUid() });
+    base.players.push({ id:app.peerId, name:app.nick||"?", joinedAt:app.joinedAt, score:0, online:true, walletUserId:myAuthUid(), avatarUrl:myAvatarUrl() });
   }
   app.st = base;
   app.isHost = true;
@@ -2633,6 +2695,7 @@ function hostSeatSet(i, rec){
   normSeats(app.st);
   if(rec && rec.id) clearOtherSeats(app.st, rec.id, i);
   if(rec && rec.id === app.peerId && !rec.walletUserId) rec.walletUserId = myAuthUid();
+  if(rec){ rec.avatarUrl = sanitizeAvatarUrl(rec.avatarUrl); if(rec.id === app.peerId && !rec.avatarUrl) rec.avatarUrl = myAvatarUrl(); }
   if(rec && !rec.at) rec.at = now();
   app.st.seats[i] = rec; broadcastState();
 }
@@ -2743,7 +2806,7 @@ function hostOnSeatReq(m){
     broadcastState(); return;
   }
   clearOtherSeats(st, m.from, i);
-  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false, walletUserId:(m.wu || null), at:now() };
+  st.seats[i] = { id:m.from, name:(m.name || "?"), mic:false, hand:false, walletUserId:(m.wu || null), avatarUrl:sanitizeAvatarUrl(m.av), at:now() };
   send({ t:"seatAns", from:app.peerId, to:m.from, ok:true, idx:i });
   broadcastState();
 }
@@ -2795,7 +2858,7 @@ function seatTap(i){
   if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
   lkWarm();
-  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid() });
+  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid(), av:myAvatarUrl() });
   showToast(t("seatAsked"));
 }
 
@@ -2817,11 +2880,11 @@ function askMic(){
     lkWarm();
     if(app.isHost){
       /* المضيف ما كتوصلو رسالتو (self:false): كيقعد وكيعطي لراسو الميك نيشان */
-      hostSeatSet(free, { id:app.peerId, name:(app.nick || "?"), mic:true, hand:false });
+      hostSeatSet(free, { id:app.peerId, name:(app.nick || "?"), mic:true, hand:false, avatarUrl:myAvatarUrl() });
       showToast(t("micGranted"));
       return;
     }
-    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick, wu:myAuthUid() });
+    send({ t:"seatReq", from:app.peerId, idx:free, name:app.nick, wu:myAuthUid(), av:myAvatarUrl() });
     send({ t:"micAsk", from:app.peerId, want:true });
     showToast(t("seatAsked"));
     return;
@@ -2923,7 +2986,7 @@ function openSeatSheet(i){
     if(a === "close"){ closeSeatSheet(); return; }
     if(a === "grant"){
       var on = !(rec && rec.mic);
-      hostSeatSet(i, { id:rec.id, name:rec.name, mic:on, hand:false, walletUserId:(rec.walletUserId || null) });
+      hostSeatSet(i, { id:rec.id, name:rec.name, mic:on, hand:false, walletUserId:(rec.walletUserId || null), avatarUrl:(rec.avatarUrl || null) });
       send({ t:"micAns", from:app.peerId, to:rec.id, on:on });
     }
     if(a === "kick"){ hostSeatClear(i); }
@@ -2933,7 +2996,7 @@ function openSeatSheet(i){
     if(a === "lock"){ hostLock(i, true); }
     if(a === "unlock"){ hostLock(i, false); }
     if(a === "sit"){
-      hostSeatSet(i, { id:app.peerId, name:(app.nick || "?"), mic:true, hand:false });
+      hostSeatSet(i, { id:app.peerId, name:(app.nick || "?"), mic:true, hand:false, avatarUrl:myAvatarUrl() });
       lkWarm();
     }
     if(a === "love"){ send({ t:"love", from:app.peerId, idx:i }); loveFxAt(i); }
@@ -2983,7 +3046,7 @@ function renderVoice(){
              (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
              (isHostSeat ? '<span class="crown2" aria-hidden="true">👑</span>' : "") +
              '<span class="mi2" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
-             '<span class="av2" aria-hidden="true">' + esc((r.name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
+             '<span class="av2" aria-hidden="true">' + esc((r.name || "?").trim().charAt(0).toUpperCase()) + avatarPhotoHtml(r.avatarUrl, "av2img") + '</span>' +
              '<span class="nm2">' + esc(r.name || "?") + '</span>' +
              (gt ? '<span class="seatGift" title="' + esc(t("giftReceived")) + '">🪙 ' + (gt > 999 ? (Math.round(gt / 100) / 10) + "k" : gt) + '</span>' : "") +
              '</button>';
@@ -3865,6 +3928,61 @@ $("nickSave").addEventListener("click", function(){
   renderHomeRooms();
   try{ paint(); }catch(e){}
 });
+function paintMyAvatarSurfaces(){
+  var mine = myAvatarUrl();
+  var lt = (app.nick || "ب").trim().charAt(0).toUpperCase() || "ب";
+  var pv = $("avPreview"); if(pv) pv.innerHTML = esc(lt) + avatarPhotoHtml(mine, "avPhoto");
+  var rm = $("avRemoveBtn"); if(rm) rm.hidden = !lsAvatarLocalGet();
+  var st = $("avPickState");
+  if(st) st.textContent = lsAvatarLocalGet() ? "صورة محلية مفعّلة على هاد الجهاز" : (mine ? "صورة الحساب مفعّلة" : "بلا صورة · غادي تبان بالحرف الأول");
+}
+function avatarFileToDataUrl(file, cb){
+  if(!file) return cb(null, "decode");
+  var okType = /^image\/(jpeg|png|webp)$/.test(file.type || "") || /\.(jpe?g|png|webp)$/i.test(file.name || "");
+  if(!okType) return cb(null, "type");
+  if(file.size > 8 * 1024 * 1024) return cb(null, "size");
+  var url = null;
+  try{ url = URL.createObjectURL(file); }catch(e){ return cb(null, "decode"); }
+  var img = new Image();
+  img.onload = function(){
+    try{
+      var S = 144, c = document.createElement("canvas"); c.width = S; c.height = S;
+      var x = c.getContext("2d");
+      var side = Math.min(img.naturalWidth || S, img.naturalHeight || S);
+      x.drawImage(img, ((img.naturalWidth || S) - side) / 2, ((img.naturalHeight || S) - side) / 2, side, side, 0, 0, S, S);
+      var d = c.toDataURL("image/jpeg", 0.82);
+      URL.revokeObjectURL(url);
+      if(sanitizeAvatarUrl(d)) cb(d, null); else cb(null, "size");
+    }catch(e){ try{ URL.revokeObjectURL(url); }catch(_){} cb(null, "decode"); }
+  };
+  img.onerror = function(){ try{ URL.revokeObjectURL(url); }catch(e){} cb(null, "decode"); };
+  img.src = url;
+}
+window.addEventListener("bh-auth", function(){ paintMyAvatarSurfaces(); });
+(function wireAvatarPicker(){
+  var fi = $("avPickFile"); if(!fi) return;
+  var pickBtn = $("avPickBtn"); if(pickBtn) pickBtn.addEventListener("click", function(){ fi.click(); });
+  var rmBtn = $("avRemoveBtn"); if(rmBtn) rmBtn.addEventListener("click", function(){
+    lsAvatarLocalSet(null); fi.value = ""; paintMyAvatarSurfaces();
+    if(app.code) hello();
+    try{ paint(); }catch(e){}
+    showToast("تحيّدت صورتك المحلية");
+  });
+  fi.addEventListener("change", function(){
+    var f = fi.files && fi.files[0]; if(!f) return;
+    avatarFileToDataUrl(f, function(d, err){
+      fi.value = "";
+      if(!d){ showToast(err === "size" ? "الصورة كبيرة بزاف" : "ما قدرناش نقراو هاد الصورة"); return; }
+      if(!lsAvatarLocalSet(d)){ showToast("ما قدرناش نحفظو الصورة فهاد الجهاز"); return; }
+      paintMyAvatarSurfaces();
+      if(typeof renderVoice === "function") try{ renderVoice(); }catch(e){}
+      if(app.code) hello();
+      try{ paint(); }catch(e){}
+      showToast("تسجلت صورتك");
+    });
+  });
+  paintMyAvatarSurfaces();
+})();
 $("nickInput2").addEventListener("input", function(){
   var v = this.value.trim().slice(0,16);
   if(v && $("nickInput")) $("nickInput").value = v;
@@ -4555,7 +4673,7 @@ setInterval(function(){
 setInterval(function(){
   if(app.joined && app.conn === "live"){
     rtabRegister(app.code);
-    send({ t:"ping", from:app.peerId, name:app.nick, joinedAt:app.joinedAt });
+    send({ t:"ping", from:app.peerId, name:app.nick, joinedAt:app.joinedAt, av:myAvatarUrl() });
   }
 }, PING_MS);
 
