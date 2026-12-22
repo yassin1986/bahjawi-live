@@ -1436,6 +1436,8 @@ function adoptState(st){
   if(app.st && st.hostId === app.hostId && st.v < app.version) return;  /* حالة قديمة */
   var prevGame = app.st ? app.st.game : null;
   if(prevGame !== st.game){
+    /* لعبة جديدة (الجولة كترجع لـ1 عند المضيف): ما نخليوش dismissRound القديم يحجب الشاشة */
+    app.dismissRound = null;
     app.myWord = ""; app.canvas = []; app.domSel = null;
     app.myHand = null;
     if(st.game === "dom"){
@@ -2556,6 +2558,7 @@ function goHome(){
   try{ voiceLeave(); }catch(e){}
   app.code = null; app.st = null; app.isHost = false; app.hostId = null;
   app.version = 0; app.seen = {}; app.joined = false;
+  app.dismissRound = null;
   app.chat = []; renderChat._sig = null;
   setConn("idle");
   app.screen = "home"; paint();
@@ -3246,7 +3249,12 @@ function renderRoom(){
 
   $("hostBox").hidden = !app.isHost;
   $("guestBox").hidden = app.isHost;
-  $("guestHint").textContent = t("waitHost");
+  var gLive = !!(app.st && app.st.phase === "play");
+  $("guestHint").textContent = t(gLive ? "roundLive" : "waitHost");
+  if($("guestResumeBtn")){
+    $("guestResumeBtn").hidden = !(gLive && !app.isHost);
+    $("guestResumeBtn").textContent = t("resume");
+  }
   /* وضع التجربة الفردية: بان صريح بلا أي بوت */
   var aloneCount = players().filter(isOnline).length;
   var showSolo = aloneCount < 2 && (app.st ? st.phase !== "play" : true);
@@ -3724,6 +3732,12 @@ $("startBtn").addEventListener("click", function(){
   hostStart({ game: app.selGame, from: app.peerId });
 });
 $("resumeBtn").addEventListener("click", function(){
+  if(!app.st) return;
+  app.dismissRound = null;
+  app.screen = "game"; paint();
+});
+if($("guestResumeBtn")) $("guestResumeBtn").addEventListener("click", function(){
+  /* الضيف اللي خرج من شاشة اللعبة للغرفة: يرجع يشوف الجولة الجارية بلا ما ينتظر جولة جديدة */
   if(!app.st) return;
   app.dismissRound = null;
   app.screen = "game"; paint();
