@@ -1,0 +1,202 @@
+/* BAHJAWI LIVE — preview-only glass room visual layer.
+   Presentation only: existing room, audio, gift, wallet and seat handlers remain untouched. */
+:root{
+  --bh-glass-line:rgba(255,255,255,.22);
+  --bh-glass-fill:rgba(21,12,40,.48);
+  --bh-glass-deep:rgba(9,9,24,.76);
+  --bh-moroccan-gold:#f1d18a;
+  --bh-moroccan-green:#54dda2;
+  --bh-glow-violet:rgba(164,126,255,.44);
+}
+
+body.inroom #vRoom{
+  isolation:isolate;
+  background:#100c21;
+  overscroll-behavior:none;
+}
+body.inroom #vRoom::before{opacity:.49;filter:saturate(.92) contrast(1.06)}
+body.inroom #vRoom::after{
+  background:
+    radial-gradient(ellipse at 50% 42%,rgba(79,39,125,.14),transparent 56%),
+    linear-gradient(180deg,rgba(8,12,25,.50),rgba(13,8,28,.18) 42%,rgba(7,8,20,.62));
+}
+body.inroom #vRoom .rwInner{
+  gap:0;
+  padding-inline:clamp(9px,2.2vw,24px);
+  background:radial-gradient(ellipse at 50% 30%,rgba(123,82,190,.08),transparent 66%);
+}
+
+/* Glass header and Moroccan identity */
+body.inroom #vRoom .refTop .refRoundBtn,
+body.inroom #vRoom .refHost,
+body.inroom #vRoom .refCoins,
+body.inroom #vRoom .refPill,
+body.inroom #vRoom .refWelcome{
+  border-color:var(--bh-glass-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 22px rgba(0,0,0,.22);
+  backdrop-filter:blur(16px) saturate(145%);
+  -webkit-backdrop-filter:blur(16px) saturate(145%);
+}
+body.inroom #vRoom .refTop .refRoundBtn{background:rgba(27,17,52,.48)}
+body.inroom #vRoom .refHost{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(27,13,53,.52) 58%,rgba(15,39,34,.48));border-color:rgba(241,209,138,.3)}
+body.inroom #vRoom .refThumb{border-color:var(--bh-moroccan-gold);box-shadow:0 0 0 3px rgba(241,209,138,.14),0 0 20px rgba(241,209,138,.2)}
+body.inroom #vRoom .refCrown{filter:drop-shadow(0 2px 5px rgba(0,0,0,.72)) drop-shadow(0 0 5px rgba(241,209,138,.45))}
+body.inroom #vRoom .refCoins{background:linear-gradient(135deg,rgba(241,209,138,.23),rgba(22,12,38,.66));border:1px solid rgba(241,209,138,.42)}
+body.inroom #vRoom .refQuickRow{gap:clamp(5px,1.2vw,10px)}
+body.inroom #vRoom .refPill{background:linear-gradient(135deg,rgba(92,52,143,.6),rgba(18,14,39,.56));color:#fff;max-width:clamp(82px,24vw,138px)}
+body.inroom #vRoom .refWelcome{background:linear-gradient(100deg,rgba(10,93,66,.43),rgba(72,39,118,.48),rgba(126,32,47,.36));font-size:clamp(10px,2.9vw,12px)}
+
+/* The stage remains a flexible, full-height glass surface; grid sizing stays with fitSeatGrid(). */
+body.inroom #vRoom .rwStage{
+  position:relative;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:26px;
+  background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(24,15,44,.16) 46%,rgba(10,10,26,.10));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 28px rgba(0,0,0,.10);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+  padding-inline:clamp(5px,1.2vw,12px);
+}
+body.inroom #vRoom .seatGrid{justify-items:stretch;align-content:start;gap:clamp(4px,.8vh,8px) clamp(4px,.8vw,9px);padding:clamp(8px,1.5vh,15px) 3px 7px}
+body.inroom #vRoom .seatGrid .refSeat{
+  width:100%;box-sizing:border-box;min-width:0;
+  padding:2px 1px 3px;
+  border:1px solid rgba(255,255,255,.18);
+  border-radius:18px;
+  color:#fff;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.065) 42%,rgba(15,10,32,.43));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 5px 15px rgba(0,0,0,.23);
+  backdrop-filter:blur(12px) saturate(145%);
+  -webkit-backdrop-filter:blur(12px) saturate(145%);
+  transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,transform .18s ease;
+}
+body.inroom #vRoom .seatGrid .refSeat.on{background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.075) 45%,rgba(14,20,31,.39))}
+body.inroom #vRoom .seatGrid .refSeat .refAvWrap{z-index:0}
+body.inroom #vRoom .seatGrid .refSeat .refAvWrap::before{
+  content:"";position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:0;
+  border:1px solid rgba(255,255,255,.26);
+  background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.035));
+  box-shadow:inset 0 1px 3px rgba(255,255,255,.15),0 4px 12px rgba(0,0,0,.26);
+}
+body.inroom #vRoom .seatGrid .refSeat .av2{
+  position:relative;z-index:1;
+  border:2px solid rgba(255,255,255,.72);
+  box-shadow:0 7px 18px rgba(0,0,0,.4),inset 0 1px 2px rgba(255,255,255,.2);
+}
+body.inroom #vRoom .seatGrid .refSeat .av2 img{filter:none}
+body.inroom #vRoom .seatGrid .refSeat .refName{
+  position:relative;top:auto;left:auto;transform:none;
+  display:block;margin:3px 0 0;padding:1px 5px;
+  max-width:100%;box-sizing:border-box;
+  border:1px solid rgba(255,255,255,.16);
+  background:rgba(9,7,23,.66);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  color:#fff;font-size:clamp(8.5px,2.35vw,10px);line-height:1.35;
+  text-shadow:0 1px 3px rgba(0,0,0,.85);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+body.inroom #vRoom .seatGrid .refSeat .refName.host{color:#ffe5a7;border-color:rgba(241,209,138,.5)}
+body.inroom #vRoom .seatGrid .refSeat .refSeatMeta:not(:empty){margin-top:3px}
+body.inroom #vRoom .seatGrid .refSeat .micBadge{
+  width:clamp(11px,calc(var(--seat-av,48px) * .4),19px);
+  height:clamp(11px,calc(var(--seat-av,48px) * .4),19px);
+  right:-2px;bottom:-1px;
+  font-size:clamp(6px,calc(var(--seat-av,48px) * .18),9px);
+  border:2px solid rgba(255,255,255,.9);box-shadow:0 2px 7px rgba(0,0,0,.45)
+}
+body.inroom #vRoom .seatGrid .refSeat.hostseat .micBadge{
+  width:clamp(13px,calc(var(--seat-host-av,62px) * .36),20px);
+  height:clamp(13px,calc(var(--seat-host-av,62px) * .36),20px);
+  font-size:clamp(7px,calc(var(--seat-host-av,62px) * .16),9px)
+}
+body.inroom #vRoom .seatGrid .refSeat .micBadge.on{background:#21b875;box-shadow:0 0 10px rgba(33,184,117,.55)}
+body.inroom #vRoom .seatGrid .refSeat .micBadge.off{background:#c8334a}
+body.inroom #vRoom .seatGrid .refSeat.hostseat{
+  border-color:rgba(241,209,138,.72);
+  background:linear-gradient(145deg,rgba(241,209,138,.22),rgba(255,255,255,.07) 42%,rgba(24,15,35,.5));
+  box-shadow:inset 0 1px 0 rgba(255,244,207,.27),0 0 0 1px rgba(241,209,138,.18),0 8px 22px rgba(0,0,0,.3),0 0 18px rgba(241,209,138,.12);
+}
+body.inroom #vRoom .seatGrid .refSeat.hostseat .av2{border-color:#f6d98e;box-shadow:0 0 0 2px rgba(241,209,138,.23),0 0 18px rgba(241,209,138,.32),0 7px 18px rgba(0,0,0,.4)}
+body.inroom #vRoom .seatGrid .refSeat .refCrownSeat{top:-14px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:19px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.75)) drop-shadow(0 0 5px rgba(241,209,138,.55))}
+body.inroom #vRoom .seatGrid .refSeat .hostBadge{top:-8px;inset-inline-start:-8px;border:1px solid rgba(255,255,255,.75);box-shadow:0 3px 10px rgba(0,0,0,.55)}
+body.inroom #vRoom .seatGrid .refSeat .refEmptyAv{
+  background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.035));
+  border:1px dashed rgba(255,255,255,.52);color:rgba(255,255,255,.9);
+  box-shadow:inset 0 2px 10px rgba(255,255,255,.07),0 5px 13px rgba(0,0,0,.18);
+  backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+}
+body.inroom #vRoom .seatGrid .refSeat.locked{border-color:rgba(241,209,138,.26);opacity:.68}
+body.inroom #vRoom .seatGrid .refSeat.speaking .av2{
+  animation:bhRoomSpeakGlow 1.5s ease-in-out infinite;
+  border-color:#8dffc5;
+}
+body.inroom #vRoom .seatGrid .refSeat.live2:not(.speaking) .av2{box-shadow:0 0 0 2px rgba(84,221,162,.24),0 0 14px rgba(84,221,162,.25),0 7px 18px rgba(0,0,0,.4)}
+@keyframes bhRoomSpeakGlow{
+  0%,100%{box-shadow:0 0 0 2px rgba(84,221,162,.28),0 0 10px rgba(84,221,162,.3),0 7px 18px rgba(0,0,0,.4)}
+  50%{box-shadow:0 0 0 4px rgba(84,221,162,.52),0 0 24px rgba(84,221,162,.66),0 7px 18px rgba(0,0,0,.4)}
+}
+
+/* Compact, readable chat, gift strip and touch controls */
+body.inroom #vRoom .chatCard{margin-top:5px}
+body.inroom #vRoom .chatCard .chatList{height:clamp(36px,8dvh,62px)}
+body.inroom #vRoom .refChatMsg{background:rgba(10,8,25,.64);border-color:rgba(255,255,255,.15);box-shadow:0 4px 12px rgba(0,0,0,.16)}
+body.inroom #vRoom .chatRow{gap:6px}
+body.inroom #vRoom .chatIn{border-color:rgba(255,255,255,.26);background:rgba(9,8,23,.67);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.inroom #vRoom .refGiftStrip{background:linear-gradient(120deg,rgba(255,255,255,.12),rgba(16,10,34,.67));border-color:rgba(241,209,138,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.2)}
+body.inroom #vRoom .refGiftItem b{color:#ffe5a7}
+body.inroom #vRoom .refCtl{background:linear-gradient(125deg,rgba(255,255,255,.12),rgba(16,10,34,.76) 45%,rgba(8,25,25,.68));border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 22px rgba(0,0,0,.28)}
+body.inroom #vRoom .refCtlBtn{font-size:10px;color:#fff}
+body.inroom #vRoom .refCtlBtn .ctlIco{border-color:rgba(255,255,255,.38);background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(79,48,126,.52) 48%,rgba(12,10,29,.86));box-shadow:inset 0 1px 5px rgba(255,255,255,.2),0 4px 10px rgba(0,0,0,.24);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.inroom #vRoom .refCtlBtn[aria-pressed="true"] .ctlIco{border-color:#65ecae;box-shadow:0 0 0 2px rgba(84,221,162,.24),0 0 15px rgba(84,221,162,.32),inset 0 1px 5px rgba(255,255,255,.2)}
+body.inroom #vRoom .refTray{background:rgba(10,8,26,.72);border:1px solid rgba(255,255,255,.17);border-radius:18px;padding:8px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.inroom #vRoom .refTray .chipBtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+body.inroom #vRoom .seatCtl{background:rgba(11,9,27,.55);border-color:rgba(241,209,138,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body.inroom #vRoom .seatAutoBadge{font-size:9px;font-weight:800;white-space:nowrap;color:#e7ddff;background:rgba(119,91,177,.24);border:1px solid rgba(191,169,242,.34);border-radius:999px;padding:3px 7px}
+body.inroom #vRoom #bgPanel .bgPanelCard,
+body.inroom #vRoom #avaPanelRoom .avaRoomCard{background:linear-gradient(145deg,rgba(33,20,59,.93),rgba(10,13,28,.94));border-color:rgba(241,209,138,.34);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+
+@media(max-width:430px){
+  body.inroom #vRoom .seatCtl{flex-wrap:nowrap;gap:3px;padding:2px 6px}
+  body.inroom #vRoom .seatCtlLb{font-size:9px}
+  body.inroom #vRoom .seatCtl button{width:24px;height:24px;flex:0 0 24px}
+  body.inroom #vRoom .seatCtl b{min-width:20px;font-size:12px}
+  body.inroom #vRoom .seatCtl input[type=range]{width:clamp(44px,17vw,66px);max-width:20vw;height:24px}
+  body.inroom #vRoom .seatRange{font-size:8px}
+  body.inroom #vRoom .seatAutoBadge{font-size:7.5px;padding:2px 4px}
+}
+@media(max-width:380px){
+  body.inroom #vRoom .refQuickRow{gap:4px}
+  body.inroom #vRoom .refPill{padding:5px 6px;font-size:10px;max-width:84px}
+  body.inroom #vRoom .refWelcome{padding:5px 5px;font-size:9.5px;gap:3px}
+  body.inroom #vRoom .seatGrid{gap:4px;padding-inline:2px}
+  body.inroom #vRoom .seatGrid .refSeat{border-radius:14px;padding:1px 1px 2px}
+  body.inroom #vRoom .seatGrid .refSeat .refName{padding:1px 4px;font-size:8.5px}
+  body.inroom #vRoom .seatCtl{gap:2px;padding-inline:4px}
+  body.inroom #vRoom .seatCtl input[type=range]{width:52px}
+  body.inroom #vRoom .seatCtl{gap:5px;padding:3px 7px}
+  body.inroom #vRoom .seatAutoBadge{font-size:8px;padding:2px 5px}
+  body.inroom #vRoom .refCtlBtn .ctlIco{width:38px;height:38px}
+}
+@media(max-height:700px){
+  body.inroom #vRoom .rwStage{border-radius:20px}
+  body.inroom #vRoom .seatGrid{padding-top:4px;padding-bottom:4px;row-gap:2px}
+  body.inroom #vRoom .seatCtl{flex-wrap:nowrap;gap:3px;padding:2px 6px}
+  body.inroom #vRoom .seatCtl input[type=range]{width:clamp(44px,17vw,66px);max-width:20vw;height:24px}
+  body.inroom #vRoom .seatAutoBadge{font-size:7.5px;padding:2px 4px}
+  body.inroom #vRoom .seatGrid{padding-top:7px;padding-bottom:5px;gap:4px 4px}
+  body.inroom #vRoom .seatGrid .refSeat{padding-top:2px;padding-bottom:3px}
+  body.inroom #vRoom .seatGrid .refSeat .refName{margin-top:3px;font-size:9px}
+  body.inroom #vRoom .chatCard .chatList{height:clamp(30px,6dvh,42px)}
+  body.inroom #vRoom .refCtlBtn .ctlIco{width:34px;height:34px}
+  body.inroom #vRoom .seatAutoBadge{font-size:8px;padding:2px 5px}
+}
+@media(min-width:901px){
+  body.inroom #vRoom .rwInner{padding-inline:clamp(24px,6vw,80px)}
+  body.inroom #vRoom .rwStage{border-radius:32px}
+  body.inroom #vRoom .seatGrid .refSeat{border-radius:22px}
+  body.inroom #vRoom .refCtlBtn .ctlIco{width:46px;height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.inroom #vRoom .seatGrid .refSeat.speaking .av2{animation:none}
+  body.inroom #vRoom .seatGrid .refSeat,body.inroom #vRoom .refCtlBtn .ctlIco{transition:none}
+}
