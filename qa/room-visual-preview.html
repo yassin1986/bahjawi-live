@@ -1,0 +1,188 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/shell.css">
+<link rel="stylesheet" href="../css/social.css">
+<link rel="stylesheet" href="../css/solo.css">
+<link rel="stylesheet" href="../css/casino.css">
+<link rel="stylesheet" href="../css/admin.css">
+<link rel="stylesheet" href="../css/veeki.css"><style>
+body.visualOnly .roomWorld{animation:none!important;transform:none!important}
+.visualFixtureNotice{position:relative;z-index:20;top:auto;left:auto;transform:none;margin:0 auto 3px;width:min(94vw,560px);flex:0 0 auto;display:flex;justify-content:center;gap:8px;align-items:center;padding:7px 11px;border:1px solid rgba(255,217,140,.65);border-radius:999px;background:rgba(30,16,55,.93);color:#fff;font:700 11px/1.3 system-ui;box-shadow:0 8px 28px #0008;pointer-events:none}
+.visualFixtureNotice span{font-weight:500;opacity:.86}
+#hostBox,#tabBox,#soloBox,#roundBox,#guestBox,#roomInfoCard,#seatSheet,#vAudio{display:none!important}
+</style><title>Bahjawi · local visual fixture</title></head><body class="inroom visualOnly">  <!-- ===================== الغرفة ===================== -->
+  <section id="vRoom" class="view roomWorld">
+    <div class="rwInner">
+<div class="visualFixtureNotice" role="note"><b>معاينة بصرية فقط</b><span>بيانات توضيحية · لا اتصال بـSupabase أو LiveKit · جميع الأزرار معطّلة</span></div>
+
+      <div class="rwTop">
+        <button class="roundBtn xb" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="rwHost">
+          <div class="rwAv" id="rwHostAv">🎙️</div>
+          <div class="rwHostTx">
+            <b id="rwHostName">الغرفة</b>
+            <span><i id="roomCode">------</i> · <em id="rwListeners">0 سامع</em></span>
+          </div>
+          <button class="plusMini" type="button" id="copyBtn" title="نسخ الكود">+</button>
+        </div>
+        <div class="rwCoins"><span>🪙</span><b id="rwCoinsVal">0</b></div>
+      </div>
+
+      <div class="rwState"><span class="dot warn" id="roomStateDot" aria-hidden="true"></span><span id="roomStateTxt" role="status" aria-live="polite"></span></div>
+      <div id="roomBanner"></div>
+
+      <div class="rwStage">
+        <p class="stageMeta" id="stageMeta"></p>
+        <div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد الميك"></div>
+        <div class="listeners" id="listeners"></div>
+      </div>
+
+      <div class="rwCtl">
+        <button class="ctlBtn" type="button" id="chatToggle" aria-label="الشات">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5h16v10H9l-5 4z"/></svg>
+          <span>شات</span>
+        </button>
+        <button class="ctlBtn micCtl" type="button" id="micBtn" aria-pressed="false">
+          <span class="micIco" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
+          </span>
+          <span id="micBtnTxt">طلب الميك</span>
+        </button>
+        <button class="ctlBtn" type="button" id="handBtn" aria-pressed="false">
+          <span aria-hidden="true" style="font-size:19px">✋</span>
+          <span id="handBtnTxt">طلب الكلمة</span>
+        </button>
+        <button class="ctlBtn" type="button" id="giftOpen" aria-label="هدايا">
+          <span aria-hidden="true" style="font-size:19px">🎁</span>
+          <span>هدية</span>
+        </button>
+        <button class="ctlBtn" type="button" id="gameToggle" aria-label="ألعاب">
+          <span aria-hidden="true" style="font-size:19px">🎲</span>
+          <span>ألعاب</span>
+        </button>
+        <button class="ctlBtn" type="button" id="shareBtn" aria-label="شارك">
+          <span aria-hidden="true" style="font-size:19px">🔗</span>
+          <span>شارك</span>
+        </button>
+      </div>
+
+      <div class="rwPillRow">
+        <span class="vPill" id="vPill" data-state="idle"><span class="dot" id="vDot" aria-hidden="true"></span><span id="vPillTxt" role="status" aria-live="polite">…</span></span>
+        <button class="chipBtn" type="button" id="leaveSeatBtn" hidden>قف من المقعد</button>
+        <button class="chipBtn" type="button" id="vRetry" hidden>عاود جرّب الصوت</button>
+        <button class="chipBtn" type="button" id="renBtn">✎ بدّل السميّة</button>
+      </div>
+      <div class="renRow" id="renRow" hidden>
+        <input type="text" id="renInput" maxlength="16" autocomplete="nickname" placeholder="سميتك">
+        <button class="btn sm primary" type="button" id="renSave">حفظ</button>
+        <button class="btn sm ghost" type="button" id="renCancel">إلغاء</button>
+      </div>
+      <p class="hint" id="vHint"></p>
+
+      <div class="card chatCard" id="chatCard">
+        <div class="chatList" id="chatList" role="log" aria-live="polite" aria-label="chat"></div>
+        <div class="voiceRecBar" id="voiceRecBar" hidden>
+          <span class="vmDot" aria-hidden="true"></span>
+          <span id="voiceRecTime">0:00</span>
+          <span class="vmRecLb" id="voiceRecLb">كيقطع...</span>
+          <button class="btn sm ghost" type="button" id="voiceRecCancel">حذف</button>
+          <button class="btn sm primary" type="button" id="voiceRecSend">صيفط</button>
+        </div>
+        <form class="chatRow" id="chatForm" autocomplete="off">
+          <input type="text" id="chatInput" class="chatIn" maxlength="140" enterkeyhint="send" placeholder="كتب رسالة…" aria-label="message">
+          <button class="btn sm ghost vmBtn" type="button" id="voiceMsgBtn" aria-label="رسالة صوتية" title="رسالة صوتية"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
+          <button class="btn sm primary" type="submit" id="chatSendBtn">صيفط</button>
+        </form>
+        <p class="hint" id="chatHint" hidden></p>
+      </div>
+
+      <div class="card" id="hostBox">
+        <div class="rowBetween">
+          <span class="label">لعبة فالغرفة</span>
+          <span class="secPill">ثانوي</span>
+        </div>
+        <div class="gGrid" id="gGrid"></div>
+        <div class="gap"></div>
+        <button class="btn primary" type="button" id="startBtn">بدا اللعبة</button>
+        <div class="gap"></div>
+        <button class="btn ghost" type="button" id="resumeBtn" hidden>رجع للعبة</button>
+        <p class="hint" id="startHint"></p>
+      </div>
+
+      <div class="card" id="tabBox" hidden>
+        <span class="label">تجرب بوحدك؟ (لاعب 2)</span>
+        <p class="hint" style="margin:7px 0 0" id="tabBoxHintEl"></p>
+        <div class="gap"></div>
+        <button class="btn" type="button" id="openTabBtn">افتح تبويب ثاني</button>
+        <div id="joinPanel" hidden>
+          <div class="joinBox">
+            <p class="joinTitle" id="joinTitleEl"></p>
+            <textarea id="joinUrlInput" class="joinUrl" rows="3" readonly spellcheck="false"></textarea>
+            <div class="joinBtns">
+              <button class="btn sm" type="button" id="joinCopyBtn">نسخ الرابط</button>
+              <a class="btn sm ghost" id="joinOpenLink" href="#" target="_blank" rel="noopener">افتح الرابط</a>
+              <button class="btn sm ghost" type="button" id="joinShareBtn" hidden>شارك</button>
+            </div>
+            <p class="joinHint" id="joinHint" hidden></p>
+            <ol class="joinSteps" id="joinSteps"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="soloBox" hidden>
+        <div class="banner gold" style="margin:0 0 10px"><span class="dot warn"></span><span id="soloTitleEl">الغرفة فيها غير نتا</span></div>
+        <p class="hint" style="margin:0" id="soloBodyEl"></p>
+        <p class="hint" id="soloNoBotsEl"></p>
+      </div>
+
+      <div class="card" id="roundBox" hidden></div>
+
+      <div class="card" id="guestBox" hidden>
+        <p class="hint" style="margin:0" id="guestHint"></p>
+      </div>
+
+      <div class="card" id="roomInfoCard">
+        <div class="rowBetween">
+          <span class="label">الغرفة</span>
+          <div style="display:flex;gap:7px">
+            <button class="btn sm ghost" type="button" id="shareBtn2" hidden>شارك</button>
+          </div>
+        </div>
+        <div class="disc" id="roomDisc"></div>
+        <div class="switch" id="lobbyToggle" role="switch" aria-checked="true" tabindex="0">
+          <span class="lb">بين الغرفة فقائمة «غرف شاعلة دابا»</span>
+          <span class="tg" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div id="seatSheet" hidden></div>
+      <div id="vAudio" hidden></div>
+      <div class="giftFxHost" id="giftFx" aria-hidden="true"></div>
+    </div>
+  </section>
+
+<script>
+/* Local visual fixture only; no network, auth, service SDKs, or app actions. */
+(function(){
+ const grid=document.getElementById('seatGrid');
+ const seatCount=Math.min(30,Math.max(5,Number(new URLSearchParams(location.search).get('seats'))||30));
+ const speaking=new Set([2,7]);
+ grid.innerHTML=Array.from({length:seatCount},(_,i)=>{
+   const taken=[0,1,2,4,5,7,8,10].includes(i);
+   const name=taken?`ضيف ${i+1}`:'';
+   const mic=[2,7].includes(i);
+   const cls='seatBtn '+(taken?'on':'free')+(mic?' live2 speaking':'');
+   return `<button class="${cls}" type="button" disabled aria-label="مقعد توضيحي ${i+1}">${taken?`<span class="av2">${i+1}</span><span class="nm2">${name}</span><span class="mi2">${mic?'🎙️':'🔇'}</span>${i===0?'<span class="crown2">👑</span>':''}`:`<span class="si">🎤</span><span class="lb">مقعد ${i+1}</span>`}</button>`;
+ }).join('');
+ document.getElementById('rwHostName').textContent='سهرة مراكشية · عرض بصري';
+ document.getElementById('rwListeners').textContent='8 مشاركين توضيحيين';
+ document.getElementById('roomCode').textContent='DEMO01';
+ document.getElementById('roomStateTxt').textContent='معاينة شكلية فقط';
+ document.getElementById('roomBanner').textContent='لا توجد جلسة أو اتصال حقيقي في هذه الصفحة';
+ document.getElementById('chatList').innerHTML='<div class="chatMsg"><b>ضيف توضيحي</b> · رسالة للعرض البصري فقط</div>';
+ document.querySelectorAll('button,input,textarea,a').forEach(el=>{if(el.tagName==='A')el.removeAttribute('href');else el.disabled=true;});
+ document.addEventListener('submit',e=>e.preventDefault(),true); document.addEventListener('click',e=>{if(e.target.closest('a,button'))e.preventDefault();},true);
+})();
+</script></body></html>
