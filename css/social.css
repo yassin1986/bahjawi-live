@@ -959,3 +959,31 @@ body.inroom .stageMeta:empty{display:none;}
   body.inroom .chatList{max-height:180px;}
   body.inroom .rwCtl{margin-top:12px;}
 }
+
+/* إزالة الإطار الكبير حول الميكات (طلب 22 دجنبر):
+   المقاعد كتجلس مباشرة على خلفية الغرفة بحال المرجع، بلا خطوط ولا صندوق
+   بين الميكات وشريط التحكم والشات اللي تحتهم. كنبقاو غير على الشكل:
+   دوائر المقاعد والأسماء والحالة والأزرار ما كتبدلش، والسكرول ديال ff0db01
+   (overflow/flex) ما كنقيسوش. */
+body.inroom .rwStage,
+body.visualOnly .rwStage{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+body.inroom .rwStage::before,
+body.visualOnly .rwStage::before{content:none!important;display:none!important;background:none!important;}
+body.inroom .rwCtl,
+body.inroom .chatCard{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
