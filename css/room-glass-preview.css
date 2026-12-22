@@ -279,7 +279,6 @@ body.inroom #vRoom .chatCard .chatRow{min-height:34px;gap:4px;padding:3px 5px;bo
 body.inroom #vRoom .chatCard .chatIn{min-width:0;height:28px;min-height:28px;padding:3px 8px;border:0;background:transparent;font-size:10px;box-shadow:none;color:#fff}
 body.inroom #vRoom .chatCard #chatSendBtn{height:28px;min-height:28px;padding:0 10px;border-radius:50%;font-size:0;background:linear-gradient(135deg,#a453eb,#6e2de0);border:1px solid rgba(255,255,255,.55)}
 body.inroom #vRoom .chatCard #chatSendBtn::after{content:"➤";font-size:13px;color:#fff}
-body.inroom #vRoom .chatCard #voiceMsgBtn{display:none}
 body.inroom #vRoom .refGiftStrip{grid-area:gifts;order:8;direction:rtl;min-width:0;margin:1px 0 0;padding:3px 5px;gap:3px;border-radius:14px;background:rgba(13,13,34,.52);border-color:rgba(255,255,255,.26);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 body.inroom #vRoom .refGiftList{gap:0}
 body.inroom #vRoom .refGiftItem{padding:1px 4px;font-size:14px}
