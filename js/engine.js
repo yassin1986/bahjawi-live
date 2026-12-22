@@ -3082,6 +3082,7 @@ function seatFitInfo(grid){
 function fitSeatGrid(grid){
   if(!grid || !grid.isConnected) return 0;
   var info = seatFitInfo(grid), n = info.n;
+  grid.setAttribute("data-seat-count", String(n)); /* CSS-only preview layout hook; no room state change. */
   var gridH = grid.clientHeight, gridW = grid.clientWidth;
   if(gridH <= 0 || gridW <= 0){
     var stage = grid.closest ? grid.closest(".rwStage") : null;

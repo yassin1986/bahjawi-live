@@ -200,3 +200,217 @@ body.inroom #vRoom #avaPanelRoom .avaRoomCard{background:linear-gradient(145deg,
   body.inroom #vRoom .seatGrid .refSeat.speaking .av2{animation:none}
   body.inroom #vRoom .seatGrid .refSeat,body.inroom #vRoom .refCtlBtn .ctlIco{transition:none}
 }
+
+/* === Reference-led Marrakech room composition (preview branch only) === */
+body.inroom #vRoom::before{
+  background-image:var(--room-bg-img,url("../assets/rooms/bahjawi-marrakech-dusk.svg"));
+  background-position:center 48%;background-size:cover;opacity:.96;
+  filter:saturate(1.05) contrast(1.02);
+}
+body.inroom #vRoom::after{
+  background:linear-gradient(180deg,rgba(11,12,31,.13),rgba(19,11,31,.08) 37%,rgba(9,13,27,.25) 70%,rgba(7,10,22,.56));
+}
+body.inroom #vRoom .rwInner{
+  display:grid;direction:ltr;
+  grid-template-columns:minmax(0,1.2fr) minmax(145px,.8fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto auto;
+  grid-template-areas:"header header" "quick quick" "stage stage" "chat actions" "gifts actions";
+  gap:3px clamp(5px,1.1vw,12px);
+  padding:calc(7px + env(safe-area-inset-top,0px)) clamp(7px,1.6vw,20px) calc(6px + env(safe-area-inset-bottom,0px));
+}
+body.inroom #vRoom .refTop{grid-area:header;order:1;direction:rtl;display:flex;gap:clamp(4px,.8vw,9px);align-items:center;margin:0 0 2px;min-width:0}
+body.inroom #vRoom .roomWordmark{
+  flex:0 1 auto;min-width:112px;max-width:188px;display:flex;flex-direction:column;justify-content:center;gap:0;
+  padding:5px clamp(9px,1.5vw,16px);border:1px solid rgba(255,255,255,.34);border-radius:16px;
+  background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(82,58,111,.35) 54%,rgba(14,13,35,.43));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(0,0,0,.18);
+  backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);
+  color:#fff;text-shadow:0 2px 8px rgba(13,8,30,.8);line-height:1.15;text-align:center;
+}
+body.inroom #vRoom .roomWordmark b{font-size:clamp(11px,2.3vw,17px);font-weight:1000;white-space:nowrap}
+body.inroom #vRoom .roomWordmark span{font-family:Georgia,serif;font-style:italic;color:#ffe09b;font-size:clamp(9px,1.8vw,13px);font-weight:700;white-space:nowrap}
+body.inroom #vRoom .refHost{
+  flex:1 1 180px;max-width:none;min-width:0;order:2;direction:rtl;gap:7px;padding:5px 10px;
+  background:linear-gradient(120deg,rgba(255,255,255,.23),rgba(22,20,48,.34) 62%,rgba(15,39,34,.29));
+  border:1px solid rgba(255,255,255,.36);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 7px 20px rgba(0,0,0,.2);
+  backdrop-filter:blur(18px) saturate(155%);-webkit-backdrop-filter:blur(18px) saturate(155%);
+}
+body.inroom #vRoom .refHost .refThumb,body.inroom #vRoom .refHost .refCrown{display:none}
+body.inroom #vRoom .refHostTx{flex:1 1 auto}
+body.inroom #vRoom .refHostTx b{font-size:clamp(11px,2.2vw,15px);line-height:1.25}
+body.inroom #vRoom .refHostTx .refId{font-size:9px;opacity:.92}
+body.inroom #vRoom .refHostTx .refId::before{content:"غرفة · ";direction:rtl;letter-spacing:0;color:#e8f4e9}
+body.inroom #vRoom .refCount{flex:none;flex-direction:row;gap:5px;padding-inline-start:8px;border-inline-start:1px solid rgba(255,255,255,.22)}
+body.inroom #vRoom .refCount b{font-size:clamp(10px,1.8vw,12px);white-space:nowrap}
+body.inroom #vRoom .refCount span{font-size:8px;white-space:nowrap}
+body.inroom #vRoom .refCoins{order:3;height:32px;min-width:44px;justify-content:center;border-radius:15px;padding:0 8px}
+body.inroom #vRoom .roomSettingsTop{order:4}
+body.inroom #vRoom #headShareBtn{order:5}
+body.inroom #vRoom #leaveBtn{order:6}
+body.inroom #vRoom .refTop .refRoundBtn{width:34px;height:34px;flex:0 0 34px;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(20,16,45,.42));border:1px solid rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.27),0 5px 14px rgba(0,0,0,.2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.inroom #vRoom .refTop .roomSettingsTop{color:#fff0bd}
+body.inroom #vRoom .refQuickRow{grid-area:quick;order:2;direction:rtl;gap:5px;margin:0 0 2px;min-height:0}
+body.inroom #vRoom .refQuickRow .refPill{max-width:none;min-height:28px;padding:4px 9px;border-radius:13px;background:rgba(22,16,48,.42);border-color:rgba(255,255,255,.3);font-size:10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.inroom #vRoom .refQuickRow .refWelcome{min-height:28px;padding:4px 9px;background:linear-gradient(90deg,rgba(20,103,75,.34),rgba(91,55,131,.37),rgba(136,50,65,.32));border-color:rgba(255,255,255,.28);font-size:10px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.inroom #vRoom .rwStage{grid-area:stage;order:6;min-height:0;direction:rtl;border:1px solid rgba(255,255,255,.24);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 45%,rgba(12,16,34,.15));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 28px rgba(0,0,0,.12);backdrop-filter:blur(4px) saturate(132%);-webkit-backdrop-filter:blur(4px) saturate(132%);padding:2px clamp(3px,1vw,12px) 0}
+body.inroom #vRoom .seatCtl{flex:none;margin:1px auto 2px;padding:2px 8px;gap:5px;background:rgba(13,14,34,.48);border-color:rgba(255,255,255,.33);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.inroom #vRoom .seatGrid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.38) transparent;align-content:start;grid-auto-rows:max-content;gap:clamp(2px,.45vh,5px) clamp(3px,.6vw,8px);padding:clamp(3px,.7vh,8px) 3px 4px}
+body.inroom #vRoom .seatGrid::-webkit-scrollbar{width:4px}
+body.inroom #vRoom .seatGrid::-webkit-scrollbar-thumb{background:rgba(255,255,255,.35);border-radius:6px}
+body.inroom #vRoom .seatGrid .refSeat{border-radius:16px;padding:1px 1px 2px;background:linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.055) 52%,rgba(13,13,30,.26));border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(13px) saturate(150%);-webkit-backdrop-filter:blur(13px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 15px rgba(0,0,0,.18)}
+body.inroom #vRoom .seatGrid .refSeat.on{background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.065) 52%,rgba(14,20,31,.29))}
+body.inroom #vRoom .seatGrid .refSeat .refAvWrap::before{inset:-5px;border:1px solid rgba(255,255,255,.53);background:linear-gradient(145deg,rgba(255,255,255,.27),rgba(255,255,255,.055));box-shadow:inset 0 1px 3px rgba(255,255,255,.24),0 4px 14px rgba(0,0,0,.22)}
+body.inroom #vRoom .seatGrid .refSeat .av2{filter:none!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-color:rgba(255,255,255,.86);box-shadow:0 5px 14px rgba(0,0,0,.36),inset 0 1px 2px rgba(255,255,255,.2)}
+body.inroom #vRoom .seatGrid .refSeat .av2 img{filter:none!important;opacity:1!important;mix-blend-mode:normal}
+body.inroom #vRoom .seatGrid .refSeat .refName{background:rgba(8,8,24,.78);border-color:rgba(255,255,255,.3);font-weight:900;font-size:clamp(8.5px,1.55vw,11px);line-height:1.35;color:#fff;text-shadow:0 1px 4px #000;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+body.inroom #vRoom .seatGrid .refSeat.hostseat{background:linear-gradient(145deg,rgba(255,219,129,.27),rgba(255,255,255,.09) 48%,rgba(26,15,28,.38));border-color:rgba(255,220,137,.88);box-shadow:inset 0 1px 0 rgba(255,250,221,.38),0 0 0 1px rgba(255,219,129,.34),0 0 24px rgba(255,208,112,.27)}
+body.inroom #vRoom .seatGrid .refSeat.hostseat .av2{border-color:#fff0b9;box-shadow:0 0 0 3px rgba(255,215,122,.34),0 0 22px rgba(255,202,102,.55),0 5px 14px rgba(0,0,0,.35)}
+body.inroom #vRoom .seatGrid .refSeat.hostseat .refCrownSeat{font-size:22px;top:-17px;filter:drop-shadow(0 0 8px rgba(255,214,116,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+body.inroom #vRoom .seatGrid .refSeat.hostseat .hostBadge{background:linear-gradient(90deg,#a32340,#e0475d);color:#fff;border:1px solid rgba(255,255,255,.8);padding:2px 8px;font-size:8.5px}
+body.inroom #vRoom .seatGrid .refSeat .micBadge{border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.42)}
+body.inroom #vRoom .seatGrid .refSeat .micBadge.off{background:#303246;color:#fff}
+body.inroom #vRoom .chatCard{grid-area:chat;order:7;direction:rtl;min-width:0;margin:0;align-self:stretch;padding:0;display:flex;flex-direction:column;gap:2px}
+body.inroom #vRoom .chatCard .chatList{height:clamp(30px,5.8dvh,54px);min-height:30px;flex:none;padding:2px;overflow:auto}
+body.inroom #vRoom .chatCard .refChatMsg{margin:0;padding:3px 6px;min-height:30px;align-items:center;background:rgba(12,13,34,.55);border-color:rgba(255,255,255,.24);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.inroom #vRoom .chatCard .refChatMsg .cmAv{width:26px;height:26px;flex-basis:26px}
+body.inroom #vRoom .chatCard .refChatMsg .cmText{font-size:10px}
+body.inroom #vRoom .chatCard .refChatEmpty{padding:4px 7px;font-size:9px;background:rgba(12,13,34,.55);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.inroom #vRoom .chatCard .chatRow{min-height:34px;gap:4px;padding:3px 5px;border:1px solid rgba(255,255,255,.31);border-radius:999px;background:rgba(15,12,35,.59);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.inroom #vRoom .chatCard .chatIn{min-width:0;height:28px;min-height:28px;padding:3px 8px;border:0;background:transparent;font-size:10px;box-shadow:none;color:#fff}
+body.inroom #vRoom .chatCard #chatSendBtn{height:28px;min-height:28px;padding:0 10px;border-radius:50%;font-size:0;background:linear-gradient(135deg,#a453eb,#6e2de0);border:1px solid rgba(255,255,255,.55)}
+body.inroom #vRoom .chatCard #chatSendBtn::after{content:"➤";font-size:13px;color:#fff}
+body.inroom #vRoom .chatCard #voiceMsgBtn{display:none}
+body.inroom #vRoom .refGiftStrip{grid-area:gifts;order:8;direction:rtl;min-width:0;margin:1px 0 0;padding:3px 5px;gap:3px;border-radius:14px;background:rgba(13,13,34,.52);border-color:rgba(255,255,255,.26);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+body.inroom #vRoom .refGiftList{gap:0}
+body.inroom #vRoom .refGiftItem{padding:1px 4px;font-size:14px}
+body.inroom #vRoom .refGiftItem .gVis{width:25px;height:25px}
+body.inroom #vRoom .refGiftItem b{font-size:8px}
+body.inroom #vRoom .refGiftSpecial{font-size:8px;padding:4px 6px;white-space:nowrap}
+body.inroom #vRoom .refCtl{grid-area:actions;order:9;direction:rtl;align-self:stretch;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:1px;margin:0;padding:4px 3px;border-radius:20px;background:linear-gradient(140deg,rgba(255,255,255,.16),rgba(13,14,34,.58));border-color:rgba(255,255,255,.3);backdrop-filter:blur(17px) saturate(150%);-webkit-backdrop-filter:blur(17px) saturate(150%)}
+body.inroom #vRoom .refCtlBtn{min-width:0;gap:2px;font-size:clamp(7px,1.5vw,10px);line-height:1.15;white-space:nowrap}
+body.inroom #vRoom .refCtlBtn .ctlIco{width:clamp(25px,7vw,38px);height:clamp(25px,7vw,38px);font-size:clamp(13px,3.4vw,19px);border-width:1px}
+body.inroom #vRoom .refCtlBtn[aria-pressed="true"] .ctlIco{background:linear-gradient(145deg,rgba(25,147,98,.74),rgba(8,61,47,.72));border-color:#7dffd0}
+body.inroom #vRoom .refTray.open{grid-column:1/-1;grid-row:6;direction:rtl;z-index:20;max-height:18dvh;overflow:auto;background:rgba(11,12,32,.78);border-color:rgba(255,255,255,.3);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body.inroom #vRoom .renRow{grid-column:1/-1;grid-row:7}
+body.inroom #vRoom #vHint{grid-column:1/-1;grid-row:8}
+body.inroom #vRoom #roomBanner,body.inroom #vRoom .rwState{display:none}
+body.inroom #vRoom #soloBox,body.inroom #vRoom #guestBox{grid-column:1/-1;max-height:8dvh}
+@media(max-width:430px){
+  body.inroom #vRoom .rwInner{grid-template-columns:minmax(0,1fr) minmax(142px,.94fr);gap:2px 5px;padding-inline:6px}
+  body.inroom #vRoom .roomWordmark{min-width:88px;padding:4px 6px;border-radius:13px}
+  body.inroom #vRoom .refHost{padding:4px 6px;gap:4px}
+  body.inroom #vRoom .refHostTx b{font-size:10px}
+  body.inroom #vRoom .refHostTx .refId{font-size:8px}
+  body.inroom #vRoom .refCount{gap:3px;padding-inline-start:4px}
+  body.inroom #vRoom .refCount b{font-size:9px}
+  body.inroom #vRoom .refCount span{font-size:7px}
+  body.inroom #vRoom .refCoins{min-width:34px;height:29px;padding-inline:5px;font-size:10px}
+  body.inroom #vRoom .refTop .refRoundBtn{width:29px;height:29px;flex-basis:29px}
+  body.inroom #vRoom .refTop .refRoundBtn svg{width:15px;height:15px}
+  body.inroom #vRoom .refQuickRow .refPill{font-size:8px;padding:3px 6px}
+  body.inroom #vRoom .refQuickRow .refWelcome{font-size:8px;padding:3px 5px}
+  body.inroom #vRoom .rwStage{border-radius:16px;padding-inline:2px}
+  body.inroom #vRoom .seatGrid{gap:2px 3px;padding:3px 1px}
+  body.inroom #vRoom .seatGrid .refSeat{border-radius:11px}
+  body.inroom #vRoom .seatGrid .refSeat .refName{padding:1px 3px;font-size:8px}
+  body.inroom #vRoom .refCtl{padding:3px 2px;border-radius:15px}
+  body.inroom #vRoom .refCtlBtn{font-size:7px}
+  body.inroom #vRoom .refCtlBtn .ctlIco{width:25px;height:25px;font-size:13px}
+  body.inroom #vRoom .refGiftItem{font-size:12px;padding-inline:2px}
+  body.inroom #vRoom .refGiftItem .gVis{width:21px;height:21px}
+  body.inroom #vRoom .refGiftItem b{font-size:7px}
+  body.inroom #vRoom .refGiftSpecial{font-size:7px;padding:3px 4px}
+  body.inroom #vRoom .chatCard .chatList{height:clamp(28px,5dvh,40px)}
+  body.inroom #vRoom .chatCard .chatIn{font-size:9px}
+}
+@media(max-height:700px){
+  body.inroom #vRoom .rwInner{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:calc(4px + env(safe-area-inset-bottom,0px));gap:1px 5px}
+  body.inroom #vRoom .refTop{margin-bottom:0}
+  body.inroom #vRoom .roomWordmark{padding-block:3px}
+  body.inroom #vRoom .refQuickRow{margin-bottom:0}
+  body.inroom #vRoom .refQuickRow .refPill,body.inroom #vRoom .refQuickRow .refWelcome{min-height:23px;padding-block:2px}
+  body.inroom #vRoom .refGiftStrip{margin-top:0;padding-block:2px}
+  body.inroom #vRoom .refCtl{padding-block:2px}
+  body.inroom #vRoom .seatGrid{padding-block:2px;gap:1px 3px}
+  body.inroom #vRoom .chatCard .chatList{height:28px;min-height:28px}
+}
+@media(min-width:900px){
+  body.inroom #vRoom .rwInner{grid-template-columns:minmax(0,1.15fr) minmax(200px,.85fr);padding-inline:clamp(18px,4vw,66px)}
+  body.inroom #vRoom .refTop .refRoundBtn{width:42px;height:42px;flex-basis:42px}
+  body.inroom #vRoom .refTop .refRoundBtn svg{width:20px;height:20px}
+  body.inroom #vRoom .roomWordmark{max-width:220px;padding:7px 20px}
+  body.inroom #vRoom .refHost{padding:7px 14px}
+  body.inroom #vRoom .rwStage{border-radius:30px}
+}
+/* Keep the scenery readable through the clear-glass stage (blur belongs on the glass surfaces). */
+body.inroom #vRoom .rwStage{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025) 48%,rgba(12,16,34,.07));backdrop-filter:none;-webkit-backdrop-filter:none}
+body.inroom #vRoom .chatCard{min-height:0}
+body.inroom #vRoom .chatCard .chatList{min-height:0}
+@media(max-height:700px){
+ body.inroom #vRoom .rwInner{grid-template-rows:auto auto minmax(0,1fr) minmax(62px,auto) minmax(28px,auto)}
+ body.inroom #vRoom .chatCard .chatRow{min-height:30px;padding-block:1px}
+ body.inroom #vRoom .chatCard .chatIn{height:25px;min-height:25px}
+ body.inroom #vRoom .chatCard #chatSendBtn{height:25px;min-height:25px}
+}
+/* Override the older desktop content-width shell: the room itself is a true full-screen view. */
+body.inroom #app{width:100vw;max-width:none;margin:0;position:relative}
+body.inroom #vRoom{position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;min-height:0;margin:0;left:0;right:0}
+body.inroom #vRoom .rwInner{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box}
+/* Retain the existing voice-note action in the compact composer. */
+body.inroom #vRoom .chatCard #voiceMsgBtn{display:inline-flex;align-items:center;justify-content:center;width:27px;height:27px;min-width:27px;min-height:27px;padding:0;border-radius:50%;font-size:12px}
+body.inroom #vRoom .seatGrid .refSeat{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 52%,rgba(13,13,30,.22));border-color:rgba(255,255,255,.22)}
+body.inroom #vRoom .seatGrid .refSeat.on{background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.045) 52%,rgba(14,20,31,.24))}
+/* Center the real host seat like the reference: 4-column small rooms, 5-column standard rooms. */
+body.inroom #vRoom .seatGrid[data-seat-count="5"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="6"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="7"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="8"] .hostseat{grid-column:2 / span 2}
+body.inroom #vRoom .seatGrid[data-seat-count="9"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="10"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="11"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="12"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="13"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="14"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="15"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="16"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="17"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="18"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="19"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="20"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="21"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="22"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="23"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="24"] .hostseat{grid-column:3}
+body.inroom #vRoom .seatGrid[data-seat-count="25"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="26"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="27"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="28"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="29"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="30"] .hostseat{grid-column:4}
+/* Reference seats are circular avatars, not wide cards; retain translucency only on the rings/name plates. */
+body.inroom #vRoom .seatGrid .refSeat{width:fit-content;min-width:0;max-width:100%;justify-self:center;background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:3px 1px 2px}
+body.inroom #vRoom .seatGrid .refSeat.hostseat{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+body.inroom #vRoom .seatGrid[data-seat-count="5"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="6"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="7"] .hostseat,
+body.inroom #vRoom .seatGrid[data-seat-count="8"] .hostseat{grid-column:2}
+body.inroom #vRoom .seatGrid[data-seat-count="5"] .refSeat .av2,
+body.inroom #vRoom .seatGrid[data-seat-count="6"] .refSeat .av2,
+body.inroom #vRoom .seatGrid[data-seat-count="7"] .refSeat .av2,
+body.inroom #vRoom .seatGrid[data-seat-count="8"] .refSeat .av2{width:clamp(45px,9.5vw,138px)!important;height:clamp(45px,9.5vw,138px)!important}
+body.inroom #vRoom .seatGrid[data-seat-count="5"] .hostseat .av2,
+body.inroom #vRoom .seatGrid[data-seat-count="6"] .hostseat .av2,
+body.inroom #vRoom .seatGrid[data-seat-count="7"] .hostseat .av2,
+body.inroom #vRoom .seatGrid[data-seat-count="8"] .hostseat .av2{width:clamp(60px,12.5vw,180px)!important;height:clamp(60px,12.5vw,180px)!important}
+body.inroom #vRoom .seatGrid[data-seat-count="5"] .refSeat .refAvWrap::before,
+body.inroom #vRoom .seatGrid[data-seat-count="6"] .refSeat .refAvWrap::before,
+body.inroom #vRoom .seatGrid[data-seat-count="7"] .refSeat .refAvWrap::before,
+body.inroom #vRoom .seatGrid[data-seat-count="8"] .refSeat .refAvWrap::before{inset:-8px;border-width:2px}
+@media(max-width:430px){
+  /* Keep the actual room name/count legible in the narrow top bar; the room code remains available in the existing copy/share controls. */
+  body.inroom #vRoom .refHostTx{min-width:0;overflow:hidden}
+  body.inroom #vRoom .refHostTx b{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.inroom #vRoom .refHostTx .refId{display:none}
+  body.inroom #vRoom .refCount{min-width:0;white-space:nowrap}
+  body.inroom #vRoom .refCount span{display:none}
+}

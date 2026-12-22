@@ -361,12 +361,7 @@
     <div class="rwInner">
 
       <div class="rwTop refTop">
-        <button class="roundBtn xb refRoundBtn" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-        <button class="roundBtn refRoundBtn" type="button" id="headShareBtn" aria-label="شارك الغرفة">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 12h10M13 5l7 7-7 7" transform="scale(-1,1) translate(-24,0)"/><path d="M15 5h6v6"/></svg>
-        </button>
+        <div class="roomWordmark" aria-label="بهجاوي لايف Bahjawi Live"><b>بهجاوي لايف</b><span>Bahjawi Live</span></div>
         <div class="rwHost refHost">
           <div class="rwAv refThumb" id="rwHostAv">🎙️</div>
           <span class="refCrown" aria-hidden="true">👑</span>
@@ -376,7 +371,16 @@
           </div>
           <div class="refCount" aria-live="polite"><b id="rwCount">0 / 20</b><span><span class="refOnlineDot" aria-hidden="true"></span>متصل</span></div>
         </div>
-        <div class="rwCoins refCoins"><span>🪙</span><b id="rwCoinsVal">0</b></div>
+        <div class="rwCoins refCoins" aria-label="رصيد الكوينز الحالي"><span>🪙</span><b id="rwCoinsVal">0</b></div>
+        <button class="roundBtn refRoundBtn roomSettingsTop" type="button" id="roomSettingsBtn" aria-label="إعدادات الغرفة" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.8 1.8-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V20h-2.55v-.1a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-1.8-1.8.06-.06A1.7 1.7 0 0 0 8.1 15a1.7 1.7 0 0 0-1.56-1.03H6v-2.55h.1a1.7 1.7 0 0 0 1.56-1.03 1.7 1.7 0 0 0-.34-1.88l-.06-.06 1.8-1.8.06.06A1.7 1.7 0 0 0 11 7.05 1.7 1.7 0 0 0 12.03 5.5V5h2.55v.1a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 1.8 1.8-.06.06a1.7 1.7 0 0 0-.34 1.88A1.7 1.7 0 0 0 20.5 11h.1v2.55h-.1A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+        </button>
+        <button class="roundBtn refRoundBtn" type="button" id="headShareBtn" aria-label="شارك الغرفة">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 12h10M13 5l7 7-7 7" transform="scale(-1,1) translate(-24,0)"/><path d="M15 5h6v6"/></svg>
+        </button>
+        <button class="roundBtn xb refRoundBtn" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
       </div>
 
       <div class="refQuickRow">
@@ -441,10 +445,6 @@
         <button class="ctlBtn refCtlBtn" type="button" id="gameToggle" aria-label="ألعاب">
           <span class="ctlIco" aria-hidden="true">🎲</span>
           <span>ألعاب</span>
-        </button>
-        <button class="ctlBtn refCtlBtn" type="button" id="roomSettingsBtn" aria-label="إعدادات" aria-expanded="false">
-          <span class="ctlIco" aria-hidden="true">⚙️</span>
-          <span>إعدادات</span>
         </button>
       </div>
 

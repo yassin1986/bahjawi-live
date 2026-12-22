@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4659a2"/><stop offset=".37" stop-color="#e58b83"/><stop offset=".64" stop-color="#f3b26f"/><stop offset="1" stop-color="#49365f"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#66506c"/><stop offset=".34" stop-color="#ab756b"/><stop offset="1" stop-color="#172b48"/></linearGradient>
+ <linearGradient id="tower" x2=".8" y2="1"><stop stop-color="#f3c17f"/><stop offset="1" stop-color="#a75b42"/></linearGradient>
+ <linearGradient id="reflection" x2="0" y2="1"><stop stop-color="#ffd39a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd39a" stop-opacity="0"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="16"/></filter>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<circle cx="540" cy="310" r="170" fill="#ffd39a" opacity=".34" filter="url(#soft)"/>
+<circle cx="540" cy="310" r="84" fill="#ffe0ae" opacity=".54"/>
+<path d="M0 270 Q210 220 390 280T760 265T1190 255T1600 278V420H0Z" fill="#7b6d93" opacity=".22"/>
+<path d="M0 385 Q250 340 490 390T960 370T1600 385V535H0Z" fill="#302d59" opacity=".26"/>
+<!-- distant Marrakech roofline -->
+<path d="M0 548h100v-65h94v40h84v-94h72v78h91v-51h120v80h90v-71h140v58h70v-91h96v72h113v-44h118v80h80v-70h100v78h132v-35h100v135H0Z" fill="#664452"/>
+<g fill="#f5b873" opacity=".9" filter="url(#glow)">
+ <circle cx="92" cy="529" r="5"/><circle cx="207" cy="500" r="5"/><circle cx="349" cy="525" r="4"/><circle cx="513" cy="536" r="5"/><circle cx="676" cy="505" r="5"/><circle cx="823" cy="527" r="4"/><circle cx="1018" cy="510" r="5"/><circle cx="1154" cy="529" r="4"/><circle cx="1467" cy="513" r="5"/>
+</g>
+<!-- Original stylized Koutoubia-inspired tower, not a photo or copied asset -->
+<g transform="translate(1220 120)">
+ <path d="M63 65h84l-13 31h-58Z" fill="#d99565"/>
+ <path d="M77 96h56l19 442H58Z" fill="url(#tower)" stroke="#f7c78d" stroke-opacity=".55" stroke-width="4"/>
+ <path d="M63 538h103v25H53Z" fill="#9c594b"/>
+ <path d="M70 165h70M67 225h75M64 287h81M61 351h88M59 414h92M57 478h97" stroke="#f6c18a" stroke-opacity=".45" stroke-width="4"/>
+ <g fill="#653b48"><path d="M91 190h28v56H91z"/><path d="M91 275h28v58H91z"/><path d="M90 363h30v60H90z"/><path d="M87 451h35v52H87z"/></g>
+ <g fill="#f4c183"><path d="M88 190q17-35 34 0z"/><path d="M88 275q17-35 34 0z"/><path d="M87 363q18-36 36 0z"/></g>
+ <path d="M77 96l28-52 28 52Z" fill="#b66c50"/>
+ <path d="M103 44V13m0 0h26m-26 0 14-12" stroke="#f4cf92" stroke-width="5" stroke-linecap="round"/>
+ <path d="M147 112l24 420" stroke="#ffe1aa" stroke-opacity=".35" stroke-width="6"/>
+</g>
+<!-- palms -->
+<g fill="#202941" opacity=".9">
+ <path d="M121 588Q156 443 151 300q20 139 4 293Z"/>
+ <path d="M151 334Q68 302 30 245q65 16 121 76Q112 248 112 184q34 68 43 136Q171 238 222 203q-30 75-64 129 68-43 123-32-59 29-133 51Z"/>
+ <path d="M1500 583q-26-130-10-261q-30 143-6 278Z"/>
+ <path d="M1491 360q-77-16-117-76 65 11 119 53-42-64-36-121 31 67 41 128 22-81 83-107-44 67-71 132 62-48 113-39-60 37-130 57Z"/>
+</g>
+<!-- warm lower city / promenade -->
+<path d="M0 568q120-44 236 0t245 0q147-49 285 3t261-2q124-44 230 0t343-5v127H0Z" fill="#563a4a"/>
+<path d="M0 628q190-26 360 0t337-1q192-28 378 2t525-4v55H0Z" fill="#d58b68" opacity=".62"/>
+<g fill="#ffcf82" filter="url(#glow)">
+ <circle cx="90" cy="620" r="8"/><circle cx="206" cy="607" r="7"/><circle cx="340" cy="621" r="8"/><circle cx="478" cy="615" r="7"/><circle cx="622" cy="623" r="8"/><circle cx="768" cy="612" r="7"/><circle cx="911" cy="621" r="8"/><circle cx="1050" cy="615" r="7"/><circle cx="1160" cy="625" r="8"/><circle cx="1464" cy="611" r="8"/>
+</g>
+<!-- reflecting water -->
+<path d="M0 682h1600v318H0Z" fill="url(#water)"/>
+<path d="M1260 567h40l40 372h-120Z" fill="url(#reflection)" opacity=".44"/>
+<g stroke-linecap="round" fill="none">
+ <path d="M40 719h200m66 17h180m35-25h190m48 37h240m80-23h145m66 44h222" stroke="#ffd59c" stroke-opacity=".43" stroke-width="5"/>
+ <path d="M0 783h280m70 29h170m108-18h240m84 42h235m75-30h246" stroke="#f0b38b" stroke-opacity=".32" stroke-width="4"/>
+ <path d="M130 881h210m116 28h240m107-41h230m96 30h350" stroke="#9bc0d3" stroke-opacity=".29" stroke-width="4"/>
+ <path d="M0 952h390m38-16h290m120 30h250m80-21h430" stroke="#e6c4bb" stroke-opacity=".22" stroke-width="3"/>
+</g>
+<rect y="0" width="1600" height="1000" fill="#17122d" opacity=".19"/>
+</svg>
