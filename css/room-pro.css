@@ -1,0 +1,786 @@
+/* room-pro.css (v2) — غرفة بهجاوي لايف بدون تمرير عمودي مزدوج
+   14 مقعداً واضحاً على شاشة الهاتف + شات زجاجي + شريط تحكم سفلي ثابت.
+   يحافظ على جميع المعرّفات ووظائف LiveKit والشات والهدايا والألعاب. */
+
+:root{
+  --rw-bg-url: url("../assets/rooms/marrakech_sunset.jpg");
+  --rw-glass: rgba(24, 10, 44, 0.58);
+  --rw-glass-strong: rgba(18, 6, 36, 0.84);
+  --rw-border: rgba(255, 224, 150, 0.25);
+  --rw-gold: #ffd45c;
+  --rw-emerald: #19c37d;
+  --rw-ruby: #ff3b6b;
+}
+
+/* ===== 1. قفل الشاشة لمنع التمرير المزدوج ===== */
+body.inroom{
+  overflow: hidden !important;
+  height: 100svh;
+  height: 100dvh;
+}
+
+body.inroom #app{
+  padding: 0 !important;
+  height: 100svh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+body.inroom #vRoom.roomWorld{
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  height: 100dvh;
+  background-color: #140529;
+  background-image:
+    linear-gradient(180deg, rgba(19, 6, 38, 0.62) 0%, rgba(22, 8, 44, 0.30) 38%, rgba(15, 4, 30, 0.78) 78%, rgba(11, 3, 22, 0.94) 100%),
+    var(--rw-bg-url);
+  background-size: cover;
+  background-position: center 22%;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+body.inroom #vRoom.roomWorld::before{
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 35% at 50% 8%, rgba(255, 200, 90, 0.16), transparent 68%),
+    radial-gradient(50% 40% at 85% 30%, rgba(139, 92, 246, 0.22), transparent 70%),
+    radial-gradient(50% 40% at 15% 45%, rgba(255, 59, 107, 0.14), transparent 70%);
+  z-index: 0;
+}
+
+/* حاوية الغرفة الرئيسية: لا تمرير هنا إطلاقاً، التمرير فقط داخل #chatList */
+body.inroom .rwInner{
+  position: relative;
+  z-index: 1;
+  height: 100svh;
+  height: 100dvh;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(6px + env(safe-area-inset-top)) 8px calc(6px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* ===== 2. الشريط العلوي الزجاجي ===== */
+body.inroom .rwTop{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: var(--rw-glass);
+  border: 1px solid var(--rw-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.34);
+}
+
+body.inroom .rwTop .roundBtn.xb{
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+body.inroom .rwTop .rwHost{
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+body.inroom .rwTop .rwAv{
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: 0 0 auto;
+  border: 2px solid var(--rw-gold);
+  box-shadow: 0 0 10px rgba(255, 212, 92, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  background: #2b1050;
+}
+
+body.inroom .rwTop .rwAvImg{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body.inroom .rwTop .rwHostTx{
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+body.inroom .rwTop .rwHostTx b{
+  font-size: 13px;
+  font-weight: 900;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.15;
+}
+
+body.inroom .rwTop .rwHostTx span{
+  font-size: 10px;
+  color: rgba(255, 238, 198, 0.9);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.inroom .rwTop .rwHostTx i{
+  font-style: normal;
+  font-weight: 800;
+  color: var(--rw-gold);
+}
+
+body.inroom .rwTop .plusMini{
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 212, 92, 0.55);
+  background: linear-gradient(145deg, #ffd45c, #e29d22);
+  color: #261400;
+  font-size: 14px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+body.inroom .rwBgBtn{
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--rw-border);
+  background: rgba(139, 92, 246, 0.30);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  cursor: pointer;
+  padding: 0;
+}
+
+body.inroom .rwBgBtn.is-locked{
+  opacity: 0.5;
+  background: rgba(40, 26, 60, 0.55);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+body.inroom .rwTop .rwCoins{
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 212, 92, 0.28), rgba(216, 150, 32, 0.16));
+  border: 1px solid rgba(255, 212, 92, 0.45);
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffeaa7;
+}
+
+/* ===== 3. شريط الحالة والمتحدث الحالي ===== */
+.rwSubStatus{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+body.inroom .rwState{
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(18, 7, 34, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 10px;
+  color: #f3e9ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rwSpeakerBar{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(18, 7, 34, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f7eeff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 66%;
+}
+
+.rwSpeakerBar.is-speaking{
+  border-color: rgba(25, 195, 125, 0.65);
+  background: rgba(18, 62, 48, 0.78);
+  color: #d6ffea;
+}
+
+.rwEq{
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+  flex: 0 0 auto;
+}
+
+.rwEq i{
+  display: block;
+  width: 2.5px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rw-gold);
+  opacity: 0.75;
+}
+
+.rwSpeakerBar.is-speaking .rwEq i{
+  background: #2ef09c;
+  opacity: 1;
+  animation: bhEq 0.7s ease-in-out infinite alternate;
+}
+
+.rwSpeakerBar.is-speaking .rwEq i:nth-child(2){ animation-delay: 0.18s; }
+.rwSpeakerBar.is-speaking .rwEq i:nth-child(3){ animation-delay: 0.34s; }
+
+@keyframes bhEq{
+  from{ height: 3px; }
+  to{ height: 10px; }
+}
+
+/* ===== 4. مسرح الـ14 مقعداً — بدون تمرير عمودي مزدوج ===== */
+body.inroom .rwStage{
+  position: relative;
+  flex: 0 0 auto;
+  border-radius: 20px;
+  padding: 8px 6px 6px;
+  background: rgba(22, 8, 42, 0.38);
+  border: 1px solid var(--rw-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px rgba(0, 0, 0, 0.28);
+  overflow: visible;
+}
+
+body.inroom .rwStage::before{ display: none; }
+
+body.inroom .stageMeta{
+  margin: 0 0 4px;
+  font-size: 10.5px;
+  color: rgba(255, 240, 200, 0.92);
+  text-align: center;
+  font-weight: 700;
+}
+
+/* توزيع ذكي: 1 مقعد مضيف بارز + 13 مقعداً في شبكة 5 أعمدة (3 صفوف متوازنة) بدون تمرير */
+body.inroom .seatGrid{
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 7px 4px !important;
+  justify-items: center;
+  align-items: start;
+  padding: 8px 2px 2px !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* إخفاء المقاعد من 15 إلى 30 افتراضياً لإبقاء الـ14 مقعداً ظاهرة بلا تمرير، مع زر "باقي المقاعد" */
+body.inroom .seatGrid:not(.show-all) .seatBtn:nth-child(n+15){
+  display: none !important;
+}
+
+body.inroom .seatGrid.show-all{
+  max-height: 310px !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.inroom .seatBtn{
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 68px !important;
+  padding: 1px;
+  background: transparent;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 3px;
+  cursor: pointer;
+}
+
+/* مقعد المضيف: الصدارة بعرض كامل وتاج ذهبي */
+body.inroom .seatBtn.hostseat{
+  grid-column: 1 / -1;
+  min-height: 88px !important;
+  margin-bottom: 1px;
+}
+
+body.inroom .seatBtn .av2{
+  position: relative;
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50% !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 2px solid rgba(255, 255, 255, 0.7) !important;
+  background: linear-gradient(145deg, #4b1d82, #230940);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.42) !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 17px !important;
+  font-weight: 900;
+}
+
+body.inroom .seatBtn .avImg{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body.inroom .seatBtn.hostseat .av2{
+  width: 66px !important;
+  height: 66px !important;
+  font-size: 22px !important;
+  border: 2.5px solid var(--rw-gold) !important;
+  box-shadow: 0 0 0 3px rgba(255, 212, 92, 0.25), 0 0 22px rgba(255, 198, 66, 0.55), 0 8px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+body.inroom .seatBtn.mine:not(.hostseat) .av2{
+  border-color: #a78bfa !important;
+  box-shadow: 0 0 0 2.5px rgba(139, 92, 246, 0.48), 0 6px 14px rgba(0, 0, 0, 0.42) !important;
+}
+
+body.inroom .seatBtn.speaking .av2{
+  border-color: #2ef09c !important;
+  animation: bhSpeakRing 1.25s ease-out infinite !important;
+}
+
+@keyframes bhSpeakRing{
+  0%{ box-shadow: 0 0 0 0 rgba(46, 240, 156, 0.72), 0 6px 14px rgba(0, 0, 0, 0.42); }
+  70%{ box-shadow: 0 0 0 8px rgba(46, 240, 156, 0), 0 6px 14px rgba(0, 0, 0, 0.42); }
+  100%{ box-shadow: 0 0 0 0 rgba(46, 240, 156, 0), 0 6px 14px rgba(0, 0, 0, 0.42); }
+}
+
+body.inroom .seatBtn .crown2{
+  position: absolute;
+  top: -11px !important;
+  left: 50%;
+  right: auto;
+  inset-inline-start: 50% !important;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 18px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.55));
+}
+
+body.inroom .seatBtn .hostTag{
+  position: relative;
+  z-index: 4;
+  margin-top: -11px;
+  margin-bottom: -1px;
+  padding: 1px 9px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(90deg, #ff2f6d, #e09f1f);
+  border: 1px solid rgba(255, 242, 198, 0.7);
+}
+
+body.inroom .seatBtn .mi2{
+  position: absolute !important;
+  top: 32px !important;
+  inset-inline-end: calc(50% - 25px) !important;
+  bottom: auto !important;
+  width: 18px !important;
+  height: 18px !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  background: rgba(29, 25, 48, 0.95) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
+  color: #e5e7eb;
+  z-index: 5;
+}
+
+body.inroom .seatBtn.hostseat .mi2{
+  top: 47px !important;
+  inset-inline-end: calc(50% - 34px) !important;
+  width: 21px !important;
+  height: 21px !important;
+}
+
+body.inroom .seatBtn.live2 .mi2{
+  background: linear-gradient(145deg, #24d98c, #0fa363) !important;
+  border-color: rgba(220, 255, 238, 0.8) !important;
+  color: #fff;
+}
+
+body.inroom .seatBtn .nm2{
+  font-size: 9.5px !important;
+  font-weight: 800;
+  color: #fff;
+  max-width: 62px !important;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(16, 6, 30, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.inroom .seatBtn.hostseat .nm2{
+  max-width: 130px !important;
+  font-size: 11px !important;
+  padding: 1px 10px;
+  border-color: rgba(255, 212, 92, 0.45);
+  color: #fff5d6;
+}
+
+body.inroom .seatBtn.free .si,
+body.inroom .seatBtn.locked .si{
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(255, 224, 150, 0.46) !important;
+  background: rgba(28, 11, 52, 0.40) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 238, 198, 0.88);
+}
+
+body.inroom .seatBtn.locked .si{
+  border-style: solid !important;
+  border-color: rgba(255, 110, 140, 0.45) !important;
+  background: rgba(58, 12, 34, 0.46) !important;
+}
+
+body.inroom .seatBtn .lb{
+  font-size: 9px !important;
+  font-weight: 700;
+  color: rgba(255, 244, 220, 0.80);
+}
+
+.seatStageFoot{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+body.inroom .listeners{
+  flex: 1 1 auto;
+  margin: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+body.inroom .listeners::-webkit-scrollbar{ display: none; }
+
+body.inroom .listeners .lChip{
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  background: rgba(16, 6, 30, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f4ecff;
+}
+
+.seatMoreBtn{
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #ffe9a8;
+  background: rgba(139, 92, 246, 0.34);
+  border: 1px solid rgba(255, 212, 92, 0.36);
+  cursor: pointer;
+}
+
+/* ===== 5. بطاقة الشات — المساحة المرنة الوحيدة القابلة للتمرير ===== */
+body.inroom .chatCard{
+  flex: 1 1 0;
+  min-height: 76px;
+  max-height: none;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 16px;
+  background: var(--rw-glass);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+}
+
+body.inroom .chatCard.collapsed{ display: none; }
+
+body.inroom #vRoom .chatList{
+  flex: 1 1 auto;
+  min-height: 36px;
+  max-height: none;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-size: 12px;
+}
+
+body.inroom .chatRow{
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+body.inroom .chatIn{
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(10, 4, 22, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+/* ===== 6. شريط التحكم السفلي المنظم (Dock) ===== */
+body.inroom .rwCtl{
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 5px;
+  margin: 0;
+  border-radius: 20px;
+  background: var(--rw-glass-strong);
+  border: 1px solid var(--rw-border);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+body.inroom .rwCtl .ctlBtn{
+  min-width: 0;
+  height: 48px;
+  padding: 3px 1px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 9.5px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+body.inroom .rwCtl .micCtl{
+  background: linear-gradient(155deg, #9b6dff, #5b28e0);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: 0 5px 15px rgba(108, 60, 233, 0.52);
+}
+
+body.inroom .rwCtl .micCtl[aria-pressed="true"]{
+  background: linear-gradient(155deg, #25e08f, #0d9d5f);
+  box-shadow: 0 5px 15px rgba(25, 195, 125, 0.55);
+}
+
+body.inroom .rwCtl #giftOpen{
+  background: linear-gradient(155deg, rgba(255, 212, 92, 0.34), rgba(216, 150, 32, 0.22));
+  border-color: rgba(255, 212, 92, 0.52);
+  color: #fff1c2;
+}
+
+body.inroom .rwPillRow{
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: center;
+}
+
+body.inroom .rwPillRow::-webkit-scrollbar{ display: none; }
+
+body.inroom .rwPillRow .vPill,
+body.inroom .rwPillRow .chipBtn{
+  flex: 0 0 auto;
+  font-size: 9.5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(18, 7, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f5ecff;
+}
+
+body.inroom #vHint{
+  display: none; /* الحالة واضحة فـ #vPill و #rwSpeakerBar لتوفير المساحة على الهاتف */
+}
+
+/* إخفاء البطاقات الثانوية أسفل الغرفة لتفادي أي تمرير مزدوج */
+body.inroom #hostBox,
+body.inroom #tabBox{
+  display: none;
+}
+
+/* نافذة اختيار الخلفيات للمضيف */
+.bgSheet .bgSheetCard{
+  max-width: 520px;
+  margin: 0 auto;
+  border-radius: 26px 26px 0 0;
+  background: linear-gradient(180deg, rgba(36, 12, 66, 0.96), rgba(16, 4, 30, 0.98));
+  border-top: 1px solid var(--rw-border);
+  padding: 16px 14px calc(18px + env(safe-area-inset-bottom));
+}
+
+.bgSheetHead{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.bgSheetHead b{ display: block; font-size: 16px; color: #ffe9a8; }
+.bgSheetHead span{ display: block; font-size: 11px; color: rgba(240, 228, 255, 0.78); }
+
+.bgGrid{
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 55vh;
+  overflow-y: auto;
+}
+
+.bgThumb{
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  aspect-ratio: 3 / 4;
+  background: #1b0732;
+  cursor: pointer;
+}
+
+.bgThumb.on{
+  border-color: var(--rw-gold);
+  box-shadow: 0 0 0 2px rgba(255, 212, 92, 0.35);
+}
+
+.bgThumb img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+.bgTag{ position: absolute; top: 5px; inset-inline-start: 5px; padding: 2px 6px; border-radius: 999px; font-size: 9px; font-weight: 800; color: #fff; background: rgba(15, 4, 30, 0.72); }
+.bgName{ position: absolute; inset-inline: 0; bottom: 0; padding: 14px 4px 5px; font-size: 10.5px; font-weight: 800; color: #fff; text-align: center; background: linear-gradient(180deg, transparent, rgba(12, 3, 24, 0.92)); }
+
+/* ===== 7. تحسينات الشاشات الصغيرة جداً (360px أو ارتفاع قصير) ===== */
+@media (max-width: 374px){
+  body.inroom .seatBtn .av2,
+  body.inroom .seatBtn.free .si,
+  body.inroom .seatBtn.locked .si{ width: 44px !important; height: 44px !important; font-size: 15px !important; }
+  body.inroom .seatBtn.hostseat .av2{ width: 60px !important; height: 60px !important; }
+  body.inroom .seatBtn .mi2{ top: 29px !important; inset-inline-end: calc(50% - 23px) !important; width: 16px !important; height: 16px !important; }
+  body.inroom .seatBtn.hostseat .mi2{ top: 43px !important; inset-inline-end: calc(50% - 31px) !important; }
+  body.inroom .seatBtn{ min-height: 62px !important; }
+  body.inroom .seatBtn.hostseat{ min-height: 80px !important; }
+  body.inroom .seatGrid{ gap: 5px 2px !important; }
+  body.inroom .rwCtl .ctlBtn{ height: 44px; font-size: 9px; }
+}
+
+@media (max-width: 430px) and (min-width: 391px){
+  body.inroom .seatBtn .av2,
+  body.inroom .seatBtn.free .si,
+  body.inroom .seatBtn.locked .si{ width: 52px !important; height: 52px !important; }
+  body.inroom .seatBtn.hostseat .av2{ width: 70px !important; height: 70px !important; }
+  body.inroom .seatBtn .mi2{ top: 35px !important; inset-inline-end: calc(50% - 27px) !important; }
+  body.inroom .seatBtn.hostseat .mi2{ top: 50px !important; inset-inline-end: calc(50% - 36px) !important; }
+}
+
+@media (min-width: 820px){
+  body.inroom .rwInner{
+    max-width: 980px;
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    grid-template-rows: auto auto 1fr auto auto;
+    gap: 8px 14px;
+  }
+  body.inroom .rwTop,
+  body.inroom .rwSubStatus{ grid-column: 1 / -1; }
+  body.inroom .rwStage{ grid-column: 1; grid-row: 3; }
+  body.inroom .rwCtl{ grid-column: 1; grid-row: 4; }
+  body.inroom .rwPillRow{ grid-column: 1 / -1; grid-row: 5; }
+  body.inroom .chatCard{ grid-column: 2; grid-row: 3 / span 2; }
+  body.inroom #vHint{ display: block; grid-column: 1 / -1; text-align: center; font-size: 11px; color: rgba(255,238,204,.8); margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  body.inroom .seatBtn.speaking .av2,
+  .rwSpeakerBar.is-speaking .rwEq i{ animation: none !important; }
+}

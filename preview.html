@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0b0705"><title>بهجاوي لايف — معاينة الغرفة</title>
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/social.css"><link rel="stylesheet" href="css/room-pro.css">
+<style>
+.previewRibbon{position:relative;z-index:20;margin:8px auto 0;max-width:520px;padding:8px 12px;border:1px solid rgba(255,212,92,.5);border-radius:12px;background:rgba(16,8,26,.94);color:#fff2c2;font:700 12px/1.5 system-ui;text-align:center}
+.previewTools{position:relative;z-index:3;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0;padding:5px;border:1px solid rgba(255,224,150,.2);border-radius:14px;background:rgba(24,10,44,.56);color:#fff;font:600 11px system-ui}
+.previewTools button{border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.09);color:white;padding:6px 10px;font:inherit;min-height:32px;cursor:pointer}
+.previewTools button[aria-pressed="true"]{border-color:#ffd45c;background:rgba(255,212,92,.2)}
+.previewTools .previewLabel{width:100%;text-align:center;color:rgba(255,245,220,.8)}
+.previewSeats{display:contents}
+.previewMock{display:inline-block;margin:3px auto;padding:3px 8px;border-radius:999px;background:rgba(11,3,22,.7);color:#fff1c2;font-size:10px}
+#previewChat .chatMsg{color:#f7efff}
+#previewChat .chatMsg b{color:#ffd45c}
+@media(max-height:720px){.previewRibbon{margin-top:3px;padding:4px 8px;font-size:10px}.previewTools{margin:2px 0;padding:3px;gap:3px}.previewTools button{min-height:28px;padding:4px 8px}}
+</style></head><body class="inroom">
+<main id="app"><section id="vRoom" class="view roomWorld"><div class="rwInner">
+<div class="rwTop">
+<button class="roundBtn xb" type="button" disabled aria-label="رجوع">×</button>
+<div class="rwHost"><div class="rwAv"><img src="assets/avatars/host_marrakech.jpg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div><div class="rwHostTx"><b>صالون الزليج</b><span><i>DEMO-01</i> · <em>4 أمثلة</em></span></div></div>
+<button class="rwBgBtn" type="button" disabled aria-label="الخلفية">▧</button><div class="rwCoins"><span>🪙</span><b>—</b></div>
+</div>
+<div class="rwSubStatus"><div class="rwState"><span class="dot warn"></span><span>وضع المعاينة</span></div><div class="rwSpeakerBar"><span class="rwEq"><i></i><i></i><i></i></span><span>مؤشر شكلي فقط — ما كاينش صوت</span></div></div>
+<div id="roomBanner"></div>
+<div class="rwStage"><p class="stageMeta">مقاعد الميك · أمثلة شكلية فقط</p><div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد تجريبية"></div><div class="seatStageFoot"><div class="listeners">هنا غادي يبانوا السامعين فالتطبيق</div><button class="seatMoreBtn" id="seatMoreBtn" type="button" aria-expanded="false">عرض باقي المقاعد</button></div></div>
+<div class="previewTools"><span class="previewLabel">بدّل الخلفية محلياً لمعاينتها (ما كتتحفظش)</span><button type="button" data-bg="marrakech_sunset.jpg" aria-pressed="true">غروب مراكش</button><button type="button" data-bg="zellige_lounge.jpg" aria-pressed="false">صالون الزليج</button><button type="button" data-bg="riad_royal.jpg" aria-pressed="false">رياض ملكي</button></div>
+<div class="rwCtl"><button class="ctlBtn" disabled><span>▤</span><span>شات</span></button><button class="ctlBtn micCtl" disabled><span>🎙️</span><span>طلب الميك</span></button><button class="ctlBtn" disabled><span>✋</span><span>طلب الكلمة</span></button><button class="ctlBtn" disabled><span>🎁</span><span>هدية</span></button><button class="ctlBtn" disabled><span>🎲</span><span>ألعاب</span></button><button class="ctlBtn" disabled><span>🔗</span><span>شارك</span></button></div>
+<div class="rwPillRow"><span class="vPill"><span class="dot"></span><span>معاينة شكلية</span></span><span class="previewMock">لا اتصال حي</span></div>
+<div class="card chatCard" id="previewChat"><div class="chatList"><div class="chatMsg"><b>مثال 1</b>مرحبا بكم فبهجاوي 👋</div><div class="chatMsg"><b>مثال 2</b>هاد الرسالة شكلية، ما كتتصيفطش.</div></div><div class="chatRow"><input class="chatIn" disabled placeholder="الشات غير متصل فالمعاينة"><button class="btn sm primary" disabled>صيفط</button></div></div>
+</div></section></main>
+<script>
+(()=>{const grid=document.getElementById('seatGrid');const names=['المضيف التجريبي','عضو تجريبي 1','عضو تجريبي 2','عضو تجريبي 3'];const imgs=['host_marrakech.jpg','av_kaftan.jpg','av_music.jpg','av_hijab.jpg'];for(let i=0;i<30;i++){const b=document.createElement('button');b.type='button';b.className='seatBtn '+(i<4?'on':'free')+(i===0?' hostseat':'')+(i===2?' live2 speaking':'');b.disabled=true;b.setAttribute('aria-label',i<4?names[i]:'مقعد فارغ - مثال');if(i<4){const av=document.createElement('span');av.className='av2';const im=document.createElement('img');im.className='avImg';im.src='assets/avatars/'+imgs[i];im.alt='';av.appendChild(im);b.appendChild(av);if(i===0){const crown=document.createElement('span');crown.className='hostTag';crown.textContent='مضيف تجريبي';b.appendChild(crown)}const mic=document.createElement('span');mic.className='mi2';mic.textContent=i===2?'🎙':'🔇';b.appendChild(mic);const nm=document.createElement('span');nm.className='nm2';nm.textContent=names[i];b.appendChild(nm)}else{const seat=document.createElement('span');seat.className='si';seat.textContent='◇';b.appendChild(seat);const lb=document.createElement('span');lb.className='lb';lb.textContent='فارغ';b.appendChild(lb)}grid.appendChild(b)}
+document.querySelectorAll('[data-bg]').forEach(btn=>btn.addEventListener('click',()=>{document.documentElement.style.setProperty('--rw-bg-url','url("assets/rooms/'+btn.dataset.bg+'")');document.querySelectorAll('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)))}));document.getElementById('seatMoreBtn').addEventListener('click',e=>{const on=grid.classList.toggle('show-all');e.currentTarget.setAttribute('aria-expanded',String(on));e.currentTarget.textContent=on?'إخفاء المقاعد الزائدة':'عرض باقي المقاعد'});
+})();
+</script></body></html>
