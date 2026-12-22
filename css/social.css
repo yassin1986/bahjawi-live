@@ -945,3 +945,17 @@ body.inroom .stageMeta:empty{display:none;}
 .avPickTx #avPickState{font-size:13px;font-weight:700;color:#fff8ef;}
 .avPickTx i{font-style:normal;font-size:11.5px;line-height:1.5;color:rgba(255,248,239,.72);}
 .avPickBtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+
+/* إصلاح ظهور الميكات كاملين على الهاتف (360-412px):
+   المشكل: .rwStage كان صندوق تمرير متداخل قصير (flex:1 + overflow:auto)
+   داخل غرفة ثابتة الارتفاع، فكيبانو غير الصفوف الأولى والباقي مخفي تحت
+   بلا وصول واضح. الحل: المرحلة بارتفاعها الطبيعي (overflow:visible)
+   والغرفة كاملة (.rwInner) هي اللي كتمرّر — سكرول واحد معروف.
+   السعة تبقى 30 ميك والشبكة 5 أعمدة، بلا أي تغيير فالJS أو المقاسات الكبيرة. */
+@media(max-width:759px){
+  body.inroom .rwInner{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+  body.inroom .rwStage{flex:0 0 auto;min-height:0;overflow:visible;justify-content:flex-start;}
+  body.inroom .chatCard{flex:0 0 auto;}
+  body.inroom .chatList{max-height:180px;}
+  body.inroom .rwCtl{margin-top:12px;}
+}
