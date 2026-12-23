@@ -353,7 +353,7 @@
       var tier = giftTierOf(g);
       var dis = coins < g.cost ? ' style="opacity:.5"' : "";
       return '<button class="gsItem tier-' + tier + sel + '" type="button" data-gpick="' + E(g.id) + '"' + dis + '>' +
-        '<span class="gi">' + g.ico + '</span><span class="gn">' + E(giftName(g)) + '</span>' +
+        '<span class="gi">' + (typeof giftMediaHtml === "function" ? giftMediaHtml(g) : g.ico) + '</span><span class="gn">' + E(giftName(g)) + '</span>' +
         '<span class="gc">' + g.cost + ' 🪙</span></button>';
     }).join("");
     paintGiftTo();
@@ -365,7 +365,7 @@
     var g0 = giftBy(gPick);
     var total = g0 ? g0.cost * gQty : 0;
     var sel = $("gsSelected");
-    if(sel) sel.textContent = g0 ? (g0.ico + " " + giftName(g0) + " ×" + gQty) : TT("giftPickFirst", "اختار هدية");
+    if(sel) sel.textContent = g0 ? (giftName(g0) + " ×" + gQty) : TT("giftPickFirst", "اختار هدية");
     var tot = $("gsTotal");
     if(tot) tot.textContent = String(total);
     var enough = !!g0 && coins >= total;

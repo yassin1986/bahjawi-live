@@ -4355,24 +4355,24 @@ function renderNewGame(st, iAmIn, myTurn){
    tab:  hot هادي / lucky حظ / lux فخمة
    lb:   الاسم بالدارجة (المصدر الأول)، key: مفتاح الترجمة */
 var GIFT_CATALOG = [
-  { id:"rose",     ico:"🌹", cost:10,  key:"gRose",         lb:"وردة",                tab:"hot",   tier:"s" },
-  { id:"teapot",   ico:"🫖", cost:15,  key:"giftTeapot",    lb:"براد أتاي بالنعناع",  tab:"hot",   tier:"s" },
-  { id:"tea",      ico:"🍵", cost:20,  key:"giftTea",       lb:"أتاي",                tab:"hot",   tier:"s" },
-  { id:"honey",    ico:"🍯", cost:25,  key:"giftHoney",     lb:"عسل حر",              tab:"hot",   tier:"s" },
-  { id:"dice",     ico:"🎲", cost:30,  key:"giftDice",      lb:"زهر",                 tab:"hot",   tier:"s" },
-  { id:"tray",     ico:"🍽️", cost:40,  key:"giftTray",      lb:"سيني نحاسي",          tab:"hot",   tier:"m" },
-  { id:"drum",     ico:"🥁", cost:50,  key:"gDrum",         lb:"دقة / تعريجة",        tab:"hot",   tier:"m" },
-  { id:"tajine",   ico:"🍲", cost:70,  key:"giftTajine",    lb:"طاجين",               tab:"lucky", tier:"m" },
-  { id:"star",     ico:"🌟", cost:60,  key:"giftStar",      lb:"نجمة",                tab:"lucky", tier:"m" },
-  { id:"horse",    ico:"🐎", cost:80,  key:"giftHorse",     lb:"عودة · عود",          tab:"lucky", tier:"m" },
-  { id:"zellige",  ico:"🧩", cost:90,  key:"giftZellige",   lb:"زليج فاسي",           tab:"lucky", tier:"m" },
-  { id:"crown",    ico:"👑", cost:120, key:"gCrown",        lb:"تاج",                 tab:"lux",   tier:"p" },
-  { id:"oud",      ico:"🪕", cost:150, key:"giftOud",       lb:"عود (آلة)",           tab:"lux",   tier:"p" },
-  { id:"palace",   ico:"🏯", cost:200, key:"giftKasbah",    lb:"قصبة",                tab:"lux",   tier:"g" },
-  { id:"kaftan",   ico:"👘", cost:250, key:"giftKaftan",    lb:"قفطان",               tab:"lux",   tier:"p" },
-  { id:"babouche", ico:"🥿", cost:300, key:"giftBabouche",  lb:"بلغة ذهبية",          tab:"lux",   tier:"p" },
-  { id:"babmk",    ico:"🕌", cost:400, key:"giftBabMarrakech", lb:"باب مراكش",        tab:"lux",   tier:"g" },
-  { id:"car",      ico:"🚗", cost:500, key:"giftCar",       lb:"سيارة فاخرة",         tab:"lux",   tier:"g" }
+  { id:"rose",     ico:"🌹", img:"assets/gifts/rose.webp", cost:10,  key:"gRose",         lb:"وردة",                tab:"hot",   tier:"s" },
+  { id:"teapot",   ico:"🫖", img:"assets/gifts/teapot.webp", cost:15,  key:"giftTeapot",    lb:"براد أتاي بالنعناع",  tab:"hot",   tier:"s" },
+  { id:"tea",      ico:"🍵", img:"assets/gifts/tea.webp", cost:20,  key:"giftTea",       lb:"أتاي",                tab:"hot",   tier:"s" },
+  { id:"honey",    ico:"🍯", img:"assets/gifts/honey.webp", cost:25,  key:"giftHoney",     lb:"عسل حر",              tab:"hot",   tier:"s" },
+  { id:"dice",     ico:"🎲", img:"assets/gifts/dice.webp", cost:30,  key:"giftDice",      lb:"زهر",                 tab:"hot",   tier:"s" },
+  { id:"tray",     ico:"🍽️", img:"assets/gifts/tray.webp", cost:40,  key:"giftTray",      lb:"سيني نحاسي",          tab:"hot",   tier:"m" },
+  { id:"drum",     ico:"🥁", img:"assets/gifts/drum.webp", cost:50,  key:"gDrum",         lb:"دقة / تعريجة",        tab:"hot",   tier:"m" },
+  { id:"tajine",   ico:"🍲", img:"assets/gifts/tajine.webp", cost:70,  key:"giftTajine",    lb:"طاجين",               tab:"lucky", tier:"m" },
+  { id:"star",     ico:"🌟", img:"assets/gifts/star.webp", cost:60,  key:"giftStar",      lb:"نجمة",                tab:"lucky", tier:"m" },
+  { id:"horse",    ico:"🐎", img:"assets/gifts/horse.webp", cost:80,  key:"giftHorse",     lb:"عودة · عود",          tab:"lucky", tier:"m" },
+  { id:"zellige",  ico:"🧩", img:"assets/gifts/zellige.webp", cost:90,  key:"giftZellige",   lb:"زليج فاسي",           tab:"lucky", tier:"m" },
+  { id:"crown",    ico:"👑", img:"assets/gifts/crown.webp", cost:120, key:"gCrown",        lb:"تاج",                 tab:"lux",   tier:"p" },
+  { id:"oud",      ico:"🪕", img:"assets/gifts/oud.webp", cost:150, key:"giftOud",       lb:"عود (آلة)",           tab:"lux",   tier:"p" },
+  { id:"palace",   ico:"🏯", img:"assets/gifts/palace.webp", cost:200, key:"giftKasbah",    lb:"قصبة",                tab:"lux",   tier:"g" },
+  { id:"kaftan",   ico:"👘", img:"assets/gifts/kaftan.webp", cost:250, key:"giftKaftan",    lb:"قفطان",               tab:"lux",   tier:"p" },
+  { id:"babouche", ico:"🥿", img:"assets/gifts/babouche.webp", cost:300, key:"giftBabouche",  lb:"بلغة ذهبية",          tab:"lux",   tier:"p" },
+  { id:"babmk",    ico:"🕌", img:"assets/gifts/babmk.webp", cost:400, key:"giftBabMarrakech", lb:"باب مراكش",        tab:"lux",   tier:"g" },
+  { id:"car",      ico:"🚗", img:"assets/gifts/car.webp", cost:500, key:"giftCar",       lb:"سيارة فاخرة",         tab:"lux",   tier:"g" }
 ];
 /* GIFTS باقية كمرجع للكود القديم، ولكنها نفس المصفوفة ديال الكتالوغ */
 var GIFTS = GIFT_CATALOG;
@@ -4391,6 +4391,21 @@ function giftLabel(g){
   return v;
 }
 function giftTier(g){ return (g && g.tier) || "s"; }
+/* صورة واقعية للهدية (assets/gifts) مع رجوع للإيموجي إلا فشل التحميل؛
+   الـico كيبقى هو نفسو باش ما يتبدل حتى اسم ولا ثمن ولا منطق. */
+function giftMediaHtml(g){
+  if(!g) return "";
+  if(g.img){
+    return '<img class="giftImg" src="' + esc(g.img) + '" data-ico="' + esc(g.ico || "") + '" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="giftImgFallback(this)">';
+  }
+  return g.ico || "";
+}
+function giftImgFallback(img){
+  try{
+    var t = document.createTextNode(img.getAttribute("data-ico") || "");
+    if(img.parentNode) img.parentNode.replaceChild(t, img);
+  }catch(e){ try{ img.remove(); }catch(_){} }
+}
 function giftQtyOk(q){ q = Number(q) || 1; return GIFT_QTY.indexOf(q) !== -1 ? q : 1; }
 /* مجموع الهدايا ديال شخص فهاد الغرفة/الجلسة — كيتخزن فحالة الغرفة (المضيف) */
 function giftTotalsMap(){
@@ -4433,7 +4448,7 @@ function renderGifts(){
   h += '<div class="giftBar">';
   GIFT_CATALOG.forEach(function(g){
     h += '<button class="giftBtn tier-' + giftTier(g) + '" type="button" data-gift="' + esc(g.id) + '"' + (coins < g.cost ? " disabled" : "") + '>' +
-      '<span class="gi">' + g.ico + '</span>' + esc(giftLabel(g)) + '<small>' + g.cost + ' 🪙</small></button>';
+      '<span class="gi">' + giftMediaHtml(g) + '</span>' + esc(giftLabel(g)) + '<small>' + g.cost + ' 🪙</small></button>';
   });
   h += '</div>';
   h += '<p class="hint" style="margin:8px 0 0">' + esc(t("giftDemo")) + '</p>';
@@ -4545,7 +4560,7 @@ function giftBanner(fromId, toId, g, qty){
   el.setAttribute("role", "status");
   var sender = giftPersonName(fromId) || "?";
   var who = toId ? giftPersonName(toId) : "";
-  el.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>' +
+  el.innerHTML = '<span class="gbIco" aria-hidden="true">' + giftMediaHtml(g) + '</span>' +
     '<span class="gbTxt"><b>' + esc(sender) + '</b> ' + esc(t("giftSentVerb")) + ' ' +
     esc(giftLabel(g)) + ' <span class="gbQty">×<span class="gbNum">1</span></span>' +
     (who ? ' ' + esc(t("giftTo")) + ' <b>' + esc(who) + '</b>' : '') + '</span>';
@@ -4582,7 +4597,7 @@ function giftBurstAt(el, g){
   var ring = document.createElement("div");
   ring.className = "giftBurst tier-" + giftTier(g);
   ring.style.left = cx + "px"; ring.style.top = cy + "px";
-  ring.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>';
+  ring.innerHTML = '<span class="gbIco" aria-hidden="true">' + giftMediaHtml(g) + '</span>';
   document.body.appendChild(ring);
   var seatBtn = el.closest ? el.closest(".seatBtn") : null;
   if(seatBtn){
@@ -4615,7 +4630,7 @@ function giftCelebrate(m, seatIdx, local){
   }
   var fly = document.createElement("div");
   fly.className = "giftFly tier-" + giftTier(g);
-  fly.innerHTML = '<span class="gbIco" aria-hidden="true">' + g.ico + '</span>';
+  fly.innerHTML = '<span class="gbIco" aria-hidden="true">' + giftMediaHtml(g) + '</span>';
   fly.style.left = sx + "px"; fly.style.top = sy + "px";
   document.body.appendChild(fly);
   var dx = tx - sx, dy = ty - sy;

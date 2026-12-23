@@ -987,3 +987,32 @@ body.inroom .chatCard{
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
+
+/* هدايا واقعية بالصور (23 دجنبر، معاينة محلية): نفس الكتالوغ والأثمنة والكميات،
+   غير الـico المسطح ولى صورة أصلية من assets/gifts فالورقة والبانر والطيران.
+   إلا فشلات الصورة كيرجع الـJS للإيموجي (giftImgFallback). بلا تغيير فالمنطق. */
+.gsItem .gi{display:grid;place-items:center;width:100%;min-height:52px;}
+.gsItem .giftImg{width:72px;height:52px;max-width:100%;object-fit:cover;border-radius:12px;display:block;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);background:#17101f;}
+.gsItem.tier-p .gi{min-height:60px;}
+.gsItem.tier-p .giftImg{height:60px;}
+.gsItem.tier-g .gi{width:auto;min-height:0;}
+.gsItem.tier-g .giftImg{width:76px;height:56px;border-radius:14px;}
+.gsItem.on .giftImg{box-shadow:0 0 0 2px var(--gold),0 4px 14px rgba(0,0,0,.55);}
+.gsItem .gn{font-size:10.5px;}
+.gsItem .gc{font-size:10.5px;}
+.giftBtn .gi{display:grid;place-items:center;}
+.giftBtn .giftImg{width:100%;height:46px;object-fit:cover;border-radius:10px;display:block;background:#17101f;}
+.giftTile .gi{display:grid;place-items:center;}
+.giftTile .giftImg{width:100%;height:74px;object-fit:cover;border-radius:12px;display:block;background:#17101f;}
+.giftBanner .gbIco{display:grid;place-items:center;flex:0 0 auto;}
+.giftBanner .giftImg{width:36px;height:36px;object-fit:cover;border-radius:10px;display:block;background:#17101f;}
+.giftBanner.tier-g .giftImg{width:46px;height:46px;border-radius:12px;}
+.giftFly .giftImg{width:58px;height:58px;object-fit:cover;border-radius:17px;display:block;
+  box-shadow:0 6px 18px rgba(0,0,0,.65);}
+.giftFly.tier-g .giftImg{width:78px;height:78px;border-radius:22px;}
+.giftBurst .giftImg{width:44px;height:44px;object-fit:cover;border-radius:13px;display:block;}
+.giftBurst.tier-g .giftImg{width:66px;height:66px;border-radius:18px;}
+@media (prefers-reduced-motion: reduce){
+  .gsItem .gi{animation:none !important;}
+}
