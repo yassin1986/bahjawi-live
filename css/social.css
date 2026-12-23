@@ -2129,3 +2129,83 @@ body.inroom #vRoom .rwStage .seatBtn .crown2 {
     overflow-wrap: anywhere;
   }
 }
+
+/* إصلاح تداخل المقاعد فالارتفاعات القصيرة (23 دجنبر، فوق 67300f6):
+   عطل حقيقي شافو ياسين فهاتفو ملي صيفط مساج (C5785-T1326): شريط المتصفح
+   ولوحة المفاتيح كيقصّرو الـviewport، المرحلة كتولّي قصيرة، صفوف
+   repeat(4,minmax(0,1fr)) كتصغار، ولكن الدائرة كانت ثابتة حسب العرض
+   (clamp بالـvw) والاسم تحتها، فالمحتوى كيتجاوز ارتفاع الصف وكيتراكب
+   على الصف اللي تحتو. الإصلاح من الجذر وبـCSS فقط:
+   - الخلية (.seatBtn) محدودة بارتفاع صفها: overflow مخفي + الخلية
+     كتولّي حاوية قياس (container-type:size) باش القطر يقدر يتقاس
+     بارتفاع الخلية نفسها (cqh).
+   - قطر الدائرة = الأصغر بين الحجم العادي حسب العرض وحسب ارتفاع
+     الصف المتاح ناقص بلاصة الاسم/التسمية (30px)، مع حد أدنى 20px باش
+     ما ينهارش على الصفر؛ فالمتصفحات بلا cqh الرجوع لـaspect-ratio
+     مع ارتفاع نسبي لارتفاع الخلية.
+   - شارات الميك والتاج كيتبعو القطر الفعلي الجديد ماشي غير العرض،
+     والتاج/السماعات بـtop داخل الخلية باش ما يتقصّوش بالـoverflow.
+   - المرحلة عندها حد أدنى 236px (الصف ~51px): إلا كان الـviewport
+     أقصر من الممكن، الصفحة الداخلية كتمرّر كملاذ أخير على التداخل.
+   - وضع 30 مقعد (:has) كيبقى بحالو: صفوف طبيعية وسكرول داخلي،
+     الدوائر كترجع لأحجامها بالعرض فقط.
+   صفر تغيير فالصوت/LiveKit/الميك/الكتم/الانضمام/السعة/الشات/الألعاب. */
+@media (max-width: 759px) {
+  body.inroom #vRoom .rwStage { min-height: 236px; }
+  /* ارتفاع آخر: الصف ما ينزلش على 68px — إلا كانت المرحلة أقصر،
+     السكرول الداخلي ديال المرحلة (overflow-y:auto القائم) كياخد
+     المكان على التداخل، والدائرة كتبقى ≥38px مقروءة. إلا فاتو 20
+     مقعد (30)، الصفوف الطبيعية كيبقاو بلا تغيير. */
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) {
+    grid-template-rows: repeat(4, minmax(68px, 1fr)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn {
+    overflow: hidden;
+    container-type: size;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatBtn.locked .si,
+  body.inroom #vRoom .rwStage .seatBtn:first-child .av2,
+  body.inroom #vRoom .rwStage .seatBtn.hostseat .av2 {
+    height: min(clamp(60px, 17.8vw, 74px), max(20px, calc(100% - 30px))) !important;
+    width: auto !important;
+    aspect-ratio: 1 / 1;
+    width: min(clamp(60px, 17.8vw, 74px), max(20px, calc(100cqh - 30px))) !important;
+    height: min(clamp(60px, 17.8vw, 74px), max(20px, calc(100cqh - 30px))) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .mi2 {
+    top: calc(4px + min(clamp(34px, 10.7vw, 45px), max(12px, calc((100% - 30px) * 0.62)))) !important;
+    top: calc(4px + min(clamp(34px, 10.7vw, 45px), max(12px, calc((100cqh - 30px) * 0.62)))) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .crown2 {
+    top: 1px !important;
+    inset-inline-end: calc(50% - min(clamp(31px, 9.2vw, 38px), max(20px, calc((100cqh - 30px) / 2)))) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .hd2 { top: 1px !important; }
+  body.inroom #vRoom .rwStage .seatBtn .seatGift { bottom: 1px !important; }
+  /* وضع 30 مقعد: ارتفاع الصف طبيعي حسب المحتوى، فالدائرة كترجع
+     لأحجامها المعتمدة بالعرض بوحدها (بلا cqh بلا نسبة ارتفاع) */
+  /* الخلية فـوضع 30 مقعد كتغير بحجم محتواها (صفوف طبيعية): حاوية
+     القياس والقصّ كيتلغاو هنا باش ما تنهارش لارتفاع المحتوى الصفري */
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn {
+    container-type: normal;
+    overflow: visible;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn.locked .si,
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn:first-child .av2,
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn.hostseat .av2 {
+    width: clamp(54px, 15vw, 62px) !important;
+    height: clamp(54px, 15vw, 62px) !important;
+    aspect-ratio: auto;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn .mi2 {
+    top: calc(4px + clamp(30px, 9vw, 38px)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn .crown2 {
+    top: 1px !important;
+    inset-inline-end: calc(50% - clamp(28px, 8vw, 33px)) !important;
+  }
+}
