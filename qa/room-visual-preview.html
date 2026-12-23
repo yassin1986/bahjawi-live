@@ -196,17 +196,23 @@ body.visualOnly .roomWorld{animation:none!important;transform:none!important}
    const taken=!!c;
    const name=taken?`ضيف ${i+1}`:'';
    const mic=[2,7].includes(i);
-   const cls='seatBtn '+(taken?'on':'free')+(mic?' live2 speaking':'');
+   const cls='seatBtn '+(taken?'on':'free')+(mic?' live2 speaking':'')+(i===0?' hostseat':'');
    return `<button class="${cls}" type="button" disabled aria-label="مقعد توضيحي ${i+1}"${taken?` data-avcase="${c[1]}"`:''}>${taken?`<span class="av2">${i+1}${photo(c[0],c[1])}</span><span class="nm2">${name}</span><span class="mi2">${mic?'🎙️':'🔇'}</span>${i===0?'<span class="crown2">👑</span>':''}`:`<span class="si">🎤</span><span class="lb">مقعد ${i+1}</span>`}</button>`;
  }).join('');
  const hav=document.getElementById('rwHostAv');
  if(hav) hav.innerHTML='م'+photo(P1,'host-valid');
- document.getElementById('rwHostName').textContent='سهرة مراكشية · عرض بصري';
+ document.getElementById('rwHostName').textContent='سهرة مراكشية';
  document.getElementById('rwListeners').textContent='8 مشاركين توضيحيين';
  document.getElementById('roomCode').textContent='DEMO01';
  document.getElementById('roomStateTxt').textContent='معاينة شكلية فقط';
  document.getElementById('roomBanner').textContent='لا توجد جلسة أو اتصال حقيقي في هذه الصفحة';
- document.getElementById('chatList').innerHTML='<div class="chatMsg"><b>ضيف توضيحي</b> · رسالة للعرض البصري فقط</div>';
+ document.getElementById('chatList').innerHTML='<div class="chatMsg"><b>👑 المضيف التوضيحي</b>مرحبا بكم جميعا في غرفتنا</div><div class="chatMsg"><b>صديق توضيحي 3</b>أهلا وسهلا</div><div class="chatMsg me"><b>صديقة توضيحية 6</b>مرحبا بالجميع</div>';
+ const qp=new URLSearchParams(location.search);
+ if(qp.get('notice')==='0'){const _n=document.querySelector('.visualFixtureNotice'); if(_n)_n.style.display='none';}
+ if(qp.get('mode')==='crowded'){
+   ['hostBox','tabBox','roundBox'].forEach(function(id){const _e=document.getElementById(id); if(_e){_e.removeAttribute('hidden'); _e.style.setProperty('display','block','important');}});
+   const _rb=document.getElementById('roundBox'); if(_rb&&!_rb.innerHTML.trim()) _rb.innerHTML='<div class="chatMsg"><b>لعبة توضيحية</b> · هاد المحتوى للعرض البصري فقط فالـfixture</div>';
+ }
  document.querySelectorAll('button,input,textarea,a').forEach(el=>{if(el.tagName==='A')el.removeAttribute('href');else el.disabled=true;});
  document.addEventListener('submit',e=>e.preventDefault(),true); document.addEventListener('click',e=>{if(e.target.closest('a,button'))e.preventDefault();},true);
 })();

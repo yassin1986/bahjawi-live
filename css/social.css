@@ -2209,3 +2209,228 @@ body.inroom #vRoom .rwStage .seatBtn .crown2 {
     inset-inline-end: calc(50% - clamp(28px, 8vw, 33px)) !important;
   }
 }
+
+/* نموذج مراكشي (23 دجنبر، فوق df48dd7): اعتماد صورة ياسين A2130041 كمرجع بصري —
+   قاعة مغربية (أقواس/فوانيس/صواعد أرجوانية) ظاهرة خلف المقاعد، دوائر كبيرة
+   بصور واضحة مع pill الاسم تحت كل مقعد، شارة الميك ملصقة فالدائرة، المضيف
+   بتاج وحلقة ذهبية مضيئة وpill ذهبي، المقعد الشاغر دائرة كبيرة بعلامة +
+   بنفس العائلة، رأس الغرفة بـpill زجاجي وتاج، شات بفقاعات منظم وشريط إعلان،
+   أزرار مجمعة فpill زجاجي والميك بارز. تكييف مع الهاتف الحقيقي والوظائف
+   الحقيقية: السعة 20/30 والترتيب chat-mic-hand-gift-games-share وزر الألعاب
+   الوحيد الحقيقي بلا أي تغيير، بلا نسخ شريط الألعاب الزخرفي ديال الصورة وبلا
+   تحويل الصورة المرجعية لأصل حي (CSS تدرجات فقط خلف المقاعد). إصلاح
+   df48dd7 ضد التداخل كيبقى هو الحاكم فالارتفاعات القصيرة: هاد الكتلة ما
+   كتغيّر لا قطر الدائرة الحسوب بـcqh لا حد الصف 68px لا قصّ الخلية فـportrait،
+   وكتضيف نفس الحماية فـlandscape القصير. صفر تغيير فالصوت/LiveKit/الميك/
+   الكتم/الانضمام/المحفظة/منطق السعة/HTML/JS. */
+body.inroom {
+  background:
+    radial-gradient(320px 190px at 6% 10%, rgba(255, 183, 77, .34), rgba(255, 183, 77, 0) 68%),
+    radial-gradient(340px 200px at 94% 12%, rgba(255, 183, 77, .28), rgba(255, 183, 77, 0) 68%),
+    radial-gradient(900px 460px at 50% -10%, rgba(124, 58, 237, .42), transparent 62%),
+    radial-gradient(760px 420px at 88% 30%, rgba(219, 39, 119, .16), transparent 60%),
+    linear-gradient(180deg, #1b1035 0%, #120a26 42%, #0a0618 100%);
+}
+
+body.inroom #vRoom .rwTop {
+  background: linear-gradient(120deg, rgba(74, 52, 120, .72), rgba(28, 18, 52, .66)) !important;
+  border: 1px solid rgba(255, 221, 154, .38) !important;
+  border-radius: 22px;
+  box-shadow: 0 12px 32px rgba(5, 2, 16, .42), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+body.inroom #vRoom .rwHostTx b::before { content: "👑 "; }
+body.inroom #vRoom .rwHostTx em {
+  padding: 1px 8px; border-radius: 999px;
+  background: rgba(255, 221, 154, .12); border: 1px solid rgba(255, 221, 154, .30);
+  color: #ffe9b0;
+}
+body.inroom #vRoom .rwAv { border: 2px solid rgba(247, 201, 72, .75); }
+body.inroom #vRoom .rwCoins {
+  background: linear-gradient(180deg, rgba(255, 224, 138, .26), rgba(189, 122, 33, .20));
+  border-color: rgba(255, 221, 154, .50); border-radius: 999px;
+}
+
+body.inroom #vRoom .rwStage {
+  background:
+    radial-gradient(ellipse 52% 64% at 27% 16%, rgba(67, 56, 202, .38), rgba(67, 56, 202, 0) 72%),
+    radial-gradient(ellipse 52% 64% at 73% 16%, rgba(67, 56, 202, .34), rgba(67, 56, 202, 0) 72%),
+    linear-gradient(180deg, rgba(255, 183, 77, .10), rgba(24, 14, 48, .30) 46%, rgba(14, 8, 30, .55)) !important;
+}
+body.inroom #vRoom .rwStage::before {
+  content: "" !important; display: block !important; position: absolute; inset: 0; z-index: 0;
+  pointer-events: none; border-radius: inherit; opacity: 1 !important;
+  background:
+    radial-gradient(circle at 7% 20%, rgba(255, 205, 100, .95) 0 8px, rgba(255, 183, 77, .40) 15px, transparent 26px),
+    radial-gradient(circle at 11% 34%, rgba(255, 205, 100, .80) 0 4px, rgba(255, 183, 77, .28) 8px, transparent 14px),
+    radial-gradient(circle at 93% 20%, rgba(255, 205, 100, .95) 0 8px, rgba(255, 183, 77, .40) 15px, transparent 26px),
+    radial-gradient(circle at 89% 34%, rgba(255, 205, 100, .80) 0 4px, rgba(255, 183, 77, .28) 8px, transparent 14px),
+    radial-gradient(ellipse 44% 58% at 27% 30%, rgba(96, 165, 250, .20), transparent 70%),
+    radial-gradient(ellipse 44% 58% at 73% 30%, rgba(96, 165, 250, .17), transparent 70%),
+    repeating-conic-gradient(from 45deg, rgba(255, 226, 168, .055) 0 12.5%, transparent 0 25%) center / 38px 38px;
+}
+body.inroom #vRoom .rwStage::after {
+  content: "" !important; display: block !important; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 30%; z-index: 0; pointer-events: none; border-radius: 0 0 inherit inherit;
+  background:
+    linear-gradient(180deg, rgba(255, 221, 154, .20), rgba(255, 221, 154, 0) 18%),
+    repeating-linear-gradient(90deg, rgba(147, 51, 134, .34) 0 52px, rgba(88, 28, 110, .40) 52px 104px, rgba(190, 60, 90, .22) 104px 128px),
+    linear-gradient(180deg, rgba(76, 29, 149, .18), rgba(30, 12, 54, .62));
+  opacity: .85;
+}
+body.inroom #vRoom .rwStage > * { position: relative; z-index: 1; }
+
+/* pill الاسم تحت كل مقعد بحال النموذج: خلفية داكنة وحد ذهبي خفيف */
+body.inroom #vRoom .rwStage .seatBtn .nm2,
+body.inroom #vRoom .rwStage .seatBtn .lb {
+  width: auto; max-width: 100%;
+  background: linear-gradient(180deg, rgba(42, 29, 72, .92), rgba(24, 16, 46, .92));
+  border: 1px solid rgba(255, 221, 154, .32); border-radius: 999px;
+  padding: 2px 8px; box-shadow: 0 4px 12px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+body.inroom #vRoom .rwStage .seatBtn.on .av2 {
+  border: 2px solid rgba(255, 232, 170, .88);
+  box-shadow: 0 8px 20px rgba(8, 4, 20, .42), inset 0 1px 5px rgba(255, 255, 255, .28);
+}
+body.inroom #vRoom .rwStage .seatBtn.hostseat .av2,
+body.inroom #vRoom .rwStage .seatBtn:first-child .av2 {
+  border: 3px solid #f7c948 !important;
+  box-shadow: 0 0 0 3px rgba(247, 201, 72, .34), 0 0 26px rgba(247, 201, 72, .55), 0 8px 20px rgba(8, 4, 20, .42) !important;
+}
+body.inroom #vRoom .rwStage .seatBtn.hostseat .nm2 {
+  border-color: rgba(247, 201, 72, .85); color: #ffe9b0; font-weight: 800;
+  background: linear-gradient(180deg, rgba(92, 64, 14, .92), rgba(54, 38, 10, .92));
+}
+body.inroom #vRoom .rwStage .seatBtn.hostseat .nm2::after {
+  content: " · المضيف"; color: #ffd76a; font-size: .82em; font-weight: 700;
+}
+body.inroom #vRoom .rwStage .seatBtn.speaking .av2 {
+  border-color: #2ee6a8 !important;
+  box-shadow: 0 0 0 3px rgba(46, 230, 168, .26), 0 0 24px rgba(46, 230, 168, .45) !important;
+}
+/* المقعد الشاغر: دائرة كبيرة بعلامة + بنفس عائلة الدوائر (المحتوى النصي
+   الحقيقي 🎤 كيتخفي بصرياً بـfont-size:0 والمحتوى كيبقى فالصفحة بلا حذف) */
+body.inroom #vRoom .rwStage .seatBtn.free .si { font-size: 0 !important; }
+body.inroom #vRoom .rwStage .seatBtn.free .si::before {
+  content: "+"; font-size: clamp(26px, 7vw, 36px); font-weight: 300; line-height: 1; color: #efe9ff;
+}
+/* شارة حالة الميك ملصقة فالدائرة: حد فاتح وبقاء موضع df48dd7 كما هو */
+body.inroom #vRoom .rwStage .seatBtn .mi2 {
+  border-radius: 50%; border: 2px solid rgba(255, 255, 255, .88) !important;
+  background: rgba(24, 16, 44, .94) !important; box-shadow: 0 3px 10px rgba(0, 0, 0, .55);
+}
+body.inroom #vRoom .rwStage .seatBtn.on:not(.live2) .mi2 { background: rgba(122, 24, 44, .94) !important; }
+body.inroom #vRoom .rwStage .seatBtn.live2 .mi2 { background: #15965f !important; }
+
+/* شريط الأدوات: pill زجاجي مجمع والميك بارز بحال النموذج (الترتيب والأزرار
+   الحقيقية بلا تغيير: الميك كيبقى ثاني ولا كيتنقلش للوسط باش ما يتبدلش
+   ترتيب معتمد سابقاً، ولكن الدائرة ديالو كتكبر وكتلمع) */
+body.inroom #vRoom .rwCtl {
+  background: linear-gradient(120deg, rgba(56, 38, 94, .78), rgba(26, 17, 48, .74)) !important;
+  border: 1px solid rgba(255, 221, 154, .30) !important; border-radius: 24px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 26px rgba(6, 3, 18, .45), inset 0 1px 0 rgba(255, 255, 255, .14);
+}
+body.inroom #vRoom .rwCtl .ctlBtn.micCtl .micIco {
+  background: linear-gradient(145deg, #a78bfa, #6d28d9) !important; color: #fff !important;
+  box-shadow: 0 0 0 2px rgba(255, 221, 154, .55), 0 0 22px rgba(139, 92, 246, .55), 0 10px 22px rgba(20, 8, 48, .50) !important;
+  transform: translateY(-3px);
+}
+body.inroom #vRoom .rwCtl .ctlBtn.micCtl[aria-pressed="true"] .micIco {
+  background: linear-gradient(145deg, #34d399, #0f9d63) !important; color: #04231a !important;
+}
+
+/* الشات كفقاعات منظمة وشريط إعلان ذهبي: نفس بيانات الشات الحقيقية
+   (الاسم+النص/الصوت) بلا وقت مخترع وبلا رسائل وهمية فالتطبيق الحقيقي */
+body.inroom #vRoom .chatCard {
+  background: linear-gradient(160deg, rgba(48, 32, 82, .72), rgba(22, 14, 42, .72)) !important;
+  border: 1px solid rgba(255, 221, 154, .26) !important; border-radius: 20px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 26px rgba(6, 3, 18, .40), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+body.inroom #vRoom .chatCard .chatMsg {
+  align-self: flex-start; max-width: 92%;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12);
+  border-inline-start: 3px solid rgba(247, 201, 72, .55); border-radius: 14px;
+  padding: 4px 9px; margin: 1px 0;
+}
+body.inroom #vRoom .chatCard .chatMsg.me {
+  align-self: flex-end; border-inline-start-color: #2ee6a8; background: rgba(46, 230, 168, .10);
+}
+body.inroom #vRoom .chatCard .chatMsg b { color: #ffe9b0; margin-inline-end: 6px; }
+body.inroom #vRoom #roomBanner:not(:empty) {
+  background: linear-gradient(120deg, rgba(92, 64, 14, .55), rgba(48, 32, 10, .55));
+  border: 1px solid rgba(255, 221, 154, .45); border-radius: 999px; color: #ffeec2;
+}
+body.inroom #vRoom #roomBanner:not(:empty)::before { content: "📢 "; }
+
+/* الوضع الأفقي/العريض القصير (هاتف مقلوب): الشات الجانبي ديال النموذج
+   كيرجع بـgrid صريح، ونفس حماية df48dd7 ضد التداخل كتطبّق هنا (خلية
+   محدودة الارتفاع ودائرة محسوبة بـcqh وصفوف بأرضية) حيت قاعدة df48dd7
+   الأصلية محصورة فـmax-width:759px. الترتيب والأزرار والسعة بلا تغيير. */
+@media (orientation: landscape) and (max-height: 600px) {
+  body.inroom #vRoom .rwInner {
+    display: grid !important;
+    grid-template-columns: minmax(230px, .85fr) minmax(0, 1.55fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    gap: 5px 12px; align-content: stretch;
+  }
+  body.inroom #vRoom .rwTop,
+  body.inroom #vRoom .rwState,
+  body.inroom #vRoom #roomBanner { grid-column: 1 / -1; }
+  body.inroom #vRoom .rwStage { grid-column: 2; grid-row: 4; min-height: 0; }
+  body.inroom #vRoom .chatCard { grid-column: 1; grid-row: 4 / span 3; align-self: stretch; }
+  body.inroom #vRoom .rwCtl { grid-column: 2; grid-row: 5; }
+  body.inroom #vRoom .rwPillRow,
+  body.inroom #vRoom .renRow,
+  body.inroom #vRoom #vHint { grid-column: 2; grid-row: 6; }
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) {
+    grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(2, minmax(62px, 1fr)) !important; height: 100%;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) {
+    grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(3, minmax(58px, 1fr)) !important; height: 100%;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn {
+    overflow: hidden; container-type: size; min-height: 0;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn.locked .si {
+    width: min(clamp(48px, 14vh, 64px), max(20px, calc(100cqh - 28px)), calc(100cqw - 4px)) !important;
+    height: min(clamp(48px, 14vh, 64px), max(20px, calc(100cqh - 28px))) !important;
+    aspect-ratio: 1 / 1; flex: none;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:has(> :nth-child(21)) .seatBtn .mi2 {
+    top: calc(4px + min(clamp(28px, 8.5vh, 38px), max(12px, calc((100cqh - 28px) * 0.62)))) !important;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) .seatBtn {
+    overflow: hidden; container-type: size; min-height: 0;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) .seatBtn.locked .si {
+    width: min(clamp(52px, 15vh, 70px), max(20px, calc(100cqh - 28px)), calc(100cqw - 4px)) !important;
+    height: min(clamp(52px, 15vh, 70px), max(20px, calc(100cqh - 28px))) !important;
+    aspect-ratio: 1 / 1; flex: none;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) .seatBtn .mi2 {
+    top: calc(4px + min(clamp(30px, 9vh, 42px), max(12px, calc((100cqh - 28px) * 0.62)))) !important;
+  }
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) .seatBtn .nm2,
+  body.inroom #vRoom .rwStage .seatGrid:not(:has(> :nth-child(21))) .seatBtn .lb {
+    font-size: clamp(8px, 1.6vh, 10px) !important; min-height: calc(1.15em);
+  }
+  body.inroom #vRoom .rwCtl .ctlBtn { min-height: 46px !important; font-size: 9px !important; }
+  body.inroom #vRoom .rwCtl .ctlBtn > span:last-child { white-space: nowrap; }
+  body.inroom #vRoom .rwCtl .ctlBtn.micCtl .micIco { transform: none; }
+  body.inroom #vRoom .rwInner { gap: 4px; padding-top: calc(env(safe-area-inset-top) + 4px); padding-bottom: calc(env(safe-area-inset-bottom) + 4px); }
+  body.inroom #vRoom .rwTop { padding: 4px 8px !important; }
+  body.inroom #vRoom .rwAv { width: 30px; height: 30px; }
+  body.inroom #vRoom .rwHostTx b { font-size: 12px; }
+  body.inroom #vRoom .rwState { font-size: 9px; }
+  body.inroom #vRoom .rwStage { padding: 6px 8px !important; }
+  body.inroom #vRoom .rwStage .stageMeta { margin: 0 auto 4px; padding: 2px 10px; font-size: 10px; }
+  body.inroom #vRoom .rwPillRow { min-height: 0; }
+  body.inroom #vRoom .rwPillRow .vPill, body.inroom #vRoom .rwPillRow .chipBtn { padding: 2px 8px; font-size: 9px; }
+}
