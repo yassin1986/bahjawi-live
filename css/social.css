@@ -1040,7 +1040,9 @@ body.inroom .chatCard{
 @media (max-width: 759px) {
   body.inroom #vRoom .rwInner {
     height: 100%;
-    overflow: hidden !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
     gap: 5px;
     padding: calc(env(safe-area-inset-top) + 6px) 12px calc(env(safe-area-inset-bottom) + 6px);
   }
@@ -1068,9 +1070,15 @@ body.inroom .chatCard{
   body.inroom #vRoom #roomBanner { padding: 5px 9px; font-size: 10.5px; border-radius: 11px; }
 
   /* المرحلة: مالك السكرول الوحيد */
+  /* إصلاح اختفاء المقاعد بعد ثواني من الدخول (إثبات محلي 23 دجنبر):
+     renderRoom كيبيّن #roomBanner و#tabBox و#soloBox و#roundBox بعد أول
+     مزامنة، وهاد البطاقات الثابتة كانت كتسحق .rwStage حتى 16px
+     (min-height:0) فيختفيو المقاعد كاملين وهي موجودة فالـDOM.
+     الحل: المرحلة ما تنزلش على جوج صفوف، والعمود كيمرّر كملاذ أخير
+     فالشاشات القصيرة؛ فالشاشات الطويلة كلشي كيبقى بلا سكرول. */
   body.inroom #vRoom .rwStage {
     flex: 1 1 auto;
-    min-height: 0;
+    min-height: 160px;
     overflow-y: auto !important;
     overflow-x: hidden !important;
     overscroll-behavior: contain;
@@ -1298,6 +1306,15 @@ body.inroom .chatCard{
     overflow-y: auto;
     margin-top: 0;
   }
+
+  /* بوحدك/الجولة: كيقدرو يتصغرو ويمرّرو بوحدهم بدل ما يسحقو المرحلة */
+  body.inroom #vRoom .rwInner > #soloBox,
+  body.inroom #vRoom .rwInner > #roundBox {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  body.inroom #vRoom .rwInner > #soloBox { max-height: 44dvh; }
 
   /* بوحدك فالغرفة */
   body.inroom #vRoom #soloBox .banner { margin: 0 !important; padding: 6px 9px; font-size: 11.5px; }
