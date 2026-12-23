@@ -1629,3 +1629,83 @@ body.inroom .chatCard{
    العنصر كيبقى فـHTML وJS مازال كيكتب ليه hidden/النصوص، باش ما يتكسرش renderRoom.
    tabBox وlobbyToggle وكل الصوت/الميك/الشات/الألعاب/الهدايا بلا تغيير. */
 body.inroom #vRoom #soloBox { display: none !important; }
+
+/* تكبير الميكات (23 دجنبر، معاينة محلية فوق e4f6be2): دوائر الميكات
+   كانت 44/49/52px والمرحلة فيها فراغ لتحت — كبرناهم باش يعمرو
+   أعمدة الـ5 بفرق ملموس مقاس، والاسم وحالة الميك كيدورو مع القطر
+   الجديد، مع ضغط خفيف غير ماحي للبطاقات (tabBox/lobbyToggle/الشات/
+   التحكمات كيبقاو باينين). بلا مساس بالصوت/LiveKit/الميك/السعة 20/30،
+   وsoloBox كيبقى مخفي بالقاعدة اللي فوق. */
+@media (max-width: 759px) {
+  body.inroom #vRoom .rwInner { gap: 3px; }
+  body.inroom #vRoom .rwStage { padding: 4px 3px 2px; }
+  body.inroom #vRoom .rwStage .seatGrid { gap: 4px 3px !important; padding: 1px 1px 2px; }
+  body.inroom #vRoom .rwStage .seatBtn { gap: 1px; padding-top: 1px; }
+  body.inroom #vRoom .rwStage .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatBtn.locked .si {
+    width: clamp(58px, 16vw, 68px) !important;
+    height: clamp(58px, 16vw, 68px) !important;
+    font-size: clamp(17px, 4.5vw, 21px) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn:first-child .av2,
+  body.inroom #vRoom .rwStage .seatBtn.hostseat .av2 {
+    width: clamp(60px, 16.5vw, 70px) !important;
+    height: clamp(60px, 16.5vw, 70px) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .nm2 { font-size: 10.5px !important; line-height: 1.15; }
+  body.inroom #vRoom .rwStage .seatBtn .lb { font-size: 9px !important; line-height: 1.15; }
+  body.inroom #vRoom .rwStage .seatBtn .mi2 {
+    bottom: 31px !important;
+    inset-inline-end: calc(50% - clamp(29px, 8vw, 34px)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .crown2 {
+    font-size: 14px !important; top: -4px !important;
+    inset-inline-end: calc(50% - clamp(30px, 8.5vw, 36px)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn:first-child .crown2,
+  body.inroom #vRoom .rwStage .seatBtn.hostseat .crown2 { inset-inline-end: calc(50% - clamp(31px, 8.5vw, 37px)) !important; }
+  body.inroom #vRoom .rwStage .seatBtn .hd2 { inset-inline-start: calc(50% - clamp(29px, 8vw, 34px)) !important; }
+  body.inroom #vRoom .chatCard { max-height: 92px; }
+  body.inroom #vRoom .chatCard .chatList { min-height: 32px; max-height: 40px; }
+  body.inroom #vRoom #hostBox .gCard,
+  body.inroom #vRoom #hostBox .gCard.wide { height: 42px !important; }
+  body.inroom #vRoom #roundBox { max-height: 68px; }
+  body.inroom #vRoom #guestBox #guestResumeBtn:not([hidden]) { height: 38px; }
+}
+@media (max-width: 759px) and (max-height: 780px) {
+  body.inroom #vRoom .rwInner { gap: 2px; }
+  body.inroom #vRoom .rwStage { padding: 3px 3px 2px; }
+  body.inroom #vRoom .rwStage .seatGrid { gap: 3px 3px !important; }
+  body.inroom #vRoom .rwStage .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatBtn.locked .si {
+    width: clamp(54px, 15vw, 60px) !important;
+    height: clamp(54px, 15vw, 60px) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn:first-child .av2,
+  body.inroom #vRoom .rwStage .seatBtn.hostseat .av2 {
+    width: clamp(57px, 15.8vw, 64px) !important;
+    height: clamp(57px, 15.8vw, 64px) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .mi2 {
+    bottom: 27px !important;
+    inset-inline-end: calc(50% - clamp(27px, 7.5vw, 31px)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .crown2 { inset-inline-end: calc(50% - clamp(28px, 8vw, 33px)) !important; }
+  body.inroom #vRoom .rwStage .seatBtn:first-child .crown2,
+  body.inroom #vRoom .rwStage .seatBtn.hostseat .crown2 { inset-inline-end: calc(50% - clamp(29px, 8.2vw, 34px)) !important; }
+  body.inroom #vRoom .rwStage .seatBtn .hd2 { inset-inline-start: calc(50% - clamp(27px, 7.5vw, 31px)) !important; }
+  body.inroom #vRoom .chatCard { max-height: 84px; padding: 4px 8px; gap: 3px; }
+  body.inroom #vRoom .chatCard .chatList { min-height: 32px; max-height: 36px; }
+  body.inroom #vRoom .chatCard .chatRow .chatIn,
+  body.inroom #vRoom .chatCard .chatRow .btn { height: 32px !important; }
+  body.inroom #vRoom #hostBox .gCard,
+  body.inroom #vRoom #hostBox .gCard.wide { height: 38px !important; }
+  body.inroom #vRoom #hostBox #startBtn { height: 38px; }
+  body.inroom #vRoom #roundBox { max-height: 56px; padding: 2px 8px; }
+  body.inroom #vRoom #roundBox .btn { height: 28px; }
+  body.inroom #vRoom #guestBox #guestResumeBtn:not([hidden]) { height: 32px; margin-top: 2px; }
+  body.inroom #vRoom .rwCtl .ctlBtn { min-height: 40px !important; }
+  body.inroom #vRoom #tabBox #openTabBtn { height: 28px; }
+}
