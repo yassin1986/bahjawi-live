@@ -2434,3 +2434,264 @@ body.inroom #vRoom #roomBanner:not(:empty)::before { content: "📢 "; }
   body.inroom #vRoom .rwPillRow { min-height: 0; }
   body.inroom #vRoom .rwPillRow .vPill, body.inroom #vRoom .rwPillRow .chipBtn { padding: 2px 8px; font-size: 9px; }
 }
+
+/* المرحلة الثانية للمواصفة الصارمة (23 دجنبر، فوق 1843658، بعد موافقة ياسين
+   C5785-T1334.M1): توزيع جديد بنفس العناصر الحقيقية — هيدر ثابت 48px،
+   شريط تحكم مثبّت آخر عنصر بصرياً بالترتيب ميك/شات/ألعاب/هدايا/المزيد/خروج
+   (الشات #chatToggle فخانة السماعات مؤقتاً، بلا زر سماعات وهمي)، شات مستقل
+   110px، بطاقات اللعبة/المضيف فشريط رقيق واحد (0px ملي مخفية)، مقاعد
+   بحشو جانبي 6px وفجوة أعمدة 2px ودائرة clamp(62px,18.5vw,78px). حماية
+   df48dd7 كتبقى: الدائرة min(العرض الجديد، ارتفاع الخلية ناقص 30px) بـcqh
+   مع رجوع aspect-ratio، وحد الصف 68px، ووضع 30 مقعد بلا تغيير. ورقة
+   المزيد #moreSheet على نمط #seatSheet كتجمع طلب الكلمة والمشاركة ونسخ
+   الكود وبدّل السميّة وبطاقة الغرفة (lobbyToggle/roomDisc) بنفس الـIDs
+   والـJS القائم. صفر مساس بـLiveKit/الصوت/الميك/الكتم/الانضمام/السعة/
+   المحفظة/SQL. soloBox كيبقى مخفي بالقاعدة السابقة. */
+@media (max-width: 759px) {
+  body.inroom #vRoom .rwInner {
+    gap: 4px;
+    padding: calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px);
+    overflow-y: auto;
+  }
+  body.inroom #vRoom .rwTop {
+    order: 1;
+    flex: 0 0 48px;
+    height: 48px;
+    box-sizing: border-box;
+    padding: 5px 8px !important;
+    margin: 0 !important;
+  }
+  body.inroom #vRoom .rwTop .rwHost { min-width: 0; }
+  body.inroom #vRoom .rwTop .rwHostTx { min-width: 0; }
+  body.inroom #vRoom .rwTop .rwHostTx b,
+  body.inroom #vRoom .rwTop .rwHostTx span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.inroom #vRoom .rwState { order: 2; flex: 0 0 auto; font-size: 9.5px; line-height: 1.2; margin: 0 2px; }
+  body.inroom #vRoom #roomBanner { order: 3; flex: 0 0 auto; padding: 1px 8px; font-size: 10px; line-height: 1.25; }
+  body.inroom #vRoom .rwStage {
+    order: 4;
+    flex: 1 1 auto;
+    min-height: 236px;
+    padding: 4px 2px 2px;
+  }
+  body.inroom #vRoom .rwStage .seatGrid { gap: 6px 2px !important; padding: 4px 0 2px; }
+  body.inroom #vRoom .rwStage .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatBtn.locked .si,
+  body.inroom #vRoom .rwStage .seatBtn:first-child .av2,
+  body.inroom #vRoom .rwStage .seatBtn.hostseat .av2 {
+    height: min(clamp(62px, 18.5vw, 78px), max(20px, calc(100% - 30px))) !important;
+    width: auto !important;
+    aspect-ratio: 1 / 1;
+    width: min(clamp(62px, 18.5vw, 78px), max(20px, calc(100cqh - 30px))) !important;
+    height: min(clamp(62px, 18.5vw, 78px), max(20px, calc(100cqh - 30px))) !important;
+    flex: none;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .mi2 {
+    top: calc(4px + min(clamp(36px, 11vw, 47px), max(12px, calc((100% - 30px) * 0.62)))) !important;
+    top: calc(4px + min(clamp(36px, 11vw, 47px), max(12px, calc((100cqh - 30px) * 0.62)))) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .crown2 {
+    inset-inline-end: calc(50% - clamp(37px, 11vw, 48px)) !important;
+    inset-inline-end: calc(50% - min(clamp(37px, 11vw, 48px), max(20px, calc((100cqh - 30px) / 2)))) !important;
+  }
+  body.inroom #vRoom .rwPillRow { order: 5; flex: 0 0 auto; margin: 0 !important; min-height: 0; }
+  body.inroom #vRoom .renRow { order: 6; flex: 0 0 auto; }
+  body.inroom #vRoom #vHint { order: 7; flex: 0 0 auto; }
+  body.inroom #vRoom #hostBox { order: 8; }
+  body.inroom #vRoom #guestBox { order: 9; }
+  body.inroom #vRoom #roundBox { order: 10; }
+  body.inroom #vRoom #tabBox { order: 11; }
+  body.inroom #vRoom .chatCard { order: 12; }
+  body.inroom #vRoom .rwCtl { order: 13; }
+  body.inroom #vRoom #seatSheet { order: 99; }
+
+  /* الشريط الرقيق الواحد للعبة/المضيف: كل بطاقة مضغوطة لارتفاع سطر واحد،
+     والمخفي منها فعلياً 0px بلا حجز دائم */
+  body.inroom #vRoom #hostBox:not([hidden]) {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 2px 8px !important;
+    gap: 6px;
+  }
+  body.inroom #vRoom #hostBox #startBtn { height: 32px !important; }
+  body.inroom #vRoom #hostBox #resumeBtn:not([hidden]) { height: 32px !important; }
+  body.inroom #vRoom #guestBox:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 2px 8px !important;
+  }
+  body.inroom #vRoom #guestBox .hint { flex: 1 1 auto; margin: 0; font-size: 10.5px; line-height: 1.3; }
+  body.inroom #vRoom #guestBox #guestResumeBtn:not([hidden]) {
+    flex: 0 0 132px;
+    width: auto;
+    height: 32px !important;
+    margin: 0 !important;
+    font-size: 12px;
+  }
+  body.inroom #vRoom #roundBox {
+    flex: 0 1 auto;
+    max-height: 64px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 3px 8px !important;
+    box-sizing: border-box;
+  }
+  body.inroom #vRoom #tabBox:not([hidden]) {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 2px 8px !important;
+  }
+  body.inroom #vRoom #tabBox #openTabBtn { height: 30px !important; }
+  body.inroom #vRoom #tabBox #joinPanel { max-height: 120px; overflow-y: auto; }
+  body.inroom #vRoom #hostBox[hidden],
+  body.inroom #vRoom #guestBox[hidden],
+  body.inroom #vRoom #roundBox[hidden],
+  body.inroom #vRoom #tabBox[hidden] {
+    display: none !important;
+    flex: 0 0 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  /* الشات المستقل: 110px بثلاثة سطور مقروئين + صف الكتابة */
+  body.inroom #vRoom .chatCard {
+    flex: 0 0 110px !important;
+    height: 110px;
+    max-height: 110px !important;
+    box-sizing: border-box;
+    padding: 6px 8px !important;
+    gap: 5px !important;
+    margin: 0 !important;
+  }
+  body.inroom #vRoom .chatCard .chatList {
+    flex: 1 1 auto;
+    min-height: 52px;
+    max-height: 62px;
+    font-size: 11.5px !important;
+    line-height: 1.35 !important;
+  }
+  body.inroom #vRoom .chatCard .chatRow { flex: 0 0 auto; }
+  body.inroom #vRoom .chatCard .chatRow .chatIn,
+  body.inroom #vRoom .chatCard .chatRow .btn { height: 36px !important; }
+
+  /* شريط التحكم المثيّت آخر عنصر بصرياً */
+  body.inroom #vRoom .rwCtl {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 5px 6px 4px !important;
+    gap: 4px !important;
+  }
+  body.inroom #vRoom .rwCtl .ctlBtn {
+    flex: 1 1 0 !important;
+    min-width: 0;
+    min-height: 54px !important;
+    padding: 2px 0;
+  }
+  body.inroom #vRoom .rwCtl #micBtn { order: 1; }
+  body.inroom #vRoom .rwCtl #chatToggle { order: 2; }
+  body.inroom #vRoom .rwCtl #gameToggle { order: 3; }
+  body.inroom #vRoom .rwCtl #giftOpen { order: 4; }
+  body.inroom #vRoom .rwCtl #moreBtn { order: 5; }
+  body.inroom #vRoom .rwCtl #leaveBtn { order: 6; }
+  body.inroom #vRoom .rwCtl .ctlBtn:not(.micCtl) > span:first-child,
+  body.inroom #vRoom .rwCtl .ctlBtn:not(.micCtl) svg,
+  body.inroom #vRoom .rwCtl .ctlBtn.micCtl .micIco {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 17px !important;
+    flex: none;
+  }
+  body.inroom #vRoom .rwCtl .ctlBtn.micCtl .micIco { width: 40px !important; height: 40px !important; }
+  body.inroom #vRoom .rwCtl .ctlBtn.micCtl .micIco svg { width: 24px !important; height: 24px !important; }
+  body.inroom #vRoom .rwCtl #moreBtn[aria-expanded="true"] > span:first-child {
+    box-shadow: 0 0 0 2px rgba(255, 211, 115, .65), 0 0 14px rgba(247, 190, 71, .45) !important;
+  }
+}
+@media (max-width: 759px) and (max-height: 700px) {
+  body.inroom #vRoom .rwInner { gap: 3px; }
+  body.inroom #vRoom #hostBox:not([hidden]),
+  body.inroom #vRoom #guestBox:not([hidden]),
+  body.inroom #vRoom #tabBox:not([hidden]) { min-height: 32px; padding-top: 1px !important; padding-bottom: 1px !important; }
+  body.inroom #vRoom #hostBox #startBtn { height: 30px !important; }
+  body.inroom #vRoom .rwCtl .ctlBtn:not(.micCtl) > span:first-child,
+  body.inroom #vRoom .rwCtl .ctlBtn:not(.micCtl) svg { width: 32px !important; height: 32px !important; }
+  body.inroom #vRoom .rwCtl .ctlBtn.micCtl .micIco { width: 34px !important; height: 34px !important; }
+  body.inroom #vRoom .chatCard { flex-basis: 84px !important; height: 84px; max-height: 84px !important; }
+  body.inroom #vRoom .chatCard .chatList { min-height: 30px; max-height: 36px; }
+  body.inroom #vRoom .chatCard .chatRow .chatIn,
+  body.inroom #vRoom .chatCard .chatRow .btn { height: 34px !important; }
+  body.inroom #vRoom .rwCtl .ctlBtn { min-height: 50px !important; }
+}
+@media (max-width: 759px) and (max-height: 600px) {
+  body.inroom #vRoom .chatCard { flex-basis: 76px !important; height: 76px; max-height: 76px !important; }
+  body.inroom #vRoom .chatCard .chatList { min-height: 22px; max-height: 28px; font-size: 10.5px !important; }
+  body.inroom #vRoom .chatCard .chatRow .chatIn,
+  body.inroom #vRoom .chatCard .chatRow .btn { height: 32px !important; }
+  body.inroom #vRoom .rwCtl .ctlBtn { min-height: 48px !important; }
+  body.inroom #vRoom #hostBox #startBtn,
+  body.inroom #vRoom #hostBox #resumeBtn:not([hidden]),
+  body.inroom #vRoom #guestBox #guestResumeBtn:not([hidden]) { height: 30px !important; }
+}
+
+/* ورقة «المزيد» على نمط #seatSheet: لوحة سفلية ثابتة بـIDs الحقيقية المنقولة */
+#moreSheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 96;
+  background: linear-gradient(180deg, rgba(44, 31, 74, .98), rgba(20, 13, 40, .99));
+  border-top: 1px solid rgba(255, 221, 154, .5);
+  border-radius: 22px 22px 0 0;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, .55);
+  max-height: 74dvh;
+  overflow-y: auto;
+}
+#moreSheet[hidden] { display: none !important; }
+#moreSheet .moreTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+#moreSheet .moreTop b { font-size: 14px; color: #ffe9b0; }
+#moreSheet .moreBody { display: flex; flex-direction: column; gap: 8px; }
+#moreSheet .moreRow {
+  width: 100%;
+  min-height: 44px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .06);
+  color: #f7f0ff;
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+#moreSheet #renBtn.moreRow { justify-content: flex-start; }
+#moreSheet #roomInfoCard { margin: 0; padding: 8px 10px; }
+#moreSheet #roomInfoCard .rowBetween { display: flex !important; }
+#moreSheet #roomInfoCard .disc { display: block !important; margin-top: 6px; font-size: 11.5px; line-height: 1.5; }
+#moreSheet #roomInfoCard .switch { margin-top: 8px; }
+
+/* الديسكتوب/العريض: نفس ترتيب الشريط الجديد (غير مختبر على متصفح حقيقي) */
+@media (min-width: 760px) {
+  body.inroom #vRoom .rwCtl #micBtn { order: 1; }
+  body.inroom #vRoom .rwCtl #chatToggle { order: 2; }
+  body.inroom #vRoom .rwCtl #gameToggle { order: 3; }
+  body.inroom #vRoom .rwCtl #giftOpen { order: 4; }
+  body.inroom #vRoom .rwCtl #moreBtn { order: 5; }
+  body.inroom #vRoom .rwCtl #leaveBtn { order: 6; }
+}

@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="css/fonts.css?v=1">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/shell.css">
-<link rel="stylesheet" href="css/social.css?v=roomui4">
+<link rel="stylesheet" href="css/social.css?v=roomui5">
 <link rel="stylesheet" href="css/solo.css?v=solo1">
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 <link rel="stylesheet" href="css/admin.css?v=admin1">
@@ -313,16 +313,12 @@
     <div class="rwInner">
 
       <div class="rwTop">
-        <button class="roundBtn xb" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
         <div class="rwHost">
           <div class="rwAv" id="rwHostAv">🎙️</div>
           <div class="rwHostTx">
             <b id="rwHostName">الغرفة</b>
             <span><i id="roomCode">------</i> · <em id="rwListeners">0 سامع</em></span>
           </div>
-          <button class="plusMini" type="button" id="copyBtn" title="نسخ الكود">+</button>
         </div>
         <div class="rwCoins"><span>🪙</span><b id="rwCoinsVal">0</b></div>
       </div>
@@ -337,31 +333,31 @@
       </div>
 
       <div class="rwCtl">
-        <button class="ctlBtn" type="button" id="chatToggle" aria-label="الشات">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5h16v10H9l-5 4z"/></svg>
-          <span>شات</span>
-        </button>
         <button class="ctlBtn micCtl" type="button" id="micBtn" aria-pressed="false">
           <span class="micIco" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
           </span>
           <span id="micBtnTxt">طلب الميك</span>
         </button>
-        <button class="ctlBtn" type="button" id="handBtn" aria-pressed="false">
-          <span aria-hidden="true" style="font-size:19px">✋</span>
-          <span id="handBtnTxt">طلب الكلمة</span>
-        </button>
-        <button class="ctlBtn" type="button" id="giftOpen" aria-label="هدايا">
-          <span aria-hidden="true" style="font-size:19px">🎁</span>
-          <span>هدية</span>
+        <button class="ctlBtn" type="button" id="chatToggle" aria-label="الشات">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5h16v10H9l-5 4z"/></svg>
+          <span>شات</span>
         </button>
         <button class="ctlBtn" type="button" id="gameToggle" aria-label="ألعاب">
           <span aria-hidden="true" style="font-size:19px">🎲</span>
           <span>ألعاب</span>
         </button>
-        <button class="ctlBtn" type="button" id="shareBtn" aria-label="شارك">
-          <span aria-hidden="true" style="font-size:19px">🔗</span>
-          <span>شارك</span>
+        <button class="ctlBtn" type="button" id="giftOpen" aria-label="هدايا">
+          <span aria-hidden="true" style="font-size:19px">🎁</span>
+          <span>هدية</span>
+        </button>
+        <button class="ctlBtn" type="button" id="moreBtn" aria-label="المزيد" aria-expanded="false" aria-controls="moreSheet">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></span>
+          <span>المزيد</span>
+        </button>
+        <button class="ctlBtn leaveCtl" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg></span>
+          <span>خروج</span>
         </button>
       </div>
 
@@ -369,7 +365,6 @@
         <span class="vPill" id="vPill" data-state="idle"><span class="dot" id="vDot" aria-hidden="true"></span><span id="vPillTxt" role="status" aria-live="polite">…</span></span>
         <button class="chipBtn" type="button" id="leaveSeatBtn" hidden>قف من المقعد</button>
         <button class="chipBtn" type="button" id="vRetry" hidden>عاود جرّب الصوت</button>
-        <button class="chipBtn" type="button" id="renBtn">✎ بدّل السميّة</button>
       </div>
       <div class="renRow" id="renRow" hidden>
         <input type="text" id="renInput" maxlength="16" autocomplete="nickname" placeholder="سميتك">
@@ -442,6 +437,25 @@
         <button class="btn primary" type="button" id="guestResumeBtn" hidden>رجع للعبة</button>
       </div>
 
+      <div id="moreSheet" hidden>
+        <div class="moreTop">
+          <b>المزيد</b>
+          <button class="xBtn" type="button" id="moreClose" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="moreBody">
+          <button class="ctlBtn moreRow" type="button" id="handBtn" aria-pressed="false">
+            <span aria-hidden="true" style="font-size:19px">✋</span>
+            <span id="handBtnTxt">طلب الكلمة</span>
+          </button>
+          <button class="ctlBtn moreRow" type="button" id="shareBtn" aria-label="شارك">
+            <span aria-hidden="true" style="font-size:19px">🔗</span>
+            <span>شارك</span>
+          </button>
+          <button class="ctlBtn moreRow" type="button" id="copyBtn" title="نسخ الكود">
+            <span aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
+            <span>نسخ كود الغرفة</span>
+          </button>
+          <button class="chipBtn moreRow" type="button" id="renBtn">✎ بدّل السميّة</button>
       <div class="card" id="roomInfoCard">
         <div class="rowBetween">
           <span class="label">الغرفة</span>
@@ -453,6 +467,8 @@
         <div class="switch" id="lobbyToggle" role="switch" aria-checked="true" tabindex="0">
           <span class="lb">بين الغرفة فقائمة «غرف شاعلة دابا»</span>
           <span class="tg" aria-hidden="true"></span>
+        </div>
+      </div>
         </div>
       </div>
 
@@ -633,7 +649,7 @@
 <script src="js/engine.js?v=seatcap1"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
-<script src="js/shell.js?v=radio1"></script>
+<script src="js/shell.js?v=more1"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=avatar2"></script>

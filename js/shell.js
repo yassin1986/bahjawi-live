@@ -463,6 +463,28 @@ function initApp(){
     var lsb2 = $("leaveSeatBtn"); if(lsb2 && !lsb2._wired){ lsb2._wired = true; lsb2.addEventListener("click", leaveSeat); }
     var sheet = $("seatSheet");
     if(sheet && !sheet._docwired){ sheet._docwired = true; }
+    var moreBtn = $("moreBtn"), moreSheet = $("moreSheet");
+    if(moreBtn && moreSheet && !moreBtn._wired){
+      moreBtn._wired = true;
+      var closeMore = function(){ moreSheet.hidden = true; moreBtn.setAttribute("aria-expanded", "false"); };
+      moreBtn.addEventListener("click", function(){
+        moreSheet.hidden = !moreSheet.hidden;
+        moreBtn.setAttribute("aria-expanded", String(!moreSheet.hidden));
+      });
+      var mc = $("moreClose");
+      if(mc) mc.addEventListener("click", closeMore);
+      document.addEventListener("click", function(ev){
+        if(moreSheet.hidden) return;
+        var tg = ev.target;
+        if(!tg || !tg.closest) return;
+        if(tg.closest("#moreBtn")) return;
+        if(tg.closest("#moreSheet")){
+          if(tg.closest("#renBtn,#handBtn,#shareBtn,#copyBtn,#shareBtn2")) closeMore();
+          return;
+        }
+        closeMore();
+      });
+    }
   }catch(e){}
   if(app.code) netConnect(app.code);
   paint();
