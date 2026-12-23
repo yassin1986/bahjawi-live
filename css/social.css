@@ -1535,3 +1535,92 @@ body.inroom .chatCard{
   body.inroom #vRoom #hostBox .gCard,
   body.inroom #vRoom #hostBox .gCard.wide { height: 40px !important; }
 }
+
+/* تكميل 23 دجنبر (معاينة محلية فوق a211abd): خلفية الغرفة تبقى باينة —
+   البطاقات الزجاجية شبه شفافة بدل المعتمة الكاملة — والشات يولي مقروء
+   بسطرين للرسائل مع حقل كتابة ثابت، بالتعويض الحقيقي من ارتفاعات
+   #tabBox/#soloBox/#roundBox/#guestBox/#roomInfoCard وفراغات المقاعد،
+   بلا تصغير الأفاتارات تحت 44px وبلا مساس بالصوت ولا الميك. */
+@media (max-width: 759px) {
+  body.inroom #vRoom .roomWorld { background-attachment: fixed; }
+  body.inroom #vRoom .rwInner > .card {
+    background: linear-gradient(160deg, rgba(38,28,72,.58), rgba(18,13,40,.5)) !important;
+    border-color: rgba(255,211,115,.16) !important;
+    box-shadow: 0 4px 18px rgba(8,4,24,.18) !important;
+    backdrop-filter: blur(10px) saturate(1.08);
+    -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  }
+  body.inroom #vRoom .rwTop,
+  body.inroom #vRoom #roomBanner,
+  body.inroom #vRoom .rwCtl {
+    background: linear-gradient(160deg, rgba(42,32,80,.52), rgba(19,14,42,.44)) !important;
+    border-color: rgba(255,211,115,.2) !important;
+    backdrop-filter: blur(10px) saturate(1.08);
+    -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  }
+  body.inroom #vRoom .chatCard {
+    background: rgba(15,11,33,.42) !important;
+    border-color: rgba(255,211,115,.14) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* الشات: الرسائل بسطرين مقروئين، وحقل الكتابة ديما باين */
+  body.inroom #vRoom .chatCard { max-height: 92px; padding: 6px 8px; gap: 5px; }
+  body.inroom #vRoom .chatCard .chatList {
+    min-height: 30px;
+    max-height: 36px;
+    font-size: 11px;
+    line-height: 1.35;
+    padding: 3px 6px;
+    overflow-y: auto;
+  }
+  body.inroom #vRoom .chatCard .chatRow .chatIn,
+  body.inroom #vRoom .chatCard .chatRow .btn { height: 36px !important; }
+
+  /* تعويض حقيقي: ضغط البطاقات اللي ظهرت بعد المزامنة */
+  body.inroom #vRoom .rwTop { padding: 3px 8px; }
+  body.inroom #vRoom #roomBanner { padding: 2px 8px; line-height: 1.25; }
+  body.inroom #vRoom .rwPillRow { margin: 0; }
+  body.inroom #vRoom #vHint { line-height: 1.25; margin: 0; }
+  body.inroom #vRoom .rwStage .seatGrid { gap: 6px 4px !important; }
+  body.inroom #vRoom .rwStage .seatBtn { gap: 1px; }
+
+  body.inroom #vRoom #tabBox { padding: 3px 8px; gap: 4px; }
+  body.inroom #vRoom #tabBox #openTabBtn { height: 30px; }
+  body.inroom #vRoom #tabBox .hint { margin: 2px 0 0 !important; font-size: 10px; line-height: 1.3; }
+
+  body.inroom #vRoom .rwInner > #soloBox { max-height: 66px; overflow-y: auto; overscroll-behavior: contain; }
+  body.inroom #vRoom #soloBox .banner { padding: 3px 8px; font-size: 10.5px; line-height: 1.3; }
+  body.inroom #vRoom #soloBox #soloBodyEl { margin: 2px 0 0; line-height: 1.3; }
+  body.inroom #vRoom #soloBox #soloNoBotsEl { margin: 1px 0 0; line-height: 1.3; }
+
+  body.inroom #vRoom #roundBox { max-height: 74px; overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px; }
+  body.inroom #vRoom #roundBox .hint { margin: 2px 0 0; }
+  body.inroom #vRoom #roundBox .rbRow { margin-top: 2px; padding: 2px 8px; }
+  body.inroom #vRoom #roundBox .btn { height: 30px; margin-top: 3px; }
+
+  body.inroom #vRoom #guestBox .hint { font-size: 10px; line-height: 1.3; }
+  body.inroom #vRoom #guestBox #guestResumeBtn:not([hidden]) { height: 40px; margin-top: 4px; }
+
+  body.inroom #vRoom #roomInfoCard { padding: 3px 8px; }
+  body.inroom #vRoom #roomInfoCard .switch { margin-top: 2px; padding: 2px 7px; }
+  body.inroom #vRoom #roomInfoCard .btn.sm { height: 26px; }
+}
+@media (max-width: 759px) and (max-height: 780px) {
+  body.inroom #vRoom .chatCard { max-height: 82px; padding: 5px 8px; gap: 4px; }
+  body.inroom #vRoom .chatCard .chatList { min-height: 24px; max-height: 28px; font-size: 10.5px; padding: 2px 6px; }
+  body.inroom #vRoom .chatCard .chatRow .chatIn,
+  body.inroom #vRoom .chatCard .chatRow .btn { height: 34px !important; }
+  body.inroom #vRoom .rwInner > #soloBox { max-height: 54px; }
+  body.inroom #vRoom #soloBox .banner { padding: 2px 8px; font-size: 10px; }
+  body.inroom #vRoom #soloBox #soloBodyEl,
+  body.inroom #vRoom #soloBox #soloNoBotsEl { font-size: 9.5px; line-height: 1.3; }
+  body.inroom #vRoom #roundBox { max-height: 66px; }
+  body.inroom #vRoom #guestBox #guestResumeBtn:not([hidden]) { height: 36px; margin-top: 3px; }
+  body.inroom #vRoom #tabBox #openTabBtn { height: 28px; }
+}
+@media (max-width: 759px) and (max-height: 780px) {
+  body.inroom #vRoom .chatCard { max-height: 88px; }
+  body.inroom #vRoom .chatCard .chatList { min-height: 30px; max-height: 34px; line-height: 1.3; padding: 2px 6px; }
+}

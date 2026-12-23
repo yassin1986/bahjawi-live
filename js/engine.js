@@ -454,7 +454,7 @@ var I18N_STAGE = {
   ar: {
     stageTitle:"المرحلة · مقاعد الميك", micAsk:"طلب الميك", handAsk:"طلب الكلمة", leaveSeat:"قف من المقعد",
     seatFreeShort:"مقعد", seatLockedShort:"مغلق", seatTaken:"هاد المقعد معمور، خود واحد آخر.",
-    seatLocked:"المقعد مسدود من المسؤول.", seatAsked:"طلبك وصل للمسؤول، تسنى شوية.",
+    seatLocked:"المقعد مسدود من المسؤول.", seatAsked:"طلبك وصل للمسؤول، تسنى شوية.", seatCap:"عدد المقاعد", seatCapFull:"عدد المقاعد مضبوط فـ{a} دابا — المضيف يقدر يرفعو لـ30.", seatCapSet:"تضبط عدد المقاعد فـ{a}.",
     seatHere:"نتا فهاد المقعد.", listening:"كيسمعو", speaking:"فالمايك", pending:"طلبات",
     shEmptyTitle:"مقعد فاضي", shLockedTitle:"مقعد مسدود", shMineTitle:"المقعد ديالك", shOtherTitle:"مقعد",
     shSit:"قف فهاد المقعد", shLock:"سد هاد المقعد", shUnlock:"فتح هاد المقعد",
@@ -467,7 +467,7 @@ var I18N_STAGE = {
   fr: {
     stageTitle:"Scène · sièges micro", micAsk:"Demander le micro", handAsk:"Demander la parole", leaveSeat:"Quitter le siège",
     seatFreeShort:"siège", seatLockedShort:"fermé", seatTaken:"Siège déjà pris, prends-en un autre.",
-    seatLocked:"Siège fermé par l'hôte.", seatAsked:"Demande envoyée à l'hôte.",
+    seatLocked:"Siège fermé par l'hôte.", seatAsked:"Demande envoyée à l'hôte.", seatCap:"Nombre de sièges", seatCapFull:"Le nombre de sièges est réglé sur {a} — l'hôte peut le passer à 30.", seatCapSet:"Nombre de sièges réglé sur {a}.",
     seatHere:"Tu es sur ce siège.", listening:"à l'écoute", speaking:"au micro", pending:"demandes",
     shEmptyTitle:"Siège libre", shLockedTitle:"Siège fermé", shMineTitle:"Ton siège", shOtherTitle:"Siège",
     shSit:"Prendre ce siège", shLock:"Fermer ce siège", shUnlock:"Ouvrir ce siège",
@@ -480,7 +480,7 @@ var I18N_STAGE = {
   en: {
     stageTitle:"Stage · mic seats", micAsk:"Ask for mic", handAsk:"Raise hand", leaveSeat:"Leave seat",
     seatFreeShort:"seat", seatLockedShort:"closed", seatTaken:"Seat taken, grab another one.",
-    seatLocked:"Seat closed by the host.", seatAsked:"Request sent to the host.",
+    seatLocked:"Seat closed by the host.", seatAsked:"Request sent to the host.", seatCap:"Seat count", seatCapFull:"Seat count is set to {a} right now — the host can raise it to 30.", seatCapSet:"Seat count set to {a}.",
     seatHere:"You are on this seat.", listening:"listening", speaking:"on mic", pending:"requests",
     shEmptyTitle:"Free seat", shLockedTitle:"Closed seat", shMineTitle:"Your seat", shOtherTitle:"Seat",
     shSit:"Take this seat", shLock:"Close this seat", shUnlock:"Open this seat",
@@ -1114,7 +1114,7 @@ function emptyState(hostId){
     players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid(), avatarUrl: myAvatarUrl() }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
-    giftTotals: {}
+    giftTotals: {}, seatN: 20
   };
 }
 
@@ -1164,7 +1164,7 @@ function onMsg(m){
   if(m.t === "seatLeave"){ if(app.isHost) hostOnSeatLeave(m); return; }
   if(m.t === "micAsk"){ if(m.to === app.peerId) { app.micAskSentAt = now(); } if(app.isHost) hostOnGrant({ id:m.from, on:true }); return; }
   if(m.t === "micAns"){ if(m.to === app.peerId){ LK_CFG.mutedByMe = false; renderVoice(); } return; }
-  if(m.t === "seatAns"){ if(m.to === app.peerId) showToast(m.ok ? t("seatAsked") : t(m.why === "locked" ? "seatLocked" : "seatTaken")); return; }
+  if(m.t === "seatAns"){ if(m.to === app.peerId) showToast(m.ok ? t("seatAsked") : (m.why === "cap" ? t("seatCapFull", {a: seatCapChoice(app.st)}) : t(m.why === "locked" ? "seatLocked" : "seatTaken"))); return; }
   if(m.t === "hand"){ if(app.isHost) hostOnHand(m); return; }
   if(m.t === "adminRemove"){ if(app.isHost) hostOnAdminRemove(m); return; }
   if(m.t === "adminSeatClear"){ if(app.isHost) hostOnAdminSeatClear(m); return; }
@@ -2636,7 +2636,25 @@ function normSeats(st){
     st.seats = a;
   }
   if(!st.locked || typeof st.locked !== "object") st.locked = {};
+  st.seatN = (st.seatN === 30 ? 30 : 20); /* BJ-SEATCAP: السعة المختارة 20 افتراضياً ولا 30 */
   return st.seats;
+}
+/* BJ-SEATCAP: توزيع حقيقي 5 أعمدة — السعة المختارة 20 ولا 30،
+   والعدد المعروض كيزاد على أعلى مقعد معمور باش النقصان ما يطرد حتى جالس. */
+function seatCapChoice(st){
+  return (st && st.seatN === 30) ? 30 : 20;
+}
+function seatCapVisible(st){
+  if(!st) return 20;
+  var n = seatCapChoice(st), a = st.seats || [];
+  for(var i=0;i<a.length && i<SEAT_N;i++){ if(a[i]) n = Math.max(n, i + 1); }
+  return Math.min(SEAT_N, n);
+}
+function hostSetSeatCap(n){
+  if(!app.isHost || !app.st) return;
+  normSeats(app.st);
+  app.st.seatN = (n === 30 ? 30 : 20);
+  broadcastState();
 }
 function mySeatIdx(){
   var st = app.st; if(!st || !st.seats) return -1;
@@ -2646,7 +2664,8 @@ function mySeatIdx(){
 function seatAt(i){ var st=app.st; normSeats(st); return (st && st.seats[i]) || null; }
 function firstFreeSeat(){
   var st=app.st; if(!st) return -1; normSeats(st);
-  for(var i=0;i<SEAT_N;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
+  var cap = seatCapChoice(st);
+  for(var i=0;i<cap;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
   return -1;
 }
 function seatedIds(){
@@ -2696,6 +2715,8 @@ function dedupeSeats(st){
 function hostSeatSet(i, rec){
   if(!app.isHost || !app.st) return;
   normSeats(app.st);
+  var _ex = app.st.seats[i];
+  if(rec && i >= seatCapChoice(app.st) && !(_ex && _ex.id === rec.id)) return; /* BJ-SEATCAP */
   if(rec && rec.id) clearOtherSeats(app.st, rec.id, i);
   if(rec && rec.id === app.peerId && !rec.walletUserId) rec.walletUserId = myAuthUid();
   if(rec){ rec.avatarUrl = sanitizeAvatarUrl(rec.avatarUrl); if(rec.id === app.peerId && !rec.avatarUrl) rec.avatarUrl = myAvatarUrl(); }
@@ -2802,6 +2823,7 @@ function hostOnSeatReq(m){
   var i = Number(m.idx);
   if(!(i >= 0 && i < SEAT_N)) return;
   if(st.locked[i]){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"locked" }); return; }
+  if(i >= seatCapChoice(st) && !(st.seats[i] && st.seats[i].id === m.from)){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"cap" }); return; } /* BJ-SEATCAP */
   if(st.seats[i] && st.seats[i].id !== m.from && !seatIsGhost(st.seats[i])){
     var already = mySeatIdxOf(m.from, st);
     if(already >= 0) st.seats[already] = null;
@@ -2860,6 +2882,7 @@ function seatTap(i){
   if(app.isHost || (rec && window.BHAdmin && BHAdmin.canModerateRoom())){ openSeatSheet(i); return; }
   if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
+  if(i >= seatCapChoice(st)){ showToast(t("seatCapFull", {a: seatCapChoice(st)})); return; } /* BJ-SEATCAP */
   lkWarm();
   send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid(), av:myAvatarUrl() });
   showToast(t("seatAsked"));
@@ -2973,6 +2996,10 @@ function openSeatSheet(i){
     if(rec && !mine && app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="removePlayer">' + esc(t("shRemovePlayer")) + '</button>';
     if(!rec && !mine) h += '<button class="btn" type="button" data-sh="sit">' + esc(t("shSit")) + '</button>';
     if(!rec) h += '<button class="btn ghost" type="button" data-sh="' + (locked ? "unlock" : "lock") + '">' + esc(t(locked ? "shUnlock" : "shLock")) + '</button>';
+    var capNow = seatCapChoice(st);
+    h += '<div class="shGifts"><div class="shGRow"><span>' + esc(t("seatCap")) + '</span><b>' + capNow + '</b></div></div>';
+    h += '<button class="btn ghost" type="button" data-sh="cap20" aria-pressed="' + (capNow === 20) + '">' + esc(t("seatCap")) + ': 20' + (capNow === 20 ? ' ✓' : '') + '</button>';
+    h += '<button class="btn ghost" type="button" data-sh="cap30" aria-pressed="' + (capNow === 30) + '">' + esc(t("seatCap")) + ': 30' + (capNow === 30 ? ' ✓' : '') + '</button>';
   }else if(window.BHAdmin && BHAdmin.canModerateRoom() && rec && !mine){
     h += '<p class="hint" style="margin:4px 0 0">مشرف: هاد الأزرار كتصيفط طلب للمضيف، وهو كيتحقق من رتبتك فالخادم قبل التنفيذ.</p>';
     h += '<button class="btn ghost" type="button" data-sh="adminKick">' + esc(t("shAdminKick")) + '</button>';
@@ -3009,6 +3036,7 @@ function openSeatSheet(i){
       return;
     }
     if(a === "stand"){ leaveSeat(); }
+    if(a === "cap20" || a === "cap30"){ var _cn = (a === "cap30" ? 30 : 20); hostSetSeatCap(_cn); showToast(t("seatCapSet", {a:_cn})); openSeatSheet(i); return; } /* BJ-SEATCAP */
     closeSeatSheet();
   };
 }
@@ -3035,7 +3063,8 @@ function renderVoice(){
     var seats = (st && st.seats) || [], locked = (st && st.locked) || {};
     var mine = mySeatIdx(), spk = LK_CFG.speakers || [];
     var h = "";
-    for(var i=0;i<SEAT_N;i++){
+    var visibleSeats = seatCapVisible(st); /* BJ-SEATCAP */
+    for(var i=0;i<visibleSeats;i++){
       var r = seats[i];
       if(r && seatIsGhost(r)) r = null;   /* شبح الخروج: الصورة كتختفي ملي يمشي النبض، بلا ما نتسناو المضيف */
       if(r){
