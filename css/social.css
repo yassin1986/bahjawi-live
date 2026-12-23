@@ -1016,3 +1016,378 @@ body.inroom .chatCard{
 @media (prefers-reduced-motion: reduce){
   .gsItem .gi{animation:none !important;}
 }
+
+/* كلشي فشاشة وحدة بلا سكرول (طلب 23 دجنبر، هواتف قصيرة):
+   هاد البلوك هو آخر طبقة على الهاتف (max-width 759px) — كيضغط الغرفة
+   كاملة فارتفاع الشاشة: الهيدر والميكات 30 والتحكمات والشات وأقسام
+   اللعبة/الجولة/الغرفة كاملين باينين بلا ما يهبط المستخدم. الشبكة
+   5 أعمدة × 6 صفوف كتاخد المساحة المرنة، والشات والجولة كيمرّرو
+   داخلياً عند الحاجة. بلا إرجاع الإطار الكبير (97041a9): ما كنزيدو
+   حتى خلفية/حدّ جديد للمرحلة والتحكمات والشات، والهدايا الواقعية
+   (242fe33) وإصلاح رجوع اللعبة (e2f1ee3) محفوظين كيفما هما.
+   الديسكتوب والتابلت (≥760px) ما كيتقاسوش. */
+@media (max-width: 759px) {
+  body.inroom #vRoom .rwInner {
+    height: 100%;
+    overflow: hidden !important;
+    gap: 2px;
+    padding: calc(env(safe-area-inset-top) + 4px) 10px calc(env(safe-area-inset-bottom) + 3px);
+  }
+  body.inroom #vRoom .rwInner > .card {
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 5px 9px;
+    border-radius: 16px;
+  }
+  body.inroom #vRoom .rwInner > .card .gap { display: none; }
+
+  /* الهيدر مضغوط */
+  body.inroom #vRoom .rwTop { padding: 5px 8px; border-radius: 16px; gap: 7px; }
+  body.inroom #vRoom .rwTop .roundBtn { width: 32px; height: 32px; flex-basis: 32px; }
+  body.inroom #vRoom .rwTop .rwAv { width: 32px; height: 32px; font-size: 13px; }
+  body.inroom #vRoom .rwTop .rwHostTx b { font-size: 13px; }
+  body.inroom #vRoom .rwTop .rwHostTx span { font-size: 9.5px; }
+  body.inroom #vRoom .rwTop .plusMini { width: 22px; height: 22px; flex-basis: 22px; font-size: 13px; }
+  body.inroom #vRoom .rwTop .rwCoins { height: 26px; padding: 0 8px; font-size: 11px; }
+  body.inroom #vRoom .rwState { font-size: 9.5px; margin: 0 2px; min-width: 0; }
+  body.inroom #vRoom .rwState #roomStateTxt {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+  }
+  body.inroom #vRoom #roomBanner { padding: 4px 8px; font-size: 10px; border-radius: 10px; }
+
+  /* المرحلة: المساحة المرنة الوحيدة اللي كتكبّر/تصغّر */
+  body.inroom #vRoom .rwStage {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden !important;
+    padding: 6px 4px 4px;
+    display: flex;
+    flex-direction: column;
+  }
+  body.inroom #vRoom .rwStage .stageMeta { display: none; }
+  body.inroom #vRoom .rwStage .seatGrid {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 3px 3px !important;
+    padding: 2px 0 2px;
+  }
+  body.inroom #vRoom .rwStage .seatBtn {
+    min-height: 0 !important;
+    height: 100%;
+    padding: 2px 1px 1px;
+    gap: 2px;
+    justify-content: flex-start;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatBtn.locked .si {
+    width: clamp(26px, 4.6vh, 42px) !important;
+    height: clamp(26px, 4.6vh, 42px) !important;
+    flex: none;
+    font-size: clamp(12px, 1.8vh, 17px) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .nm2 {
+    font-size: clamp(9px, 1.35vh, 11px) !important;
+    line-height: 1.15;
+    max-width: 100% !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .lb { font-size: 8.5px !important; line-height: 1.15; }
+  body.inroom #vRoom .rwStage .seatBtn .mi2 {
+    width: 16px !important; height: 16px !important;
+    font-size: 8.5px !important;
+    bottom: 14px !important;
+    inset-inline-end: calc(50% - clamp(15px, 2.7vh, 23px)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .crown2 {
+    font-size: 11px !important;
+    top: -4px !important;
+    inset-inline-end: calc(50% - clamp(15px, 2.7vh, 23px)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .hd2 {
+    font-size: 9px !important;
+    top: -2px !important;
+    inset-inline-start: calc(50% - clamp(15px, 2.7vh, 23px)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .seatGift {
+    font-size: 7.5px !important;
+    padding: 0 5px;
+    bottom: -3px;
+  }
+  body.inroom #vRoom .rwStage .listeners {
+    flex: 0 0 auto;
+    margin-top: 3px;
+    gap: 4px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+  body.inroom #vRoom .rwStage .listeners::-webkit-scrollbar { display: none; }
+  body.inroom #vRoom .rwStage .listeners .lChip {
+    flex: 0 0 auto;
+    font-size: 9px;
+    padding: 2px 7px;
+    line-height: 1.3;
+  }
+
+  /* شريط التحكم مضغوط فصف واحد */
+  body.inroom #vRoom .rwCtl {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 4px 4px 3px;
+    gap: 4px;
+  }
+  body.inroom #vRoom .rwCtl .ctlBtn {
+    min-height: 48px !important;
+    padding: 3px 1px;
+    gap: 2px;
+    font-size: 9.5px !important;
+  }
+  body.inroom #vRoom .rwCtl .ctlBtn:not(.micCtl) > span:first-child,
+  body.inroom #vRoom .rwCtl .ctlBtn:not(.micCtl) svg {
+    width: 32px !important; height: 32px !important;
+    font-size: 14px !important;
+  }
+  body.inroom #vRoom .rwCtl .ctlBtn.micCtl .micIco {
+    width: 40px !important; height: 40px !important;
+  }
+  body.inroom #vRoom .rwPillRow {
+    flex: 0 0 auto;
+    margin: 0;
+    min-height: 0;
+    gap: 5px;
+  }
+  body.inroom #vRoom .rwPillRow .vPill,
+  body.inroom #vRoom .rwPillRow .chipBtn {
+    font-size: 9px;
+    padding: 2px 7px;
+    line-height: 1.3;
+  }
+  body.inroom #vRoom #vHint {
+    flex: 0 0 auto;
+    margin: 0;
+    font-size: 9.5px;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body.inroom #vRoom #vHint:empty { display: none; }
+  body.inroom #vRoom .renRow { flex: 0 0 auto; margin: 0; gap: 6px; }
+  body.inroom #vRoom .renRow input { height: 32px; font-size: 12px; padding: 6px 10px; }
+
+  /* الشات: الليستا كتمرّر داخلياً، وحقل الكتابة ديما باين */
+  body.inroom #vRoom .chatCard {
+    flex: 0 1 auto;
+    max-height: clamp(62px, 13.5vh, 110px);
+    min-height: 0;
+    gap: 5px;
+  }
+  body.inroom #vRoom .chatCard .chatList {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+    overflow-y: auto;
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 10.5px;
+  }
+  body.inroom #vRoom .chatCard .chatRow { flex: 0 0 auto; gap: 6px; }
+  body.inroom #vRoom .chatCard .chatRow .chatIn,
+  body.inroom #vRoom .chatCard .chatRow .btn { height: 30px !important; }
+  body.inroom #vRoom .chatCard .chatRow .chatIn { font-size: 12px; padding: 6px 10px; }
+  body.inroom #vRoom .chatCard .voiceRecBar { flex: 0 0 auto; gap: 6px; font-size: 10px; }
+
+  /* المضيف: الألعاب شريط أفقي صغير + زر البداية جنبو (الاختيار الكامل باقي فـ«ألعاب») */
+  body.inroom #vRoom #hostBox:not([hidden]) {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  body.inroom #vRoom #hostBox .rowBetween { display: none; }
+  body.inroom #vRoom #hostBox .gGrid {
+    flex: 1 1 0%;
+    min-width: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 6px;
+    margin: 0;
+    padding: 1px 1px 3px;
+  }
+  body.inroom #vRoom #hostBox .gGrid::-webkit-scrollbar { display: none; }
+  body.inroom #vRoom #hostBox .gCard {
+    flex: 0 0 66px;
+    min-height: 42px !important;
+    padding: 4px 4px;
+    gap: 2px;
+    justify-content: center;
+    text-align: center;
+    border-radius: 14px;
+  }
+  body.inroom #vRoom #hostBox .gCard.wide { flex-basis: 104px; min-height: 50px !important; }
+  body.inroom #vRoom #hostBox .gCard .gIcon { font-size: 17px; line-height: 1; }
+  body.inroom #vRoom #hostBox .gCard b { font-size: 11px; line-height: 1.2; }
+  body.inroom #vRoom #hostBox .gCard > span:not(.gIcon) { display: none; }
+  body.inroom #vRoom #hostBox #startBtn {
+    flex: 0 0 92px;
+    height: 40px;
+    padding: 0 8px;
+    font-size: 13px;
+    border-radius: 14px;
+  }
+  body.inroom #vRoom #hostBox #resumeBtn:not([hidden]) {
+    flex: 1 1 100%;
+    height: 36px;
+    font-size: 12.5px;
+    border-radius: 14px;
+  }
+  body.inroom #vRoom #hostBox #startHint { display: none; }
+
+  /* تبويب ثاني: صف واحد بلا الشرح */
+  body.inroom #vRoom #tabBox:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+  }
+  body.inroom #vRoom #tabBox .label { font-size: 11.5px; }
+  body.inroom #vRoom #tabBox #tabBoxHintEl { display: none; }
+  body.inroom #vRoom #tabBox #openTabBtn {
+    width: auto;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+    margin-inline-start: auto;
+    border-radius: 12px;
+    flex: 0 0 auto;
+  }
+  body.inroom #vRoom #tabBox #joinPanel {
+    flex: 1 1 100%;
+    max-height: 40vh;
+    overflow-y: auto;
+    margin-top: 0;
+  }
+
+  /* بوحدك فالغرفة */
+  body.inroom #vRoom #soloBox .banner { margin: 0 !important; padding: 5px 8px; font-size: 11px; }
+  body.inroom #vRoom #soloBox #soloBodyEl { font-size: 10px; line-height: 1.4; margin: 4px 0 0; }
+  body.inroom #vRoom #soloBox #soloNoBotsEl { font-size: 10px; line-height: 1.4; margin: 3px 0 0; }
+
+  /* الجولة: كتمرّر داخلياً إلا كثر اللاعبون */
+  body.inroom #vRoom #roundBox {
+    flex: 0 0 auto;
+    max-height: clamp(42px, 9vh, 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  body.inroom #vRoom #roundBox .rbHead .label { font-size: 11.5px; }
+  body.inroom #vRoom #roundBox .rbHead .chip { font-size: 9px; padding: 2px 7px; }
+  body.inroom #vRoom #roundBox .hint { display: none; }
+  body.inroom #vRoom #roundBox .rbRow { margin-top: 3px; padding: 3px 8px; border-radius: 10px; }
+  body.inroom #vRoom #roundBox .rbRow .nm { font-size: 10.5px; }
+  body.inroom #vRoom #roundBox .rbRow .st { font-size: 9.5px; }
+  body.inroom #vRoom #roundBox .btn {
+    width: 100%;
+    height: 32px;
+    margin-top: 6px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+
+  /* الضيف: تلميح سطر واحد + زر الرجوع للعبة باين بلا سكرول */
+  body.inroom #vRoom #guestBox .hint {
+    margin: 0;
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+  body.inroom #vRoom #guestBox #guestResumeBtn:not([hidden]) {
+    width: 100%;
+    height: 36px;
+    margin-top: 6px;
+    font-size: 12.5px;
+    border-radius: 14px;
+  }
+
+  /* معلومات الغرفة: بلا الوصف الطويل على الهاتف المضغوط */
+  body.inroom #vRoom #roomInfoCard .rowBetween .label { font-size: 11.5px; }
+  body.inroom #vRoom #roomInfoCard .disc { display: none; }
+  body.inroom #vRoom #roomInfoCard .switch {
+    margin-top: 4px;
+    padding: 4px 8px;
+    border-radius: 12px;
+  }
+  body.inroom #vRoom #roomInfoCard .switch .lb { font-size: 10.5px; line-height: 1.3; }
+  body.inroom #vRoom #roomInfoCard .switch .tg { width: 36px; height: 20px; flex-basis: 36px; }
+  body.inroom #vRoom #roomInfoCard .switch .tg::after { width: 14px; height: 14px; top: 3px; }
+  body.inroom #vRoom #roomInfoCard .btn.sm { height: 28px; padding: 0 10px; font-size: 11px; }
+}
+
+/* شاشات قصيرة بزاف (≤700px): ضغط إضافي — كنخبيو غير الشروحات،
+   التحكمات والأزرار كاملين كيبقاو باينين وواصلين. */
+@media (max-width: 759px) and (max-height: 700px) {
+  body.inroom #vRoom .rwInner { gap: 3px; padding-top: calc(env(safe-area-inset-top) + 4px); padding-bottom: calc(env(safe-area-inset-bottom) + 4px); }
+  body.inroom #vRoom .rwInner > .card { padding: 5px 8px; }
+  body.inroom #vRoom .rwTop { padding: 4px 7px; }
+  body.inroom #vRoom .rwTop .roundBtn { width: 28px; height: 28px; flex-basis: 28px; }
+  body.inroom #vRoom .rwTop .rwAv { width: 28px; height: 28px; font-size: 12px; }
+  body.inroom #vRoom .rwTop .rwHostTx b { font-size: 12px; }
+  body.inroom #vRoom .rwTop .rwCoins { height: 24px; font-size: 10.5px; }
+  body.inroom #vRoom .rwState { font-size: 9px; }
+  body.inroom #vRoom #roomBanner { font-size: 9.5px; padding: 3px 7px; }
+  body.inroom #vRoom .rwStage { padding: 4px 3px 3px; }
+  body.inroom #vRoom .rwStage .stageMeta { display: none; }
+  body.inroom #vRoom .rwStage .seatGrid { gap: 3px 3px !important; padding: 1px 0; }
+  body.inroom #vRoom .rwStage .seatBtn .av2,
+  body.inroom #vRoom .rwStage .seatBtn.free .si,
+  body.inroom #vRoom .rwStage .seatBtn.locked .si {
+    width: clamp(22px, 4.0vh, 30px) !important;
+    height: clamp(22px, 4.0vh, 30px) !important;
+    font-size: clamp(11px, 1.6vh, 14px) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .nm2 { font-size: 9px !important; }
+  body.inroom #vRoom .rwStage .seatBtn .lb { font-size: 8px !important; }
+  body.inroom #vRoom .rwStage .seatBtn .mi2 {
+    width: 14px !important; height: 14px !important;
+    font-size: 7.5px !important;
+    bottom: 12px !important;
+    inset-inline-end: calc(50% - clamp(12px, 2.1vh, 16px)) !important;
+  }
+  body.inroom #vRoom .rwStage .seatBtn .crown2 {
+    font-size: 10px !important;
+    inset-inline-end: calc(50% - clamp(12px, 2.1vh, 16px)) !important;
+  }
+  body.inroom #vRoom .rwStage .listeners { margin-top: 2px; }
+  body.inroom #vRoom .rwStage .listeners .lChip { font-size: 8.5px; padding: 1px 6px; }
+  body.inroom #vRoom .rwCtl .ctlBtn { min-height: 46px !important; font-size: 9px !important; }
+  body.inroom #vRoom .rwCtl .ctlBtn:not(.micCtl) > span:first-child,
+  body.inroom #vRoom .rwCtl .ctlBtn:not(.micCtl) svg { width: 29px !important; height: 29px !important; font-size: 13px !important; }
+  body.inroom #vRoom .rwCtl .ctlBtn.micCtl .micIco { width: 36px !important; height: 36px !important; }
+  body.inroom #vRoom .rwPillRow .vPill,
+  body.inroom #vRoom .rwPillRow .chipBtn { font-size: 9px; padding: 2px 7px; }
+  body.inroom #vRoom #vHint { font-size: 9px; }
+  body.inroom #vRoom .chatCard { max-height: 60px; }
+  body.inroom #vRoom .chatCard .chatRow .chatIn,
+  body.inroom #vRoom .chatCard .chatRow .btn { height: 30px !important; }
+  body.inroom #vRoom #hostBox .gCard { flex-basis: 56px; min-height: 42px !important; }
+  body.inroom #vRoom #hostBox .gCard .gIcon { font-size: 15px; }
+  body.inroom #vRoom #hostBox .gCard b { font-size: 10px; }
+  body.inroom #vRoom #hostBox #startBtn { flex-basis: 84px; height: 36px; font-size: 12px; }
+  body.inroom #vRoom #tabBox #openTabBtn { height: 28px; font-size: 11px; }
+  body.inroom #vRoom #soloBox #soloBodyEl,
+  body.inroom #vRoom #soloBox #soloNoBotsEl { display: none; }
+  body.inroom #vRoom #roundBox { max-height: 52px; }
+  body.inroom #vRoom #roomInfoCard .switch { padding: 4px 7px; margin-top: 4px; }
+}
+
+/* هواتف قصيرة ≤779px: شرح «بوحدك» كيتخبّى (البانر كيبقى، ورسالة الحالة
+   كتقول نفس الشي) باش المقعد 30 وكل الأزرار يبقاو فالشاشة. */
+@media (max-width: 759px) and (max-height: 779px) {
+  body.inroom #vRoom #soloBox #soloBodyEl,
+  body.inroom #vRoom #soloBox #soloNoBotsEl { display: none; }
+}
