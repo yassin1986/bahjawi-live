@@ -232,6 +232,14 @@ body.visualOnly .roomWorld{animation:none!important;transform:none!important}
    const _rr=document.getElementById('roundBox'); if(_rr){_rr.removeAttribute('hidden'); _rr.style.setProperty('display','block','important');}
    const _rb=document.getElementById('roundBox'); if(_rb&&!_rb.innerHTML.trim()) _rb.innerHTML='<div class="chatMsg"><b>لعبة توضيحية</b> · هاد المحتوى للعرض البصري فقط فالـfixture</div>';
  }
+ /* بطاقات ألعاب المضيف التوضيحية: نفس بنية engine.js والألعاب الحقيقية السبعة
+    (APP_GAMES)، كتتعمر غير فحالة المضيف/المزدحم بحال التطبيق الحقيقي،
+    والأزرار كلها كتعطل مع باقي عناصر الـfixture التحت. */
+ const fixtureGames=[['xo','⭕','XO','لاعبان',1],['quiz','❓','كويز','2 حتى 4 لاعبين',0],['dom','🁫','دومينو','2 حتى 4 لاعبين',0],['draw','🎨','ارسم و خمّن','حتى 6 لاعبين',0],['ludo','🎲','لودو المسار','مسار واحد سريع، 2-4 لاعبين',0],['hc','🃏','كارت كبير','كوتشينة سريعة: أكبر كارطة كتاخد النقطة',0],['sp','⚡','شكون أسرع','سباق إدقاق: شكون كيلقط أول واحد',0]];
+ if(qp.get('mode')==='host'||qp.get('mode')==='crowded'){
+   const _gg=document.getElementById('gGrid');
+   if(_gg) _gg.innerHTML=fixtureGames.map(function(g){return '<button class="gCard'+(g[4]?' on':'')+'" type="button" data-pick="'+g[0]+'"><span class="gIcon">'+g[1]+'</span><b>'+g[2]+'</b><span>'+g[3]+'</span></button>';}).join('');
+ }
  document.querySelectorAll('button,input,textarea,a').forEach(el=>{if(el.tagName==='A')el.removeAttribute('href');else el.disabled=true;});
  document.addEventListener('submit',e=>e.preventDefault(),true); document.addEventListener('click',e=>{if(e.target.closest('a,button'))e.preventDefault();},true);
 })();
