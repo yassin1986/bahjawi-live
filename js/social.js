@@ -583,6 +583,13 @@
     }
     if(tgt.id === "roomCasinoBack"){ closeRoomCasino(); return; }
     if(tgt.dataset.gamespick){
+      /* لعبة جارية دابا: النقر على أي لعبة فالورقة كيرجّع شاشة اللعبة الجارية فوراً،
+         للمضيف والضيف بجوج، بلا ما يتبدل اختيار اللعبة الجاية ديال المضيف */
+      if(app.st && app.st.phase === "play" && app.st.game){
+        app.dismissRound = null; app.screen = "game"; closeGames();
+        try{ if(typeof paint === "function") paint(); }catch(e){}
+        return;
+      }
       app.selGame = tgt.dataset.gamespick;
       try{ if(typeof renderRoom === "function") renderRoom(); }catch(e){}
       paintGamesSheet(); closeGames();
@@ -590,10 +597,6 @@
       if(app.isHost){
         var hb2 = $("hostBox"); if(hb2){ hb2.classList.remove("collapsed"); try{ hb2.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
         try{ showToast("ختارتي " + gName + "، اضغط بدا اللعبة"); }catch(e){}
-      } else if(app.st && app.st.phase === "play" && app.dismissRound === app.st.round && app.st.game === app.selGame){
-        /* اللعبة الجارية مخفية بيد اللاعب: النقر عليها فالورقة كيرجعها ليه */
-        app.dismissRound = null; app.screen = "game";
-        try{ if(typeof paint === "function") paint(); }catch(e){}
       } else {
         try{ showToast("المضيف هو اللي كيختار ويبدا اللعبة"); }catch(e){}
       }
