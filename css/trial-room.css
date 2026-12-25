@@ -1181,3 +1181,88 @@ body.inroom .rwCtl #gameToggle .hubIco { font-size: 19px !important; letter-spac
     line-height: 1.45 !important;
   }
 }
+
+/* v10 landscape fix (built on de284ec, acceptance T2): on short landscape
+   viewports the in-flow room content (top strip, round bar, two seat rows,
+   listeners row, 88px bottom bar) overflowed the screen height and the
+   bottom bar sat below the viewport. Landscape-only compaction: smaller
+   top/round strips, vh-sized seat avatars, slimmer bottom bar, and the
+   stage flexes down (min-height:0) instead of pushing the bar out.
+   Portrait rules above are unchanged. Display/CSS only: no LiveKit,
+   mic, mute, join, wallet, gift or game logic. */
+@media (max-width: 900px) and (orientation: landscape) {
+  body.inroom .rwInner { gap: 4px !important; padding: 4px 10px calc(4px + env(safe-area-inset-bottom)) !important; }
+  body.inroom .rwTop .roundBtn { width: 30px !important; height: 30px !important; flex-basis: 30px !important; }
+  body.inroom .rwTop .rwAv { width: 30px !important; height: 30px !important; font-size: 13px !important; }
+  body.inroom .rwTop .rwHostTx { line-height: 1.25 !important; }
+  body.inroom .rwTop .rwHostTx b { font-size: 12px !important; }
+  body.inroom .rwTop .rwHostTx span { font-size: 9px !important; }
+  body.inroom .rwTop .rwCoins { height: 26px !important; font-size: 11px !important; padding: 0 9px !important; }
+  body.inroom .rwState { height: 11px !important; line-height: 11px !important; font-size: 8.5px !important; }
+  body.inroom #roomBanner .banner { padding: 2px 8px !important; font-size: 9.5px !important; line-height: 1.25 !important; }
+  body.inroom #roundBox:not([hidden]) { padding: 2px 8px !important; font-size: 9.5px !important; }
+  body.inroom #roundBox .rbBar { min-height: 22px !important; }
+  body.inroom #roundBox .rbAct,
+  body.inroom #roundBox .rbToggle { min-height: 21px !important; padding: 1px 7px !important; font-size: 9px !important; }
+  body.inroom .rwStage { flex: 1 1 auto !important; min-height: 0 !important; padding: 6px 8px 4px !important; }
+  body.inroom .seatGrid { gap: 6px 4px !important; grid-auto-rows: minmax(0, auto) !important; }
+  body.inroom .seatGrid > .seatBtn { padding-top: 6px !important; gap: 2px !important; }
+  body.inroom .seatBtn .av2,
+  body.inroom .seatBtn.free .si,
+  body.inroom .seatBtn.locked .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.free .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.locked .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si {
+    width: min(38px, 10.5vh) !important;
+    height: min(38px, 10.5vh) !important;
+    font-size: 16px !important;
+  }
+  body.inroom .seatBtn.free .si::after { font-size: 19px !important; }
+  body.inroom .seatGrid.seats-expanded > .seatBtn.free .si::after { font-size: 19px !important; }
+  body.inroom .seatBtn .mi2 { top: 6px !important; inset-inline-end: calc(50% - 26px) !important; width: 16px !important; height: 16px !important; font-size: 9px !important; }
+  body.inroom .seatBtn .nm2,
+  body.inroom .seatBtn .lb { font-size: 9px !important; line-height: 1.3 !important; padding: 1px 5px !important; }
+  body.inroom .moreSeatsBtn { margin-top: 6px !important; padding: 5px 16px !important; font-size: 11px !important; }
+  body.inroom .listeners { height: 18px !important; min-height: 18px !important; max-height: 18px !important; margin-top: 4px !important; }
+  body.inroom .rwCtl { height: 62px !important; min-height: 62px !important; }
+  body.inroom .rwCtl #giftOpen > span:first-child,
+  body.inroom .rwCtl #gameToggle > span:first-child,
+  body.inroom .rwCtl #radioBtn .ctlIco,
+  body.inroom .rwCtl #roomMoreBtn .ctlIco {
+    width: 42px !important; height: 42px !important;
+    min-width: 42px !important; min-height: 42px !important;
+    font-size: 20px !important;
+  }
+  body.inroom .rwCtl #chatToggle > svg {
+    width: 42px !important; height: 42px !important;
+    min-width: 42px !important; min-height: 42px !important;
+    padding: 11px !important;
+  }
+  body.inroom .rwCtl #micBtn { width: 54px !important; height: 54px !important; }
+  body.inroom .rwCtl .micIco svg { width: 17px !important; height: 17px !important; }
+  body.inroom .rwCtl #micBtnTxt { font-size: 8px !important; }
+  body.inroom .rwCtl .ctlBtn > span:last-child { font-size: 9.5px !important; }
+  body.inroom .chatCard:not(.collapsed) {
+    bottom: calc(66px + env(safe-area-inset-bottom)) !important;
+    max-height: min(54vh, 320px) !important;
+  }
+  body.inroom .chatCard:not(.collapsed) .chatList { max-height: calc(min(54vh, 320px) - 88px) !important; }
+  body.inroom.kbOpen .chatCard:not(.collapsed) {
+    bottom: calc(66px + env(safe-area-inset-bottom)) !important;
+    max-height: min(54vh, 320px) !important;
+  }
+  body.inroom.kbOpen .chatCard:not(.collapsed) .chatList { max-height: calc(min(54vh, 320px) - 88px) !important; }
+  body.inroom .seatGrid.seats-expanded {
+    top: 6px !important;
+    bottom: calc(66px + env(safe-area-inset-bottom)) !important;
+    grid-auto-rows: minmax(60px, auto) !important;
+  }
+  body.inroom .seatGrid.seats-expanded > .seatBtn { padding-top: 6px !important; }
+  body.inroom .roomMorePanel,
+  body.inroom #renRow,
+  body.inroom.gamePicked #hostBox,
+  body.inroom:has(#hostBox #resumeBtn:not([hidden])) #hostBox,
+  body.inroom .rwPillRow { bottom: calc(72px + env(safe-area-inset-bottom)) !important; }
+}
