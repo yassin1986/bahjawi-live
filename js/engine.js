@@ -86,7 +86,7 @@ var I18N = {
     drawSend:"صيفط", drawGuessed:"{n} لقاها!", drawMask:"{n} حروف", drawTimeLeft:"باقي {n} ثانية", drawWrong:"ماشي هي",
     drawLog:"التخمينات", drawNoGuesses:"مازال حتى تخمين", drawReveal:"الكلمة كانت", drawRoundOf:"الجولة {a} من {b}",
     drawClear:"مسح الرسم", drawSpectator:"متفرج", drawTimeout:"الوقت سالا", drawSolved:"تحلات", drawGuessLog:"{n}: {g}",
-    onlineLabel:"متصل", connectingLabel:"كيتصل…", offlineLabel:"مقطوع", playersCount:"اللاعبين ({a}/{b})",
+    onlineLabel:"متصل", connectingLabel:"كيتصل…", offlineLabel:"مقطوع", playersCount:"{a} حاضر · {b} لاعب",
     stateConnecting:"كنتصلو بالغرفة…", stateOffline:"ما كاينش اتصال بالغرفة، كنعاودو الاتصال…",
     stateAlone:"الغرفة محلولة، نتا بوحدك دابا. زيد لاعب (ولا تبويب ثاني) باش تبدا.",
     stateLobby:"جاهزين: {n} لاعبين متصلين. المضيف يقدر يبدا اللعبة.",
@@ -160,7 +160,7 @@ var I18N = {
     drawSend:"Envoyer", drawGuessed:"{n} a trouvé !", drawMask:"{n} lettres", drawTimeLeft:"{n} s restantes", drawWrong:"Ce n'est pas ça",
     drawLog:"Réponses", drawNoGuesses:"Pas encore de réponse", drawReveal:"Le mot était", drawRoundOf:"Manche {a} sur {b}",
     drawClear:"Effacer", drawSpectator:"Spectateur", drawTimeout:"Temps écoulé", drawSolved:"Trouvé", drawGuessLog:"{n} : {g}",
-    onlineLabel:"En ligne", connectingLabel:"Connexion…", offlineLabel:"Hors ligne", playersCount:"Joueurs ({a}/{b})",
+    onlineLabel:"En ligne", connectingLabel:"Connexion…", offlineLabel:"Hors ligne", playersCount:"{a} en ligne · {b} joueurs",
     stateConnecting:"Connexion à la salle…", stateOffline:"Pas de connexion à la salle, on réessaie…",
     stateAlone:"Salle ouverte, tu es seul. Ajoute un joueur (ou un 2e onglet) pour lancer.",
     stateLobby:"Prêts : {n} joueurs en ligne. L'hôte peut lancer la partie.",
@@ -234,7 +234,7 @@ var I18N = {
     drawSend:"Send", drawGuessed:"{n} got it!", drawMask:"{n} letters", drawTimeLeft:"{n}s left", drawWrong:"Not it",
     drawLog:"Guesses", drawNoGuesses:"No guesses yet", drawReveal:"The word was", drawRoundOf:"Round {a} of {b}",
     drawClear:"Clear", drawSpectator:"Spectator", drawTimeout:"Time is up", drawSolved:"Solved", drawGuessLog:"{n}: {g}",
-    onlineLabel:"Online", connectingLabel:"Connecting…", offlineLabel:"Offline", playersCount:"Players ({a}/{b})",
+    onlineLabel:"Online", connectingLabel:"Connecting…", offlineLabel:"Offline", playersCount:"{a} online · {b} players",
     stateConnecting:"Joining the room…", stateOffline:"Room connection lost, retrying…",
     stateAlone:"Room is open and you are alone. Add a player (or a 2nd tab) to start.",
     stateLobby:"Ready: {n} players online. The host can start the game.",
@@ -366,7 +366,7 @@ var I18N_APP = {
     meLang:"اللغة", meLimitsTitle:"شنو خدام وشنو ما خدامش",
     meLimitsBody:"خدام بجد: الغرف، اللاعبين وحالتهم، الشات الكتابي، الألعاب الأربعة، والصوت داخل الغرف عبر LiveKit. ما خدامش: الفيديو، والحساب/المحفظة، والنشر فالموقع الحي.",
     lobbyToggle:"بين الغرفة فقائمة «غرف شاعلة دابا»",
-    playerWord:"لاعب", nickAuto:"عطيناك سميّة مؤقتة، بدلها من «أنا»",
+    playerWord:"لاعب", guestWord:"ضيف", nickAuto:"عطيناك سميّة مؤقتة، بدلها من «أنا»",
     prevBody:"هاد الصفحة ماشي فالموقع الحي. الغرف والشات والألعاب كتخدم بجد بين الأجهزة فوق Supabase Realtime. الصوت داخل الغرف خدام عبر LiveKit، والميك كيتفعّل غير إلا ضغطتي عليه وسمحتي للمتصفح.",
     rdHit:"أغاني وبوب مغربي", rdMars:"رياضة وتعليق", rdMedina:"أغاني وأخبار", rdMfm:"موسيقى مغربية", rdManarat:"قرآن وبرامج", rdPlus:"أغاني سوس",
     navAria:"التنقل الرئيسي"
@@ -403,7 +403,7 @@ var I18N_APP = {
     meLang:"Langue", meLimitsTitle:"Ce qui marche et ce qui ne marche pas",
     meLimitsBody:"Ça marche : salles, joueurs et leur état, chat écrit, les 4 jeux, et la voix dans les salles via LiveKit. Pas encore : la vidéo, le compte/portefeuille, et la publication sur le site en ligne.",
     lobbyToggle:"Afficher ma salle dans « Salles ouvertes »",
-    playerWord:"Joueur", nickAuto:"Nom temporaire donné, change-le dans « Moi »",
+    playerWord:"Joueur", guestWord:"Invité", nickAuto:"Nom temporaire donné, change-le dans « Moi »",
     prevBody:"Cette page n'est pas le site en ligne. Salles, chat et jeux fonctionnent vraiment entre appareils via Supabase Realtime. La voix passe par LiveKit, et le micro ne s'ouvre que si tu le touches et autorises le navigateur.",
     rdHit:"Pop et tubes marocains", rdMars:"Sport et commentaire", rdMedina:"Musique et infos", rdMfm:"Musique marocaine", rdManarat:"Coran et émissions", rdPlus:"Musique du Souss",
     navAria:"Navigation principale"
@@ -440,7 +440,7 @@ var I18N_APP = {
     meLang:"Language", meLimitsTitle:"What works and what does not",
     meLimitsBody:"Working: rooms, players and their live state, written chat, the 4 games, and voice inside rooms over LiveKit. Not yet: video, the account/wallet, and publishing on the live site.",
     lobbyToggle:"Show my room in \"Rooms open now\"",
-    playerWord:"Player", nickAuto:"Temporary name given, change it in \"Me\"",
+    playerWord:"Player", guestWord:"Guest", nickAuto:"Temporary name given, change it in \"Me\"",
     prevBody:"This page is not the live site. Rooms, chat and games really work across devices through Supabase Realtime. Voice runs over LiveKit, and the mic only opens when you tap it and allow the browser.",
     rdHit:"Moroccan pop", rdMars:"Sport and commentary", rdMedina:"Music and news", rdMfm:"Moroccan music", rdManarat:"Quran and shows", rdPlus:"Souss music",
     navAria:"Main navigation"
@@ -3205,7 +3205,8 @@ function renderRoom(){
     var bm = ev.target.closest("[data-adminrm]");
     if(bm && window.BHAdmin && BHAdmin.requestRemovePlayer(bm.getAttribute("data-adminrm"))) showToast(t("adminReqSent"));
   };
-  $("pCount").textContent = t("playersCount", { a: list.length, b: MAX_PLAYERS });
+  var _present = 0; list.forEach(function(p){ if(isOnline(p)) _present++; });
+  $("pCount").textContent = t("playersCount", { a: _present, b: list.length });
   paintRoomState();
   renderChat();
   $("roomDisc").innerHTML = '<b>' + esc(t("humansNote")) + '</b><br>' + esc(t("fairNote"));

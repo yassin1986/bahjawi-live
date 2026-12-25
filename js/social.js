@@ -115,7 +115,7 @@
         '</span></button>';
     }
     var nm = r.name || TT("roomsFree", "غرفة فاتحة");
-    var n = Number(r.n) || 1;
+    var n = (r.n == null || r.n === "") ? null : Number(r.n);
     var g = r.game ? (GAME_AR[r.game] || r.game) : "";
     var cov = ghost
       ? "linear-gradient(150deg,#221a26,#140e18)"
@@ -126,7 +126,7 @@
     return '<button class="liveCard' + (ghost ? " ghost" : "") + (feat ? " feat" : "") + '" type="button" data-joincode="' + E(r.code) + '">' +
       '<span class="cov" style="background:' + cov + '">' + covImg +
         '<span class="lvBadge"><i></i>LIVE</span>' +
-        '<span class="ears">👂 ' + n + '</span>' +
+        ((n == null || isNaN(n)) ? '' : '<span class="ears">👂 ' + n + '</span>') +
       '</span>' +
       '<span class="body">' +
         '<span class="host"><span class="hAv" style="background:' + grad(nm) + '">' + E(initial(nm)) + '</span>' +
@@ -146,7 +146,7 @@
   S.renderHomeRooms = function(){
     var box = $("homeRooms"); if(!box) return;
     var mine = (app.code && !(typeof lobbyHidden === "function" && lobbyHidden()))
-      ? { code: app.code, name: app.nick || TT("you", "نتا"), n: online().length || 1, game: app.st && app.st.game, mine:true }
+      ? { code: app.code, name: app.nick || TT("you", "نتا"), n: online().length, game: app.st && app.st.game, mine:true }
       : null;
     var list = roomsFiltered();
     var seen = {};
@@ -169,7 +169,7 @@
   S.renderRoomsTab = function(){
     var box = $("roomsList"); if(!box) return;
     var mine = app.code
-      ? { code: app.code, name: app.nick || TT("you","نتا"), n: online().length || 1, game: app.st && app.st.game, mine:true }
+      ? { code: app.code, name: app.nick || TT("you","نتا"), n: online().length, game: app.st && app.st.game, mine:true }
       : null;
     var list = roomsFiltered();
     var h = "";
@@ -299,7 +299,11 @@
     var rdy = READY_ROOMS.filter(function(x){ return x.code === app.code; })[0];
     if(nm) nm.textContent = rdy ? rdy.title : (app.nick || "غرفتي");
     var lsn = $("rwListeners");
-    if(lsn) lsn.textContent = (online().length || 1) + " فالغرفة";
+    if(lsn){
+      var _mic = 0;
+      try{ if(app.st && app.st.seats) app.st.seats.forEach(function(r){ if(r && r.mic && !(typeof seatIsGhost === "function" && seatIsGhost(r))) _mic++; }); }catch(e){}
+      lsn.textContent = online().length + " فالغرفة · " + _mic + " فالمايك";
+    }
     var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
     var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
   }

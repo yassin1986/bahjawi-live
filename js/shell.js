@@ -346,11 +346,23 @@ function goTab(tab){
 
 /* ---------- إنشاء/دخول (نفس منطق المحرك، بزيادة اختيار اللعبة) ---------- */
 /* سميّة: ما كنحبسوش اللاعب فالبيبان. إلا ما كتبش سميّة كنعطيوه واحدة ونقولو ليه يبدلها */
+function autoGuestTag(){
+  var letters = String(app.peerId || "").replace(/[^a-fA-F]/g, "").toUpperCase();
+  return (letters + "XX").slice(0, 2);
+}
+function autoGuestNick(){
+  var gw = t("guestWord");
+  if(!gw || gw === "guestWord") gw = "ضيف";
+  return gw + " " + autoGuestTag();
+}
+function isLegacyAutoNick(n){
+  return /^(لاعب|Joueur|Player)\s+\d{3}$/.test(String(n || "").trim());
+}
 function ensureNick(){
   var f = ($("nickInput") && $("nickInput").value || "").trim();
   var v = app.nick || f;
-  if(!v){
-    v = t("playerWord") + " " + String(Math.floor(100 + Math.random()*900));
+  if(!v || isLegacyAutoNick(v)){
+    v = autoGuestNick();
     showToast(t("nickAuto"));
   }
   app.nick = v.slice(0,16);
@@ -424,6 +436,10 @@ function initApp(){
     var baseName = (app.nick || "").trim() || "player";
     app.nick = (baseName + " " + seat).slice(0,16);
   }
+  if(!app.seat && app.nick && isLegacyAutoNick(app.nick)){
+    app.nick = autoGuestNick();
+    store(LS_NICK, app.nick);
+  }
   $("nickInput").value = app.nick || "";
   if(room && room.length === CODE_LEN){
     $("codeInput").value = room;
@@ -438,7 +454,7 @@ function initApp(){
       app.code = room; app.screen = "room"; app.st = null; app.isHost = false;
     }else{
       /* جهاز جديد من رابط الدعوة: كنعطيوه سمية مؤقتة وكندخلوه نيشان */
-      app.nick = (t("playerWord") || "player") + " " + String(Math.floor(100 + Math.random()*900));
+      app.nick = autoGuestNick();
       store(LS_NICK, app.nick);
       app.code = room; app.screen = "room"; app.st = null; app.isHost = false;
       $("homeHint").hidden = false;
