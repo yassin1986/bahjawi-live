@@ -964,3 +964,20 @@
     body.inroom .chatCard { min-height: 72px !important; }
   }
 }
+
+/* v8: الوضع الموسّع مدمج باش يبانو صفوف أكثر، وتسميات المقاعد بلا تداخل */
+@media (max-width: 900px) {
+  body.inroom .seatGrid.seats-expanded { grid-auto-rows: minmax(80px, auto) !important; }
+  body.inroom .seatGrid.seats-expanded > .seatBtn { padding-top: 8px !important; }
+  body.inroom .seatGrid.seats-expanded > .seatBtn .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.free .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.locked .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si {
+    width: min(52px, 14vw) !important;
+    height: min(52px, 14vw) !important;
+  }
+  body.inroom .seatGrid.seats-expanded > .seatBtn.free .si::after { font-size: 25px !important; }
+  body.inroom .seatBtn .nm2,
+  body.inroom .seatBtn .lb { width: 108% !important; }
+}
