@@ -513,3 +513,390 @@
     bottom: calc(52px + 8px + env(safe-area-inset-bottom));
   }
 }
+
+/* ===== v6 (preview-room-ref, reference A2245915): full-screen phone room.
+   Moroccan background stays lit behind everything; the page itself never
+   scrolls — only the chat list (and the expanded seat grid) scroll inside.
+   Collapsed seats show the first 10 (2 rows x 5); all 30 seats stay in the
+   system and open with «باقي المقاعد». Schedule/details form a slim
+   segmented pill under the top bar; the detail list opens on tap as an
+   overlay. Bottom row is fixed: المزيد / راديو / اطلب الميك / لعب جماعي /
+   هدية (chat/hand/share/rename/leave-seat live in the المزيد panel and
+   delegate to the same existing buttons). Display/CSS only: no LiveKit,
+   mic, mute, join, wallet, gift or game logic changes. ===== */
+@media (max-width: 900px) {
+  body.inroom #vRoom {
+    background: linear-gradient(180deg, rgba(38,16,72,.34), rgba(18,6,36,.52) 55%, rgba(26,9,44,.66)), url("../assets/rooms/sahra.jpg") center top / cover no-repeat !important;
+  }
+  body.inroom .rwInner {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 6px 10px calc(8px + env(safe-area-inset-bottom)) !important;
+    overflow: hidden !important;
+  }
+  body.inroom .rwInner > * { min-width: 0; flex: none; }
+  body.inroom .rwTop { order: 0; margin: 0 !important; }
+  body.inroom .rwState { order: 1; margin: 0 !important; height: 14px; line-height: 14px; font-size: 9px; }
+  body.inroom #roomBanner { order: 2; margin: 0 !important; }
+  body.inroom #roomBanner:empty { display: none !important; }
+
+  /* جدول اللعب / التفاصيل: شريط رقيق مقسّم، والتفاصيل كتفتح كطبقة بالضغط */
+  body.inroom #roundBox:not([hidden]) {
+    order: 3;
+    position: relative !important;
+    top: auto !important;
+    inset-inline: auto !important;
+    margin: 0 !important;
+    padding: 4px 10px !important;
+    background: rgba(16, 9, 30, .9) !important;
+    border: 1px solid rgba(245,197,66,.4) !important;
+    border-radius: 999px !important;
+    font-size: 10.5px;
+    z-index: 6;
+  }
+  body.inroom #roundBox .rbDetail {
+    position: absolute;
+    top: calc(100% + 6px);
+    inset-inline: 0;
+    z-index: 30;
+    padding: 8px 10px !important;
+    background: rgba(16, 9, 30, .97) !important;
+    border: 1px solid rgba(245,197,66,.4);
+    border-radius: 14px;
+    max-height: 38vh;
+    overflow: auto;
+    box-shadow: 0 14px 34px rgba(0,0,0,.5);
+  }
+
+  /* المرحلة: الخلفية المغربية مضوية، طبقة خفيفة غير باش يتقرا النص */
+  body.inroom .rwStage {
+    order: 4;
+    margin: 0 !important;
+    padding: 12px 8px 8px !important;
+    overflow: hidden !important;
+    background: linear-gradient(180deg, rgba(59,17,99,.30), rgba(18,3,36,.48));
+  }
+  body.inroom .rwStage::before { opacity: .55 !important; }
+  body.inroom .seatGrid {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-rows: none !important;
+    gap: 12px 4px !important;
+    width: 100%;
+    margin: 0 !important;
+    padding: 2px 0 0;
+    overflow: visible;
+  }
+  body.inroom .seatGrid > .seatBtn {
+    grid-column: auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 12px 0 0 !important;
+    gap: 3px !important;
+  }
+  /* مطوي: 10 مقاعد الأولى (صفّين)؛ الباقي كيبقى فالنظام ويتحل بالزر */
+  body.inroom .seatGrid:not(.seats-expanded) > .seatBtn:nth-child(n+11) { display: none !important; }
+  body.inroom .seatGrid.seats-expanded {
+    max-height: 34vh;
+    overflow-y: auto !important;
+    padding-inline-end: 4px;
+  }
+  body.inroom .seatBtn .av2,
+  body.inroom .seatBtn.free .si,
+  body.inroom .seatBtn.locked .si {
+    width: min(62px, 16.5vw) !important;
+    height: min(62px, 16.5vw) !important;
+    min-width: 0; min-height: 0;
+    border-radius: 50%;
+    border: 2.5px solid rgba(245,197,66,.8) !important;
+    font-size: 22px !important;
+  }
+  body.inroom .seatBtn.on .av2 { border-color: #f5c542 !important; background: linear-gradient(150deg,#4a3570,#241547) !important; }
+  body.inroom .seatBtn.mine .av2 { border-color: #fff !important; box-shadow: 0 0 0 3px rgba(108,60,233,.6), 0 8px 20px rgba(0,0,0,.45) !important; }
+  body.inroom .seatBtn.speaking .av2 {
+    border-color: #f5c542 !important;
+    animation: bhRefSpeak 1s ease-in-out infinite !important;
+  }
+  body.inroom .seatBtn.free .si {
+    background: radial-gradient(circle at 50% 34%, rgba(245,197,66,.18), rgba(43,24,84,.92) 72%) !important;
+    color: #b7a8ff;
+    font-size: 0 !important;
+  }
+  body.inroom .seatBtn.free .si::after { content: "👤"; font-size: 30px !important; line-height: 1; }
+  body.inroom .seatBtn.locked .si { font-size: 24px !important; background: rgba(24,14,44,.85) !important; }
+  body.inroom .seatBtn .nm2,
+  body.inroom .seatBtn .lb {
+    display: block;
+    max-width: 100%;
+    height: auto !important;
+    max-height: 22px;
+    margin: 0;
+    padding: 2px 7px;
+    background: rgba(12, 7, 24, .66);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 999px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0,0,0,.8);
+  }
+  body.inroom .seatBtn .seatGift {
+    background: rgba(245,197,66,.20) !important;
+    border: 1px solid rgba(245,197,66,.45);
+    color: #ffd97a !important;
+    font-size: 9.5px !important;
+  }
+  body.inroom .seatBtn .mi2 {
+    top: 12px !important;
+    bottom: auto !important;
+    inset-inline-end: calc(50% - 34px) !important;
+    width: 22px !important; height: 22px !important;
+    font-size: 11px !important;
+    background: #8c1d2f !important;
+    border: 1.5px solid rgba(255,255,255,.5) !important;
+    z-index: 3;
+  }
+  body.inroom .seatBtn.live2 .mi2 { background: #1fae62 !important; }
+  body.inroom .seatBtn .crown2 { top: -2px !important; inset-inline-start: calc(50% - 15px) !important; font-size: 21px !important; }
+  body.inroom .seatBtn .hd2 { top: 2px !important; inset-inline-start: calc(50% - 13px) !important; font-size: 14px !important; }
+
+  body.inroom .moreSeatsBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px auto 0;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(245,197,66,.55);
+    background: rgba(16, 9, 30, .88);
+    color: #ffd97a;
+    font-size: 12px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,.35);
+  }
+  body.inroom .moreSeatsBtn[hidden] { display: none !important; }
+  body.inroom .listeners {
+    flex: none;
+    height: 22px; min-height: 22px; max-height: 22px;
+    margin: 8px 0 0 !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    justify-content: flex-start;
+  }
+
+  /* الشات لتحت فالتدفق: هو بوحدو اللي كيتمرر */
+  body.inroom .chatCard {
+    order: 5;
+    position: static !important;
+    inset-inline: auto !important;
+    bottom: auto !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    display: flex !important;
+    flex-direction: column;
+    background: rgba(12, 7, 24, .58) !important;
+    border: 1px solid rgba(255,255,255,.10) !important;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+    pointer-events: auto !important;
+    overflow: hidden;
+  }
+  body.inroom .chatCard.collapsed { display: none !important; }
+  body.inroom .chatCard .chatList {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow-y: auto !important;
+    pointer-events: auto;
+  }
+  body.inroom .chatList .chatMsg {
+    max-width: 92%;
+    background: rgba(10, 6, 18, .72);
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  body.inroom .chatList .chatAv {
+    display: inline-grid;
+    place-items: center;
+    width: 24px; height: 24px;
+    margin-inline-end: 6px;
+    border-radius: 50%;
+    background: linear-gradient(150deg,#3a2d55,#1d1429);
+    border: 1.5px solid rgba(245,197,66,.65);
+    color: #ffd97a;
+    font-size: 11px;
+    font-weight: 800;
+    vertical-align: middle;
+    flex: none;
+  }
+  body.inroom .chatCard .voiceRecBar { width: auto !important; margin: 6px 0 0 !important; }
+  body.inroom .chatCard .chatRow {
+    flex: none;
+    margin-top: 6px !important;
+    pointer-events: auto;
+  }
+
+  /* الصف التحتي ثابت: المزيد / راديو / الميك / لعب جماعي / هدية */
+  body.inroom .rwCtl {
+    order: 6;
+    position: relative;
+    display: flex !important;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+    height: 88px; min-height: 88px;
+    margin: 0 !important;
+    padding: 2px 0 0 !important;
+    overflow: visible;
+  }
+  body.inroom .rwCtl #chatToggle,
+  body.inroom .rwCtl #handBtn,
+  body.inroom .rwCtl #shareBtn { display: none !important; }
+  body.inroom .rwCtl .ctlBtn {
+    flex: 1 1 0;
+    max-width: 76px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  body.inroom .rwCtl .ctlBtn > span:last-child { display: block !important; white-space: nowrap; }
+  body.inroom .rwCtl #giftOpen > span:first-child,
+  body.inroom .rwCtl #gameToggle > span:first-child,
+  body.inroom .rwCtl #radioBtn .ctlIco,
+  body.inroom .rwCtl #roomMoreBtn .ctlIco {
+    box-sizing: border-box;
+    width: 56px !important; height: 56px !important;
+    min-width: 56px; min-height: 56px;
+    border-radius: 18px;
+    display: grid; place-items: center;
+    font-size: 26px !important;
+    line-height: 1;
+    background: radial-gradient(circle at 50% 30%, rgba(245,197,66,.16), rgba(38,20,72,.92)) !important;
+    border: 1.5px solid rgba(245,197,66,.4) !important;
+    box-shadow: 0 8px 18px rgba(0,0,0,.4);
+  }
+  body.inroom .rwCtl #roomMoreBtn { order: 1; }
+  body.inroom .rwCtl #radioBtn { order: 2; }
+  body.inroom .rwCtl #micBtn {
+    order: 3;
+    flex: 0 0 auto;
+    width: 70px; height: 70px;
+    border-radius: 50% !important;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    background: linear-gradient(160deg,#ffd97a,#e8a91c) !important;
+    border: 2px solid rgba(255,244,214,.85) !important;
+    box-shadow: 0 10px 24px rgba(232,169,28,.45);
+    color: #2a1503 !important;
+    font-size: 25px;
+    line-height: 1;
+  }
+  body.inroom .rwCtl #micBtn .micIco {
+    width: auto !important; height: auto !important; min-width: 0; min-height: 0;
+    background: none !important; border: 0 !important; border-radius: 0;
+  }
+  body.inroom .rwCtl #micBtnTxt { display: block; font-size: 9.5px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+  body.inroom .rwCtl #gameToggle { order: 4; }
+  body.inroom .rwCtl #giftOpen { order: 5; }
+
+  /* لوحة «المزيد»: كتفوض للأزرار الأصلية الحالية (شات/يد/شارك/سمية/مقعد/كود) */
+  body.inroom .roomMorePanel {
+    position: absolute;
+    inset-inline: 10px;
+    bottom: calc(88px + 14px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(18, 10, 34, .97) !important;
+    border: 1px solid rgba(245,197,66,.45);
+    border-radius: 16px;
+    box-shadow: 0 16px 38px rgba(0,0,0,.55);
+  }
+  body.inroom .roomMorePanel[hidden] { display: none !important; }
+  body.inroom .roomMorePanel button {
+    flex: 1 1 30%;
+    padding: 11px 6px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.06);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  body.inroom .roomMorePanel button[hidden] { display: none !important; }
+
+  /* شريط الأخطاء/إعادة المحاولة كيبقى باين غير ملي كتحتاجو الخدمة */
+  body.inroom .rwPillRow {
+    display: none !important;
+    position: absolute;
+    inset-inline: 10px;
+    bottom: calc(88px + 14px + env(safe-area-inset-bottom));
+    z-index: 41;
+    margin: 0 !important; padding: 0 !important;
+    pointer-events: none;
+  }
+  body.inroom .rwPillRow:has(#vRetry:not([hidden])) {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+  }
+  body.inroom .rwPillRow > * { pointer-events: auto; }
+  body.inroom #renRow { bottom: calc(88px + 14px + env(safe-area-inset-bottom)) !important; }
+  body.inroom.gamePicked #hostBox,
+  body.inroom:has(#hostBox #resumeBtn:not([hidden])) #hostBox {
+    bottom: calc(88px + 14px + env(safe-area-inset-bottom)) !important;
+  }
+
+  @media (max-height: 610px) {
+    body.inroom .seatBtn .av2,
+    body.inroom .seatBtn.free .si,
+    body.inroom .seatBtn.locked .si { width: min(50px, 14vw) !important; height: min(50px, 14vw) !important; }
+    body.inroom .seatBtn.free .si::after { font-size: 24px !important; }
+    body.inroom .seatGrid { gap: 8px 4px !important; }
+  }
+  body.inroom.kbOpen .rwState,
+  body.inroom.kbOpen #roomBanner,
+  body.inroom.kbOpen #roundBox { display: none !important; }
+  body.inroom.kbOpen .chatCard { flex: none !important; }
+  body.inroom.kbOpen .chatCard .chatList { flex: none !important; max-height: 48px !important; }
+  body.inroom.kbOpen .seatBtn .av2,
+  body.inroom.kbOpen .seatBtn.free .si,
+  body.inroom.kbOpen .seatBtn.locked .si { width: min(44px, 12vw) !important; height: min(44px, 12vw) !important; }
+  body.inroom.kbOpen .seatBtn.free .si::after { font-size: 21px !important; }
+  body.inroom.kbOpen .seatBtn .seatGift { display: none !important; }
+}
+@keyframes bhRefSpeak {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245,197,66,.75), 0 8px 20px rgba(0,0,0,.45); }
+  50% { box-shadow: 0 0 0 9px rgba(245,197,66,0), 0 8px 20px rgba(0,0,0,.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.inroom .seatBtn.speaking .av2 { animation: none !important; }
+}

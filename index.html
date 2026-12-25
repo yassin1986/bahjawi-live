@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
-<link rel="stylesheet" href="css/trial-room.css?v=roomfix5b">
+<link rel="stylesheet" href="css/trial-room.css?v=roomref6">
 </head>
 <body>
 
@@ -319,6 +319,7 @@
       <div class="rwStage">
         <p class="stageMeta" id="stageMeta"></p>
         <div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد الميك"></div>
+        <button class="moreSeatsBtn" type="button" id="moreSeatsBtn" aria-expanded="false">👥 باقي المقاعد (<span id="moreSeatsCount">20</span>)</button>
         <div class="listeners" id="listeners"></div>
       </div>
 
@@ -343,12 +344,29 @@
         </button>
         <button class="ctlBtn" type="button" id="gameToggle" aria-label="ألعاب">
           <span aria-hidden="true" style="font-size:19px">🎲</span>
-          <span>ألعاب</span>
+          <span>لعب جماعي</span>
         </button>
         <button class="ctlBtn" type="button" id="shareBtn" aria-label="شارك">
           <span aria-hidden="true" style="font-size:19px">🔗</span>
           <span>شارك</span>
         </button>
+        <button class="ctlBtn" type="button" id="radioBtn" aria-label="راديو">
+          <span aria-hidden="true" class="ctlIco" style="font-size:22px">📻</span>
+          <span>راديو</span>
+        </button>
+        <button class="ctlBtn" type="button" id="roomMoreBtn" aria-label="المزيد" aria-expanded="false">
+          <span aria-hidden="true" class="ctlIco" style="font-size:22px">☰</span>
+          <span>المزيد</span>
+        </button>
+      </div>
+
+      <div class="roomMorePanel" id="roomMorePanel" hidden role="menu" aria-label="المزيد">
+        <button type="button" id="moreChatBtn">💬 <span>الشات</span></button>
+        <button type="button" id="moreHandBtn">✋ <span id="moreHandTxt">طلب الكلمة</span></button>
+        <button type="button" id="moreShareBtn">🔗 <span>شارك الغرفة</span></button>
+        <button type="button" id="moreRenBtn">✎ <span>بدّل السميّة</span></button>
+        <button type="button" id="moreLeaveSeatBtn">💺 <span>قف من المقعد</span></button>
+        <button type="button" id="moreCopyBtn">#+ <span>نسخ كود الغرفة</span></button>
       </div>
 
       <div class="rwPillRow">
@@ -636,5 +654,6 @@
 <script src="js/casino-dice.js?v=phase1"></script>
 <script src="js/casino-bingo.js?v=casino1"></script>
 <script src="js/trial-android.js?v=roomfix5"></script>
+<script src="js/trial-room-ref.js?v=roomref6"></script>
 </body>
 </html>

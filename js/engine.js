@@ -453,7 +453,7 @@ Object.keys(I18N_APP).forEach(function(l){
 var I18N_STAGE = {
   ar: {
     stageTitle:"المرحلة · مقاعد الميك", micAsk:"طلب الميك", handAsk:"طلب الكلمة", leaveSeat:"قف من المقعد",
-    seatFreeShort:"مقعد", seatLockedShort:"مغلق", seatTaken:"هاد المقعد معمور، خود واحد آخر.",
+    seatFreeShort:"مقعد فارغ", seatLockedShort:"مغلق", seatTaken:"هاد المقعد معمور، خود واحد آخر.",
     seatLocked:"المقعد مسدود من المسؤول.", seatAsked:"طلبك وصل للمسؤول، تسنى شوية.",
     seatHere:"نتا فهاد المقعد.", listening:"كيسمعو", speaking:"فالمايك", pending:"طلبات",
     shEmptyTitle:"مقعد فاضي", shLockedTitle:"مقعد مسدود", shMineTitle:"المقعد ديالك", shOtherTitle:"مقعد",
@@ -2456,9 +2456,9 @@ function renderChat(){
   var h = "";
   app.chat.forEach(function(m){
     if(m.voice){
-      h += '<div class="chatMsg voiceMsg' + (m.me ? " me" : "") + '"><b>' + esc(m.name) + '</b><span class="vmRow"><audio controls preload="metadata" src="data:' + esc(m.voice.mime) + ';base64,' + esc(m.voice.data) + '"></audio><span class="vmDur">' + vmFmt(m.voice.dur) + '</span></span></div>';
+      h += '<div class="chatMsg voiceMsg' + (m.me ? " me" : "") + '"><span class="chatAv" aria-hidden="true">' + esc((m.name||"?").trim().charAt(0).toUpperCase()) + '</span><b>' + esc(m.name) + '</b><span class="vmRow"><audio controls preload="metadata" src="data:' + esc(m.voice.mime) + ';base64,' + esc(m.voice.data) + '"></audio><span class="vmDur">' + vmFmt(m.voice.dur) + '</span></span></div>';
     }else{
-      h += '<div class="chatMsg' + (m.me ? " me" : "") + '"><b>' + esc(m.name) + '</b>' + esc(m.body) + '</div>';
+      h += '<div class="chatMsg' + (m.me ? " me" : "") + '"><span class="chatAv" aria-hidden="true">' + esc((m.name||"?").trim().charAt(0).toUpperCase()) + '</span><b>' + esc(m.name) + '</b>' + esc(m.body) + '</div>';
     }
   });
   box.innerHTML = h;
