@@ -4,11 +4,48 @@
    - Collapsed seats: first 10 seats (2 rows of 5). The rest stay in
      the system/DOM and open with the more-seats button (no seat removed).
    - Radio button opens the existing games/radio sheet on its radio tab.
+   - Chat is folded by default and opens from the bottom chat button;
+     unread messages while folded show a badge on that button.
+   - Expanded seats open as an independent overlay panel.
    - More panel delegates to the existing chat/hand/share/rename/
      leave-seat/copy buttons (same handlers, same logic).
    No LiveKit, mic, mute, join, wallet, gift or game logic is touched. */
 (function () {
   var COLLAPSED_N = 10;
+  var unread = 0, lastChatCount = 0, wasInRoom = false;
+  function chatCardEl() { return document.getElementById("chatCard"); }
+  function chatMsgCount() {
+    var cl = document.getElementById("chatList");
+    return cl ? cl.querySelectorAll(".chatMsg").length : 0;
+  }
+  function updateBadge() {
+    var b = document.getElementById("chatToggle");
+    if (!b) return;
+    var badge = b.querySelector(".chatBadge");
+    if (!unread) { if (badge) badge.remove(); return; }
+    if (!badge) {
+      badge = document.createElement("em");
+      badge.className = "chatBadge";
+      b.appendChild(badge);
+    }
+    badge.textContent = unread > 99 ? "99+" : String(unread);
+  }
+  function setUnread(n) {
+    unread = Math.max(0, Math.min(99, Math.floor(Number(n) || 0)));
+    updateBadge();
+  }
+  function syncChatBtn() {
+    var cc = chatCardEl(), b = document.getElementById("chatToggle");
+    if (!cc || !b) return;
+    var open = !cc.classList.contains("collapsed");
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open && unread) { unread = 0; updateBadge(); }
+  }
+  function foldChat() {
+    var cc = chatCardEl();
+    if (cc) cc.classList.add("collapsed");
+    syncChatBtn();
+  }
 
   function grid() { return document.getElementById("seatGrid"); }
   function expanded() {
@@ -25,6 +62,14 @@
       btn.innerHTML = on
         ? "👥 أخفِ باقي المقاعد"
         : "👥 باقي المقاعد (" + n + ")";
+    }
+    if (on && g) {
+      setTimeout(function () {
+        var mine = g.querySelector(".seatBtn.mine");
+        if (mine) {
+          try { g.scrollTop = Math.max(0, mine.offsetTop - g.clientHeight / 2 + mine.offsetHeight / 2); } catch (e) {}
+        }
+      }, 40);
     }
   }
   function syncSeats() {
@@ -75,6 +120,8 @@
 
     if (t.closest("#moreSeatsBtn")) { setExpanded(!expanded()); return; }
 
+    if (t.closest("#chatToggle")) { setTimeout(syncChatBtn, 0); return; }
+
     if (t.closest("#radioBtn")) {
       e.preventDefault();
       clickId("gameToggle");
@@ -117,6 +164,25 @@
     var g = grid();
     if (!g) { setTimeout(watch, 600); return; }
     syncSeats();
+    if (document.body.classList.contains("inroom")) { wasInRoom = true; foldChat(); }
+    var bodyObs = new MutationObserver(function () {
+      var inRoom = document.body.classList.contains("inroom");
+      if (inRoom && !wasInRoom) { foldChat(); lastChatCount = chatMsgCount(); }
+      wasInRoom = inRoom;
+      syncChatBtn();
+    });
+    bodyObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    var cl0 = document.getElementById("chatList");
+    if (cl0) {
+      lastChatCount = chatMsgCount();
+      new MutationObserver(function () {
+        var n = chatMsgCount();
+        var cc = chatCardEl();
+        if (cc && cc.classList.contains("collapsed") && n > lastChatCount) setUnread(unread + (n - lastChatCount));
+        lastChatCount = n;
+        syncChatBtn();
+      }).observe(cl0, { childList: true });
+    }
     var obs = new MutationObserver(function () { syncSeats(); syncMorePanel(); });
     obs.observe(g, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
     var hb = document.getElementById("handBtn");

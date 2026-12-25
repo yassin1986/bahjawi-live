@@ -291,20 +291,23 @@
     var recip = isUuid(opts.recipientUuid) ? opts.recipientUuid : null;
     if(state.mode !== "server") return Promise.resolve({ ok:false, local:true });
     if(recip && recip === state.userId) return Promise.resolve({ ok:false, error:"cannot gift yourself" });
+    if(!recip) return Promise.resolve({ ok:false, error:"recipient wallet not found", recipientMissing:true, insufficient:false, sent:0, cost:0, credited:0 });
     var _idem = opts.idempotencyKey || newOperationKey(); /* v3: مفتاح لكل إيماءة؛ الخارجي كيعطيه باش إعادة المحاولة تعاود بنفسو */
     var _cached = opCached(_idem);
     if(_cached) return _cached;
-    var doneN = 0, last = null;
+    var doneN = 0, last = null, sumCost = 0, sumCredited = 0;
     function step(){
-      if(doneN >= qty) return Promise.resolve({ ok:true, coins:state.balance, credited:(last && last.credited) });
+      if(doneN >= qty) return Promise.resolve({ ok:true, coins:state.balance, credited:sumCredited, cost:sumCost, sent:doneN });
       var body = { p_room_id:String(opts.roomId || ""), p_recipient_id:recip, p_gift_key:giftKey, p_idempotency_key:(_idem + ":u" + doneN) }; /* v3: مفتاح لكل وحدة هدية */
       return authed("POST", "/rest/v1/rpc/send_gift", body).then(function(r){
         var d = Array.isArray(r.data) ? r.data[0] : r.data;
         if(!r.ok || !d || d.ok === false){
           var m = errMsg(r);
-          return { ok:false, error:m, insufficient:/insufficient/i.test(m), sent:doneN };
+          return { ok:false, error:m, insufficient:/insufficient/i.test(m), sent:doneN, cost:sumCost, credited:sumCredited };
         }
         doneN++; last = d;
+        sumCost += Number(d.cost != null ? d.cost : (d.amount != null ? d.amount : 0)) || 0;
+        sumCredited += Number(d.credited != null ? d.credited : 0) || 0;
         if(d.coins != null) setCache(d.coins);
         return step();
       });
@@ -631,6 +634,12 @@
     api.ready = Promise.resolve(state);
   }else{
     api.ready = init();
+    /* مزامنة دورية خفيفة: الرصيد المعروض خاصو يتبع الخادم إلا تبدل من بلاصة أخرى */
+    setInterval(function(){
+      try{
+        if(state.mode === "server" && !document.hidden) syncFromServer().catch(function(){});
+      }catch(e){}
+    }, 60000);
     /* الدخول/الخروج بالإيميل كيوقع فـ auth.js بوحدو: كنراقبو تبديل الجلسة
        وكنعاودو التهيئة بنفس auth.uid الجديد (بلا ما نبدلو auth.js). */
     setInterval(function(){
