@@ -616,7 +616,7 @@ var I18N_G2 = {
     rbHintLive:"الجولة خدامة. إلا بغيت تلعب، دخل فليستة الجولة الجاية.",
     rbIn:"فاللعبة", rbWatch:"كيتفرج",
     rbJoin:"دخل الجولة الجاية", rbQueued:"نتا فليستة الجولة الجاية…", rbQueueNote:"غير تسالي هاد الجولة، كتدخل مع الجماعة.",
-    rbOut:"تفرّج غير هاد الجولة", rbInBtn:"رجع نلعب",
+    rbOut:"تفرّج غير هاد الجولة", rbInBtn:"رجع نلعب", rbDetails:"التفاصيل",
     rbQueueOk:"دخلتي فليستة الجولة الجاية",
     specTitle:"نتا كتفرج فهاد الجولة", specHint:"اللعبة خدامة دابا. إلا بغيت تلعب، سجل راسك فالجولة الجاية.",
     rbOutOk:"وليتي كتفرج غير", rbBackOk:"رجعتي تلعب",
@@ -635,7 +635,7 @@ var I18N_G2 = {
     rbHintLive:"Manche en cours. Pour jouer, inscris-toi pour la suivante.",
     rbIn:"En jeu", rbWatch:"Spectateur",
     rbJoin:"Entrer à la manche suivante", rbQueued:"Tu es sur la liste…", rbQueueNote:"Tu entres dès la fin de cette manche.",
-    rbOut:"Regarder seulement cette manche", rbInBtn:"Rejouer",
+    rbOut:"Regarder seulement cette manche", rbInBtn:"Rejouer", rbDetails:"Détails",
     rbQueueOk:"Inscrit pour la manche suivante",
     specTitle:"Tu regardes cette manche", specHint:"La partie est en cours. Inscris-toi pour la manche suivante.",
     rbOutOk:"Tu es en spectateur", rbBackOk:"Tu rejoues",
@@ -654,7 +654,7 @@ var I18N_G2 = {
     rbHintLive:"Round in progress. Want in? Join the queue for the next one.",
     rbIn:"Playing", rbWatch:"Watching",
     rbJoin:"Join next round", rbQueued:"You're on the list…", rbQueueNote:"You're in as soon as this round ends.",
-    rbOut:"Watch this round only", rbInBtn:"Play again",
+    rbOut:"Watch this round only", rbInBtn:"Play again", rbDetails:"Details",
     rbQueueOk:"You're queued for the next round",
     specTitle:"You are watching this round", specHint:"The round is live. Put yourself in for the next one.",
     rbOutOk:"You're watching now", rbBackOk:"You're back in",
@@ -3220,20 +3220,45 @@ function renderRoom(){
   try{ renderGifts(); }catch(e){}
 }
 
-/* جدول اللعب: شكون داخل وشكون كيتفرج، مع دخول/خروج واضح */
+/* جدول اللعب: شكون داخل وشكون كيتفرج، مع دخول/خروج واضح.
+   roomfix5: شريط رقيق سطر واحد فوق الميكات (بلا ما يغطيهم)، والتفاصيل
+   واللائحة كاملة كتفتح غير بالضغط على «التفاصيل». أزرار الانضمام/الخروج
+   (rbQueueBtn/rbOutBtn) ونفس رسائل wantin/wantout بلا تغيير. */
 function renderRoundBox(){
   var box = $("roundBox"); if(!box) return;
   var st = app.st;
-  if(!app.code || !st){ box.hidden = true; return; }
+  var hideBox = function(){ box.hidden = true; try{ document.body.classList.remove("rbBarOn"); }catch(e){} };
+  if(!app.code || !st){ hideBox(); return; }
   var list = players().filter(isOnline);
   if(!list.length) list = players();   /* احتياط: اللاعب اللي دخل متأخر */
-  if(!list.length){ box.hidden = true; return; }
+  if(!list.length){ hideBox(); return; }
   box.hidden = false;
+  try{ document.body.classList.add("rbBarOn"); }catch(e){}
   var playing = st.phase === "play";
   var order = st.order || [], outIds = st.out || [], queueIds = st.queue || [];
-  var h = '<div class="rbHead"><span class="label">' + esc(t("rbTitle")) + '</span>' +
-    (playing ? '<span class="chip gold">' + esc(t("roundWord")) + " " + st.round + '</span>' : '') + '</div>';
-  h += '<p class="hint" style="margin:6px 0 0">' + esc(t(playing ? "rbHintLive" : "rbHint")) + '</p>';
+  var iAmIn = playing ? order.indexOf(app.peerId) !== -1 : outIds.indexOf(app.peerId) === -1;
+  var amQueued = !iAmIn && queueIds.indexOf(app.peerId) !== -1;
+  var amOut = !playing && outIds.indexOf(app.peerId) !== -1;
+  var me = null;
+  list.forEach(function(p){ if(p.id === app.peerId) me = p; });
+  var myWord = iAmIn ? t("rbIn") : (amQueued ? t("rbQueued") : t("rbWatch"));
+  var open = !!app.rbOpen;
+  var h = '<div class="rbBar"><span class="label rbTitleLbl">' + esc(t("rbTitle")) + '</span>' +
+    (playing ? '<span class="chip gold rbRoundChip">' + esc(t("roundWord")) + " " + st.round + '</span>' : '') +
+    '<span class="rbMine">' + esc((me && me.name) || "?") + ' · ' + esc(myWord) + '</span>';
+  if(!app.isHost){
+    if(playing && !iAmIn){
+      h += '<button class="btn sm rbAct ' + (amQueued ? "" : "primary") + '" type="button" id="rbQueueBtn"' +
+        (amQueued ? " disabled" : "") + '>' + esc(t(amQueued ? "rbQueued" : "rbJoin")) + '</button>';
+    }else if(!playing){
+      h += '<button class="btn sm rbAct ' + (amOut ? "primary" : "ghost") + '" type="button" id="rbOutBtn">' +
+        esc(t(amOut ? "rbInBtn" : "rbOut")) + '</button>';
+    }
+  }
+  h += '<button class="rbToggle" type="button" id="rbToggle" aria-expanded="' + (open ? "true" : "false") + '">' +
+    esc(t("rbDetails")) + (open ? ' \u25B4' : ' \u25BE') + '</button></div>';
+  h += '<div class="rbDetail" id="rbDetail"' + (open ? "" : " hidden") + '>';
+  h += '<p class="hint" style="margin:4px 0 0">' + esc(t(playing ? "rbHintLive" : "rbHint")) + '</p>';
   list.forEach(function(p){
     var inn = playing ? order.indexOf(p.id) !== -1 : outIds.indexOf(p.id) === -1;
     var q = !inn && queueIds.indexOf(p.id) !== -1;
@@ -3241,26 +3266,22 @@ function renderRoundBox(){
     h += '<div class="rbRow ' + (inn ? "in" : "watch") + '"><span class="nm">' + esc(p.name || "?") +
       (p.id === app.peerId ? ' · ' + esc(t("youShort")) : '') + '</span><span class="st">' + esc(word) + '</span></div>';
   });
-  var iAmIn = playing ? order.indexOf(app.peerId) !== -1 : outIds.indexOf(app.peerId) === -1;
-  if(!app.isHost){
-    if(playing && !iAmIn){
-      var queued = queueIds.indexOf(app.peerId) !== -1;
-      h += '<div class="gap"></div><button class="btn ' + (queued ? "" : "primary") + '" type="button" id="rbQueueBtn"' +
-        (queued ? " disabled" : "") + '>' + esc(t(queued ? "rbQueued" : "rbJoin")) + '</button>';
-      if(queued) h += '<p class="hint" style="margin:6px 0 0">' + esc(t("rbQueueNote")) + '</p>';
-    }else if(!playing){
-      var amOut = outIds.indexOf(app.peerId) !== -1;
-      h += '<div class="gap"></div><button class="btn ' + (amOut ? "primary" : "ghost") + '" type="button" id="rbOutBtn">' +
-        esc(t(amOut ? "rbInBtn" : "rbOut")) + '</button>';
-    }
-  }
+  if(!app.isHost && playing && amQueued) h += '<p class="hint" style="margin:6px 0 0">' + esc(t("rbQueueNote")) + '</p>';
+  h += '</div>';
   box.innerHTML = h;
+  var tg = $("rbToggle");
+  if(tg) tg.onclick = function(){
+    app.rbOpen = !app.rbOpen;
+    var d = $("rbDetail"); if(d) d.hidden = !app.rbOpen;
+    this.setAttribute("aria-expanded", app.rbOpen ? "true" : "false");
+    this.textContent = t("rbDetails") + (app.rbOpen ? " \u25B4" : " \u25BE");
+  };
   var qb = $("rbQueueBtn");
   if(qb) qb.onclick = function(){ this.disabled = true; this.textContent = t("rbQueued"); send({ t:"wantin", from:app.peerId }); };
   var ob = $("rbOutBtn");
   if(ob) ob.onclick = function(){
-    var amOut = (app.st.out || []).indexOf(app.peerId) !== -1;
-    send({ t:"wantout", from:app.peerId, on: amOut ? false : true });
+    var amOut2 = (app.st.out || []).indexOf(app.peerId) !== -1;
+    send({ t:"wantout", from:app.peerId, on: amOut2 ? false : true });
   };
 }
 

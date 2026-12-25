@@ -1,0 +1,515 @@
+/* Trial APK room-only display fix v5 (roomfix5), built on 38bc8b5 + v4 roomfix.
+   v5: #roundBox (جدول اللعب) no longer overlays the mics: slim one-line bar
+   above the stage with التفاصيل toggle; stage padding shifts down while
+   shown. engine.js renderRoundBox writes the compact bar; wantin/wantout
+   messages and all sound/LiveKit logic unchanged.
+   CSS/display only: no LiveKit, mic, mute, join, wallet or gift logic.
+   v4 (Veeki reference A2184858, user: "chat and games grouped"):
+   seats fill most of the screen (first 20 as 5x4 enlarged, seats 21-30
+   visible compact, no page scroll); ONE bottom row groups the mic,
+   gift and game buttons beside the chat input pill; hand/share/chat and
+   rename become a slim floating chip row just above that bottom row
+   (Veeki tabs area); chat messages float translucent over the lower
+   room background with their own scroll; the composer stays pinned.
+   The host game picker stays out of flow: after a pick in the games
+   sheet, body.gamePicked (display-only in trial-android.js) raises a
+   slim start bar; starting/resuming clears it. engine.js/social.js
+   untouched. No Veeki assets copied; Bahjawi identity kept. */
+@media (max-width: 900px) {
+  body.inroom {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+  body.inroom #app {
+    height: var(--bh-vvh, 100dvh) !important;
+    min-height: 0 !important;
+    max-height: var(--bh-vvh, 100dvh) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  body.inroom #vRoom {
+    height: var(--bh-vvh, 100dvh) !important;
+    min-height: 0 !important;
+    max-height: var(--bh-vvh, 100dvh) !important;
+    overflow: hidden !important;
+  }
+  body.inroom .rwInner {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100%;
+    margin: 0 auto !important;
+    padding: 4px 8px calc(2px + env(safe-area-inset-bottom)) !important;
+    overflow: hidden !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    /* row 5 (52px) is the ONE bottom row: rwCtl carries mic/gift/games
+       in it, chatCard (absolute) pins the input pill into the same row,
+       and rwPillRow + three ctl buttons float as chips just above it.
+       Nothing below the stage takes flow height any more. */
+    grid-template-rows: 38px 16px auto minmax(0, 1fr) 52px;
+    gap: 2px;
+    align-content: stretch;
+  }
+  body.inroom .rwInner > * { min-width: 0; }
+
+  body.inroom .rwTop { grid-row: 1; margin: 0 !important; min-height: 0; }
+  body.inroom .rwState { grid-row: 2; margin: 0 !important; min-height: 0; overflow: hidden; font-size: 8.5px; line-height: 16px; }
+  body.inroom #roomBanner { grid-row: 3; margin: 0 !important; min-height: 0; overflow: hidden; }
+  body.inroom #roomBanner .banner {
+    margin: 0 !important; min-height: 0; padding: 3px 8px !important;
+    font-size: 10px !important; line-height: 1.25; border-radius: 10px;
+  }
+
+  /* Stage: seats top-aligned at a real height filling most of the
+     screen; the background below them stays visible and carries the
+     floating chat messages (Veeki/Zaffa). */
+  body.inroom .rwStage {
+    grid-row: 4;
+    position: relative;
+    display: flex !important;
+    flex-direction: column;
+    flex: none !important;
+    min-height: 0 !important;
+    height: 100%;
+    overflow: hidden !important;
+    justify-content: flex-start !important;
+    padding: 6px 4px !important;
+  }
+  body.inroom .rwStage::before { opacity: .38 !important; }
+  body.inroom .rwStage > * { position: relative; }
+  body.inroom .stageMeta { display: none !important; }
+  body.inroom .seatGrid {
+    flex: none;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0;
+    display: grid !important;
+    grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, clamp(66px, 13vh, 112px)) 20px;
+    grid-auto-flow: row;
+    align-content: start;
+    justify-items: center;
+    align-items: stretch;
+    gap: 3px 1px !important;
+    overflow: visible;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(-n+20) { grid-column: span 2; }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) { grid-column: span 1; }
+  body.inroom .seatBtn {
+    box-sizing: border-box;
+    width: 100%; height: 100%; min-width: 0; min-height: 0 !important;
+    padding: 5px 0 0 !important; margin: 0 !important;
+    display: flex !important; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 1px !important; overflow: visible; line-height: 1;
+    border-radius: 7px;
+  }
+  body.inroom .seatBtn .av2,
+  body.inroom .seatBtn.free .si,
+  body.inroom .seatBtn.locked .si {
+    box-sizing: border-box;
+    width: min(64px, 100%, calc(13vh - 28px)) !important;
+    height: min(64px, calc(13vh - 28px)) !important;
+    min-width: 0; min-height: 0;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 22px !important;
+    line-height: 1;
+    flex: none;
+  }
+  body.inroom .seatBtn.free .si {
+    border: 2px solid rgba(245,197,66,.55) !important;
+    background: radial-gradient(circle at 50% 35%, rgba(245,197,66,.22), rgba(46,16,84,.55)) !important;
+    color: #f5c542;
+    font-size: 0 !important;
+  }
+  body.inroom .seatBtn.free .si::after { content: "🪑"; font-size: 27px !important; line-height: 1; }
+  body.inroom .seatBtn.locked .si { font-size: 21px !important; }
+  body.inroom .seatBtn .nm2,
+  body.inroom .seatBtn.free .lb,
+  body.inroom .seatBtn.locked .lb {
+    display: block; max-width: 100%; height: 12px; max-height: 12px;
+    margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: 9.5px !important; line-height: 12px !important; text-align: center;
+    flex: none;
+  }
+  /* Gift total chip in flow under the name (Veeki hearts line). */
+  body.inroom .seatBtn .seatGift {
+    position: static !important; transform: none !important;
+    margin: 1px 0 0 !important; padding: 1px 7px !important;
+    font-size: 8.5px !important; line-height: 1.3 !important;
+    flex: none;
+  }
+  body.inroom .seatBtn .mi2 {
+    top: auto !important; bottom: 24px !important; inset-inline-end: calc(50% - 31px) !important;
+    width: 17px !important; height: 17px !important; font-size: 9px !important;
+    display: grid; place-items: center;
+  }
+  body.inroom .seatBtn .hd2 { top: 0 !important; inset-inline-start: calc(50% - 24px) !important; font-size: 11px !important; }
+  body.inroom .seatBtn .crown2 { top: -2px !important; inset-inline-start: calc(50% - 22px) !important; font-size: 11px !important; }
+  /* Overflow seats 21-30 remain visible in one compact row. */
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) {
+    height: 20px !important; min-height: 20px !important; max-height: 20px !important;
+    padding-top: 1px !important;
+    border-radius: 50%;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatBtn:nth-child(n+21) .si {
+    width: 17px !important; height: 17px !important; min-height: 17px !important;
+    font-size: 8px !important;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .si::after { font-size: 9px !important; }
+  body.inroom .seatGrid > .seatBtn.free .si { font-size: 0 !important; }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .nm2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .lb,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .mi2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .hd2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .crown2 { display: none !important; }
+  body.inroom .listeners {
+    flex: 0 0 16px; min-height: 16px; max-height: 16px;
+    margin: 3px 0 0 !important; padding: 0; flex-wrap: nowrap; overflow-x: auto;
+    justify-content: flex-start; gap: 3px;
+  }
+  body.inroom .listeners .lChip { flex: 0 0 auto; padding: 1px 5px; font-size: 8px; line-height: 13px; }
+
+  /* ONE bottom row (52px, grid row 5): mic + games + gift icons grouped
+     at the inline-end side (phones LTR-visible left group in the RTL
+     reference), the chat input pill sits in the same row beside them. */
+  body.inroom .rwCtl {
+    grid-row: 5;
+    display: flex !important;
+    align-items: center; justify-content: flex-end;
+    gap: 6px;
+    height: 52px; min-height: 0; margin: 0 !important; padding: 0 !important;
+    overflow: visible;
+  }
+  body.inroom .rwCtl .ctlBtn {
+    box-sizing: border-box; min-width: 0; min-height: 0;
+    flex: none !important; margin: 0 !important; padding: 0 !important;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+    font-size: 8px !important; line-height: 1.1;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+  }
+  body.inroom .rwCtl #micBtn { order: 1; width: 54px; height: 52px; }
+  body.inroom .rwCtl #gameToggle { order: 2; width: 46px; height: 46px; }
+  body.inroom .rwCtl #giftOpen { order: 3; width: 46px; height: 46px; }
+  body.inroom .rwCtl .micIco {
+    box-sizing: border-box; width: 34px !important; height: 34px !important;
+    min-width: 34px; min-height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+  }
+  body.inroom .rwCtl .micIco svg { width: 19px; height: 19px; }
+  body.inroom .rwCtl #micBtnTxt { display: block; margin-top: 1px; font-size: 8px !important; line-height: 1.15; white-space: nowrap; }
+  body.inroom .rwCtl #gameToggle > span:first-child,
+  body.inroom .rwCtl #giftOpen > span:first-child {
+    box-sizing: border-box; width: 44px !important; height: 44px !important;
+    min-width: 44px; min-height: 44px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 21px !important; line-height: 1;
+    background: radial-gradient(circle at 50% 32%, rgba(245,197,66,.20), rgba(46,16,84,.62)) !important;
+    border: 1px solid rgba(245,197,66,.35) !important;
+  }
+  body.inroom .rwCtl #gameToggle > span:last-child,
+  body.inroom .rwCtl #giftOpen > span:last-child { display: none !important; }
+  /* hand / share / chat stay reachable as a slim floating chip row just
+     above the bottom row (Veeki tabs area), not in flow. */
+  body.inroom .rwCtl #chatToggle,
+  body.inroom .rwCtl #handBtn,
+  body.inroom .rwCtl #shareBtn {
+    position: absolute;
+    bottom: calc(52px + 10px + env(safe-area-inset-bottom));
+    width: 34px !important; height: 34px !important; min-width: 34px; min-height: 34px;
+    border-radius: 50% !important;
+    background: rgba(18, 9, 30, .72) !important;
+    border: 1px solid rgba(255,255,255,.16) !important;
+    z-index: 9;
+  }
+  body.inroom .rwCtl #chatToggle { inset-inline-start: 8px; }
+  body.inroom .rwCtl #handBtn { inset-inline-start: 48px; }
+  body.inroom .rwCtl #shareBtn { inset-inline-start: 88px; }
+  body.inroom .rwCtl #chatToggle svg { width: 17px; height: 17px; }
+  body.inroom .rwCtl #chatToggle > span,
+  body.inroom .rwCtl #handBtnTxt { display: none !important; }
+  body.inroom .rwCtl #handBtn > span:first-child,
+  body.inroom .rwCtl #shareBtn > span:first-child {
+    width: auto !important; height: auto !important; min-width: 0; min-height: 0;
+    background: none !important; border: 0 !important;
+    font-size: 16px !important; line-height: 1;
+    display: grid; place-items: center;
+  }
+
+  /* Floating chip row continuation: connection pill duplicates rwState
+     (hidden); rename / leave-seat / retry chips sit after the three
+     icon chips above the bottom row. */
+  body.inroom .rwPillRow {
+    position: absolute;
+    inset-inline-start: 128px;
+    inset-inline-end: 8px;
+    bottom: calc(52px + 10px + env(safe-area-inset-bottom));
+    height: 34px; min-height: 34px; max-height: 34px;
+    z-index: 9;
+    display: flex !important; align-items: center; gap: 6px;
+    margin: 0 !important; padding: 0 !important;
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+    pointer-events: none;
+  }
+  body.inroom .rwPillRow > * {
+    pointer-events: auto; flex: 0 0 auto; margin: 0 !important;
+    height: 34px; padding: 0 10px !important;
+    display: inline-flex; align-items: center;
+    font-size: 9px !important; line-height: 1.2 !important;
+    background: rgba(18, 9, 30, .72) !important;
+    border: 1px solid rgba(255,255,255,.16) !important; border-radius: 999px !important;
+  }
+  body.inroom .rwPillRow .vPill { display: none !important; }
+  body.inroom .rwPillRow > #leaveSeatBtn[hidden],
+  body.inroom .rwPillRow > #vRetry[hidden] { display: none !important; }
+
+  /* Veeki/Zaffa chat: no card box. Latest messages float semi-transparent
+     over the lower background/stage area with their own scroll; the
+     composer pill is pinned into the same bottom row as mic/gift/games. */
+  body.inroom .chatCard {
+    position: absolute;
+    inset-inline-start: 8px;
+    inset-inline-end: 172px;
+    bottom: calc(2px + env(safe-area-inset-bottom));
+    height: auto; max-height: none;
+    z-index: 8;
+    box-sizing: border-box;
+    display: flex !important; flex-direction: column; justify-content: flex-end;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    min-height: 0 !important;
+    margin: 0 !important; padding: 0 !important; gap: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+  body.inroom .chatCard.collapsed { display: none !important; }
+  body.inroom .chatCard .chatList {
+    pointer-events: auto;
+    flex: 0 1 auto; min-height: 0; max-height: 56px !important; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px;
+    /* float above the floating chip row, over the stage background;
+       horizontally the list may extend over the icon group zone only
+       on its own full-width card — messages stay translucent pills. */
+    margin: 0 0 50px -164px !important; padding: 0 !important;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    font-size: 10.5px; line-height: 1.35;
+  }
+  body.inroom .chatList:empty::before { content: none !important; display: none !important; }
+  body.inroom .chatList .chatEmpty {
+    align-self: flex-start;
+    background: rgba(10, 6, 18, .5); border-radius: 999px; padding: 3px 10px;
+    font-size: 9.5px; color: rgba(255,255,255,.75);
+  }
+  body.inroom .chatList .chatMsg {
+    flex: 0 0 auto;
+    align-self: flex-start; max-width: 82%;
+    background: rgba(10, 6, 18, .62);
+    border: 1px solid rgba(255,255,255,.09);
+    border-radius: 12px;
+    padding: 4px 9px;
+    overflow-wrap: anywhere;
+  }
+  body.inroom .chatList .chatMsg b { color: var(--gold2, #e9bd58); }
+  body.inroom .chatCard .voiceRecBar {
+    pointer-events: auto;
+    margin: 0 0 6px !important; padding: 5px 9px !important;
+    background: rgba(24, 16, 4, .88) !important; border-radius: 999px;
+    font-size: 10px !important;
+    width: calc(100% + 164px);
+  }
+  body.inroom .chatCard .voiceRecBar .btn { height: 30px !important; min-height: 30px; border-radius: 999px; }
+  body.inroom .chatCard .chatRow {
+    pointer-events: auto;
+    flex: 0 0 48px; min-height: 48px;
+    display: flex !important; align-items: center; gap: 5px;
+    margin: 0 !important; padding: 4px 6px !important;
+    background: rgba(14, 9, 22, .85) !important;
+    border: 1px solid rgba(255,255,255,.13) !important;
+    border-radius: 999px;
+  }
+  body.inroom .chatRow .chatIn {
+    flex: 1 1 auto; min-width: 0; width: 0; height: 36px !important; min-height: 36px;
+    padding: 0 6px !important; font-size: 12px;
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+  }
+  body.inroom .chatRow .btn {
+    flex: 0 0 auto; height: 36px !important; min-height: 36px; padding: 0 11px !important;
+    font-size: 11px; border-radius: 999px;
+  }
+  body.inroom .chatRow .vmBtn { min-width: 34px; width: 34px; padding: 0 !important; border-radius: 50% !important; }
+  body.inroom .chatCard #chatHint {
+    pointer-events: none; margin: 2px 0 0 !important; font-size: 8px; line-height: 1.2;
+    text-align: center; color: rgba(255,255,255,.8);
+  }
+
+  /* In-room game picker leaves the flow. It reappears only as a slim
+     floating start bar after a pick in the games sheet
+     (body.gamePicked, display-only in trial-android.js), or while a
+     round is live (resume). Closing/starting removes the class. */
+  body.inroom #hostBox { display: none !important; }
+  body.inroom.gamePicked #hostBox,
+  body.inroom:has(#hostBox #resumeBtn:not([hidden])) #hostBox {
+    display: flex !important;
+    position: absolute;
+    inset-inline: 8px;
+    bottom: calc(52px + 44px + 8px + env(safe-area-inset-bottom));
+    z-index: 7;
+    box-sizing: border-box;
+    height: 48px; max-height: 48px; min-height: 0 !important;
+    align-items: center; gap: 6px;
+    margin: 0 !important; padding: 5px 7px !important;
+    background: rgba(16, 10, 24, .93) !important;
+    border: 1px solid rgba(233,189,88,.4) !important;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  body.inroom #hostBox[hidden] { display: none !important; }
+  body.inroom.gamePicked #hostBox .rowBetween,
+  body.inroom.gamePicked #hostBox .startHint,
+  body.inroom.gamePicked #hostBox .gap { display: none !important; }
+  body.inroom.gamePicked #hostBox .gGrid {
+    flex: 1 1 auto; min-width: 0;
+    display: flex !important; height: 36px; min-height: 36px; max-height: 36px;
+    gap: 4px; margin: 0 !important; padding: 0 0 2px; overflow-x: auto; overflow-y: hidden;
+  }
+  body.inroom.gamePicked #hostBox .gCard {
+    box-sizing: border-box; flex: 0 0 78px; width: 78px; min-width: 78px;
+    min-height: 34px !important; height: 34px; max-height: 34px;
+    display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+    gap: 4px; padding: 3px 5px !important; border-radius: 10px;
+  }
+  body.inroom.gamePicked #hostBox .gCard .gIcon,
+  body.inroom.gamePicked #hostBox .gCard .gIco { flex: 0 0 auto; margin: 0; font-size: 13px !important; }
+  body.inroom.gamePicked #hostBox .gCard b,
+  body.inroom.gamePicked #hostBox .gCard .gNm { font-size: 9px !important; line-height: 1.1; }
+  body.inroom.gamePicked #hostBox .gCard > span:not(.gIcon):not(.gIco),
+  body.inroom.gamePicked #hostBox .gCard .gSub { display: none !important; }
+  body.inroom.gamePicked #hostBox #startBtn,
+  body.inroom.gamePicked #hostBox #resumeBtn {
+    flex: 0 0 96px; width: 96px;
+    box-sizing: border-box; min-height: 36px; height: 36px; max-height: 36px;
+    margin: 0 !important; padding: 2px 6px !important; font-size: 10px !important;
+    border-radius: 10px;
+  }
+  body.inroom.gamePicked #hostBox #resumeBtn[hidden],
+  body.inroom.gamePicked #hostBox #startBtn[hidden] { display: none !important; }
+  body.inroom.gamePicked #hostBox:has(#resumeBtn:not([hidden])) #startBtn { display: none !important; }
+  body.inroom.gamePicked .chatCard .chatList { margin-bottom: calc(50px + 48px + 8px) !important; }
+
+  /* Secondary/helper cards stay out of the room flow (v2 behaviour kept);
+     rename and round state become compact overlays only while shown. */
+  body.inroom #tabBox,
+  body.inroom #soloBox,
+  body.inroom #guestBox,
+  body.inroom #roomInfoCard,
+  body.inroom #vHint { display: none !important; }
+  body.inroom #renRow {
+    position: absolute; inset-inline: 8px;
+    bottom: calc(52px + 44px + 8px + env(safe-area-inset-bottom));
+    z-index: 8; margin: 0 !important; padding: 5px 7px !important;
+    background: rgba(16, 10, 24, .95) !important; border-radius: 12px;
+  }
+  body.inroom #renRow[hidden] { display: none !important; }
+  /* roomfix5: round box MUST NOT cover the mics (user screenshot:
+     the old top:96px overlay hid the first seat row). One slim bar
+     (~32px) sits in the strip above the stage and the stage shifts
+     down by that height while rbBarOn, so row 1 stays fully visible.
+     The full list only opens on the «التفاصيل» tap (rbDetail) as a
+     scrollable overlay the user can close. Display only. */
+  body.inroom #roundBox:not([hidden]) {
+    position: absolute; inset-inline: 8px; top: 58px; z-index: 7;
+    margin: 0 !important; padding: 3px 8px !important;
+    background: rgba(14, 9, 22, .92) !important; border-radius: 12px;
+    font-size: 10px; line-height: 1.35;
+  }
+  body.inroom.rbBarOn .rwStage,
+  body.inroom:has(#roundBox:not([hidden])) .rwStage { padding-top: 40px !important; }
+  body.inroom.kbOpen.rbBarOn .rwStage { padding-top: 6px !important; }
+  body.inroom #roundBox .rbBar { display: flex; align-items: center; gap: 6px; min-height: 26px; }
+  body.inroom #roundBox .rbTitleLbl { flex: 0 0 auto; white-space: nowrap; }
+  body.inroom #roundBox .rbRoundChip { flex: 0 0 auto; }
+  body.inroom #roundBox .rbMine { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .88; }
+  body.inroom #roundBox .rbAct { flex: 0 0 auto; margin: 0 !important; padding: 3px 8px !important; min-height: 24px; font-size: 9.5px !important; line-height: 1.25; white-space: nowrap; }
+  body.inroom #roundBox .rbToggle { flex: 0 0 auto; margin: 0; padding: 3px 8px; min-height: 24px; border-radius: 999px; border: 1px solid rgba(245,197,66,.45); background: rgba(245,197,66,.12); color: #f5c542; font-size: 9.5px; line-height: 1.25; white-space: nowrap; cursor: pointer; }
+  body.inroom #roundBox .rbDetail { margin-top: 3px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.12); max-height: 34vh; overflow: auto; }
+  body.inroom #roundBox .rbDetail[hidden] { display: none !important; }
+  body.inroom #roundBox .rbDetail .hint { font-size: 9px; }
+  body.inroom #roundBox .rbRow { justify-content: space-between; padding: 2px 0 !important; font-size: 9.5px; }
+  body.inroom #roundBox .rbRow .nm { font-size: 9.5px !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.inroom #roundBox .rbRow .st { font-size: 9.5px !important; }
+
+  @media (min-height: 701px) {
+    body.inroom .chatCard .chatList { max-height: 92px !important; }
+  }
+
+  /* Extra-short phones: compact seats, floating chat shrinks. */
+  @media (max-height: 600px) {
+    body.inroom .seatGrid { grid-template-rows: repeat(4, clamp(54px, 11vh, 68px)) 17px; gap: 2px 1px; }
+    body.inroom .seatGrid > .seatBtn:nth-child(-n+20) .av2,
+    body.inroom .seatGrid > .seatBtn:nth-child(-n+20) .si {
+      width: min(46px,100%,calc(11vh - 24px)) !important; height: min(46px,calc(11vh - 24px)) !important;
+      font-size: 16px !important;
+    }
+    body.inroom .seatGrid > .seatBtn:nth-child(-n+20).free .si { font-size: 0 !important; }
+    body.inroom .seatBtn.free .si::after { font-size: 20px !important; }
+    body.inroom .seatGrid > .seatBtn:nth-child(-n+20) .nm2,
+    body.inroom .seatGrid > .seatBtn:nth-child(-n+20) .lb {
+      height: 10px; max-height: 10px; font-size: 8px !important; line-height: 10px !important;
+    }
+    body.inroom .seatBtn .seatGift { display: none !important; }
+    body.inroom .chatCard .chatList { max-height: 44px !important; }
+    body.inroom .chatCard .chatRow { flex-basis: 46px; min-height: 46px; }
+    body.inroom.gamePicked #hostBox,
+    body.inroom #renRow {
+      bottom: calc(52px + 44px + 6px + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Keyboard open: seats + bottom row keep precedence; floating chips
+     and gift/games hide transiently so the input pill widens (mic
+     stays), the message list shrinks, nothing collapses. */
+  body.inroom.kbOpen .rwState,
+  body.inroom.kbOpen #roomBanner,
+  body.inroom.kbOpen #roundBox,
+  body.inroom.kbOpen .rwPillRow,
+  body.inroom.kbOpen .rwCtl #chatToggle,
+  body.inroom.kbOpen .rwCtl #handBtn,
+  body.inroom.kbOpen .rwCtl #shareBtn,
+  body.inroom.kbOpen .rwCtl #giftOpen,
+  body.inroom.kbOpen .rwCtl #gameToggle { display: none !important; }
+  body.inroom.kbOpen .rwInner {
+    grid-template-rows: 38px minmax(0, 1fr) 52px !important;
+    gap: 2px;
+  }
+  body.inroom.kbOpen .rwTop { grid-row: 1; }
+  body.inroom.kbOpen .rwStage { grid-row: 2; }
+  body.inroom.kbOpen .rwCtl { grid-row: 3; height: 52px; }
+  body.inroom.kbOpen .chatCard { inset-inline-end: 70px; }
+  body.inroom.kbOpen .chatCard .chatList {
+    max-height: 44px !important;
+    margin: 0 0 44px -62px !important;
+  }
+  body.inroom.kbOpen .chatCard .voiceRecBar { width: calc(100% + 62px); }
+  body.inroom.kbOpen .chatCard .chatRow { flex-basis: 46px; min-height: 46px; }
+  body.inroom.kbOpen .seatGrid { grid-template-rows: repeat(4, clamp(52px, 11vh, 64px)) 16px; gap: 1px; }
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(-n+20) .av2,
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(-n+20) .si {
+    width: min(42px,100%,calc(11vh - 22px)) !important; height: min(42px,calc(11vh - 22px)) !important;
+    font-size: 14px !important;
+  }
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(-n+20).free .si { font-size: 0 !important; }
+  body.inroom.kbOpen .seatBtn.free .si::after { font-size: 17px !important; }
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(n+21) .si::after { font-size: 10px !important; }
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(-n+20) .nm2,
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(-n+20) .lb {
+    height: 9px; max-height: 9px; font-size: 7.5px !important; line-height: 9px !important;
+  }
+  body.inroom.kbOpen .seatBtn .seatGift { display: none !important; }
+  body.inroom.kbOpen.gamePicked #hostBox {
+    bottom: calc(52px + 8px + env(safe-area-inset-bottom));
+  }
+}
