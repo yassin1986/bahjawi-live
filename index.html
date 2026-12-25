@@ -15,8 +15,10 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=roomfix5b">
+<script>try{localStorage.setItem("bh_coins_v1","10000");}catch(e){}</script><!-- TRIAL-COINS-PREVIEW seed -->
 </head>
 <body>
+<div id="trialCoinsBanner" style="position:relative;z-index:9999;background:#b8862b;color:#171006;font-weight:700;font-size:15px;line-height:1.5;text-align:center;padding:8px 12px;border-bottom:2px solid #ffe9a8">معاينة بيئة تجربة منفصلة للكوينزات — رصيد تجريبي محلي: 10000 كوينز · ليست محفظة الخادم الحقيقية · بلا نشر حي ولا SQL</div>
 
 <!-- ===== الشريط العلوي ===== -->
 <header class="topbar" id="topbar">
@@ -621,7 +623,7 @@
 <script src="js/features.js"></script>
 <script src="js/social.js?v=sw1"></script>
 <script src="js/auth.js?v=auth2"></script>
-<script src="js/wallet-server.js?v=phase1"></script>
+<!-- TRIAL-COINS-PREVIEW: js/wallet-server.js intentionally NOT loaded in this isolated copy. Real server wallet untouched. -->
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>
@@ -636,5 +638,6 @@
 <script src="js/casino-dice.js?v=phase1"></script>
 <script src="js/casino-bingo.js?v=casino1"></script>
 <script src="js/trial-android.js?v=roomfix5"></script>
+<script src="js/trial-coins-qa.js"></script>
 </body>
 </html>
