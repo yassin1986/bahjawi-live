@@ -3,7 +3,9 @@
    Display/interaction wiring only:
    - Collapsed seats: first 10 seats (2 rows of 5). The rest stay in
      the system/DOM and open with the more-seats button (no seat removed).
-   - Radio button opens the existing games/radio sheet on its radio tab.
+   - One unified "games & radio" slot opens the existing sheet; its
+     radio tab is also reachable via the (now hidden) radio button,
+     which forces the radio tab synchronously.
    - Chat is folded by default and opens from the bottom chat button;
      unread messages while folded show a badge on that button.
    - Expanded seats open as an independent overlay panel.
@@ -124,11 +126,15 @@
 
     if (t.closest("#radioBtn")) {
       e.preventDefault();
-      clickId("gameToggle");
-      setTimeout(function () {
-        var tab = document.querySelector('#gamesSheet [data-roomhub-tab="radio"]');
-        if (tab) tab.click();
-      }, 30);
+      e.stopPropagation();
+      if (window.openRoomHub) { window.openRoomHub("radio"); }
+      else {
+        clickId("gameToggle");
+        setTimeout(function () {
+          var tab = document.querySelector('#gamesSheet [data-roomhub-tab="radio"]');
+          if (tab) tab.click();
+        }, 30);
+      }
       return;
     }
 

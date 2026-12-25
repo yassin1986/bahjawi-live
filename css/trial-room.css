@@ -1123,3 +1123,9 @@
     white-space: nowrap;
   }
 }
+
+/* v9.2 unified hub slot: one «ألعاب وراديو» button in the room bar.
+   The separate radio button stays in the DOM (handler kept) but is
+   not shown as its own slot; radio lives on its tab inside the sheet. */
+body.inroom .rwCtl #radioBtn { display: none !important; }
+body.inroom .rwCtl #gameToggle .hubIco { font-size: 19px !important; letter-spacing: -3px; }

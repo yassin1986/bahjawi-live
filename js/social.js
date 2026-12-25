@@ -441,6 +441,10 @@
     Array.prototype.forEach.call(document.querySelectorAll("#gamesSheet [data-roomhub-tab]"), function(b){
       b.classList.toggle("on", b.dataset.roomhubTab === roomHubTab);
     });
+    var soloBtn = $("gamesSoloBtn");
+    if(soloBtn) soloBtn.hidden = (roomHubTab === "radio");
+    var sheetNote = $("gamesSheetNote");
+    if(sheetNote) sheetNote.hidden = (roomHubTab === "radio");
     if(roomHubTab === "radio"){ paintRoomRadios(body, hint); return; }
     var list = (typeof APP_GAMES !== "undefined" && APP_GAMES) ? APP_GAMES : [];
     var h = rhSec("👥", "ألعاب الغرفة", "مع الصحاب · المضيف كيبدا");
@@ -485,13 +489,16 @@
     var s = $("gamesSheet");
     if(s && !s.hidden){ try{ refreshRoomHub(); }catch(e){} }
   };
-  function openGames(){
+  function openGames(tab){
+    if(tab === "radio" || tab === "games") roomHubTab = tab;
     if(!app.code){ try{ showToast("دخل لغرفة قبل باش تلعب"); }catch(e){} return; }
     paintGamesSheet();
     var s = $("gamesSheet"); if(s) s.hidden = false;
     var b = $("gamesSheetGrid"); if(b) b.scrollTop = 0;
   }
   function closeGames(){ var s = $("gamesSheet"); if(s) s.hidden = true; }
+  /* خانة وحدة «ألعاب وراديو»: الفتح كيفرض التبويب المطلوب مباشرة، بلا تبادل */
+  window.openRoomHub = function(tab){ openGames(tab); };
 
   /* الكازينو داخل الغرفة: كاننقلو جذر الكازينو لطبقة خاصة وكنرجعوه بلاصتو،
      جلسة الغرفة (app.code) ما كتمسّش وpaint كيبقى على الغرفة */
@@ -546,7 +553,7 @@
       var cc = $("chatCard"); if(cc){ cc.classList.toggle("collapsed"); if(!cc.classList.contains("collapsed")){ var cl=$("chatInput"); if(cl) cl.focus(); } }
       return;
     }
-    if(tgt.id === "gameToggle"){ openGames(); return; }
+    if(tgt.id === "gameToggle"){ openGames("games"); return; }
     if(tgt.id === "gamesClose"){ closeGames(); return; }
     if(tgt.id === "gamesSoloBtn"){
       closeGames();
