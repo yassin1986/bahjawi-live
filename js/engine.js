@@ -624,6 +624,8 @@ var I18N_G2 = {
     voiceMicOffHint:"الميك مطفي. شعلو باش يسمعوك الناس فالغرفة.",
     voiceConnectingNote:"كينتصل بالصوت… خاصك تسمح للمتصفح بالميك.",
     voiceRetry:"عاود جرّب الصوت",
+    voiceRecover:"راجع الصوت",
+    voicePlaybackBlocked:"المتصفح حابس تشغيل الصوت بعد الرجوع. اضغط «راجع الصوت».",
     joinToast:"{n} دخل الغرفة", leaveToast:"{n} خرج من الغرفة"
   },
   fr: {
@@ -643,6 +645,8 @@ var I18N_G2 = {
     voiceMicOffHint:"Micro coupé. Active-le pour qu'on t'entende.",
     voiceConnectingNote:"Connexion audio… autorise le micro dans le navigateur.",
     voiceRetry:"Réessayer l'audio",
+    voiceRecover:"Rétablir l'audio",
+    voicePlaybackBlocked:"Le navigateur a bloqué la lecture audio au retour. Touche « Rétablir l'audio ».",
     joinToast:"{n} a rejoint", leaveToast:"{n} est parti"
   },
   en: {
@@ -662,6 +666,8 @@ var I18N_G2 = {
     voiceMicOffHint:"Mic is off. Turn it on so the room hears you.",
     voiceConnectingNote:"Connecting audio… allow the mic in your browser.",
     voiceRetry:"Retry audio",
+    voiceRecover:"Restore audio",
+    voicePlaybackBlocked:"The browser blocked audio playback after returning. Tap “Restore audio”.",
     joinToast:"{n} joined the room", leaveToast:"{n} left the room"
   }
 };
@@ -2567,7 +2573,8 @@ var LK_CFG = {
   endpoint: "https://lingering-snow-a8bb.karimsoultan618.workers.dev/token",
   key: "APIJbFxEvRihoKh",
   cdn: "https://cdn.jsdelivr.net/npm/livekit-client@2.9.0/dist/livekit-client.umd.min.js",
-  lib: null, room: null, state: "idle", err: "", mic: false, code: null, speakers: []
+  lib: null, room: null, state: "idle", err: "", mic: false, code: null, speakers: [],
+  wantVoice: false, recoverTimer: null, recoverAttempts: 0, playbackBlocked: false, recovering: false, _recoverListeners: false
 };
 
 function lkLoadLib(){
@@ -2583,6 +2590,144 @@ function lkLoadLib(){
 }
 
 function lkSetState(s, err){ LK_CFG.state = s; LK_CFG.err = err || ""; renderVoice(); }
+
+/* =========================================================
+   استرداد الصوت التلقائي (معاينة خاصة فقط)
+   ملي كيرجع المستخدم من يوتيوب/الخلفية، أندرويد يقدر يجمد
+   تركيز الصوت ولا مسار الميك. هاد الدوال كتعاود المحاولة
+   بحدود: startAudio + إعادة تشغيل عناصر الصوت البعيدة،
+   إعادة تشغيل الميك إلا كان المسار تقطع، وإعادة دخول
+   صوتية محدودة إلا تقطع الاتصال وبقى المستخدم فالغرفة.
+   ما كتبدل لا المحفظة ولا الألعاب ولا SQL.
+   ========================================================= */
+function lkClearRecoverTimer(){
+  if(LK_CFG.recoverTimer){ clearTimeout(LK_CFG.recoverTimer); LK_CFG.recoverTimer = null; }
+}
+function lkMicIntended(){
+  try{
+    var i = mySeatIdx(); if(i < 0) return false;
+    var rec = seatAt(i);
+    return !!(rec && rec.mic && !LK_CFG.mutedByMe);
+  }catch(e){ return false; }
+}
+function lkReplayRemoteAudios(){
+  var box = $("vAudio"); if(!box || !box.querySelectorAll) return;
+  var els = box.querySelectorAll("audio");
+  for(var i=0;i<els.length;i++){
+    var el = els[i];
+    try{ el.muted = false; }catch(e){}
+    if(el.paused){
+      try{
+        var pr = el.play();
+        if(pr && pr.catch) pr.catch(function(){ LK_CFG.playbackBlocked = true; renderVoice(); });
+      }catch(e){ LK_CFG.playbackBlocked = true; }
+    }
+  }
+}
+function lkWatchMicTrack(pub){
+  try{
+    if(!pub || !LK_CFG.lib) return;
+    if(LK_CFG.lib.Track && LK_CFG.lib.Track.Source && pub.source && pub.source !== LK_CFG.lib.Track.Source.Microphone) return;
+    var tr = pub.track; if(!tr || !tr.mediaStreamTrack || tr.mediaStreamTrack._bhEndedWatch) return;
+    tr.mediaStreamTrack._bhEndedWatch = true;
+    tr.mediaStreamTrack.addEventListener("ended", function(){ lkScheduleRecover("mic-ended", 700); });
+  }catch(e){}
+}
+function lkWatchLocalMicTracks(room){
+  try{
+    var lp = room && room.localParticipant;
+    if(!lp || !lp.trackPublications || !lp.trackPublications.forEach) return;
+    lp.trackPublications.forEach(function(pub){ lkWatchMicTrack(pub); });
+  }catch(e){}
+}
+function lkTryStartAudio(room){
+  if(!room || typeof room.startAudio !== "function") return Promise.resolve(true);
+  return room.startAudio().then(function(){ LK_CFG.playbackBlocked = false; return true; })
+    .catch(function(){ LK_CFG.playbackBlocked = true; return false; });
+}
+function lkRecoverNow(){
+  if(LK_CFG.recovering || !LK_CFG.wantVoice || !app.code) return;
+  if(LK_CFG.state === "connecting") return;
+  var room = LK_CFG.room;
+  if(!room){
+    try{ voiceEnter(app.code); }catch(e){ lkScheduleRecover("enter-failed"); }
+    return;
+  }
+  LK_CFG.recovering = true;
+  var done = function(){ LK_CFG.recovering = false; renderVoice(); };
+  lkTryStartAudio(room).then(function(){
+    lkReplayRemoteAudios();
+    try{ lkWatchLocalMicTracks(room); }catch(e){}
+    try{
+      var lp = room.localParticipant;
+      if(lp && lkMicIntended()){
+        var needCycle = false;
+        try{
+          var pub = null;
+          if(lp.getTrackPublication && LK_CFG.lib && LK_CFG.lib.Track && LK_CFG.lib.Track.Source)
+            pub = lp.getTrackPublication(LK_CFG.lib.Track.Source.Microphone);
+          if(pub && pub.track && pub.track.mediaStreamTrack && pub.track.mediaStreamTrack.readyState === "ended") needCycle = true;
+        }catch(e){}
+        if(needCycle){
+          lp.setMicrophoneEnabled(false).catch(function(){}).then(function(){ return lp.setMicrophoneEnabled(true); }).then(renderVoice).catch(function(){});
+        }else if(!lp.isMicrophoneEnabled){
+          lp.setMicrophoneEnabled(true).then(renderVoice).catch(function(){});
+        }
+      }
+    }catch(e){}
+    done();
+  }).catch(function(){ done(); });
+}
+function lkScheduleRecover(reason, delayMs){
+  if(!LK_CFG.wantVoice || !app.code) return;
+  if(LK_CFG.recoverTimer) return;
+  if((LK_CFG.recoverAttempts || 0) >= 6){
+    lkSetState("error", LK_CFG.err || "recover");
+    return;
+  }
+  var d = (typeof delayMs === "number") ? delayMs
+    : Math.min(15000, 1000 * Math.pow(1.8, LK_CFG.recoverAttempts || 0));
+  LK_CFG.recoverTimer = setTimeout(function(){
+    LK_CFG.recoverTimer = null;
+    LK_CFG.recoverAttempts = (LK_CFG.recoverAttempts || 0) + 1;
+    lkRecoverNow();
+  }, d);
+}
+function lkRegisterRecoverListeners(){
+  if(LK_CFG._recoverListeners) return;
+  LK_CFG._recoverListeners = true;
+  var onReturn = function(){
+    if(!LK_CFG.wantVoice || !app.code) return;
+    if(LK_CFG.state === "connecting") return;
+    var room = LK_CFG.room;
+    if(!room || LK_CFG.state === "idle" || LK_CFG.state === "error" || LK_CFG.playbackBlocked){
+      LK_CFG.recoverAttempts = 0;
+      lkClearRecoverTimer();
+      lkRecoverNow();
+      return;
+    }
+    var paused = false;
+    try{
+      var box = $("vAudio");
+      if(box && box.querySelectorAll){
+        var els = box.querySelectorAll("audio");
+        for(var i=0;i<els.length;i++){ if(els[i].paused){ paused = true; break; } }
+      }
+    }catch(e){}
+    if(paused || room.canPlaybackAudio === false) lkRecoverNow();
+  };
+  window.addEventListener("pageshow", onReturn);
+  window.addEventListener("focus", onReturn);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) onReturn(); });
+  if(navigator.mediaDevices && navigator.mediaDevices.addEventListener){
+    var devTimer = null;
+    navigator.mediaDevices.addEventListener("devicechange", function(){
+      if(devTimer) clearTimeout(devTimer);
+      devTimer = setTimeout(function(){ if(LK_CFG.wantVoice && app.code) lkScheduleRecover("devicechange", 700); }, 350);
+    });
+  }
+}
+lkRegisterRecoverListeners();
 
 /* =========================================================
    v3 — المرحلة: مقاعد الميك الحقيقية (30 مقعد، متزامنة)
@@ -3070,20 +3215,26 @@ function renderVoice(){
   var hint = $("vHint");
   var hintTxt = t("voiceBody");
   if(LK_CFG.state === "error" && LK_CFG.err) hintTxt = t("voiceError") + ": " + LK_CFG.err;
+  else if(LK_CFG.playbackBlocked) hintTxt = t("voicePlaybackBlocked");
   else if(LK_CFG.state === "connecting") hintTxt = t("voiceConnectingNote");
   else if(rec2 && !rec2.mic) hintTxt = t("micPending");
   else if(rec2 && rec2.mic && !liveOn) hintTxt = t("micOff2extra") || t("voiceMicOffHint");
   if(hint) hint.textContent = hintTxt;
   var rb = $("vRetry");
   if(rb){
-    rb.hidden = LK_CFG.state !== "error";
-    rb.textContent = t("voiceRetry");
-    rb.onclick = function(){ LK_CFG.err = ""; lkSetState("connecting"); try{ voiceEnter(app.code); }catch(e){} };
+    rb.hidden = !(LK_CFG.state === "error" || LK_CFG.playbackBlocked || (LK_CFG.wantVoice && LK_CFG.state === "idle" && app.code));
+    rb.textContent = LK_CFG.playbackBlocked ? t("voiceRecover") : t("voiceRetry");
+    rb.onclick = function(){
+      LK_CFG.err = ""; LK_CFG.recoverAttempts = 0; lkClearRecoverTimer();
+      if(LK_CFG.room){ lkRecoverNow(); }
+      else { lkSetState("connecting"); try{ voiceEnter(app.code); }catch(e){} }
+    };
   }
   try{ applyMicPolicy(); }catch(e){}
 }
 
 function voiceLeave(silent){
+  if(!silent){ LK_CFG.wantVoice = false; LK_CFG.playbackBlocked = false; LK_CFG.recoverAttempts = 0; lkClearRecoverTimer(); }
   LK_CFG.speakers = [];
   var room = LK_CFG.room; LK_CFG.room = null; LK_CFG.mic = false; LK_CFG.code = null;
   if(room){ try{ room.disconnect(); }catch(e){} }
@@ -3095,6 +3246,7 @@ function voiceLeave(silent){
 function voiceEnter(code){
   if(!code) return;
   if(LK_CFG.room && LK_CFG.code === code) return;
+  LK_CFG.wantVoice = true; LK_CFG.playbackBlocked = false;
   voiceLeave(true);
   LK_CFG.code = code; LK_CFG.err = "";
   lkSetState("connecting");
@@ -3114,10 +3266,27 @@ function voiceEnter(code){
       if(track.kind !== "audio") return;
       var box = $("vAudio"); if(!box) return;
       var el = track.attach(); el.autoplay = true; el.setAttribute("playsinline", ""); box.appendChild(el);
-      try{ el.play().catch(function(){}); }catch(e){}
+      try{ el.play().catch(function(){ LK_CFG.playbackBlocked = true; renderVoice(); }); }catch(e){ LK_CFG.playbackBlocked = true; }
       renderVoice();
     });
     room.on(LK.RoomEvent.TrackUnsubscribed, function(track){ try{ track.detach().forEach(function(el){ el.remove(); }); }catch(e){} renderVoice(); });
+    if(LK.RoomEvent.AudioPlaybackStatusChanged){
+      room.on(LK.RoomEvent.AudioPlaybackStatusChanged, function(canPlay){
+        LK_CFG.playbackBlocked = !canPlay;
+        if(canPlay) lkReplayRemoteAudios();
+        renderVoice();
+      });
+    }
+    if(LK.RoomEvent.LocalTrackPublished){
+      room.on(LK.RoomEvent.LocalTrackPublished, function(pub){ lkWatchMicTrack(pub); });
+    }
+    if(LK.RoomEvent.Reconnected){
+      room.on(LK.RoomEvent.Reconnected, function(){
+        LK_CFG.recoverAttempts = 0;
+        lkWatchLocalMicTracks(room);
+        lkTryStartAudio(room).then(function(){ lkReplayRemoteAudios(); renderVoice(); });
+      });
+    }
     room.on(LK.RoomEvent.ParticipantConnected, function(){ renderVoice(); });
     room.on(LK.RoomEvent.ParticipantDisconnected, function(){ renderVoice(); });
     room.on(LK.RoomEvent.TrackMuted, function(){ renderVoice(); });
@@ -3126,16 +3295,30 @@ function voiceEnter(code){
       LK_CFG.speakers = (speakers || []).map(function(p){ return p.identity; });
       renderVoice();
     });
-    room.on(LK.RoomEvent.Disconnected, function(){ if(LK_CFG.room === room){ LK_CFG.room = null; lkSetState("idle"); } });
+    room.on(LK.RoomEvent.Disconnected, function(){
+      if(LK_CFG.room !== room) return;
+      LK_CFG.room = null;
+      if(LK_CFG.wantVoice && app.code){
+        lkSetState("connecting");
+        lkScheduleRecover("disconnected", 1200);
+      }else{
+        lkSetState("idle");
+      }
+    });
     return room.connect(LK_CFG.url, token).then(function(){ return room; });
   }).then(function(room){
     if(LK_CFG.code !== code){ try{ room.disconnect(); }catch(e){} return; }
     LK_CFG.room = room;
+    LK_CFG.recoverAttempts = 0;
+    lkClearRecoverTimer();
+    lkWatchLocalMicTracks(room);
     lkSetState("ready");
+    lkTryStartAudio(room).then(function(ok){ if(ok) lkReplayRemoteAudios(); renderVoice(); });
   }).catch(function(e){
     if(LK_CFG.code === code){
       LK_CFG.room = null;
       lkSetState("error", String((e && e.message) || e));
+      if(LK_CFG.wantVoice) lkScheduleRecover("connect-error");
     }
   });
 }
