@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="css/casino.css?v=casino1">
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
+<link rel="stylesheet" href="css/settings.css?v=settings1">
 <link rel="stylesheet" href="css/trial-room.css?v=roomref9c">
 </head>
 <body>
@@ -256,6 +257,7 @@
         </div>
       </div>
       <div class="card meListA" id="mePagesCard">
+        <button class="meRow setEntryRow" type="button" id="setEntryBtn"><span class="mi3" aria-hidden="true">⚙️</span><span>الإعدادات<small>الحساب، الصوت، الإشعارات، الخصوصية واللغة</small></span><span class="arr">‹</span></button>
         <a class="meRow" href="#meFriendsCard"><span class="mi3" aria-hidden="true">👥</span><span>أصدقائي<small>الناس المتصلين دابا فالغرف</small></span><span class="arr">‹</span></a>
         <a class="meRow" href="#meNotifCard"><span class="mi3" aria-hidden="true">🔔</span><span>الرسائل والإشعارات<small>أحداث الغرفة كتوصلك فهاد البلاصة وفالجرس الفوقاني</small></span><span class="arr">‹</span></a>
         <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">🪙</span><span>محفظتي والمستوى والإنجازات<small>الكوينز ديالك والإنجازات الحقيقية</small></span><span class="arr">‹</span></a>
@@ -290,6 +292,147 @@
         <button class="btn ghost" type="button" id="ledgerRefreshBtn" style="margin-top:8px">آخر 20 عملية</button>
         <div id="walletLedger" style="margin-top:6px"></div>
         <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
+      </div>
+    </div>
+  </section>
+
+  
+  <!-- ===================== الإعدادات ===================== -->
+  <section id="vSettings" class="view" hidden>
+    <div class="wrap setWrap">
+      <div class="setTop">
+        <button class="setBack" type="button" id="setBackBtn" aria-label="رجوع"><span class="setBackArr" aria-hidden="true">→</span></button>
+        <div class="setTopTx"><h2>الإعدادات</h2><span>بهجاوي لايف · حسابك وتفضيلاتك</span></div>
+      </div>
+
+      <div class="setGroup">
+        <h3>الحساب</h3>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">👤</span>
+          <span class="setTx"><b>الاسم فالغرف</b><small id="setAccountState">…</small></span>
+        </div>
+        <div class="setEditRow">
+          <input type="text" id="setNickInput" maxlength="16" placeholder="سميتك">
+          <button class="btn" type="button" id="setNickSave">حفظ</button>
+        </div>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🪙</span>
+          <span class="setTx"><b>محفظة الكوينز</b><small id="setWalletState">…</small></span>
+        </div>
+        <button class="setRow" type="button" id="setGoAuth">
+          <span class="setIco" aria-hidden="true">✉️</span>
+          <span class="setTx"><b>الحساب وتسجيل الدخول</b><small>افتح بطاقة الحساب فـ«أنا»</small></span>
+          <span class="arr setArr">‹</span>
+        </button>
+        <button class="setRow" type="button" id="setGoWallet">
+          <span class="setIco" aria-hidden="true">🎁</span>
+          <span class="setTx"><b>فتح المحفظة</b><small>المكافأة اليومية وسجل آخر العمليات</small></span>
+          <span class="arr setArr">‹</span>
+        </button>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🖼️</span>
+          <span class="setTx"><b>صورة البروفايل</b><small>ما زال ما خداماش فهاد النسخة</small></span>
+          <span class="setOff">غير متاحة</span>
+        </div>
+      </div>
+
+      <div class="setGroup">
+        <h3>الصوت</h3>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🎙️</span>
+          <span class="setTx"><b>الميكرفون فالغرفة</b><small>التحكم فالميك والمكروفون كاين داخل الغرفة بزر الميك</small></span>
+          <span class="setOff">فالغرفة</span>
+        </div>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🔊</span>
+          <span class="setTx"><b>صوت الألعاب</b><small>زر الصوت كاين داخل اللعبة الفردية نفسها</small></span>
+          <span class="setOff">فاللعبة</span>
+        </div>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🎵</span>
+          <span class="setTx"><b>موسيقى الألعاب</b><small>زر الموسيقى كاين داخل اللعبة نفسها</small></span>
+          <span class="setOff">فاللعبة</span>
+        </div>
+        <p class="setNote">ما كاين حتى إعداد صوت عام فهاد النسخة. الصوت الحي ديال الغرف (LiveKit) بقى كيفما هو بلا تغيير.</p>
+      </div>
+
+      <div class="setGroup">
+        <h3>الإشعارات</h3>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🔔</span>
+          <span class="setTx"><b>إشعارات داخل التطبيق</b><small>أحداث الغرفة — دخول، هدايا وأدوار اللعب — كتوصلك فبطاقة الرسائل والإشعارات</small></span>
+          <span class="setLive">خدام</span>
+        </div>
+        <button class="setRow" type="button" id="setGoNotif">
+          <span class="setIco" aria-hidden="true">📬</span>
+          <span class="setTx"><b>فتح الرسائل والإشعارات</b><small>آخر أحداث الغرفة فـ«أنا»</small></span>
+          <span class="arr setArr">‹</span>
+        </button>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">📲</span>
+          <span class="setTx"><b>إشعارات الهاتف (Push)</b><small>ما زال ما مبرمجةش فهاد النسخة</small></span>
+          <span class="setOff">غير متاحة</span>
+        </div>
+      </div>
+
+      <div class="setGroup">
+        <h3>الخصوصية</h3>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🔒</span>
+          <span class="setTx"><b>إظهار غرفتي فاللائحة</b><small>ملي يكون مقفل، غرفتك ما غتبانش فـ«غرف شاعلة دابا»</small></span>
+          <button class="setSwitch" type="button" id="setLobbyToggle" role="switch" aria-checked="true" aria-label="إظهار غرفتي فاللائحة"><span class="tg"></span></button>
+        </div>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">👥</span>
+          <span class="setTx"><b>الأصدقاء والرسائل الخاصة</b><small>ما زال ما خدامينش فهاد النسخة</small></span>
+          <span class="setOff">غير متاحة</span>
+        </div>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🚫</span>
+          <span class="setTx"><b>الحظر الشخصي</b><small>ما كاينش حظر بين الأشخاص دابا؛ سلطات المضيف كاينة غير جوه الغرفة</small></span>
+          <span class="setOff">غير متاحة</span>
+        </div>
+        <button class="setRow" type="button" id="setGoAdmin">
+          <span class="setIco" aria-hidden="true">🛡️</span>
+          <span class="setTx"><b>لوحة الإدارة والمراقبة</b><small>تجربة محلية على جهازك، فـ«أنا»</small></span>
+          <span class="arr setArr">‹</span>
+        </button>
+      </div>
+
+      <div class="setGroup">
+        <h3>اللغة</h3>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🌐</span>
+          <span class="setTx"><b>لغة الواجهة</b><small id="setLangState">…</small></span>
+        </div>
+        <div class="setLangRow" id="setLangRow">
+          <button type="button" data-lang="ar">العربية</button>
+          <button type="button" data-lang="fr">Français</button>
+          <button type="button" data-lang="en">English</button>
+        </div>
+      </div>
+
+      <div class="setGroup">
+        <h3>المساعدة</h3>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">❓</span>
+          <span class="setTx"><b>كيفاش نبدل سميتي؟</b><small>من قسم الحساب هنا، ولا من خانة «سميتك» فـ«أنا»</small></span>
+        </div>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">🎮</span>
+          <span class="setTx"><b>فين كاينين الألعاب والراديو؟</b><small>خانة وحدة «ألعاب وراديو» جوه الغرفة، وقسم الألعاب فالشريط التحتاني</small></span>
+        </div>
+        <div class="setRow">
+          <span class="setIco" aria-hidden="true">✉️</span>
+          <span class="setTx"><b>التواصل مع الدعم</b><small>ما كاين حتى قناة دعم مبرمجة فهاد النسخة</small></span>
+          <span class="setOff">غير متاحة</span>
+        </div>
+      </div>
+
+      <div class="setGroup">
+        <h3>تسجيل الخروج</h3>
+        <p class="setNote" id="setLogoutHint">…</p>
+        <button class="setOutBtn" type="button" id="setLogoutBtn" disabled>🚪 تسجيل الخروج</button>
       </div>
     </div>
   </section>
@@ -655,5 +798,6 @@
 <script src="js/casino-bingo.js?v=casino1"></script>
 <script src="js/trial-android.js?v=roomfix5"></script>
 <script src="js/trial-room-ref.js?v=roomref9c"></script>
+<script src="js/settings.js?v=settings1"></script>
 </body>
 </html>
