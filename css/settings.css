@@ -2,7 +2,7 @@
    ستايل تطبيق اجتماعي (Veeki-inspired) بهوية مغربية: بنفسجي غامق + ذهبي.
    كتعاود استعمال --vk-* من veeki.css. ما كتبدل حتى ستايل لصفحة أخرى. */
 
-#vSettings .setWrap{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#vSettings .setWrap{padding-bottom:calc(var(--nav-h,74px) + 72px + env(safe-area-inset-bottom))}
 
 /* الراس: رجوع + عنوان */
 .setTop{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
@@ -79,3 +79,26 @@ html[dir="rtl"] .setSwitch[aria-checked="true"] .tg{transform:translateX(-20px)}
 .setOutBtn:active{transform:scale(.98)}
 .setOutBtn:disabled{opacity:.45;cursor:not-allowed;transform:none}
 .setNote{font-size:11.5px;line-height:1.7;color:rgba(255,248,233,.6);margin:8px 2px 0}
+
+/* الشريط العلوي فالشاشات الصغيرة: اللوغو + الجرس + المحفظة بلا تداخل.
+   شارة وضع المحفظة («محفظة الخادم ✓») طويلة وكتزحم الشريط على 360px؛
+   كنخبيوها حتى لـ430px (الحالة باقية باينة فبطاقة المحفظة فـ«أنا» والإعدادات)،
+   وعلى 380px وأقل كنخليو من «بلا اتصال» غير النقطة. */
+@media (max-width:430px){
+  .topbar{padding-inline:10px}
+  .topbar .brandRow{gap:8px}
+  .topbar .brand{flex:0 1 auto;min-width:0;gap:6px}
+  .crown svg{width:24px;height:16px}
+  .brandTx b{font-size:16px}
+  .brandTx i{font-size:9.5px;letter-spacing:2.5px;margin-top:3px}
+  .topTools{gap:6px;flex:none}
+  .topTools .iconBtn{width:36px;height:36px;flex:none}
+  .walletPill{height:36px;padding:0 9px;gap:4px;flex:none}
+  #walletModeBadge{display:none!important}
+  .connPill{height:36px;flex:none}
+}
+@media (max-width:380px){
+  .brandTx b{font-size:15px}
+  .connPill{width:36px;padding:0;justify-content:center}
+  .connPill #connTxt{display:none}
+}

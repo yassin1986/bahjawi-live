@@ -12,13 +12,24 @@
     try{ if(typeof S.t === "function"){ var v = S.t(key); if(v && v !== key) return v; } }catch(e){}
     return fallback;
   }
-  function accountEmail(){
-    try{ if(S.BHAuth && BHAuth.email) return BHAuth.email() || ""; }catch(e){}
-    try{ if(S.BahjawiServerWallet && BahjawiServerWallet.email) return BahjawiServerWallet.email() || ""; }catch(e){}
-    return "";
+  /* جلسة «حقيقي» = جلسة بريد فـBHAuth فيها توكنات كاملة الشكل (access JWT بثلاثة
+     أجزاء + refresh) وuid وإيميل. جلسة محفظة الضيف المجهولة (wallet-server كيصاوبها
+     وحدو باش الرصيد يعيش) ما كتعتبرش تسجيل دخول وما كتفعّلش زر الخروج، والجلسة
+     الوهمية غير كاملة الشكل كتبقى زائر. auth.js بوحدو كيتحقق من الخادم ويمسح الجلسة
+     إلا رد 401؛ هنا كنعرضو غير الحالة المحلية الموثوقة الشكل. */
+  function realEmailSession(){
+    try{
+      var s = (S.BHAuth && BHAuth.current && BHAuth.current()) || null;
+      if(!s || !s.user || !s.user.id || !s.user.email || !s.access_token || !s.refresh_token) return null;
+      if(String(s.access_token).split(".").length !== 3) return null;
+      return s;
+    }catch(e){ return null; }
   }
-  function hasEmailSession(){ try{ return !!(S.BHAuth && BHAuth.current && BHAuth.current()); }catch(e){ return false; } }
-  function hasWalletSession(){ try{ var w = S.BahjawiServerWallet; return !!(w && w.userId && w.userId()); }catch(e){} return false; }
+  function accountEmail(){
+    var s = realEmailSession();
+    return s ? (s.user.email || "") : "";
+  }
+  function hasEmailSession(){ return !!realEmailSession(); }
   function walletBal(){ try{ var w = S.BahjawiServerWallet; if(w && typeof w.balance === "function") return w.balance(); }catch(e){} return null; }
   function walletMode(){ try{ return S.BahjawiServerWallet ? (BahjawiServerWallet.mode() || "local") : "local"; }catch(e){ return "local"; } }
   function curLang(){ try{ return (S.app && app.lang) || "ar"; }catch(e){ return "ar"; } }
@@ -36,7 +47,9 @@
     var ws = $("setWalletState");
     if(ws){
       var b = walletBal();
-      ws.textContent = (b === null || b === undefined) ? "…" : ("الرصيد: " + b + " كوينز · " + (walletMode() === "server" ? "مربوط بالسيرفر" : "محلي على هاد الجهاز"));
+      if(b === null || b === undefined) ws.textContent = "…";
+      else if(realEmailSession()) ws.textContent = "الرصيد: " + b + " كوينز · " + (walletMode() === "server" ? "مربوط بالسيرفر" : "محلي على هاد الجهاز");
+      else ws.textContent = "الرصيد: " + b + " كوينز · وضع الزائر (بلا حساب بريد)";
     }
     var sw = $("setLobbyToggle");
     if(sw && typeof lobbyHidden === "function"){
@@ -51,13 +64,13 @@
     }
     var ls = $("setLangState");
     if(ls) ls.textContent = "اللغة الحالية: " + langName(curLang()) + " — كتحفظ على هاد الجهاز";
-    var hasE = hasEmailSession(), hasW = hasWalletSession();
+    var hasE = hasEmailSession();
     var out = $("setLogoutBtn"), hint = $("setLogoutHint");
-    if(out) out.disabled = !(hasE || hasW);
+    if(out) out.disabled = !hasE;
     if(hint){
       hint.textContent = hasE
         ? ("مسجل بالبريد: " + email + " — تسجيل الخروج كيمسح الجلسة من هاد الجهاز.")
-        : (hasW ? "عندك جلسة محفظة على هاد الجهاز — تسجيل الخروج كيمسحها." : "ما عندك حتى جلسة دابا — نتا زائر، والزر معطل.");
+        : "نتا زائر دابا — ما كاين حتى حساب بريد مسجل على هاد الجهاز، والزر معطل.";
     }
   }
 
@@ -93,13 +106,14 @@
   }
 
   function doLogout(){
-    var hasE = hasEmailSession(), hasW = hasWalletSession();
-    if(!hasE && !hasW) return;
+    /* الخروج كيتفعّل غير بجلسة بريد حقيقية الشكل؛ من بعدها كنمسحو حتى جلسة
+       المحفظة المحلية فهاد الجهاز (نفس سلوك «خروج» فبطاقة الحساب + المحفظة). */
+    if(!hasEmailSession()) return;
     var p = Promise.resolve();
-    if(hasE && S.BHAuth && BHAuth.signOut){
+    if(S.BHAuth && BHAuth.signOut){
       p = p.then(function(){ return BHAuth.signOut(); }).catch(function(){});
     }
-    if(hasW && S.BahjawiServerWallet && BahjawiServerWallet.signOut){
+    if(S.BahjawiServerWallet && BahjawiServerWallet.signOut){
       p = p.then(function(){ return BahjawiServerWallet.signOut(); }).catch(function(){});
     }
     p.then(function(){
@@ -157,6 +171,7 @@
     }catch(e){}
     bind();
     hookPaint();
+    try{ document.addEventListener("bh-auth", function(){ renderSettings(); }); }catch(e){}
     setTimeout(function(){ try{ renderSettings(); }catch(e){} }, 400);
   })();
 
