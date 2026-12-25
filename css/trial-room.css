@@ -900,3 +900,67 @@
 @media (prefers-reduced-motion: reduce) {
   body.inroom .seatBtn.speaking .av2 { animation: none !important; }
 }
+
+/* v7: إصلاحات لقطات الهاتف — الشات يبان، الصفوف ما تنكمش، التسميات كاملة */
+@media (max-width: 900px) {
+  /* المرحلة ما تكبرش على حساب الشات (social.css كان كيعطيها flex:1) */
+  body.inroom .rwStage {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  body.inroom .chatCard {
+    flex: 1 1 auto !important;
+    min-height: 96px !important;
+  }
+  body.inroom .chatCard .chatList {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+  /* صفوف المقاعد ما تنكمش ملي تتوسّع الشبكة */
+  body.inroom .seatGrid {
+    grid-auto-rows: minmax(88px, auto) !important;
+    align-content: start !important;
+  }
+  body.inroom .seatGrid.seats-expanded {
+    grid-auto-rows: minmax(92px, auto) !important;
+    align-content: start !important;
+  }
+  body.inroom .seatGrid > .seatBtn { align-self: start !important; }
+  /* فالوضع الموسّع، المقاعد 21-30 بحال الباقي: أفاتار كبير وتسمية باللغة */
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si {
+    width: min(62px, 16.5vw) !important;
+    height: min(62px, 16.5vw) !important;
+    font-size: 22px !important;
+  }
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .nm2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .lb {
+    display: block !important;
+  }
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .mi2 { display: grid !important; }
+  /* تسمية المقعد الفارغ كاملة بلا قصّ */
+  body.inroom .seatBtn .nm2,
+  body.inroom .seatBtn .lb {
+    width: 118% !important;
+    max-width: none !important;
+    font-size: 9px !important;
+    padding: 2px 4px !important;
+  }
+  /* تسميات هدية / لعب جماعي باينة (قاعدة ID قديمة كانت كتخفيها) */
+  body.inroom .rwCtl #giftOpen > span:last-child,
+  body.inroom .rwCtl #gameToggle > span:last-child {
+    display: block !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    color: #fff !important;
+  }
+  @media (max-height: 610px) {
+    body.inroom .seatGrid { grid-auto-rows: minmax(72px, auto) !important; }
+    body.inroom .seatGrid.seats-expanded { grid-auto-rows: minmax(76px, auto) !important; }
+    body.inroom .chatCard { min-height: 72px !important; }
+  }
+}
