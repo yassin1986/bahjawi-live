@@ -1326,3 +1326,486 @@ body.inroom .rwCtl #gameToggle .hubIco { font-size: 19px !important; letter-spac
     margin: 0 !important;
   }
 }
+
+/* ===== v12 live seats restore (built on aa57d6c v11; user request:
+   «بلاصة الاشخاص دير المقاعد لي كانو فالنسخة الحي»).
+   The people/seat area now uses the seats from live main
+   ec7d213cae8b099fdfe83a40e32b58f8fd2917e2 (css/trial-room.css lines
+   85-170 of main, with veeki.css/social.css seat look): 10 columns,
+   seats 1-20 spanning 2 (5 per row x 4 rows), seats 21-30 visible in
+   one compact row (17px circles, no labels/icons), chair-glyph free
+   seats, 12px plain labels, mic badge at avatar lower edge, small
+   crown/hand badges, 16px listeners row. The preview-only collapsed
+   10-seat view, expanded overlay panel and «باقي المقاعد» button are
+   neutralised for this area (the button stays in the DOM, hidden;
+   trial-room-ref.js seat logic is untouched and harmless).
+   Kept on purpose, because they are the preview fixes already
+   approved/measured: Moroccan sahra background + stage gradient,
+   folded-chat/bottom-bar layout, v10 landscape compaction, v11
+   chat-while-typing compaction, profile-photo overlays, real
+   presence/player counts. When chat is open (portrait) or the
+   keyboard is open, seat rows compact by class (36px / 28px avatars)
+   so the restored 4 rows stay clear of the chat card — the live
+   4-row grid at full size would slide under the preview chat overlay.
+   Display/CSS only: no LiveKit, mic, sound, wallet, gift or game
+   logic changes; no SQL; main/live untouched. ===== */
+@media (max-width: 900px) {
+  body.inroom .rwStage { padding: 6px 4px 6px !important; }
+  body.inroom .seatGrid {
+    position: static !important;
+    inset: auto !important; top: auto !important; bottom: auto !important;
+    left: auto !important; right: auto !important;
+    z-index: auto !important;
+    display: grid !important;
+    grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, clamp(66px, 13vh, 112px)) 20px !important;
+    grid-auto-rows: auto !important;
+    grid-auto-flow: row !important;
+    align-content: start !important;
+    justify-items: center !important;
+    align-items: stretch !important;
+    gap: 3px 1px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  body.inroom .seatGrid.seats-expanded {
+    position: static !important;
+    inset: auto !important; top: auto !important; bottom: auto !important;
+    left: auto !important; right: auto !important;
+    z-index: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  body.inroom .seatGrid:not(.seats-expanded) > .seatBtn:nth-child(n+11) { display: flex !important; }
+  body.inroom .seatGrid > .seatBtn:nth-child(-n+20) { grid-column: span 2 !important; }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) { grid-column: span 1 !important; }
+  body.inroom .seatBtn {
+    box-sizing: border-box !important;
+    width: 100% !important; height: 100% !important;
+    min-width: 0 !important; min-height: 0 !important;
+    padding: 5px 0 0 !important; margin: 0 !important;
+    display: flex !important; flex-direction: column;
+    align-items: center !important; justify-content: flex-start !important;
+    gap: 1px !important; overflow: visible !important;
+    line-height: 1 !important; border-radius: 7px !important;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) {
+    height: 20px !important; min-height: 20px !important; max-height: 20px !important;
+    padding-top: 1px !important; border-radius: 50% !important;
+  }
+  body.inroom .seatBtn .av2,
+  body.inroom .seatBtn.free .si,
+  body.inroom .seatBtn.locked .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.free .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.locked .si {
+    box-sizing: border-box !important;
+    width: min(64px, 100%, calc(13vh - 28px)) !important;
+    height: min(64px, calc(13vh - 28px)) !important;
+    min-width: 0 !important; min-height: 0 !important;
+    border-radius: 50% !important;
+    display: grid !important; place-items: center !important;
+    font-size: 22px !important; line-height: 1 !important;
+    flex: none !important;
+    border: 2px solid rgba(255,248,233,.35) !important;
+    box-shadow: 0 6px 18px rgba(0,0,0,.4) !important;
+  }
+  body.inroom .seatBtn.free .si {
+    border: 2px solid rgba(245,197,66,.55) !important;
+    background: radial-gradient(circle at 50% 35%, rgba(245,197,66,.22), rgba(46,16,84,.55)) !important;
+    color: #f5c542 !important;
+    font-size: 0 !important;
+  }
+  body.inroom .seatBtn.free .si::after { content: "🪑" !important; font-size: 27px !important; line-height: 1 !important; }
+  body.inroom .seatBtn.locked .si {
+    font-size: 21px !important;
+    background: rgba(255,255,255,.025) !important;
+    border: 2px solid rgba(255,255,255,.16) !important;
+  }
+  body.inroom .seatBtn.speaking .av2 {
+    border-color: #2ee6a8 !important;
+    animation: vkPulse 1.1s ease-in-out infinite !important;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si {
+    width: 17px !important; height: 17px !important;
+    min-width: 17px !important; min-height: 17px !important;
+    font-size: 8px !important;
+    box-shadow: none !important;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .si::after,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si::after { font-size: 9px !important; }
+  body.inroom .seatBtn .nm2,
+  body.inroom .seatBtn.free .lb,
+  body.inroom .seatBtn.locked .lb,
+  body.inroom .seatGrid.seats-expanded > .seatBtn .nm2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.free .lb,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.locked .lb {
+    display: block !important;
+    width: auto !important; max-width: 100% !important;
+    height: 12px !important; max-height: 12px !important; min-height: 0 !important;
+    margin: 0 !important; padding: 0 !important;
+    background: transparent !important; border: 0 !important; border-radius: 0 !important;
+    overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important;
+    font-size: 9.5px !important; line-height: 12px !important;
+    text-align: center !important; flex: none !important;
+    color: #f3e9ff !important;
+    text-shadow: 0 1px 3px rgba(0,0,0,.8) !important;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .nm2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .lb,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .mi2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .hd2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .crown2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .nm2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .lb,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .mi2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .hd2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .crown2 { display: none !important; }
+  body.inroom .seatBtn .seatGift {
+    position: static !important; transform: none !important;
+    margin: 1px 0 0 !important; padding: 1px 6px !important;
+    font-size: 8.4px !important; line-height: 1.35 !important;
+    flex: none !important;
+    background: linear-gradient(180deg,#f6d98a,#e9bd58) !important;
+    color: #241a05 !important;
+  }
+  body.inroom .seatBtn .mi2 {
+    top: auto !important; bottom: 24px !important;
+    inset-inline-end: calc(50% - 31px) !important; inset-inline-start: auto !important;
+    width: 17px !important; height: 17px !important;
+    font-size: 9px !important;
+    display: grid !important; place-items: center !important;
+  }
+  body.inroom .seatBtn .hd2 { top: 0 !important; inset-inline-start: calc(50% - 24px) !important; font-size: 11px !important; }
+  body.inroom .seatBtn .crown2 { top: -2px !important; inset-inline-start: calc(50% - 22px) !important; font-size: 11px !important; }
+  body.inroom .moreSeatsBtn { display: none !important; }
+  body.inroom .listeners {
+    flex: 0 0 16px !important;
+    height: 16px !important; min-height: 16px !important; max-height: 16px !important;
+    margin: 3px 0 0 !important; padding: 0 !important;
+    flex-wrap: nowrap !important; overflow-x: auto !important;
+    justify-content: flex-start !important;
+  }
+}
+
+/* v12 short phones: live main extra-short seat values. */
+@media (max-width: 900px) and (max-height: 600px) {
+  body.inroom .seatGrid {
+    grid-template-rows: repeat(4, clamp(54px, 11vh, 68px)) 17px !important;
+    gap: 2px 1px !important;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(-n+20) .av2,
+  body.inroom .seatGrid > .seatBtn:nth-child(-n+20) .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(-n+20) .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(-n+20) .si {
+    width: min(46px, 100%, calc(11vh - 24px)) !important;
+    height: min(46px, calc(11vh - 24px)) !important;
+    font-size: 16px !important;
+  }
+  body.inroom .seatBtn.free .si::after { font-size: 20px !important; }
+  body.inroom .seatGrid > .seatBtn:nth-child(-n+20) .nm2,
+  body.inroom .seatGrid > .seatBtn:nth-child(-n+20) .lb {
+    height: 10px !important; max-height: 10px !important;
+    font-size: 8px !important; line-height: 10px !important;
+  }
+  body.inroom .seatBtn .seatGift { display: none !important; }
+}
+
+/* v12 landscape: live 10-column grid, kept at the v10 compact sizes so
+   the bottom bar stays inside short landscape viewports. */
+@media (max-width: 900px) and (orientation: landscape) {
+  body.inroom .seatGrid {
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(0, auto) !important;
+    gap: 6px 4px !important;
+  }
+  body.inroom .seatGrid > .seatBtn { padding-top: 6px !important; gap: 2px !important; }
+  body.inroom .seatBtn .av2,
+  body.inroom .seatBtn.free .si,
+  body.inroom .seatBtn.locked .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.free .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.locked .si {
+    width: min(38px, 10.5vh) !important;
+    height: min(38px, 10.5vh) !important;
+    font-size: 16px !important;
+  }
+  body.inroom .seatBtn.free .si::after { font-size: 19px !important; }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si {
+    width: 17px !important; height: 17px !important;
+    min-width: 17px !important; min-height: 17px !important;
+    font-size: 8px !important;
+  }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .si::after,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si::after { font-size: 9px !important; }
+  body.inroom .seatBtn .mi2 {
+    top: 6px !important; bottom: auto !important;
+    inset-inline-end: calc(50% - 26px) !important;
+    width: 16px !important; height: 16px !important; font-size: 9px !important;
+  }
+  body.inroom .seatBtn .nm2,
+  body.inroom .seatBtn .lb {
+    font-size: 9px !important; line-height: 12px !important; padding: 0 !important;
+  }
+  body.inroom .listeners {
+    height: 18px !important; min-height: 18px !important; max-height: 18px !important;
+    margin-top: 4px !important;
+  }
+}
+
+/* v12 chat-open (portrait, not typing): compact the restored rows so
+   the open chat overlay stays below the seats. */
+@media (max-width: 900px) and (orientation: portrait) {
+  body.inroom:has(.chatCard:not(.collapsed)) .seatGrid {
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(0, auto) !important;
+    gap: 4px 4px !important;
+  }
+  body.inroom:has(.chatCard:not(.collapsed)) .seatBtn { padding-top: 2px !important; gap: 1px !important; }
+  body.inroom:has(.chatCard:not(.collapsed)) .seatBtn .av2,
+  body.inroom:has(.chatCard:not(.collapsed)) .seatBtn.free .si,
+  body.inroom:has(.chatCard:not(.collapsed)) .seatBtn.locked .si {
+    width: min(36px, 10.5vw) !important; height: min(36px, 10.5vw) !important;
+    min-width: 0 !important; min-height: 0 !important;
+    font-size: 15px !important;
+  }
+  body.inroom:has(.chatCard:not(.collapsed)) .seatBtn.free .si::after { font-size: 19px !important; }
+  body.inroom:has(.chatCard:not(.collapsed)) .seatGrid > .seatBtn:nth-child(n+21) .av2,
+  body.inroom:has(.chatCard:not(.collapsed)) .seatGrid > .seatBtn:nth-child(n+21) .si {
+    width: 17px !important; height: 17px !important;
+    min-width: 17px !important; min-height: 17px !important;
+    font-size: 8px !important;
+  }
+  body.inroom:has(.chatCard:not(.collapsed)) .seatGrid > .seatBtn:nth-child(n+21) .si::after { font-size: 9px !important; }
+}
+
+/* v12 keyboard-open: stronger compaction than the 2-row preview had,
+   so all restored rows stay above the compact composer strip at
+   simulated keyboard heights. Chat heights are the v11 rules above. */
+@media (max-width: 900px) {
+  body.inroom.kbOpen .seatGrid {
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(0, auto) !important;
+    gap: 4px 4px !important;
+  }
+  body.inroom.kbOpen .seatBtn { padding-top: 2px !important; gap: 1px !important; }
+  body.inroom.kbOpen .seatBtn .av2,
+  body.inroom.kbOpen .seatBtn.free .si,
+  body.inroom.kbOpen .seatBtn.locked .si,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn .av2,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn.free .si,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn.locked .si {
+    width: min(28px, 8vw) !important; height: min(28px, 8vw) !important;
+    min-width: 0 !important; min-height: 0 !important;
+    font-size: 13px !important;
+  }
+  body.inroom.kbOpen .seatBtn.free .si::after { font-size: 15px !important; }
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(n+21) .av2,
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(n+21) .si,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .av2,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si {
+    width: 17px !important; height: 17px !important;
+    min-width: 17px !important; min-height: 17px !important;
+    font-size: 8px !important;
+  }
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(n+21) .si::after,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si::after { font-size: 9px !important; }
+  body.inroom.kbOpen .seatBtn .mi2 {
+    bottom: 14px !important; top: auto !important;
+    inset-inline-end: calc(50% - 20px) !important;
+    width: 14px !important; height: 14px !important; font-size: 8px !important;
+  }
+  body.inroom.kbOpen .seatBtn .nm2,
+  body.inroom.kbOpen .seatBtn .lb {
+    height: auto !important; max-height: 12px !important; min-height: 10px !important;
+    font-size: 8px !important; line-height: 1.25 !important; padding: 0 !important;
+  }
+}
+
+/* ===== v12 resolutions (simulation fixes for the live-seats restore):
+   1) grid items stretch again, so «width:100%» seat buttons fill their
+      2-column area and height-based avatar circles stay round (the
+      center justification shrank buttons to the label width, 44px,
+      making 64px-tall ovals in simulation);
+   2) landscape seats compact to 22px circles so the restored 4 rows
+      plus listeners fit the stage above the bottom bar at 360px height;
+   3) keyboard-open compaction beats the chat-open :has rule by
+      specificity and shrinks to 20px circles, so all restored rows
+      end above the v11 compact composer strip at 430px visible height. */
+@media (max-width: 900px) {
+  body.inroom .seatGrid { justify-items: stretch !important; }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+  body.inroom .seatGrid { gap: 2px 2px !important; }
+  body.inroom .seatGrid > .seatBtn { padding-top: 2px !important; gap: 1px !important; }
+  body.inroom .seatBtn .av2,
+  body.inroom .seatBtn.free .si,
+  body.inroom .seatBtn.locked .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.free .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn.locked .si {
+    width: 22px !important; height: 22px !important;
+    min-width: 22px !important; min-height: 22px !important;
+    font-size: 13px !important;
+  }
+  body.inroom .seatBtn.free .si::after { font-size: 15px !important; }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) { height: 16px !important; min-height: 16px !important; max-height: 16px !important; padding-top: 1px !important; }
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid > .seatBtn:nth-child(n+21) .si,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .av2,
+  body.inroom .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si {
+    width: 14px !important; height: 14px !important;
+    min-width: 14px !important; min-height: 14px !important;
+    font-size: 7px !important;
+  }
+  body.inroom .seatBtn .mi2 {
+    top: auto !important; bottom: 7px !important;
+    inset-inline-end: calc(50% - 15px) !important;
+    width: 12px !important; height: 12px !important; font-size: 7.5px !important;
+  }
+  body.inroom .seatBtn .nm2,
+  body.inroom .seatBtn .lb {
+    height: 10px !important; max-height: 10px !important;
+    font-size: 8px !important; line-height: 10px !important;
+  }
+  body.inroom .listeners {
+    flex: 0 0 14px !important;
+    height: 14px !important; min-height: 14px !important; max-height: 14px !important;
+    margin-top: 2px !important;
+  }
+}
+@media (max-width: 900px) {
+  body.inroom.kbOpen .seatGrid,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatGrid {
+    grid-template-rows: none !important;
+    grid-auto-rows: minmax(0, auto) !important;
+    gap: 2px 2px !important;
+  }
+  body.inroom.kbOpen .seatBtn,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn { padding-top: 1px !important; gap: 1px !important; }
+  body.inroom.kbOpen .seatBtn .av2,
+  body.inroom.kbOpen .seatBtn.free .si,
+  body.inroom.kbOpen .seatBtn.locked .si,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn .av2,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn.free .si,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn.locked .si,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn .av2,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn.free .si,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn.locked .si {
+    width: 20px !important; height: 20px !important;
+    min-width: 20px !important; min-height: 20px !important;
+    font-size: 11px !important;
+  }
+  body.inroom.kbOpen .seatBtn.free .si::after,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn.free .si::after { font-size: 13px !important; }
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(n+21),
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatGrid > .seatBtn:nth-child(n+21) {
+    height: 14px !important; min-height: 14px !important; max-height: 14px !important; padding-top: 0 !important;
+  }
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(n+21) .av2,
+  body.inroom.kbOpen .seatGrid > .seatBtn:nth-child(n+21) .si,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .av2,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn:nth-child(n+21) .si,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatGrid > .seatBtn:nth-child(n+21) .av2,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatGrid > .seatBtn:nth-child(n+21) .si {
+    width: 13px !important; height: 13px !important;
+    min-width: 13px !important; min-height: 13px !important;
+    font-size: 7px !important;
+  }
+  body.inroom.kbOpen .seatBtn .mi2,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn .mi2 {
+    bottom: 6px !important; top: auto !important;
+    inset-inline-end: calc(50% - 14px) !important;
+    width: 11px !important; height: 11px !important; font-size: 7px !important;
+  }
+  body.inroom.kbOpen .seatBtn .nm2,
+  body.inroom.kbOpen .seatBtn .lb,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn .nm2,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn .lb {
+    height: 9px !important; max-height: 9px !important; min-height: 9px !important;
+    font-size: 7.5px !important; line-height: 9px !important;
+  }
+}
+
+/* ===== v12c: in landscape/keyboard the stage must shrink to its
+   content (not grow and push the listeners row down over the bottom
+   bar / chat strip), and keyboard avatars drop to 17px so the last
+   restored row ends above the composer strip at 430px. ===== */
+@media (max-width: 900px) and (orientation: landscape) {
+  body.inroom .rwStage { flex: none !important; justify-content: flex-start !important; }
+  body.inroom .listeners { margin-top: 2px !important; }
+}
+@media (max-width: 900px) {
+  body.inroom.kbOpen .rwStage,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .rwStage {
+    flex: none !important; justify-content: flex-start !important;
+  }
+  body.inroom.kbOpen .listeners,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .listeners { margin-top: 2px !important; }
+  body.inroom.kbOpen .seatBtn .av2,
+  body.inroom.kbOpen .seatBtn.free .si,
+  body.inroom.kbOpen .seatBtn.locked .si,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn .av2,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn.free .si,
+  body.inroom.kbOpen .seatGrid.seats-expanded > .seatBtn.locked .si,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn .av2,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn.free .si,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn.locked .si {
+    width: 17px !important; height: 17px !important;
+    min-width: 17px !important; min-height: 17px !important;
+    font-size: 10px !important;
+  }
+  body.inroom.kbOpen .seatBtn.free .si::after,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .seatBtn.free .si::after { font-size: 11px !important; }
+}
+
+/* ===== v12d: stageMeta (hidden in live main) takes ~37px above the
+   grid; hide it in the compact landscape/keyboard modes only, so the
+   restored rows and listeners row fit above the bottom bar/chat
+   strip. Portrait preview keeps stageMeta as before. ===== */
+@media (max-width: 900px) and (orientation: landscape) {
+  body.inroom .stageMeta { display: none !important; }
+}
+@media (max-width: 900px) {
+  body.inroom.kbOpen .stageMeta,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .stageMeta { display: none !important; }
+}
+
+/* ===== v12e: the stage keeps a 40px top padding (above v12 in the
+   cascade); in landscape/keyboard compact modes only, cut it to 6px
+   so the restored rows + listeners fit above the bottom bar/chat
+   strip. Portrait keeps the live 40px stage padding. ===== */
+@media (max-width: 900px) and (orientation: landscape) {
+  body.inroom .rwInner .rwStage { padding-top: 6px !important; }
+}
+@media (max-width: 900px) {
+  body.inroom.kbOpen .rwInner .rwStage,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .rwInner .rwStage { padding-top: 6px !important; }
+}
+
+/* ===== v12f: beat the line-430 roundBox padding rule (ID inside
+   :has) only in the compact landscape/keyboard modes. ===== */
+@media (max-width: 900px) and (orientation: landscape) {
+  body.inroom:has(#roundBox:not([hidden])) .rwInner .rwStage { padding-top: 6px !important; }
+}
+@media (max-width: 900px) {
+  body.inroom.kbOpen .rwInner .rwStage,
+  body.inroom.kbOpen:has(#roundBox:not([hidden])) .rwInner .rwStage,
+  body.inroom.kbOpen:has(.chatCard:not(.collapsed)) .rwInner .rwStage { padding-top: 6px !important; }
+}
