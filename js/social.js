@@ -463,7 +463,7 @@
     if(sheetNote) sheetNote.hidden = (roomHubTab === "radio");
     if(roomHubTab === "radio"){ paintRoomRadios(body, hint); return; }
     var list = (typeof APP_GAMES !== "undefined" && APP_GAMES) ? APP_GAMES : [];
-    var h = rhSec("👥", "ألعاب الغرفة", "مع الصحاب · المضيف كيبدا");
+    var h = rhSec("👥", "ألعاب الغرفة", "مع الصحاب · أي واحد يقدر يبدا");
     h += '<div class="rhGrid">' + list.map(function(g){
       return rhTile("grp", g.ico, TT(g.nameKey, GAME_AR[g.key] || g.key), TT(g.subKey, ""),
         'data-gamespick="' + E(g.key) + '"', app.selGame === g.key);
@@ -609,12 +609,8 @@
       try{ if(typeof renderRoom === "function") renderRoom(); }catch(e){}
       paintGamesSheet(); closeGames();
       var gName = GAME_AR[app.selGame] || app.selGame;
-      if(app.isHost){
-        var hb2 = $("hostBox"); if(hb2){ hb2.classList.remove("collapsed"); try{ hb2.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
-        try{ showToast("ختارتي " + gName + "، اضغط بدا اللعبة"); }catch(e){}
-      } else {
-        try{ showToast("المضيف هو اللي كيختار ويبدا اللعبة"); }catch(e){}
-      }
+      var hb2 = $("hostBox"); if(hb2){ hb2.classList.remove("collapsed"); try{ hb2.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
+      try{ showToast("ختارتي " + gName + "، اضغط بدا اللعبة"); }catch(e){}
       return;
     }
     if(tgt.id === "navMic"){

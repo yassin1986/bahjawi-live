@@ -51,7 +51,7 @@ var I18N = {
     roomCodeLabel:"كود الغرفة", copy:"نسخ", copied:"تنسخ", share:"شارك", shareCopied:"تنسخ رابط الغرفة",
     players:"اللاعبين", host:"المضيف", you:"نتا", spec:"متفرج",
     pickGame:"اختار لعبة", xoName:"XO", xoSub:"لاعبان", qzName:"كويز", qzSub:"2 حتى 4 لاعبين",
-    start:"بدا اللعبة", startHint:"المضيف بوحدو كيبدا اللعبة.", needTwo:"خاصك على الأقل جوج لاعبين متصلين",
+    start:"بدا اللعبة", startHint:"أي لاعب حاضر يقدر يختار ويبدا اللعبة.", needTwo:"خاصك على الأقل جوج لاعبين متصلين",
     soloTitle:"الغرفة فيها غير نتا، اللعبة ما كتبداش بوحدك",
     soloBody:"كل لعبة كتحتاج على الأقل جوج لاعبين متصلين. باش تجرب بوحدك: اضغط «افتح تبويب ثاني» فهاد الجهاز، وغادي يدخل لاعب 2 بوحدو لنفس الغرفة بسمية «2». إلا ما تحلش التبويب، غادي يبان ليك رابط جاهز تنسخو ولا تحلو. ولا صيفط الكود لصاحبك يدخل من تليفونو.",
     openTab:"افتح تبويب ثاني (لاعب 2)", soloNoBots:"كل تبويب ولا جهاز = لاعب حقيقي. ما كاين حتى بوت ولا خصم مصطنع فهاد المعاينة.",
@@ -72,7 +72,7 @@ var I18N = {
     needRoom:"دخل لغرفة قبل.",
     inviteHint:"الكود تعمر وحدو. كتب سميتك فوق ودخل للغرفة.",
     rtabBlocked:"هاد الغرفة محلولة دابا فتبويب آخر فهاد الجهاز. رجع لهذاك التبويب، ولا اضغط «دخل للغرفة» هنا إلا بغيتي تدخل من هنا.",
-    waitHost:"تسنى المضيف يبدا اللعبة", lobby:"رجع للغرفة", leave:"خرج من الغرفة",
+    waitHost:"تسنى الجولة الجاية…", lobby:"رجع للغرفة", leave:"خرج من الغرفة",
     turnYou:"دورك", turnOf:"دور {n}", turnSpectate:"متفرج، تسنى الدور الجاي",
     xoTaken:"هاد الخانة معمورة", notTurn:"ماشي دورك دابا", cellAria:"خانة {i}",
     domName:"دومينو", domSub:"2 حتى 4 لاعبين", drawName:"ارسم و خمّن", drawSub:"2 حتى 6 لاعبين",
@@ -89,7 +89,7 @@ var I18N = {
     onlineLabel:"متصل", connectingLabel:"كيتصل…", offlineLabel:"مقطوع", playersCount:"{a} حاضر · {b} لاعب",
     stateConnecting:"كنتصلو بالغرفة…", stateOffline:"ما كاينش اتصال بالغرفة، كنعاودو الاتصال…",
     stateAlone:"الغرفة محلولة، نتا بوحدك دابا. زيد لاعب (ولا تبويب ثاني) باش تبدا.",
-    stateLobby:"جاهزين: {n} لاعبين متصلين. المضيف يقدر يبدا اللعبة.",
+    stateLobby:"جاهزين: {n} لاعبين متصلين. أي واحد يقدر يبدا اللعبة.",
     stateLobbyHost:"جاهزين: {n} لاعبين متصلين. تقدر تبدا اللعبة من هنا.",
     statePlaying:"اللعبة دايرة دابا: {g}",
     connAria:"حالة الاتصال: {s}", cellWin:"فايزة",
@@ -97,7 +97,7 @@ var I18N = {
     fairNote:"تنبيه: المضيف (المتصفح اللي بدا الغرفة) هو الحكم فهاد المعاينة، يعني شي واحد عندو جافاسكريبت معدل يقدر يغش. الحماية الكاملة كتحتاج خادم فالخلفية، ومازال ما تنشراتش.",
     roundAborted:"المضيف خرج وضاعت معطيات الجولة، رجعنا للوبي",
     winTitle:"{n} ربح", drawTitle:"تعادل", drawSub:"حتى واحد ما ربح", winSub:"جولة {n}",
-    rematch:"عاود جولة", onlyHostRematch:"المضيف هو اللي كيعاود",
+    rematch:"عاود جولة", onlyHostRematch:"أي لاعب يقدر يعاود الجولة",
     resume:"رجع للعبة", roundLive:"جولة خدامة دابا…", startNew:"بدا لعبة جديدة",
     qProg:"السؤال {a} من {b}", answered:"جاوبت", waitOthers:"تسنى الباقي…",
     correct:"صحيح", wrong:"غلط", scoreTag:"النقط", qWaiting:"تسنى السؤال…",
@@ -126,7 +126,7 @@ var I18N = {
     roomCodeLabel:"Code de la salle", copy:"Copier", copied:"Copié", share:"Partager", shareCopied:"Lien de la salle copié",
     players:"Joueurs", host:"Hôte", you:"Toi", spec:"Spectateur",
     pickGame:"Choisis un jeu", xoName:"XO", xoSub:"2 joueurs", qzName:"Quiz", qzSub:"2 à 4 joueurs",
-    start:"Lancer la partie", startHint:"Seul l'hôte lance la partie.", needTwo:"Il faut au moins 2 joueurs connectés",
+    start:"Lancer la partie", startHint:"N'importe quel joueur présent peut choisir et lancer la partie.", needTwo:"Il faut au moins 2 joueurs connectés",
     soloTitle:"Tu es seul dans la salle, la partie ne peut pas démarrer",
     soloBody:"Chaque jeu demande au moins 2 joueurs connectés. Pour tester seul : clique « Ouvrir un 2e onglet » sur cet appareil, le joueur 2 entre tout seul dans la même salle sous le nom « 2 ». Si l'onglet ne s'ouvre pas, un lien prêt à copier s'affiche. Ou envoie le code à un pote.",
     openTab:"Ouvrir un 2e onglet (joueur 2)", soloNoBots:"Chaque onglet ou appareil = un vrai joueur. Aucun bot ni adversaire simulé dans cet aperçu.",
@@ -145,7 +145,7 @@ var I18N = {
     joinS4:"Sur téléphone, garde le 1er onglet ouvert : l'onglet en arrière-plan se met en veille.",
     inviteHint:"Le code est déjà rempli. Mets ton nom en haut puis entre dans la salle.",
     rtabBlocked:"Cette salle est déjà ouverte dans un autre onglet sur cet appareil. Reviens à cet onglet, ou appuie sur « Entrer » ici pour y entrer depuis ici.",
-    waitHost:"Attends que l'hôte lance la partie", lobby:"Retour à la salle", leave:"Quitter la salle",
+    waitHost:"En attente de la manche suivante…", lobby:"Retour à la salle", leave:"Quitter la salle",
     turnYou:"À toi", turnOf:"Au tour de {n}", turnSpectate:"Spectateur, attends la prochaine manche",
     xoTaken:"Cette case est prise", notTurn:"Ce n'est pas ton tour", cellAria:"Case {i}",
     domName:"Dominos", domSub:"2 à 4 joueurs", drawName:"Dessine et devine", drawSub:"2 à 6 joueurs",
@@ -163,7 +163,7 @@ var I18N = {
     onlineLabel:"En ligne", connectingLabel:"Connexion…", offlineLabel:"Hors ligne", playersCount:"{a} en ligne · {b} joueurs",
     stateConnecting:"Connexion à la salle…", stateOffline:"Pas de connexion à la salle, on réessaie…",
     stateAlone:"Salle ouverte, tu es seul. Ajoute un joueur (ou un 2e onglet) pour lancer.",
-    stateLobby:"Prêts : {n} joueurs en ligne. L'hôte peut lancer la partie.",
+    stateLobby:"Prêts : {n} joueurs en ligne. N'importe qui peut lancer la partie.",
     stateLobbyHost:"Prêts : {n} joueurs en ligne. Tu peux lancer d'ici.",
     statePlaying:"Partie en cours : {g}",
     connAria:"État de la connexion : {s}", cellWin:"gagnante",
@@ -171,7 +171,7 @@ var I18N = {
     fairNote:"À savoir : l'hôte (le navigateur qui a créé la salle) arbitre dans cet aperçu, donc quelqu'un qui modifie son JavaScript peut tricher. Une vraie protection demande un serveur, pas encore déployé.",
     roundAborted:"L'hôte est parti, la manche est perdue, retour au salon",
     winTitle:"{n} gagne", drawTitle:"Match nul", drawSub:"Personne ne gagne", winSub:"Manche {n}",
-    rematch:"Rejouer", onlyHostRematch:"C'est l'hôte qui relance",
+    rematch:"Rejouer", onlyHostRematch:"N'importe quel joueur peut relancer",
     resume:"Reprendre la partie", roundLive:"Manche en cours…", startNew:"Nouvelle partie",
     qProg:"Question {a} sur {b}", answered:"Répondu", waitOthers:"Attends les autres…",
     correct:"Juste", wrong:"Faux", scoreTag:"Points", qWaiting:"Attends la question…",
@@ -200,7 +200,7 @@ var I18N = {
     roomCodeLabel:"Room code", copy:"Copy", copied:"Copied", share:"Share", shareCopied:"Room link copied",
     players:"Players", host:"Host", you:"You", spec:"Spectator",
     pickGame:"Pick a game", xoName:"XO", xoSub:"2 players", qzName:"Quiz", qzSub:"2 to 4 players",
-    start:"Start game", startHint:"Only the host starts the game.", needTwo:"You need at least 2 connected players",
+    start:"Start game", startHint:"Any player present can pick and start the game.", needTwo:"You need at least 2 connected players",
     soloTitle:"You are alone in the room, the game cannot start",
     soloBody:"Every game needs at least 2 connected players. To test alone: tap \"Open a 2nd tab\" on this device and player 2 joins the same room by itself as \"2\". If the tab doesn't open, a ready-to-copy link appears. Or send the code to a friend.",
     openTab:"Open a 2nd tab (player 2)", soloNoBots:"Each tab or device = one real player. There are no bots or fake opponents in this preview.",
@@ -219,7 +219,7 @@ var I18N = {
     joinS4:"On a phone keep the 1st tab open: the background tab gets frozen by the browser.",
     inviteHint:"The code is already filled in. Type your name above, then join the room.",
     rtabBlocked:"This room is already open in another tab on this device. Go back to that tab, or tap Join here to enter from here.",
-    waitHost:"Waiting for the host to start", lobby:"Back to room", leave:"Leave room",
+    waitHost:"Waiting for the next round…", lobby:"Back to room", leave:"Leave room",
     turnYou:"Your turn", turnOf:"{n}'s turn", turnSpectate:"Spectating, wait for the next round",
     xoTaken:"That square is taken", notTurn:"Not your turn", cellAria:"Square {i}",
     domName:"Dominoes", domSub:"2 to 4 players", drawName:"Draw & Guess", drawSub:"2 to 6 players",
@@ -237,7 +237,7 @@ var I18N = {
     onlineLabel:"Online", connectingLabel:"Connecting…", offlineLabel:"Offline", playersCount:"{a} online · {b} players",
     stateConnecting:"Joining the room…", stateOffline:"Room connection lost, retrying…",
     stateAlone:"Room is open and you are alone. Add a player (or a 2nd tab) to start.",
-    stateLobby:"Ready: {n} players online. The host can start the game.",
+    stateLobby:"Ready: {n} players online. Anyone can start the game.",
     stateLobbyHost:"Ready: {n} players online. You can start from here.",
     statePlaying:"Game live: {g}",
     connAria:"Connection state: {s}", cellWin:"winning",
@@ -245,7 +245,7 @@ var I18N = {
     fairNote:"Heads up: the host (the browser that created the room) is the referee in this preview, so anyone who edits their JavaScript can cheat. Real protection needs a backend server, not deployed yet.",
     roundAborted:"The host left and the round state was lost, back to the lobby",
     winTitle:"{n} wins", drawTitle:"Draw", drawSub:"Nobody wins", winSub:"Round {n}",
-    rematch:"Play again", onlyHostRematch:"Only the host restarts",
+    rematch:"Play again", onlyHostRematch:"Any player can restart",
     resume:"Back to the round", roundLive:"A round is live…", startNew:"Start a new game",
     qProg:"Question {a} of {b}", answered:"Answered", waitOthers:"Waiting for the others…",
     correct:"Correct", wrong:"Wrong", scoreTag:"Score", qWaiting:"Waiting for the question…",
@@ -352,12 +352,12 @@ var I18N_APP = {
     roomsNote:"اللائحة كتبنى من إعلان الغرف على نفس السيرفر (Supabase Realtime). الغرفة كتطيح من اللائحة ف 20 ثانية إلا ما بقاش حد فيها. الكود وحدو كافي باش تدخل.",
     roomsEmpty:"ما لقيناش غرفة شاعلة دابا",
     roomsEmptySub:"تقدر تبدا وحدة ف دقيقة، ولا تكتب كود غرفة عندك.",
-    roomsStartTitle:"ما لقيتيش غرفة؟", roomsStartBody:"أنشئ غرفة جديدة، سمّي روحك، وشارك الكود ولا الرابط. أول واحد كيدخل كيولي المضيف وكيختار اللعبة.",
+    roomsStartTitle:"ما لقيتيش غرفة؟", roomsStartBody:"أنشئ غرفة جديدة، سمّي روحك، وشارك الكود ولا الرابط. أول واحد كيدخل كيولي مضيف الغرفة، وأي لاعب حاضر يقدر يختار ويبدا اللعبة.",
     roomsFree:"فارغة", roomsPlayers:"لاعب", roomsGame:"اللعبة:", roomsJoin:"دخل", roomsMine:"غرفتك", roomsHost:"المضيف",
     roomsHiddenMine:"مخفية من اللائحة", roomsFull:"عامرة", roomsJustNow:"دابا",
     gamesTitle:"الألعاب", gamesPickTitle:"اختار لعبة وبدا غرفة",
     gamesIntro:"كل لعبة كتلعب داخل غرفة بين لاعبين حقيقيين. الكويز والدومينو كيحتاجو 2 حتى 4، وارسم و خمّن 2 حتى 6.",
-    gamesNote:"اللعبة كتبدا من داخل الغرفة بعد ما تدخل 2 لاعبين موصولين. المضيف وحدو كيقدر يبدا ويدير جولة جديدة.",
+    gamesNote:"اللعبة كتبدا من داخل الغرفة بعد ما يدخلو على الأقل جوج لاعبين موصولين. أي لاعب حاضر يقدر يبدا ويدير جولة جديدة.",
     gamesPlayThis:"بدا غرفة بهاد اللعبة", gamesInRoom:"كتلعب داخل غرفة", gamesMinTwo:"2 لاعبين على الأقل",
     radioTitle:"الإذاعة", radioIntro:"إذاعات مغربية حقيقية كتسمعها من المتصفح. الصوت ديال الغرف عندو بلاصة خاصة فوق فالغرفة.",
     radioNowTitle:"بث مباشر", radioNote:"هادو روابط بث عمومية ديال الإذاعات. إلا ما بغاتش تشعل، يمكن الإذاعة تكون واقفة ولا المتصفح حبس الصوت.", radioStop:"وقّف", radioPlay:"سمع", radioPlaying:"كتسمع دابا",
@@ -389,12 +389,12 @@ var I18N_APP = {
     roomsNote:"La liste se construit sur le même serveur (Supabase Realtime). Une salle disparaît après 20 s d'inactivité. Le code suffit pour entrer.",
     roomsEmpty:"Aucune salle ouverte pour l'instant",
     roomsEmptySub:"Tu peux en créer une en une minute, ou saisir un code que tu as reçu.",
-    roomsStartTitle:"Pas de salle ?", roomsStartBody:"Crée une salle, mets ton nom et partage le code ou le lien. Le premier arrivé devient hôte et choisit le jeu.",
+    roomsStartTitle:"Pas de salle ?", roomsStartBody:"Crée une salle, mets ton nom et partage le code ou le lien. Le premier arrivé devient l'hôte de la salle, et n'importe quel joueur présent peut choisir et lancer la partie.",
     roomsFree:"libre", roomsPlayers:"joueur(s)", roomsGame:"Jeu :", roomsJoin:"Entrer", roomsMine:"Ta salle", roomsHost:"Hôte",
     roomsHiddenMine:"masquée de la liste", roomsFull:"complète", roomsJustNow:"maintenant",
     gamesTitle:"Jeux", gamesPickTitle:"Choisis un jeu et crée une salle",
     gamesIntro:"Chaque jeu se joue dans une salle, entre vrais joueurs sur des appareils différents. Quiz et dominos : 2 à 4. Dessine et devine : 2 à 6.",
-    gamesNote:"La partie démarre dans la salle quand 2 joueurs sont connectés. Seul l'hôte lance et relance une manche.",
+    gamesNote:"La partie démarre dans la salle quand au moins 2 joueurs sont connectés. N'importe quel joueur présent peut lancer et relancer une manche.",
     gamesPlayThis:"Créer une salle avec ce jeu", gamesInRoom:"se joue dans une salle", gamesMinTwo:"2 joueurs minimum",
     radioTitle:"Radio", radioIntro:"De vraies radios marocaines dans le navigateur. La voix des salles a sa propre section, en haut de la salle.",
     radioNowTitle:"En direct", radioNote:"Ce sont des flux publics. Si ça ne démarre pas, la radio est peut-être coupée ou le navigateur bloque l'audio.", radioStop:"Stop", radioPlay:"Écouter", radioPlaying:"En écoute",
@@ -426,12 +426,12 @@ var I18N_APP = {
     roomsNote:"The list is built from room announcements on the same server (Supabase Realtime). A room drops off after 20 s of silence. The code alone is enough to join.",
     roomsEmpty:"No open room right now",
     roomsEmptySub:"You can start one in a minute, or type a code you were given.",
-    roomsStartTitle:"No room?", roomsStartBody:"Create one, set your name and share the code or link. The first one in becomes host and picks the game.",
+    roomsStartTitle:"No room?", roomsStartBody:"Create one, set your name and share the code or link. The first one in becomes the room host, and any player present can pick and start the game.",
     roomsFree:"free", roomsPlayers:"player(s)", roomsGame:"Game:", roomsJoin:"Join", roomsMine:"Your room", roomsHost:"Host",
     roomsHiddenMine:"hidden from list", roomsFull:"full", roomsJustNow:"now",
     gamesTitle:"Games", gamesPickTitle:"Pick a game and start a room",
     gamesIntro:"Every game is played inside a room, between real players on different devices. Quiz and dominoes: 2 to 4. Draw and guess: 2 to 6.",
-    gamesNote:"A game starts inside the room once 2 players are connected. Only the host starts or restarts a round.",
+    gamesNote:"A game starts inside the room once at least 2 players are connected. Any player present can start or restart a round.",
     gamesPlayThis:"Start a room with this game", gamesInRoom:"played inside a room", gamesMinTwo:"2 players minimum",
     radioTitle:"Radio", radioIntro:"Real Moroccan radio in the browser. Room voice has its own panel at the top of the room.",
     radioNowTitle:"Live", radioNote:"These are public streams. If one does not start, the station may be down or the browser blocked the audio.", radioStop:"Stop", radioPlay:"Listen", radioPlaying:"Playing",
@@ -914,7 +914,7 @@ function send(obj){
 /* ===== حركات اللاعبين الموثوقة: إعادة صيفط حتى التأكيد =====
    المضيف كيحفظ كل seq شافو: الحركة المكررة كيتجاوب عليها بالتأكيد
    بلا ما تتعاود (مهم خصوصاً فالسحب ديال الدومينو والرمي فاللودو). */
-var MOVE_TYPES = { xo:1, ludo:1, hc:1, sp:1, ans:1, domplay:1, domdraw:1, dompass:1, dguess:1, rematch:1 };
+var MOVE_TYPES = { xo:1, ludo:1, hc:1, sp:1, ans:1, domplay:1, domdraw:1, dompass:1, dguess:1, rematch:1, start:1 };
 function sendMove(obj){
   if(!obj || !obj.t || app.isHost) return false;
   obj.from = app.peerId;
@@ -937,6 +937,7 @@ function sendMoveAck(m){
   send({ t:"moveack", from:app.peerId, to:m.from, seq:m.seq });
 }
 function dispatchHostMove(m){
+  if(m.t === "start")  return hostStart(m);
   if(m.t === "xo") return hostXO(m);
   if(m.t === "ludo") return hostLudo(m);
   if(m.t === "hc") return hostHC(m);
@@ -2218,8 +2219,7 @@ function renderDom(){
 
   if(st.phase === "over"){
     h += '<div class="gap"></div>';
-    if(app.isHost) h += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
-    else h += '<p class="hint" style="text-align:center">' + esc(t("onlyHostRematch")) + '</p>';
+    h += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
   }
   return h;
 }
@@ -2247,8 +2247,7 @@ function renderDraw(){
     });
     h += '</div>';
     h += '<div class="gap"></div>';
-    if(app.isHost) h += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
-    else h += '<p class="hint" style="text-align:center">' + esc(t("onlyHostRematch")) + '</p>';
+    h += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
     return h;
   }
 
@@ -3394,8 +3393,9 @@ function renderRoom(){
   renderChat();
   $("roomDisc").innerHTML = '<b>' + esc(t("humansNote")) + '</b><br>' + esc(t("fairNote"));
 
-  $("hostBox").hidden = !app.isHost;
-  $("guestBox").hidden = app.isHost;
+  /* الألعاب: أي لاعب حاضر يقدر يختار ويبدا — المضيف كيبقى غير الحكم الداخلي للحالة، بلا تغيير فالبلاصة/الميك/الهدايا/الصوت */
+  $("hostBox").hidden = !app.code;
+  $("guestBox").hidden = true;
   $("guestHint").textContent = t("waitHost");
   /* وضع التجربة الفردية: بان صريح بلا أي بوت */
   var aloneCount = players().filter(isOnline).length;
@@ -3414,7 +3414,7 @@ function renderRoom(){
     $("joinOpenLink").setAttribute("href", joinUrl(2));
     if(typeof sizeJoinUrl === "function") sizeJoinUrl();
   }
-  if(app.isHost){
+  {
     var gg = "";
     APP_GAMES.map(function(x){ return [x.key, x.nameKey, x.subKey, x.ico]; }).forEach(function(g){
       gg += '<button class="gCard ' + (app.selGame === g[0] ? "on" : "") + '" type="button" data-pick="' + g[0] + '">' +
@@ -3632,8 +3632,7 @@ function renderGame(){
     html += '</div>';
     if(st.phase === "over"){
       html += '<div class="gap"></div>';
-      if(app.isHost) html += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
-      else html += '<p class="hint" style="text-align:center">' + esc(t("onlyHostRematch")) + '</p>';
+      html += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
     }
   }
 
@@ -3655,8 +3654,7 @@ function renderGame(){
       });
       html += '</div>';
       html += '<div class="gap"></div>';
-      if(app.isHost) html += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
-      else html += '<p class="hint" style="text-align:center">' + esc(t("onlyHostRematch")) + '</p>';
+      html += '<button class="btn primary" type="button" id="rematchBtn">' + esc(t("rematch")) + '</button>';
     }else{
       html += '<p class="qText">' + esc(q.q) + '</p><div class="qOpts">';
       for(var k=0;k<q.a.length;k++){
@@ -3889,10 +3887,13 @@ $("openTabBtn").addEventListener("click", function(){
 });
 
 $("startBtn").addEventListener("click", function(){
-  if(!app.isHost) return;
   app.dismissRound = null;
-  send({ t:"start", from:app.peerId, game: app.selGame });
-  hostStart({ game: app.selGame, from: app.peerId });
+  if(app.isHost){
+    send({ t:"start", from:app.peerId, game: app.selGame });
+    hostStart({ game: app.selGame, from: app.peerId });
+  }else{
+    sendMove({ t:"start", game: app.selGame });
+  }
 });
 $("resumeBtn").addEventListener("click", function(){
   if(!app.st) return;
@@ -3910,7 +3911,7 @@ $("backBtn").addEventListener("click", function(){
     app.dismissRound = app.st.round;
     app.screen = "room"; paint();
   }
-  else showToast(app.isHost ? t("startHint") : t("waitHost"));
+  else showToast(t("startHint"));
 });
 
 $("chatForm").addEventListener("submit", function(ev){ ev.preventDefault(); sendChat(); });
