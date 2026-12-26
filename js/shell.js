@@ -274,13 +274,16 @@ function paintLobbyUi(){
   renderHomeRooms();
 }
 
+var UX_ROOM_IMGS = { ATAY01:"assets/rooms/atay.jpg", DAHK01:"assets/rooms/dahk.jpg", GNAWA1:"assets/rooms/gnawa.jpg", SAHRA1:"assets/rooms/sahra.jpg", HAKAYA:"assets/rooms/saha.jpg", QUIZ01:"assets/rooms/quiz.jpg" };
 function roomCardHtml(r, mine){
+  var rImg = UX_ROOM_IMGS[r.code];
+  var rAv = rImg ? '<div class="rAv"><img class="uxRoomImg" src="' + rImg + '" alt="" loading="lazy"></div>' : '<div class="rAv">' + (r.n >= 8 ? "🔒" : (mine ? "🏠" : "🎙️")) + '</div>';
   var gameName = r.game ? t(GAME_NAME_KEY[r.game] || "pickGame") : "";
   var sub = '<span class="code">' + esc(r.code) + '</span>' +
             '<span>' + esc(r.n) + ' ' + esc(t("roomsPlayers")) + '</span>' +
             (mine ? '<span>· ' + esc(t("roomsMine")) + '</span>' : (gameName ? '<span>· ' + esc(gameName) + '</span>' : ''));
   return '<div class="rCard' + (mine ? " mine" : "") + '">' +
-    '<div class="rAv">' + (r.n >= 8 ? "🔒" : (mine ? "🏠" : "🎙️")) + '</div>' +
+    rAv +
     '<div class="rMeta"><div class="rName">' + esc(r.name || t("roomsFree")) + '</div>' +
     '<div class="rSub">' + sub + '</div></div>' +
     (mine ? '<span class="tag host">' + esc(t("host")) + '</span>'
@@ -325,6 +328,36 @@ function renderRoomsTab(){
 /* ---------- شريط التنقل ---------- */
 var TABS = ["home","rooms","games","radio","me"];
 var VIEW_IDS = { home:"vHome", rooms:"vRooms", games:"vGames", radio:"vRadio", me:"vMe", room:"vRoom", game:"vGame" };
+
+/* تبسيط UX (معاينة): الغرف الحية وبطاقة الدخول لفوق، تنبيهات فالشريط السفلي،
+   الإعدادات/المحفظة/الإدارة كتبقى فحسابي. بلا تغيير فالصوت ولا المحفظة. */
+function uxSimpleInit(){
+  if(document.body._uxs) return; document.body._uxs = true; document.body.classList.add("uxs");
+  try{
+    var wrap = document.querySelector("#vHome .wrap");
+    var hi = wrap ? wrap.querySelector(".hiRow") : null;
+    if(wrap && hi){
+      var anchor = hi;
+      var moveAfter = function(el){ if(el && el.parentNode === wrap && el !== anchor){ anchor.after(el); anchor = el; } };
+      var seeAll = document.getElementById("homeSeeAll");
+      moveAfter(seeAll ? seeAll.parentElement : null);
+      moveAfter(document.getElementById("homeRooms"));
+      moveAfter(document.getElementById("startCard"));
+      moveAfter(wrap.querySelector(".vkHero"));
+    }
+    Array.prototype.forEach.call(document.querySelectorAll("#mePagesCard .meRow small"), function(el){ el.remove(); });
+    var navInner = document.querySelector(".navbar .navInner");
+    var meBtn = navInner ? navInner.querySelector('[data-tab="me"]') : null;
+    if(navInner && meBtn && !document.getElementById("uxNotifBtn")){
+      var nb = document.createElement("button");
+      nb.className = "navBtn"; nb.id = "uxNotifBtn"; nb.type = "button"; nb.setAttribute("aria-label", "الإشعارات");
+      nb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span>تنبيهات</span><em class="navBadge" id="uxBellDot" hidden>•</em>';
+      nb.addEventListener("click", function(){ var b = $("bellBtn"); if(b) b.click(); });
+      navInner.insertBefore(nb, meBtn);
+      setInterval(function(){ var d = $("bellDot"), u = $("uxBellDot"); if(d && u) u.hidden = d.hidden; }, 900);
+    }
+  }catch(e){}
+}
 
 function paintNav(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(b){
@@ -465,6 +498,7 @@ function initApp(){
     if(sheet && !sheet._docwired){ sheet._docwired = true; }
   }catch(e){}
   if(app.code) netConnect(app.code);
+  try{ uxSimpleInit(); }catch(e){}
   paint();
   initApp();
   if(app.nick){ if($("nickInput")) $("nickInput").value = app.nick; if($("nickInput2")) $("nickInput2").value = app.nick; }

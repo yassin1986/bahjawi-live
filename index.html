@@ -15,8 +15,9 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
+<link rel="stylesheet" href="css/ux-simple.css?v=ux1">
 </head>
-<body>
+<body class="uxs">
 
 <!-- ===== الشريط العلوي ===== -->
 <header class="topbar" id="topbar">
@@ -62,8 +63,8 @@
       <div class="vkHero">
         <div class="vkCrown" aria-hidden="true">👑</div>
         <h2>بهجاوي LIVE</h2>
-        <p>مرحبا بيك فبهجاوي ❤️<br>تلاقى مع صحابك، دخل للغرف الصوتية وخلي الجو شاعل.</p>
-        <button class="vkCta" type="button" data-tab="rooms">🎧 إكشف الغرف</button>
+        <p>غرف صوتية مباشرة مع صحابك 🎧</p>
+        <button class="vkCta" type="button" data-tab="rooms">🎧 شوف الغرف</button>
         <div class="vkFlag" style="margin-top:9px">🇲🇦 مراكش · غرف صوتية مباشرة</div>
       </div>
 
@@ -85,7 +86,6 @@
         <h2><span class="liveDot" aria-hidden="true"></span>غرف مباشرة دابا</h2>
         <button class="linkBtn" type="button" data-tab="rooms" id="homeSeeAll">شوف الكل</button>
       </div>
-      <p class="secNote">غرف شاعلة من ناس فاتحينها دابا، وغرف جاهزة بمواضيع مختلفة تقدر تدخل ليها بالكود.</p>
       <div class="liveRail" id="homeRooms"></div>
 
       <div class="secHead">
@@ -109,12 +109,12 @@
       </div>
 
       <div class="card startCard" id="startCard">
-        <span class="label">بدا ف 30 ثانية</span>
+        <span class="label">دير غرفة ولا دخل بكود</span>
         <label class="fld">
           <span>سميتك</span>
           <input type="text" id="nickInput" maxlength="16" autocomplete="nickname" placeholder="مثلا ياسين">
         </label>
-        <button class="btn primary block" type="button" id="createBtn" data-create="1">🎙️ دير غرفة صوتية</button>
+        <button class="btn primary block" type="button" id="createBtn" data-create="1">🎙️ دير غرفة</button>
         <div class="orSep"><i></i><span>ولا</span><i></i></div>
         <label class="fld" id="homeJoinCard">
           <span>كود الغرفة</span>
@@ -149,8 +149,8 @@
       </button>
 
       <div class="honest">
-        <b>شنو خدام دابا نيشان</b>
-        <p>غرف بكود، دخول من أجهزة مختلفة، شات، مقاعد ميك، هدايا، ولائحة غرف حية وغرف جاهزة بمواضيع للدردشة. الصوت كيتصل بـLiveKit إلا كان التوكن مفعّل.</p>
+        <b>شنو خدام</b>
+        <p>غرف، شات، ميك، هدايا وألعاب فالغرفة.</p>
       </div>
 
       <p class="foot">بهجاوي لايف · غرف صوتية مغربية · ما كاين حتى مفتاح سري فهاد الصفحة.</p>
@@ -191,7 +191,7 @@
         <button class="linkBtn" type="button" data-tab="home">‹ رجع</button>
         <h2>ألعاب الغرف</h2>
       </div>
-      <p class="hint" style="margin:0 0 12px">الألعاب ما هيش الشاشة الرئيسية: كل لعبة كتلعب داخل غرفة صوتية بين لاعبين حقيقيين.</p>
+      <p class="hint" style="margin:0 0 12px">ألعاب فردية بوحدك، وألعاب جماعية مع جوج+ فالغرفة.</p>
       <div class="gamesSub"><span class="label">🎮 ألعاب فردية — العب بوحدك</span></div>
       <div id="soloHub" class="soloHub"></div>
       <div class="gamesSub"><span class="label">🎙️ ألعاب جماعية داخل الغرف الصوتية</span></div>
@@ -617,7 +617,7 @@
 <script src="js/engine.js?v=gamesany1"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
-<script src="js/shell.js?v=gamesany1"></script>
+<script src="js/shell.js?v=uxsimple1"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=gamesany2"></script>
 <script src="js/auth.js?v=auth2"></script>

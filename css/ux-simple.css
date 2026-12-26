@@ -1,0 +1,41 @@
+/* بهجاوي لايف · تبسيط UX (معاينة) — 
+   تخفيض الكتبة الطويلة والخانات الثانوية، الغرف الحية أولاً،
+   تنقل سفلي بسيط. ما كيمس الصوت/الميك/الشات/الهدايا/المحفظة. */
+body.uxs .navbar .navBtn[data-tab="rooms"],
+body.uxs .navbar .navBtn[data-tab="radio"],
+body.uxs .navbar .navMic,
+body.uxs #bellBtn { display: none !important; }
+
+body.uxs #vHome .secNote,
+body.uxs .vkCrown,
+body.uxs .vkFlag,
+body.uxs .honest,
+body.uxs #gamesSheetNote,
+body.uxs #roomDisc,
+body.uxs #tabBox,
+body.uxs #roomInfoCard { display: none !important; }
+
+body.uxs .vkHero { padding: 12px 14px; }
+body.uxs .vkHero h2 { font-size: 21px; margin: 0 0 4px; }
+body.uxs .vkHero p { margin: 4px 0 9px; font-size: 13.5px; line-height: 1.5; }
+body.uxs .vkCta { padding: 9px 16px; }
+
+body.uxs #startCard { margin: 10px 0 4px; }
+
+/* حسابي: الشروحات الطويلة مخفية، الحالة الديناميكية باقية */
+body.uxs #vMe .hint { display: none !important; }
+body.uxs #vMe #dailyStatus,
+body.uxs #vMe #meWalletMode { display: block !important; }
+
+/* الغرفة: خانات ثانوية مخفية باش الشات والألعاب ما يبقاوش لتحت بزاف */
+body.uxs #vHint:empty { display: none !important; }
+body.uxs #hostBox .gGrid { grid-template-columns: repeat(4, 1fr); }
+body.uxs #hostBox .gCard { padding: 8px 4px; }
+
+/* صور الغرف الجاهزة فبطاقات اللائحة */
+body.uxs .rAv { overflow: hidden; }
+body.uxs .uxRoomImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* نقطة التنبيهات فالزر الجديد */
+body.uxs #uxNotifBtn { position: relative; }
+body.uxs #uxNotifBtn .navBadge { position: absolute; top: 2px; inset-inline-start: 12px; }
