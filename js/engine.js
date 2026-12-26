@@ -4523,18 +4523,32 @@ function myWalletUserId(){
    كيتبعت فالغرفة كيجي غير من هنا. peerId المحلي هوية عرض/اتصال
    ماشي هوية صلاحية، وعمر ماكيجي الادعاء من رسالة جاية. */
 function myAuthUid(){ return myWalletUserId(); }
+/* walletfix: الرصيد المعروض فالوضع الخادمي كيجي من WV.balance()
+   (المزامن من الخادم)، وفالانتظار كيبان "…" بلا رقم قديم. الوضع
+   المحلي كيبقى كيقرا من bh_coins_v1 كيفما كان. */
+function walletDisplayCoins(){
+  try{
+    var WVd = window.BahjawiServerWallet;
+    if(WVd && typeof WVd.mode === "function"){
+      var m = WVd.mode();
+      if(m === "server" && typeof WVd.balance === "function" && WVd.balance() != null) return WVd.balance();
+      if(m === "pending") return null;
+    }
+  }catch(e){}
+  return coinsGet();
+}
 
 function renderGifts(){
   var box = $("giftBox"); if(!box) return;
   if(!app.code || !app.st){ box.hidden = true; return; }
   box.hidden = false;
-  var coins = coinsGet();
+  var coins = walletDisplayCoins();
   var h = '<div class="row" style="justify-content:space-between;align-items:center">' +
     '<span class="label">' + esc(t("giftTitle")) + '</span>' +
-    '<span class="coinPill" id="coinPill">🪙 ' + esc(t("giftCoin")) + ' ' + coins + '</span></div>';
+    '<span class="coinPill" id="coinPill">🪙 ' + esc(t("giftCoin")) + ' ' + (coins == null ? "…" : coins) + '</span></div>';
   h += '<div class="giftBar">';
   GIFT_CATALOG.forEach(function(g){
-    h += '<button class="giftBtn tier-' + giftTier(g) + '" type="button" data-gift="' + esc(g.id) + '"' + (coins < g.cost ? " disabled" : "") + '>' +
+    h += '<button class="giftBtn tier-' + giftTier(g) + '" type="button" data-gift="' + esc(g.id) + '"' + (coins == null || coins < g.cost ? " disabled" : "") + '>' +
       '<span class="gi">' + g.ico + '</span>' + esc(giftLabel(g)) + '<small>' + g.cost + ' 🪙</small></button>';
   });
   h += '</div>';
@@ -4559,21 +4573,44 @@ async function sendGift(id, toId, qty){
   }
   if(!toRec){ showToast(t("giftNoTarget")); return false; }
   var total = g.cost * qty;
-  if(sendGift._busy) return false;
   var WV = window.BahjawiServerWallet;
   var recipUuid = toRec.walletUserId || null;
+  if(sendGift._busy) return false;
+  sendGift._busy = true;
+  /* walletfix: كنتسناو تهيئة المحفظة. إلا بقات "pending" (المزامنة
+     فشلت)، كنوقفو بوضوح بلا خصم محلي صامت وبلا رسالة "ما كفاوش". */
+  if(WV && WV.ready && typeof WV.ready.then === "function"){
+    try{ await WV.ready; }catch(eReady){}
+  }
   var isServer = !!(WV && WV.mode && WV.mode() === "server");
+  if(WV && typeof WV.mode === "function" && WV.mode() === "pending"){
+    sendGift._busy = false;
+    showToast(t("giftServerErr", { e:(WV.state && WV.state.lastError) || "sync" }));
+    return false;
+  }
   if(isServer && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(recipUuid || ""))){
+    sendGift._busy = false;
     showToast(t("giftNoWallet"));
     return false;
   }
-  sendGift._busy = true;
   var _idemKey = "gift-" + app.peerId + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
   var srvDone = false, srvRes = null, sentQty = qty, sentTotal = total, giftToastShown = false;
   if(isServer && WV){
-    try{ await WV.sync(); }catch(eSync){}
+    var syncOk = true;
+    try{ await WV.sync(); }catch(eSync){ syncOk = false; }
+    if(syncOk && WV.state && WV.state.lastSyncOk === false) syncOk = false;
+    if(!syncOk || (typeof WV.mode === "function" && WV.mode() !== "server")){
+      sendGift._busy = false;
+      showToast(t("giftServerErr", { e:(WV.state && WV.state.lastError) || "sync" }));
+      return false;
+    }
     var serverBal = (typeof WV.balance === "function") ? WV.balance() : null;
-    if(serverBal != null && Number(serverBal) < total){
+    if(serverBal == null){
+      sendGift._busy = false;
+      showToast(t("giftServerErr", { e:(WV.state && WV.state.lastError) || "sync" }));
+      return false;
+    }
+    if(Number(serverBal) < total){
       sendGift._busy = false;
       showToast(t("giftNoCoins"));
       return false;
@@ -4588,7 +4625,7 @@ async function sendGift(id, toId, qty){
     if(!sres || !sres.ok){
       try{ await WV.sync(); }catch(eSync2){}
       var sentN = (sres && Number(sres.sent)) || 0;
-      var errTxt = (sres && sres.error) || "";
+      var errTxt = (sres && sres.error) || (sres && sres.local ? "sync" : "");
       if(sentN > 0){
         sentQty = sentN;
         sentTotal = g.cost * sentN;

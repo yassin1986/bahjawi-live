@@ -20,6 +20,8 @@
 (function(){
   var LS_SESSION = "bh_sb_session_v1";
   var COIN_KEY = "bh_coins_v1";
+  var CACHE_OWNER_KEY = "bh_coins_owner_v1";
+  var EARNINGS_KEY = "bh_earnings_v1";
   var REWARDS = [10, 15, 20, 25, 30, 40, 100];
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -27,11 +29,14 @@
     mode: "pending",          /* pending | server | local */
     userId: null,
     balance: null,
+    earnings: null,           /* أرباح الهدايا المستلمة (منفصلة) أو null إلا الخادم القديم */
     streak: 0,
     lastDailyDate: null,
     profile: null,
     ready: null,
-    lastError: ""
+    lastError: "",
+    lastSyncOk: false,
+    balanceAt: 0
   };
 
   function sbUrl(){
@@ -109,10 +114,42 @@
     };
   }
 
+  function clearDisplayCache(){
+    state.balance = null;
+    state.earnings = null;
+    state.balanceAt = 0;
+    try{ localStorage.removeItem(COIN_KEY); }catch(e){}
+    try{ localStorage.removeItem(CACHE_OWNER_KEY); }catch(e){}
+    try{ localStorage.removeItem(EARNINGS_KEY); }catch(e){}
+  }
+  function earningsOf(d){
+    if(!d || typeof d !== "object") return null;
+    var v = (d.earnings_coins != null ? d.earnings_coins
+      : (d.earnings_balance != null ? d.earnings_balance
+      : (d.earnings != null ? d.earnings : null)));
+    return v == null ? null : Math.max(0, Math.floor(Number(v) || 0));
+  }
+  function setEarnings(n){
+    if(n == null){ state.earnings = null; try{ localStorage.removeItem(EARNINGS_KEY); }catch(e){} return null; }
+    n = Math.max(0, Math.floor(Number(n) || 0));
+    state.earnings = n;
+    try{ localStorage.setItem(EARNINGS_KEY, String(n)); }catch(e){}
+    return n;
+  }
+  function cacheOwnerMismatch(uid){
+    if(!uid) return false;
+    try{
+      var owner = localStorage.getItem(CACHE_OWNER_KEY);
+      return !!owner && owner !== uid;
+    }catch(e){ return false; }
+  }
   function setCache(n){
     n = Math.max(0, Math.floor(Number(n) || 0));
     state.balance = n;
+    state.balanceAt = Date.now();
+    state.lastSyncOk = true;
     try{ localStorage.setItem(COIN_KEY, String(n)); }catch(e){}
+    try{ if(state.userId) localStorage.setItem(CACHE_OWNER_KEY, String(state.userId)); }catch(e){}
     notify();
     return n;
   }
@@ -234,16 +271,35 @@
         state.mode = "server";
         state.streak = Math.max(0, Math.floor(Number(d.daily_streak) || 0));
         state.lastDailyDate = d.daily_last_date || null;
+        /* walletfix2: الخادم القديم ما كيرجعش الأرباح -> earnings كيرجع null بصراحة */
+        var _earn = earningsOf(d);
+        if(_earn != null) setEarnings(_earn); else setEarnings(null);
         setCache(d.coins);
         return state;
       }
-      state.mode = "local";
+      var m = errMsg(r);
+      state.lastError = m;
+      state.lastSyncOk = false;
+      /* walletfix: غير غياب الدالة بحد ذاتو (404) كيعني وضع محلي.
+         أي فشل آخر (شبكة/خادم) ما كيقلبش صامتاً للمحلي وما كيمسحش
+         الرصيد المعروف: كيبقى الوضع السابق وlastSyncOk=false باش
+         الواجهة توقف العملية برسالة واضحة بلا خصم محلي خاطئ. */
+      if(r.status === 404 || /wallet_get_mine|Could not find the function|schema cache/i.test(m)){
+        state.mode = "local";
+      }
+      notify();
+      return state;
+    }).catch(function(e){
+      state.lastError = String((e && e.message) || e);
+      state.lastSyncOk = false;
       notify();
       return state;
     });
   }
   function syncFromServer(){
-    if(state.mode !== "server") return Promise.resolve(state);
+    /* walletfix: فالانتظار كنعاودو المحاولة (probe) بدل ما نبقاو
+       عالقين؛ فالوضع المحلي المؤكد ما كاين ما يتزامن. */
+    if(state.mode === "local") return Promise.resolve(state);
     return probeMine();
   }
 
@@ -287,32 +343,74 @@
   function sendGift(opts){
     opts = opts || {};
     var giftKey = opts.giftKey || opts.id || null;
-    var qty = Math.max(1, Math.floor(Number(opts.qty) || 1));
+    var qty = Math.min(100, Math.max(1, Math.floor(Number(opts.qty) || 1)));
     var recip = isUuid(opts.recipientUuid) ? opts.recipientUuid : null;
     if(state.mode !== "server") return Promise.resolve({ ok:false, local:true });
     if(recip && recip === state.userId) return Promise.resolve({ ok:false, error:"cannot gift yourself" });
     if(!recip) return Promise.resolve({ ok:false, error:"recipient wallet not found", recipientMissing:true, insufficient:false, sent:0, cost:0, credited:0 });
-    var _idem = opts.idempotencyKey || newOperationKey(); /* v3: مفتاح لكل إيماءة؛ الخارجي كيعطيه باش إعادة المحاولة تعاود بنفسو */
+    var _idem = opts.idempotencyKey || newOperationKey(); /* مفتاح واحد لعملية الهدية كاملة */
     var _cached = opCached(_idem);
     if(_cached) return _cached;
-    var doneN = 0, last = null, sumCost = 0, sumCredited = 0;
-    function step(){
-      if(doneN >= qty) return Promise.resolve({ ok:true, coins:state.balance, credited:sumCredited, cost:sumCost, sent:doneN });
-      var body = { p_room_id:String(opts.roomId || ""), p_recipient_id:recip, p_gift_key:giftKey, p_idempotency_key:(_idem + ":u" + doneN) }; /* v3: مفتاح لكل وحدة هدية */
+    function applyCoins(d){
+      if(!d || typeof d !== "object") return;
+      var e = earningsOf(d);
+      if(e != null) setEarnings(e);
+      if(d.coins != null) setCache(d.coins);
+      else if(d.balance != null) setCache(d.balance);
+    }
+    function definitiveNoAtomic(r, m){
+      /* walletfix2: الطياح للحلقة القديمة غير إلا الخادم قال صراحة بلي
+         الدالة الذرية/p_qty ما موجوداش (404/400 + رسالة الدالة).
+         فهاد الحالة حتى تنفيذ ما وقع فالخادم، فالمفاتيح :uN آمنة.
+         أي خطأ آخر (شبكة، 500، غموض) = بلا طياح، باش ما يتوقعش خصم مزدوج. */
+      return !!r && (r.status === 404 || r.status === 400) && /send_gift|p_qty|Could not find the function|schema cache/i.test(String(m || ""));
+    }
+    function oldLoop(){
+      var doneN = 0, sumCost = 0, sumCredited = 0;
+      function step(){
+        if(doneN >= qty) return Promise.resolve({ ok:true, coins:state.balance, credited:sumCredited, cost:sumCost, sent:doneN, qty:doneN, fallback:true });
+        var body = { p_room_id:String(opts.roomId || ""), p_recipient_id:recip, p_gift_key:giftKey, p_idempotency_key:(_idem + ":u" + doneN) };
+        return authed("POST", "/rest/v1/rpc/send_gift", body).then(function(r){
+          var d = Array.isArray(r.data) ? r.data[0] : r.data;
+          if(!r.ok || !d || d.ok === false){
+            var m = errMsg(r);
+            return { ok:false, error:m, insufficient:/insufficient/i.test(m), recipientMissing:/recipient not found/i.test(m), sent:doneN, cost:sumCost, credited:sumCredited };
+          }
+          doneN++;
+          sumCost += Number(d.cost != null ? d.cost : (d.amount != null ? d.amount : 0)) || 0;
+          sumCredited += Number(d.credited != null ? d.credited : 0) || 0;
+          applyCoins(d);
+          return step();
+        }).catch(function(e){
+          return { ok:false, error:String((e && e.message) || e), sent:doneN, cost:sumCost, credited:sumCredited, ambiguous:true };
+        });
+      }
+      return step();
+    }
+    function atomicAttempt(){
+      var body = { p_room_id:String(opts.roomId || ""), p_recipient_id:recip, p_gift_key:giftKey, p_qty:qty, p_idempotency_key:_idem };
       return authed("POST", "/rest/v1/rpc/send_gift", body).then(function(r){
         var d = Array.isArray(r.data) ? r.data[0] : r.data;
-        if(!r.ok || !d || d.ok === false){
-          var m = errMsg(r);
-          return { ok:false, error:m, insufficient:/insufficient/i.test(m), sent:doneN, cost:sumCost, credited:sumCredited };
+        if(r.ok && d && d.ok !== false){
+          applyCoins(d);
+          var sentN = (d.qty != null ? Math.max(0, Math.floor(Number(d.qty) || 0)) : qty);
+          return {
+            ok:true, coins:state.balance,
+            credited:Number(d.credited != null ? d.credited : 0) || 0,
+            cost:Number(d.cost != null ? d.cost : (d.amount != null ? d.amount : 0)) || 0,
+            sent:sentN, qty:sentN, atomic:true,
+            recipient_earnings:(d.recipient_earnings_coins != null ? Number(d.recipient_earnings_coins) : (d.recipient_earnings_balance != null ? Number(d.recipient_earnings_balance) : null))
+          };
         }
-        doneN++; last = d;
-        sumCost += Number(d.cost != null ? d.cost : (d.amount != null ? d.amount : 0)) || 0;
-        sumCredited += Number(d.credited != null ? d.credited : 0) || 0;
-        if(d.coins != null) setCache(d.coins);
-        return step();
+        var m = errMsg(r);
+        if(definitiveNoAtomic(r, m)) return oldLoop();
+        return { ok:false, error:m, insufficient:/insufficient/i.test(m), recipientMissing:/recipient not found/i.test(m), sent:0, cost:0, credited:0 };
+      }).catch(function(e){
+        /* خطأ غامض: العملية تقدر تكون وصلات للخادم، بلا طياح للوحدات */
+        return { ok:false, error:String((e && e.message) || e), sent:0, cost:0, credited:0, ambiguous:true };
       });
     }
-    var _gp = step();
+    var _gp = atomicAttempt();
     _gp.then(function(r){ if(r && r.ok) refreshLedgerUi(); }).catch(function(){});
     return opTrack(_idem, _gp);
   }
@@ -408,7 +506,7 @@
         when = " · " + dt.getFullYear() + "-" + pad(dt.getMonth() + 1) + "-" + pad(dt.getDate()) + " " + pad(dt.getHours()) + ":" + pad(dt.getMinutes());
       }
     }
-    var balTxt = (r.balance_after != null) ? " · الرصيد: " + Math.round(Number(r.balance_after) || 0) : "";
+    var balTxt = (r.balance_after != null) ? " · " + (r.balance_kind === "earnings" ? "رصيد الأرباح: " : "الرصيد: ") + Math.round(Number(r.balance_after) || 0) : "";
     var amtTxt = (amt == null || isNaN(amt)) ? "" : ((amt > 0 ? "+" : (amt < 0 ? "−" : "")) + Math.abs(Math.round(amt)) + " 🪙");
     return [amtTxt, label + ref, when ? when.slice(3) : "", balTxt].filter(Boolean).join(" ");
   }
@@ -449,6 +547,8 @@
     var ns = sessionFrom(data);
     if(!ns) return { ok:false, error:"email_confirm_required" };
     saveSession(ns);
+    if(cacheOwnerMismatch(state.userId)) clearDisplayCache();
+    state.lastSyncOk = false;
     state.mode = "pending";
     return ensureProfile(preferredName).then(function(){
       return probeMine();
@@ -483,7 +583,9 @@
     var s = storedSession();
     var tok = s ? s.access_token : null;
     try{ localStorage.removeItem(LS_SESSION); }catch(e){}
-    state.userId = null; state.balance = null; state.profile = null;
+    clearDisplayCache();
+    state.lastSyncOk = false;
+    state.userId = null; state.profile = null;
     state.mode = "pending"; notify();
     if(!tok) return Promise.resolve({ ok:true });
     return reqJSON("POST", "/auth/v1/logout", {}, tok).then(function(){ return { ok:true }; })
@@ -509,6 +611,7 @@
       if(!r.ok || !d) return { ok:false, error:errMsg(r) };
       var awarded = Math.round(Number(d.awarded != null ? d.awarded : (d.reward || 0)) || 0);
       if(d.streak != null) state.streak = Math.max(0, Math.floor(Number(d.streak) || 0));
+      var _ce = earningsOf(d); if(_ce != null) setEarnings(_ce);
       if(d.coins != null) setCache(d.coins); else notify();
       return {
         ok:true, awarded:awarded,
@@ -546,6 +649,17 @@
       }
       var mc = document.getElementById("meCoins");
       if(mc && state.balance != null) mc.textContent = "🪙 " + state.balance + (state.mode === "server" ? " كوينز · محفظة الخادم" : " كوينز تجريبية محلية");
+      else if(mc && state.mode === "pending") mc.textContent = "🪙 …";
+      var wb = document.getElementById("walletBalances");
+      if(wb){
+        var spendTxt = (state.balance != null ? String(state.balance) : "…");
+        var wt;
+        if(state.mode === "server" && state.earnings != null) wt = "رصيد الشراء/اللعب: " + spendTxt + " 🪙 · أرباح الهدايا المستلمة: " + state.earnings + " 🪙 (منفصلة على رصيد الشراء)";
+        else if(state.mode === "server") wt = "رصيد الشراء/اللعب: " + spendTxt + " 🪙 · أرباح الهدايا: الخادم الحالي ما كيرجعش فئة الأرباح بعد";
+        else if(state.mode === "pending") wt = "رصيد الشراء/اللعب: …";
+        else wt = "وضع محلي: ما كاين حتى رصيد أرباح منفصل";
+        if(wb.textContent !== wt) wb.textContent = wt;
+      }
       var mm = document.getElementById("meWalletMode");
       if(mm) mm.textContent = state.mode === "server"
         ? "الرصيد محمي بالخادم: الهدايا والكازينو والمكافأة اليومية كتسجل فالخادم."
@@ -593,12 +707,13 @@
     var em0 = emailSession();
     state._emailUid = em0 ? em0.user.id : null;
     return ensureSession(false)
-      .then(function(s){ state.userId = s.user.id; return ensureProfile(); })
+      .then(function(s){ state.userId = s.user.id; if(cacheOwnerMismatch(s.user.id)) clearDisplayCache(); return ensureProfile(); })
       .then(function(){ return probeMine(); })
       .then(function(){ notify(); refreshLedgerUi(); return state; })
       .catch(function(e){
-        state.mode = "local";
+        /* walletfix: فشل التهيئة ما كيقلبش صامتاً للوضع المحلي */
         state.lastError = String(e && e.message || e);
+        state.lastSyncOk = false;
         notify();
         return state;
       });
@@ -608,7 +723,8 @@
     ready: null,
     mode: function(){ return state.mode; },
     userId: function(){ var s = storedSession(); return state.userId || (s && s.user.id) || null; },
-    balance: function(){ return state.balance; },
+    balance: function(){ return state.mode === "pending" ? null : state.balance; },
+    earnings: function(){ return state.mode === "server" ? state.earnings : null; },
     streak: function(){ return state.streak; },
     nextReward: function(){ return nextRewardFor(state.streak); },
     claimDaily: claimDaily,
@@ -648,7 +764,9 @@
         var uid = em ? em.user.id : null;
         if(uid !== (state._emailUid || null)){
           state._emailUid = uid;
-          state.mode = "pending"; state.balance = null; state.profile = null;
+          state.mode = "pending"; state.profile = null;
+          state.lastSyncOk = false;
+          clearDisplayCache();
           api.ready = init();
         }
       }catch(e){}

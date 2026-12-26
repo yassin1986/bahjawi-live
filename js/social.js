@@ -270,16 +270,27 @@
     var msf = $("meStatFriends"); if(msf) msf.textContent = String(list.length);
   }
 
+  /* walletfix2: الرصيد المعروض كيتبع وضع المحفظة: خادم=WV.balance()،
+     انتظار="…"، محلي/بلا WV=coinsGet(). walletDisplayCoins كاينة فـengine.js. */
+  function shownCoins(){
+    try{
+      if(typeof walletDisplayCoins === "function"){
+        var v = walletDisplayCoins();
+        return (v == null ? "…" : String(v));
+      }
+    }catch(e){}
+    return (typeof coinsGet === "function") ? String(coinsGet()) : "0";
+  }
   function paintHomeHead(){
     var box = $("homeHello"); if(box) box.textContent = (app.nick ? ("مرحبا " + app.nick) : "مرحبا بيك");
     var sub = $("homeSub"); if(sub) sub.textContent = alive().length + " غرفة شاعلة دابا · ناس مراكش";
     var chip = $("homeCoinsChip");
-    if(chip && typeof coinsGet === "function") chip.innerHTML = '<span>🪙</span><b>' + coinsGet() + '</b>';
+    if(chip) chip.innerHTML = '<span>🪙</span><b>' + shownCoins() + '</b>';
     var mn = $("meName"); if(mn) mn.textContent = app.nick || "ضيف بهجاوي";
     var ma = $("meAv"); if(ma) ma.textContent = initial(app.nick || "ب");
-    var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " كوينز بهجاوي";
-    var msc = $("meStatCoins"); if(msc && typeof coinsGet === "function") msc.textContent = String(coinsGet());
-    var mwv = $("meWalletVal"); if(mwv && typeof coinsGet === "function") mwv.textContent = String(coinsGet());
+    var mc = $("meCoins"); if(mc) mc.textContent = "🪙 " + shownCoins() + " كوينز بهجاوي";
+    var msc = $("meStatCoins"); if(msc) msc.textContent = shownCoins();
+    var mwv = $("meWalletVal"); if(mwv) mwv.textContent = shownCoins();
     var msr = $("meStatRooms"); if(msr) msr.textContent = String(alive().length);
   }
 
@@ -305,7 +316,7 @@
       lsn.textContent = online().length + " فالغرفة · " + _mic + " فالمايك";
     }
     var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
-    var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
+    var cv = $("rwCoinsVal"); if(cv) cv.textContent = shownCoins();
   }
 
   /* ================= الهدايا =================
@@ -348,13 +359,14 @@
 
   function paintGiftSheet(){
     var grid = $("gsGrid"); if(!grid) return;
-    var coins = (typeof coinsGet === "function") ? coinsGet() : 0;
+    var coins = shownCoins();
+    var coinsNum = (coins === "…" ? 0 : (Number(coins) || 0));
     var bal = $("gsCoins"); if(bal) bal.textContent = coins;
     var list = giftCat().filter(function(g){ return (g.tab || "hot") === gTab; });
     grid.innerHTML = list.map(function(g){
       var sel = gPick === g.id ? " on" : "";
       var tier = giftTierOf(g);
-      var dis = coins < g.cost ? ' style="opacity:.5"' : "";
+      var dis = coinsNum < g.cost ? ' style="opacity:.5"' : "";
       return '<button class="gsItem tier-' + tier + sel + '" type="button" data-gpick="' + E(g.id) + '"' + dis + '>' +
         '<span class="gi">' + g.ico + '</span><span class="gn">' + E(giftName(g)) + '</span>' +
         '<span class="gc">' + g.cost + ' 🪙</span></button>';
@@ -713,9 +725,21 @@
   function paintWalletVal(){
     var el = document.getElementById("walletVal");
     if(!el) return;
-    var v = (typeof coinsGet === "function") ? coinsGet() : null;
-    var n = (v === null || v === undefined || isNaN(Number(v))) ? 0 : Number(v);
-    var txt = String(n);
+    var txt = null;
+    try{
+      var WV = window.BahjawiServerWallet;
+      if(WV && typeof WV.mode === "function"){
+        var m = WV.mode();
+        if(m === "pending") txt = "…";
+        else if(m === "server" && typeof WV.balance === "function" && WV.balance() != null) txt = String(WV.balance());
+        else if(m === "local") txt = String((typeof coinsGet === "function") ? coinsGet() : 0);
+      }
+    }catch(e){}
+    if(txt === null){
+      var v = (typeof coinsGet === "function") ? coinsGet() : null;
+      var n = (v === null || v === undefined || isNaN(Number(v))) ? 0 : Number(v);
+      txt = String(n);
+    }
     if(el.textContent !== txt) el.textContent = txt;
   }
   window.paintWalletVal = paintWalletVal;

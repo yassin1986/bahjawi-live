@@ -32,6 +32,7 @@
   function hasEmailSession(){ return !!realEmailSession(); }
   function walletBal(){ try{ var w = S.BahjawiServerWallet; if(w && typeof w.balance === "function") return w.balance(); }catch(e){} return null; }
   function walletMode(){ try{ return S.BahjawiServerWallet ? (BahjawiServerWallet.mode() || "local") : "local"; }catch(e){ return "local"; } }
+  function walletEarn(){ try{ var w = S.BahjawiServerWallet; if(w && typeof w.earnings === "function") return w.earnings(); }catch(e){} return null; }
   function curLang(){ try{ return (S.app && app.lang) || "ar"; }catch(e){ return "ar"; } }
   function langName(l){ return l === "fr" ? "Français" : (l === "en" ? "English" : "العربية"); }
 
@@ -47,9 +48,12 @@
     var ws = $("setWalletState");
     if(ws){
       var b = walletBal();
+      var earnSuffix = "";
+      var we = walletEarn();
+      if(we !== null && we !== undefined && walletMode() === "server") earnSuffix = " · أرباح الهدايا: " + we + " 🪙 (منفصلة)";
       if(b === null || b === undefined) ws.textContent = "…";
-      else if(realEmailSession()) ws.textContent = "الرصيد: " + b + " كوينز · " + (walletMode() === "server" ? "مربوط بالسيرفر" : "محلي على هاد الجهاز");
-      else ws.textContent = "الرصيد: " + b + " كوينز · وضع الزائر (بلا حساب بريد)";
+      else if(realEmailSession()) ws.textContent = "الرصيد: " + b + " كوينز" + earnSuffix + " · " + (walletMode() === "server" ? "مربوط بالسيرفر" : "محلي على هاد الجهاز");
+      else ws.textContent = "الرصيد: " + b + " كوينز" + earnSuffix + " · وضع الزائر (بلا حساب بريد)";
     }
     var sw = $("setLobbyToggle");
     if(sw && typeof lobbyHidden === "function"){
