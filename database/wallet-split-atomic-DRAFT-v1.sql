@@ -36,10 +36,16 @@
 --      (p_idempotency_key بلا p_qty) كيبقى خدام qty=1. المستدعين
 --      الخارجيين (Worker/نسخ قديمة) ما كيتأكدوش من الريبو: PRECHECK
 --      إنتاجي منفصل ضروري قبل أي تطبيق.
---   4) الخطوة صفر (Step 0) مازالت BLOCKED حتى يتوصل بتصدير
---      صلاحيات الدوال proacl (وadjust_my_coins أولاً، بلا نداء)،
---      pg_default_acl، نصوص سياسات RLS، وtriggers/جسم
---      award_activity_from_ledger. هاد الملف ما كيحلش هاد النقاط.
+--   4) Step 0 تجاوب SELECT-only فـ26 Dec 2026 (folk، بلا نداء
+--      وبلا تغيير إنتاج): adjust_my_coins صيغة وحدة وservice_role
+--      فقط (PASS)، دوال المحفظة الأساسية authenticated فقط (PASS)،
+--      آخر 20 عملية/192 سجل متطابقة، وlast_daily_bonus timestamptz بلا
+--      earnings_coins/balance_kind. باقي BLOCKED قبل التطبيق: مخاطر
+--      pg_default_acl وrelacl الواسع وanon EXECUTE على Ludo/الرتب
+--      (القسم 11 فهاد المسودة غير كيعالج دوال الرتب وصلاحيات الجداول
+--      الخطيرة TRUNCATE/TRIGGER/REFERENCES)، وقرارات
+--      FORCE RLS وقراءة profiles (qual true) والافتراضيات العالمية
+--      خاصين موافقة ياسين منفصلة.
 --   5) نسخة احتياطية إنتاجية متحقق منها (pg_dump + تجربة restore
 --      محلية) قبل أي تطبيق.
 --
@@ -575,14 +581,52 @@ grant execute on function public.start_ludo_session(uuid) to authenticated;
 revoke all on function public.roll_ludo_turn(uuid) from public, anon, service_role;
 grant execute on function public.roll_ludo_turn(uuid) to authenticated;
 
+-- القسم 11: تصلب Step 0 المحروس (26 Dec 2026) — غير كينقص صلاحيات
+-- زايدة/خطيرة، بلا تغيير أجسام ولا بيانات، وبلا لمس FORCE RLS ولا
+-- سياسات RLS ولا pg_default_acl العالمية (هاديك قرار منفصل ديال ياسين).
+-- 11أ) دوال الرتب: الإنتاج كيعطي EXECUTE لـanon على
+-- my_admin_role()/admin_my_role() (Step 0)؛ مجهول بلا JWT بلا استعمال
+-- شرعي، فكنحيدو PUBLIC+anon عليها ونرجعو authenticated/service_role (نفس نمط Ludo فالقسم 10).
+-- محروس بـto_regprocedure: إلا الدالة غايبة ما كيوقع حتى خطأ.
+do $$
+begin
+  if to_regprocedure('public.my_admin_role()') is not null then
+    execute 'revoke all on function public.my_admin_role() from public, anon';
+    execute 'grant execute on function public.my_admin_role() to authenticated, service_role';
+  end if;
+  if to_regprocedure('public.admin_my_role()') is not null then
+    execute 'revoke all on function public.admin_my_role() from public, anon';
+    execute 'grant execute on function public.admin_my_role() to authenticated, service_role';
+  end if;
+end $$;
+-- 11ب) صلاحيات الجداول اللي كتدوز RLS أو ما كيحتاجها حتى كلاينت:
+-- TRUNCATE (كيمسح الجدول بلا RLS)، TRIGGER، REFERENCES.
+-- (MAINTAIN privilege ما كاينش فـPG15 — تحقق محلياً؛ زدنا غير اللي كاين.)
+-- الإنتاج (Step 0): profiles/game_sessions بـrelacl كامل لـanon/
+-- authenticated، وcoin_ledger authenticated كامل بما فيه TRUNCATE.
+-- كنحيدو غير هاد الربعة على الثلاث جداول، محروسة بوجود الجدول؛
+-- INSERT/SELECT/UPDATE/DELETE كيبقاو كما هما (RLS هي الحاكمة).
+do $$
+declare v_tbl text;
+begin
+  for v_tbl in select unnest(array['profiles','coin_ledger','game_sessions']) loop
+    if to_regclass('public.' || v_tbl) is not null then
+      execute format('revoke truncate, trigger, references on table public.%I from anon, authenticated', v_tbl);
+    end if;
+  end loop;
+end $$;
+
 commit;
 
 -- =========================================================
 -- خطة الإنتاج (STOP — ما تنفذ حتى خطوة بلا موافقة ياسين):
---   1) الخطوة صفر (Step 0): صلاحيات الدوال proacl (وadjust_my_coins
---      أولاً بلا نداء)، pg_default_acl، سياسات RLS، triggers وجسم
---      award_activity_from_ledger، وأعمدة profiles/coin_ledger.
---      الأجسام والتواقيع تتبتات بتصدير folk؛ هاد النقاط مازال BLOCKED.
+--   1) Step 0 رجع فـ26 Dec 2026 قراءة فقط: adjust_my_coins مسدودة
+--      service_role فقط، ودوال المحفظة الأساسية authenticated فقط،
+--      والأعمدة/triggers/RLS تتبتات. باقي BLOCKED قبل التطبيق:
+--      قرارات pg_default_acl العالمية، FORCE RLS، وسياسة قراءة
+--      profiles (qual true) — خاصين موافقة ياسين منفصلة، والقسم 11
+--      فهاد المسودة كيعالج غير EXECUTE الرتب لـanon وصلاحيات الجداول
+--      الخطيرة.
 --   2) pg_dump إنتاجي + restore تجريبي محلي ناجح (SHA + عدّ الصفوف).
 --   3) تطبيق هاد الملف على نسخة محلية/مرآة من قاعدة الإنتاج
 --      واختبار: هدية ناقصة/غائب/مكررة/متزامنة/فشل منتصف + يومية
