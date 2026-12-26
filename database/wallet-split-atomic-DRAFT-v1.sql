@@ -1,5 +1,5 @@
 -- =========================================================
--- Bahjawi Live - Wallet split balances + atomic gift (DRAFT v1)
+-- Bahjawi Live - Wallet split balances + atomic gift (DRAFT v1, corrected 26 Dec 2026 after folk prod export)
 -- مسودة معاينة فقط: هاد الملف ما تطبقش على الإنتاج وما خاصوش يتطبق
 -- بلا موافقة ياسين الصريحة المنفصلة + خطة الإنتاج لتحت (STOP).
 -- =========================================================
@@ -17,31 +17,104 @@
 --   * بلا شراء حقيقي وبلا سحب MAD فهاد المرحلة.
 --
 -- PRECHECK إلزامي قبل أي تطبيق إنتاجي (يوقف بلا هاد الأدلة):
---   1) تصدير أجسام وتواريخ (signatures) الإنتاج الحالية:
---      wallet_get_mine, my_ledger, claim_daily_reward,
---      claim_daily_bonus, send_gift, _internal_add_coins.
---      إلا رجع wallet_get_mine/my_ledger بنوع مختلف على jsonb،
---      خاص يتعدل هاد الملف قبل التطبيق (CREATE OR REPLACE
---      كيرفض تبديل نوع الرجوع).
+--   1) توقيعات الإنتاج تتبتات بتصدير folk للقراءة فقط (26 Dec 2026):
+--      wallet_get_mine() jsonb (وlast_daily_bonus timestamptz)،
+--      my_ledger(p_limit integer DEFAULT 30) RETURNS TABLE،
+--      claim_daily_reward() بمرجع streak:N وlast_daily_bonus=now()،
+--      send_gift(text,uuid,text,text). هاد المسودة المصححة كتحترم
+--      هاد التواقيع: القسم 0 كيوقف بلا تطبيق إلا الأعمدة ما مطابقةش،
+--      وmy_ledger كيدار بـDROP صريح حيت نوع الرجوع كيتبدل
+--      (كيزيد balance_kind) — CREATE OR REPLACE بوحدو ما كيكفيش.
 --   2) تأكيد أعمدة profiles: coins, daily_streak, daily_last_date,
---      last_daily_bonus. وتأكيد coin_ledger: user_id, delta,
---      balance_after, kind, ref, created_at (+ idempotency_key إلا
---      كان FINAL-T830 مطبق).
---   3) بحث مستدعين send_gift بالشكل القديم (3/4 معاملات) فإي
---      كلاينت/Worker آخر. الصيغة الجديدة عندها defaults، فالنداء
---      المسمى القديم (p_idempotency_key بلا p_qty) كيبقى خدام qty=1.
---   4) نسخة احتياطية إنتاجية متحقق منها (pg_dump + تجربة restore
+--      last_daily_bonus (timestamptz، ماشي عدد). وتأكيد coin_ledger:
+--      user_id, delta, balance_after, kind, ref, created_at,
+--      idempotency_key. earnings_coins/balance_kind: إلا موجودين
+--      بنوع غلط كيوقف التطبيق؛ إلا غايبين كيتزادو فالقسم 1.
+--   3) بحث مستدعين send_gift: فالريبو (HEAD) المستدعي الوحيد
+--      js/wallet-server.js كيستعمل أجسام JSON مسماة (named)، بلا
+--      حتى نداء SQL موضعي بـ4 معاملات. النداء المسمى القديم
+--      (p_idempotency_key بلا p_qty) كيبقى خدام qty=1. المستدعين
+--      الخارجيين (Worker/نسخ قديمة) ما كيتأكدوش من الريبو: PRECHECK
+--      إنتاجي منفصل ضروري قبل أي تطبيق.
+--   4) الخطوة صفر (Step 0) مازالت BLOCKED حتى يتوصل بتصدير
+--      صلاحيات الدوال proacl (وadjust_my_coins أولاً، بلا نداء)،
+--      pg_default_acl، نصوص سياسات RLS، وtriggers/جسم
+--      award_activity_from_ledger. هاد الملف ما كيحلش هاد النقاط.
+--   5) نسخة احتياطية إنتاجية متحقق منها (pg_dump + تجربة restore
 --      محلية) قبل أي تطبيق.
 --
 -- خطة التراجع (rollback) الإنتاجية:
---   * الملف كامل فـBEGIN/COMMIT: خطأ أثناء التطبيق = rollback كامل.
+--   * الملف كامل فـBEGIN/COMMIT: خطأ أثناء التطبيق = rollback كامل
+--     (بما فيه DROP ديال my_ledger القديمة إلا فشل الـCREATE).
 --   * إلا التطبيق نجح ووقع انحدار: رجع أجسام الدوال القديمة
---     المصدرة فالخطوة 1، وdrop gift_config، وعمودا earnings_coins
---     وbalance_kind كيبقاو بلا ضرر حتى تتصدر بيانات الأرباح
---     ويتقرر حذفهم بموافقة منفصلة. ما كاين حتى حذف بيانات فهاد الملف.
+--     المصدرة (خصوصاً my_ledger(p_limit int DEFAULT 30) ب7 أعمدة
+--     وclaim_daily_reward بnow() ومرجع streak:N)، وdrop gift_config،
+--     وعمودا earnings_coins وbalance_kind كيبقاو بلا ضرر حتى تتصدر
+--     بيانات الأرباح ويتقرر حذفهم بموافقة منفصلة. ما كاين حتى حذف
+--     بيانات فهاد الملف.
 -- =========================================================
 
 begin;
+
+-- القسم 0: فحوص أعمدة إلزامية قبل أي ALTER (توقف التطبيق كامل إلا ما مطابقش)
+do $$
+declare
+  v_table text;
+  v_col text;
+  v_expected text;
+  v_required boolean;
+  v_type text;
+begin
+  for v_table, v_col, v_expected, v_required in
+    select * from (values
+      ('profiles',   'coins',           'integer', true),
+      ('profiles',   'daily_streak',    'integer', true),
+      ('profiles',   'daily_last_date', 'date',    true),
+      ('profiles',   'earnings_coins',  'integer', false),
+      ('coin_ledger','user_id',         'uuid',    true),
+      ('coin_ledger','delta',           'integer', true),
+      ('coin_ledger','balance_after',   'integer', true),
+      ('coin_ledger','kind',            'text',    true),
+      ('coin_ledger','balance_kind',    'text',    false),
+      ('coin_ledger','idempotency_key', 'text',    false)
+    ) as t(table_name, column_name, expected, required)
+  loop
+    select data_type into v_type
+      from information_schema.columns
+     where table_schema = 'public' and table_name = v_table and column_name = v_col;
+    if v_type is null then
+      if v_required then
+        raise exception 'wallet-split aborted: %.% missing (required prod column)', v_table, v_col;
+      end if;
+    elsif v_type <> v_expected then
+      raise exception 'wallet-split aborted: %.% has type % expected % - check prod shape first (Step 0)', v_table, v_col, v_type, v_expected;
+    end if;
+  end loop;
+  -- last_daily_bonus: الإنتاج timestamptz (claim_daily_reward كيدير now()).
+  -- نرفض صراحة الأنواع العددية/النصية حيت القسم 9 غادي يكتب now() فيه.
+  select data_type into v_type
+    from information_schema.columns
+   where table_schema = 'public' and table_name = 'profiles' and column_name = 'last_daily_bonus';
+  if v_type is null then
+    raise exception 'wallet-split aborted: profiles.last_daily_bonus missing (required prod column)';
+  elsif v_type not in ('timestamp with time zone', 'timestamp without time zone') then
+    raise exception 'wallet-split aborted: profiles.last_daily_bonus has type % expected timestamp - check prod shape first (Step 0)', v_type;
+  end if;
+  -- coin_ledger.id وcreated_at/ref/cardinality ديال my_ledger الإنتاجية:
+  -- خاصهم يكونو موجودين (أنواعهم مثبوتة من جسم my_ledger المصدر).
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'coin_ledger' and column_name = 'id') then
+    raise exception 'wallet-split aborted: coin_ledger.id missing (required by prod my_ledger)';
+  end if;
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'coin_ledger' and column_name = 'created_at') then
+    raise exception 'wallet-split aborted: coin_ledger.created_at missing (required by prod my_ledger)';
+  end if;
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'coin_ledger' and column_name = 'ref') then
+    raise exception 'wallet-split aborted: coin_ledger.ref missing (required by prod my_ledger)';
+  end if;
+end $$;
 
 -- القسم 1: الأعمدة + قيد المفتاح + نوع الرصيد فالسجل
 alter table public.profiles
@@ -88,6 +161,9 @@ create table if not exists public.gift_config (
   updated_by         uuid
 );
 alter table public.gift_config enable row level security;
+-- الجداول العامة الجديدة تقدر تاخد صلاحيات افتراضية كاملة لـanon/authenticated
+-- (تحذير folk فـPRECHECK): كنحيدوها صراحة. غير الدوال SECURITY DEFINER كتقرا هاد الجدول.
+revoke all on table public.gift_config from public, anon, authenticated, service_role;
 
 insert into public.gift_config (gift_key, cost_coins, receiver_share_bps) values
   ('rose', 10, 7000), ('teapot', 15, 7000), ('tea', 20, 7000),
@@ -175,8 +251,8 @@ $function$;
 revoke all on function public._internal_add_earnings(uuid, integer, text, text, text) from public, anon, authenticated, service_role;
 
 -- القسم 5: wallet_get_mine (يرجع الرصيدين بجوج + بيانات اليومية)
--- PRECHECK: إلا كان الجسم الإنتاجي كيرجع نوع آخر، عدّل هاد القسم
--- بعد تصديرو (شوف الراس).
+-- تصدير الإنتاج كيأكد نفس التوقيع () RETURNS jsonb (وlast_daily_bonus timestamptz)،
+-- فـCREATE OR REPLACE متوافق؛ كنزيدو غير حقول earnings_coins/earnings_balance/spendable_coins.
 create or replace function public.wallet_get_mine()
  returns jsonb
  language plpgsql
@@ -207,38 +283,53 @@ $function$;
 revoke all on function public.wallet_get_mine() from public, anon, service_role;
 grant execute on function public.wallet_get_mine() to authenticated;
 
--- القسم 6: my_ledger (صفوف المستخدم نفسه، بbalance_kind ظاهر)
--- PRECHECK: نفس ملاحظة النوع فالقسم 5.
-create or replace function public.my_ledger()
- returns jsonb
+-- القسم 6: my_ledger — نفس توقيع الإنتاج (p_limit int DEFAULT 30)
+-- تصدير folk كيأكد: my_ledger(p_limit integer DEFAULT 30) RETURNS TABLE
+-- ب7 أعمدة (id,user_id,delta,balance_after,kind,ref,created_at).
+-- هاد المسودة كتزيد balance_kind كعمود ثامن، فنوع الرجوع كيتبدل:
+-- CREATE OR REPLACE مرفوض فهاد الحالة، وبلا DROP غادي تولي عندنا
+-- صيغة قديمة خدامة كتغطي على الجديدة (overload غامض). الحل: DROP
+-- صريح للصيغتين ثم CREATE بنفس التوقيع. الملف كامل فBEGIN/COMMIT،
+-- فأي خطأ فالـCREATE كيرجع الـDROP (rollback كامل).
+-- الكلاينت كيصيفط {p_limit} المسمى، خدام قبل التطبيق وبعدو.
+drop function if exists public.my_ledger();
+drop function if exists public.my_ledger(integer);
+create or replace function public.my_ledger(p_limit integer default 30)
+ returns table(id bigint, user_id uuid, delta integer, balance_after integer,
+               kind text, ref text, created_at timestamp with time zone,
+               balance_kind text)
  language plpgsql
  stable security definer
  set search_path to ''
 as $function$
 declare
   v_uid uuid := auth.uid();
-  v_rows jsonb;
 begin
   if v_uid is null then raise exception 'login required'; end if;
-  select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc), '[]'::jsonb)
-    into v_rows
-  from (
-    select * from public.coin_ledger
-     where user_id = v_uid
-     order by created_at desc
-     limit 50
-  ) x;
-  return v_rows;
+  return query
+    select l.id, l.user_id, l.delta, l.balance_after, l.kind, l.ref, l.created_at, l.balance_kind
+      from public.coin_ledger l
+     where l.user_id = v_uid
+     order by l.created_at desc, l.id desc
+     limit least(100, greatest(1, coalesce(p_limit, 30)));
 end;
 $function$;
-revoke all on function public.my_ledger() from public, anon, service_role;
-grant execute on function public.my_ledger() to authenticated;
+revoke all on function public.my_ledger(integer) from public, anon, service_role;
+grant execute on function public.my_ledger(integer) to authenticated;
 
 -- القسم 7: send_gift ذرية (p_qty كاملة فعملية وحدة)
 -- سلوك الـreplay: نفس المفتاح كيرجع نفس cost/credited بلا خصم جديد.
 -- ترتيب الفحوص: مصادقة -> ذاتي/غائب -> مفتاح -> replay -> إعداد ->
 -- قفل الصفين -> وجود المستلم والمرسل -> كفاية الرصيد -> خصم/ائتمان.
 -- أي raise قبل COMMIT كيلغي كلشي (بما فيه الخصم إلا وقع خطأ فالائتمان).
+-- تدقيق المستدعين (ريبو HEAD، 26 Dec): ما كاين حتى نداء SQL موضعي
+-- (positional) بـ4 معاملات. المستدعي الوحيد هو js/wallet-server.js
+-- بأجسام JSON مسماة عبر PostgREST: المحاولة الذرية فيها p_qty، وحلقة
+-- الطوارئ القديمة فيها p_idempotency_key بلا p_qty (الافتراضي = 1،
+-- خدامة مع التوقيع الجديد حيت الربط بالاسم ماشي بالموضع). النداء
+-- الموضعي القديم بـ4 نصوص غادي يفشل صراحة (text ما كيتحولش لـint)
+-- وما غاديش يخصم بصمت، ولكن أي مستدعٍ خارجي موضعي خاصو يتأكد
+-- فـPRECHECK إنتاجي قبل التطبيق (Worker/نسخ قديمة).
 drop function if exists public.send_gift(text, uuid, text, text);
 drop function if exists public.send_gift(text, uuid, text);
 create or replace function public.send_gift(
@@ -395,13 +486,13 @@ revoke all on function public.admin_set_gift_config(text, integer, integer) from
 grant execute on function public.admin_set_gift_config(text, integer, integer) to authenticated;
 
 -- القسم 9: المكافأة اليومية — مرة وحدة فالنهار بتوقيت المغرب
--- الجسم القديم ما كاينش فالريبو (غير ACL فـFINAL-T830)، فهادا
--- جسم جديد صريح. PRECHECK: قارنوه مع الجسم الإنتاجي المصدر
--- (طريقة حساب السلسلة وحقل last_daily_bonus) قبل التطبيق؛
--- إلا اختلف، عدّلو هاد القسم باش يطابق السلوك المقبول.
--- الحماية: قفل صف البروفايل + فحص التاريخ + مفتاح سجل فريد
--- (daily:<Africa/Casablanca date>) — الثانية فالنهار كترجع
--- already بلا ائتمان.
+-- تصدير folk كيأكد جسم الإنتاج: last_daily_bonus timestamptz وكيتكتب
+-- بـnow() (ماشي قيمة المكافأة)، سجل الائتمان ref='streak:N' بلا مفتاح
+-- idempotency، والحماية من التكرار كتجي من daily_last_date + قفل الصف.
+-- هاد التصميم كيحترم داك السلوك بالحرف (now() وref streak:N) وكيزيد
+-- غير مفتاح idempotency داخلي 'daily:<Africa/Casablanca date>' على
+-- سطر الائتمان، محمي بقيد فريد جزئي: اليومية الثانية كترجع already
+-- قبل أي ائتمان، والمفتاح غير طبقة حماية زايدة ضد السباق.
 create or replace function public.claim_daily_reward()
  returns jsonb
  language plpgsql
@@ -409,32 +500,33 @@ create or replace function public.claim_daily_reward()
  set search_path to ''
 as $function$
 declare
-  v_uid uuid := auth.uid();
-  v_today date := (now() at time zone 'Africa/Casablanca')::date;
   v_rewards int[] := array[10, 15, 20, 25, 30, 40, 100];
-  v_row record;
+  v_uid uuid := auth.uid();
+  v_coins int;
   v_streak int;
+  v_last date;
+  v_today date;
   v_reward int;
   v_new int;
 begin
   if v_uid is null then raise exception 'login required'; end if;
-  select coins, daily_streak, daily_last_date into v_row
+  select coins, coalesce(daily_streak, 0), daily_last_date
+    into v_coins, v_streak, v_last
     from public.profiles where id = v_uid for update;
   if not found then raise exception 'profile not found'; end if;
 
-  if v_row.daily_last_date is not distinct from v_today then
+  v_today := (now() at time zone 'Africa/Casablanca')::date;
+
+  if v_last = v_today then
     return jsonb_build_object(
-      'ok', true, 'awarded', 0,
-      'already_claimed_today', true, 'already', true,
-      'streak', coalesce(v_row.daily_streak, 0),
-      'coins', v_row.coins, 'balance', v_row.coins,
-      'next_reward', v_rewards[(coalesce(v_row.daily_streak, 0) % 7) + 1],
-      'date', v_today
+      'ok', true, 'awarded', 0, 'already_claimed_today', true, 'already', true,
+      'streak', v_streak, 'reward', 0, 'coins', v_coins, 'balance', v_coins,
+      'next_reward', v_rewards[(v_streak % 7) + 1], 'date', v_today
     );
   end if;
 
-  if v_row.daily_last_date = v_today - 1 then
-    v_streak := coalesce(v_row.daily_streak, 0) + 1;
+  if v_last = v_today - 1 then
+    v_streak := v_streak + 1;
   else
     v_streak := 1;
   end if;
@@ -443,28 +535,38 @@ begin
   update public.profiles
      set daily_streak = v_streak,
          daily_last_date = v_today,
-         last_daily_bonus = v_reward
+         last_daily_bonus = now()
    where id = v_uid;
 
   v_new := public._internal_add_coins(
     v_uid, v_reward, 'daily_reward',
-    'daily:' || v_today::text, 'daily:' || v_today::text);
+    'streak:' || v_streak, 'daily:' || v_today::text);
 
   return jsonb_build_object(
-    'ok', true, 'awarded', v_reward,
-    'already_claimed_today', false, 'already', false,
-    'streak', v_streak,
-    'coins', v_new, 'balance', v_new,
-    'next_reward', v_rewards[(v_streak % 7) + 1],
-    'date', v_today
+    'ok', true, 'awarded', v_reward, 'already_claimed_today', false, 'already', false,
+    'streak', v_streak, 'reward', v_reward, 'coins', v_new, 'balance', v_new,
+    'next_reward', v_rewards[(v_streak % 7) + 1], 'date', v_today
   );
 end;
 $function$;
 revoke all on function public.claim_daily_reward() from public, anon, service_role;
 grant execute on function public.claim_daily_reward() to authenticated;
--- ملاحظة: claim_daily_bonus (الغلاف القديم) ما كنعاودوش نكتبوه هنا؛
--- إلا كان موجود فالإنتاج كينادي claim_daily_reward، كيبقى خدام.
--- PRECHECK خاصو يأكد الجسم ديالو.
+
+-- الغلاف القديم claim_daily_bonus: تصدير الإنتاج كيأكد أنه كينادي
+-- claim_daily_reward() مباشرة. كنعاودو نكتبوه صراحة بنفس التوقيع
+-- باش التطبيق يكون حتمي وبلا اعتماد على جسم ما معروفش.
+create or replace function public.claim_daily_bonus()
+ returns jsonb
+ language plpgsql
+ security definer
+ set search_path to ''
+as $function$
+begin
+  return public.claim_daily_reward();
+end;
+$function$;
+revoke all on function public.claim_daily_bonus() from public, anon, service_role;
+grant execute on function public.claim_daily_bonus() to authenticated;
 
 -- القسم 10: شد ACL دوال Ludo (الأجسام كتشترط auth.uid أصلاً،
 -- فـanon/service_role ما عندهم حتى استعمال شرعي هنا)
@@ -477,8 +579,10 @@ commit;
 
 -- =========================================================
 -- خطة الإنتاج (STOP — ما تنفذ حتى خطوة بلا موافقة ياسين):
---   1) PRECHECK الراس (تصدير الأجسام/التواريخ + بحث المستدعين +
---      تأكيد الأعمدة). إلا اختلف أي توقيع، عدّل المسودة أولاً.
+--   1) الخطوة صفر (Step 0): صلاحيات الدوال proacl (وadjust_my_coins
+--      أولاً بلا نداء)، pg_default_acl، سياسات RLS، triggers وجسم
+--      award_activity_from_ledger، وأعمدة profiles/coin_ledger.
+--      الأجسام والتواقيع تتبتات بتصدير folk؛ هاد النقاط مازال BLOCKED.
 --   2) pg_dump إنتاجي + restore تجريبي محلي ناجح (SHA + عدّ الصفوف).
 --   3) تطبيق هاد الملف على نسخة محلية/مرآة من قاعدة الإنتاج
 --      واختبار: هدية ناقصة/غائب/مكررة/متزامنة/فشل منتصف + يومية
@@ -487,7 +591,9 @@ commit;
 --   5) نشر الكلاينت الجديد (المعاينة الحالية) بعد التطبيق أو قبله:
 --      الكلاينت كيجرب الذرية أولاً، وكيطيح للوحدات غير إلا رد
 --      الخادم صراحة "الدالة ما موجوداش/p_qty" (قبل SQL) — بلا
---      طياح فالأخطاء الغامضة باش ما يتوقعش خصم مزدوج.
+--      طياح فالأخطاء الغامضة باش ما يتوقعش خصم مزدوج. وmy_ledger
+--      كيصيفط p_limit المسمى: خدام مع توقيع الإنتاج الحالي
+--      (integer DEFAULT 30) ومع الصيغة المصححة (كيزيد balance_kind).
 --   6) اختبار حقيقي بهاتفين: رصيد قبل/بعد لوردة 10 وطاجين 70،
 --      وصول الهدية للمستلم، وقراءة آخر 20 عملية.
 -- =========================================================

@@ -480,7 +480,9 @@
   function myLedger(limit){
     if(state.mode !== "server") return Promise.resolve({ ok:false, error:"local" });
     var lim = Math.max(1, Math.min(50, Math.floor(Number(limit) || 20)));
-    return rpc("my_ledger", {}).then(function(r){
+    /* walletfix3: p_limit مسمى — توقيع الإنتاج my_ledger(p_limit int DEFAULT 30)
+       والصيغة المصححة كتزيد balance_kind. خدام قبل/بعد تطبيق المسودة. */
+    return rpc("my_ledger", { p_limit: lim }).then(function(r){
       if(!r.ok) return { ok:false, error:r.error || "ledger_failed" };
       var rows = Array.isArray(r.data) ? r.data.slice() : (r.data ? [r.data] : []);
       rows.sort(function(a, b){
