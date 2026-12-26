@@ -336,7 +336,7 @@ function paintNav(){
 function goTab(tab){
   if(TABS.indexOf(tab) === -1) return;
   if(app.code){ /* داخل غرفة: نرجعو للغرفة، ما كنخلطوش الحالات */
-    showToast(app.isHost ? t("startHint") : t("waitHost"));
+    showToast(t("startHint"));
     return;
   }
   app.screen = tab;
