@@ -57,7 +57,10 @@
   body.inroom .rwInner > * { min-width: 0; }
 
   body.inroom .rwTop { grid-row: 1; margin: 0 !important; min-height: 0; }
-  body.inroom .rwState { grid-row: 2; margin: 0 !important; min-height: 0; overflow: hidden; font-size: 8.5px; line-height: 16px; }
+  body.inroom .rwState { grid-row: 2; margin: 0 !important; min-height: 0; overflow: hidden; font-size: 8.5px; line-height: 16px; box-sizing: border-box; padding-inline-start: 3px; }
+  body.inroom .rwState .dot { flex: none; }
+  body.inroom #roomStateTxt { min-width: 0; }
+  body.inroom #rwListeners bdi { white-space: nowrap; }
   body.inroom #roomBanner { grid-row: 3; margin: 0 !important; min-height: 0; overflow: hidden; }
   body.inroom #roomBanner .banner {
     margin: 0 !important; min-height: 0; padding: 3px 8px !important;

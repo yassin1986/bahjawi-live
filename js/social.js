@@ -299,7 +299,7 @@
     var rdy = READY_ROOMS.filter(function(x){ return x.code === app.code; })[0];
     if(nm) nm.textContent = rdy ? rdy.title : (app.nick || "غرفتي");
     var lsn = $("rwListeners");
-    if(lsn) lsn.textContent = (online().length || 1) + " فالغرفة";
+    if(lsn) lsn.innerHTML = "<bdi>" + (online().length || 1) + " فالغرفة</bdi>";
     var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
     var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
   }
