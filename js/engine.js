@@ -1487,6 +1487,8 @@ var XO_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
 
 function hostStart(m){
   if(["xo","quiz","dom","draw","ludo","hc","sp"].indexOf(m.game) === -1) return;
+  /* جولة خدامة: غير الحكم يقدر يعاود البداية من الوسط؛ أي لاعب/متفرج آخر كيتصيفط ليه غير تنبيه بلا مسح الجولة */
+  if(app.st && app.st.phase === "play" && m.from !== app.peerId){ send({t:"toast", to:m.from, msg:t("roundLive")}); return; }
   var on = players().filter(function(p){ return isOnline(p) && isRecent(p); }).sort(function(a,b){ return (a.joinedAt||0)-(b.joinedAt||0); });
   if(on.length < 2){ send({t:"toast", to:m.from, msg:t("needTwo")}); return; }
   var cap = m.game === "xo" ? 2 : (m.game === "dom" ? DOM_MAX : (m.game === "draw" ? DRAW_MAX : 4));
@@ -1639,6 +1641,19 @@ function hostRematch(m){
   var st = app.st;
   if(!st || st.phase !== "over") return;
   if(st.game === "xo"){
+    /* اللي سجل راسو فالجولة الجاية كيدخل فهاد الريماتش (نفس منطق hostStart)، بلا تصفير النقط */
+    var onNow = players().filter(function(pp){ return isOnline(pp) && isRecent(pp); }).sort(function(a,b){ return (a.joinedAt||0)-(b.joinedAt||0); });
+    var outIdsR = st.out || [];
+    var eligR = onNow.filter(function(pp){ return outIdsR.indexOf(pp.id) === -1; });
+    var headR = (st.queue || []).map(function(id){ return findIn(eligR, id); }).filter(Boolean);
+    var tailR = eligR.filter(function(pp){ return headR.indexOf(pp) === -1; });
+    var newOrder = headR.concat(tailR).slice(0, 2).map(function(pp){ return pp.id; });
+    if(newOrder.length === 2){
+      st.order = newOrder;
+      st.queue = (st.queue || []).filter(function(id){ return newOrder.indexOf(id) === -1; });
+      if(!st.scores) st.scores = {};
+      newOrder.forEach(function(id){ if(st.scores[id] === undefined) st.scores[id] = 0; });
+    }
     st.xo = { board:["","","","","","","","",""], win:null, draw:false };
     st.turn = 0; st.turnAt = now(); st.phase = "play"; st.round++; st.result = null;
     broadcastState();
@@ -3211,7 +3226,7 @@ function renderRoom(){
     var onlineCount = players().filter(isOnline).length;
     var readyCount = players().filter(function(p){ return isOnline(p) && isRecent(p); }).length;
     var playing = st.phase === "play";
-    $("startBtn").disabled = readyCount < 2 || app.conn !== "live";
+    $("startBtn").disabled = readyCount < 2 || app.conn !== "live" || (playing && !app.isHost);
     $("startBtn").textContent = playing ? t("startNew") : t("start");
     $("startHint").textContent = playing ? t("roundLive") : (readyCount < 2 ? t("needTwo") : t("startHint"));
     $("resumeBtn").hidden = !playing;
