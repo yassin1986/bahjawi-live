@@ -313,7 +313,7 @@
     if(lsn){
       var _mic = 0;
       try{ if(app.st && app.st.seats) app.st.seats.forEach(function(r){ if(r && r.mic && !(typeof seatIsGhost === "function" && seatIsGhost(r))) _mic++; }); }catch(e){}
-      lsn.textContent = online().length + " فالغرفة · " + _mic + " فالمايك";
+      lsn.innerHTML = "<bdi>" + online().length + " فالغرفة</bdi> · <bdi>" + _mic + " فالمايك</bdi>";
     }
     var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
     var cv = $("rwCoinsVal"); if(cv) cv.textContent = shownCoins();
