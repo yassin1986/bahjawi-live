@@ -57,3 +57,22 @@ body.uxs #uxMsgBtn .navBadge { position: absolute; top: 2px; inset-inline-start:
    (صور/ورقة/طيران/مجموع المقعد/أسماء وأثمنة وكميات x1,x5,x10,x66) وما يرجعش
    لإيموجي placeholder. الفروع اللي ما فيهاش هاد العلامة معلّمة ناقصة فالتقرير. */
 body.uxs .gsItem .giftImg, body.uxs .giftFly .giftImg { background:#17101f; }
+
+/* HOME-FIRST-20261227 (preview only, base e9cac17): uxSimpleInit already
+   moves the live-rooms head+rail right after hiRow. This only removes
+   duplicate home entries/text below the rooms (discover tiles, mini cards)
+   and compacts the hero/create card. No sound/mic/keyboard/wallet/gift
+   logic, names, prices or quantities change. Rollback: revert this commit
+   or discard branch preview/home-simplify-20261227; main/live stay e9cac17. */
+body.uxs #vHome .vkDiscHead,
+body.uxs #vHome .vkTiles,
+body.uxs #vHome .miniRow { display: none !important; }
+body.uxs #vHome #homeSub { display: none !important; }
+body.uxs #vHome .vkHero { padding: 10px 14px; }
+body.uxs #vHome .vkHero h2 { font-size: 20px; margin: 0 0 6px; }
+body.uxs #vHome .vkHero p { display: none !important; }
+body.uxs #vHome #startCard > .label { display: none !important; }
+body.uxs #vHome .storyRail:empty,
+body.uxs #vHome .catRow:empty { display: none !important; padding: 0 !important; margin: 0 !important; }
+body.uxs #homeRooms .liveCard .cov { height: 112px; }
+body.uxs #homeRooms .liveCard.feat .cov { height: 168px; }
