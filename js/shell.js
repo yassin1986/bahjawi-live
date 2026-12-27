@@ -348,12 +348,20 @@ function uxSimpleInit(){
     Array.prototype.forEach.call(document.querySelectorAll("#mePagesCard .meRow small"), function(el){ el.remove(); });
     var navInner = document.querySelector(".navbar .navInner");
     var meBtn = navInner ? navInner.querySelector('[data-tab="me"]') : null;
-    if(navInner && meBtn && !document.getElementById("uxNotifBtn")){
+    if(navInner && meBtn && !document.getElementById("uxMsgBtn")){
       var nb = document.createElement("button");
-      nb.className = "navBtn"; nb.id = "uxNotifBtn"; nb.type = "button"; nb.setAttribute("aria-label", "الإشعارات");
-      nb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span>تنبيهات</span><em class="navBadge" id="uxBellDot" hidden>•</em>';
-      nb.addEventListener("click", function(){ var b = $("bellBtn"); if(b) b.click(); });
+      nb.className = "navBtn"; nb.id = "uxMsgBtn"; nb.type = "button"; nb.setAttribute("aria-label", "الرسائل والإشعارات");
+      nb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg><span>الرسائل</span><em class="navBadge" id="uxBellDot" hidden>•</em>';
+      nb.addEventListener("click", function(){
+        document.body.dataset.uxmsg = "1";
+        goTab("me");
+        setTimeout(function(){ var c = $("meNotifCard"); if(c) c.scrollIntoView({ block: "start" }); }, 80);
+      });
       navInner.insertBefore(nb, meBtn);
+      navInner.addEventListener("click", function(ev){
+        var t = ev.target.closest ? ev.target.closest("[data-tab]") : null;
+        if(t) document.body.dataset.uxmsg = "";
+      });
       setInterval(function(){ var d = $("bellDot"), u = $("uxBellDot"); if(d && u) u.hidden = d.hidden; }, 900);
     }
   }catch(e){}
@@ -365,6 +373,8 @@ function paintNav(){
       b.classList.toggle("on", b.dataset.tab === app.screen);
     }
   });
+  var um = $("uxMsgBtn");
+  if(um) um.classList.toggle("on", app.screen === "me" && document.body.dataset.uxmsg === "1");
 }
 function goTab(tab){
   if(TABS.indexOf(tab) === -1) return;

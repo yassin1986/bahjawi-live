@@ -1,7 +1,6 @@
 /* بهجاوي لايف · تبسيط UX (معاينة) — 
    تخفيض الكتبة الطويلة والخانات الثانوية، الغرف الحية أولاً،
    تنقل سفلي بسيط. ما كيمس الصوت/الميك/الشات/الهدايا/المحفظة. */
-body.uxs .navbar .navBtn[data-tab="rooms"],
 body.uxs .navbar .navBtn[data-tab="radio"],
 body.uxs .navbar .navMic,
 body.uxs #bellBtn { display: none !important; }
@@ -39,3 +38,16 @@ body.uxs .uxRoomImg { width: 100%; height: 100%; object-fit: cover; display: blo
 /* نقطة التنبيهات فالزر الجديد */
 body.uxs #uxNotifBtn { position: relative; }
 body.uxs #uxNotifBtn .navBadge { position: absolute; top: 2px; inset-inline-start: 12px; }
+
+/* --- مرحلة الواجهة 2: تنقل خماسي، الرسائل كتوصل لبطاقة الرسائل الحقيقية،
+   ورقات جزئية، تاج وحلقة كلام أوضح. بلا تغيير فالصوت/المحفظة/الألعاب. --- */
+body.uxs #vMe #meNotifCard .hint { display: block !important; }
+body.uxs .sheet .gsCard { max-height: 62vh; display: flex; flex-direction: column; }
+body.uxs .sheet .gsGrid { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+body.uxs .sheet .sheetCard { max-height: 62vh; }
+body.uxs .sheet .sheetBody { min-height: 0; }
+body.uxs .seatBtn .crown2 { top: -6px !important; font-size: 13px !important; z-index: 3; }
+body.uxs .seatBtn.speaking .av2 { box-shadow: 0 0 0 2px #2ee6a8, 0 0 18px rgba(46,230,168,.5); }
+body.uxs .chatCard .chatList { max-height: 26vh; }
+body.uxs #uxMsgBtn { position: relative; }
+body.uxs #uxMsgBtn .navBadge { position: absolute; top: 2px; inset-inline-start: 12px; }
