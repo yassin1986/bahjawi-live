@@ -51,3 +51,9 @@ body.uxs .seatBtn.speaking .av2 { box-shadow: 0 0 0 2px #2ee6a8, 0 0 18px rgba(4
 body.uxs .chatCard .chatList { max-height: 26vh; }
 body.uxs #uxMsgBtn { position: relative; }
 body.uxs #uxMsgBtn .navBadge { position: absolute; top: 2px; inset-inline-start: 12px; }
+
+/* REALGIFTS-CARRY: الهدايا الواقعية assets/gifts + giftMediaHtml + قواعد social.css
+   جزء من هاد القاعدة. أي فرع معاينة جديد من قاعدة قديمة خاصو ينقلها كاملة
+   (صور/ورقة/طيران/مجموع المقعد/أسماء وأثمنة وكميات x1,x5,x10,x66) وما يرجعش
+   لإيموجي placeholder. الفروع اللي ما فيهاش هاد العلامة معلّمة ناقصة فالتقرير. */
+body.uxs .gsItem .giftImg, body.uxs .giftFly .giftImg { background:#17101f; }
