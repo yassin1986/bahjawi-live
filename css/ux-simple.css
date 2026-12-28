@@ -57,3 +57,20 @@ body.uxs #uxMsgBtn .navBadge { position: absolute; top: 2px; inset-inline-start:
    (صور/ورقة/طيران/مجموع المقعد/أسماء وأثمنة وكميات x1,x5,x10,x66) وما يرجعش
    لإيموجي placeholder. الفروع اللي ما فيهاش هاد العلامة معلّمة ناقصة فالتقرير. */
 body.uxs .gsItem .giftImg, body.uxs .giftFly .giftImg { background:#17101f; }
+
+/* --- ROOM-TEXT-CLEAN (معاينة 28 ديسمبر): تنقية كتابة الغرفة ---
+   كيخبي غير النصوص المكررة/التفسيرية اللي طلب ياسين يحيّدها:
+   «مقعد» تحت كل مقعد فاضي، وسطر الحالة العلوي التفسيري،
+   وبانر «المضيف · متصل»، وشارة «كيسمعو» الأولى فالسامعين.
+   بلا مساس بالصوت/الميك/الانضمام/المحفظة/الهدايا ولا بأي منطق:
+   تغيير CSS عرضي فقط، والعناصر كتبقى فالصفحة كيتحدّث محتواها عادي. */
+body.uxs.inroom .seatBtn.free .lb,
+body.uxs.inroom .rwState,
+body.uxs.inroom .stageMeta,
+body.uxs.inroom #roomBanner .banner.ok,
+body.uxs.inroom .listeners .lChip:first-child { display: none !important; }
+@media (max-width: 900px) {
+  body.uxs.inroom:not(.kbOpen) .rwInner {
+    grid-template-rows: 38px 0 auto minmax(0, 1fr) 52px !important;
+  }
+}
