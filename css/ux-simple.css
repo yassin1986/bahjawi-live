@@ -196,3 +196,22 @@ body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .lb { display: block !impor
 body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .mi2 { display: grid !important; }
 body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .hd2,
 body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .crown2 { display: block !important; }
+
+/* --- ROOM-BAR-GONE4 (معاينة 28 ديسمبر v4): طلب ياسين من هاتفو الحقيقي
+   «حيد ليا هدشي لي تيطلع» — شريط جدول اللعب/الجولة كامل كتحيّد من الغرفة:
+   الحاوية #roundBox (تفرّج غير هاد الجولة / التفاصيل / سطور اللاعبين
+   «لاعب 103 فاللعبة» و«كمال : نتا فاللعبة») مخفية بلا حتى فراغ،
+   وشرائح أسماء السامعين (#listeners: «كمال»، «لاعب 103») حتى هي مخفية.
+   ملي الشريط مخفي، الـpadding-top الزايد ديال .rwStage (40px ملي
+   rbBarOn) كيرجع لـ6px العادية ديال المرحلة باش الصف الأول ديال
+   المقاعد يبين كامل بلا ما يتغطى وبلا فراغ خاوي.
+   بلا تغيير فالصوت/الميك/الانضمام/المحفظة/الهدايا — CSS عرضي فقط،
+   والمنطق ديال wantin/wantout باقي فالمحرك. الألعاب كتبقى من زر
+   النرد لتحت (#gameToggle). */
+body.uxs.inroom #roundBox,
+body.uxs.inroom #listeners { display: none !important; }
+@media (max-width: 900px) {
+  body.uxs.inroom.rbBarOn .rwStage,
+  body.uxs.inroom:has(#roundBox:not([hidden])) .rwStage,
+  body.uxs.inroom.kbOpen.rbBarOn .rwStage { padding-top: 6px !important; }
+}
