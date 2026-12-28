@@ -2358,6 +2358,12 @@ function sendChat(){
   pushChat({ from: app.peerId, name: nm, body: body, at: at });
   send({ t: "chat", from: app.peerId, name: nm, body: body, at: at });
   el.value = "";
+  /* v5 (28 Dec, preview only): keep the keyboard up after sending.
+     On a real phone the tap on Send used to blur the input first
+     (keyboard drops, layout jumps), so the click missed and a second
+     tap was needed. Refocusing here is synchronous with the send
+     gesture; the pointerdown handler below also prevents that blur. */
+  try{ el.focus({ preventScroll: true }); }catch(e){ try{ el.focus(); }catch(e2){} }
   return true;
 }
 
@@ -3735,6 +3741,14 @@ $("backBtn").addEventListener("click", function(){
 });
 
 $("chatForm").addEventListener("submit", function(ev){ ev.preventDefault(); sendChat(); });
+/* v5 keyboard-send fix (preview only, reported on Yassine's real phone
+   28 Dec: first tap on Send drops the keyboard, only then can the
+   message be sent). Catch the send press at pointerdown and stop it
+   blurring the input / shifting the kbOpen layout under the finger,
+   so the first tap sends. The submit handler above stays as fallback;
+   a duplicate call is a no-op because sendChat clears the input. */
+var _csb = $("chatSendBtn");
+if(_csb) _csb.addEventListener("pointerdown", function(ev){ ev.preventDefault(); sendChat(); });
 var _vmb = $("voiceMsgBtn"); if(_vmb) _vmb.addEventListener("click", function(){ startVoiceMsg(); });
 var _vms = $("voiceRecSend"); if(_vms) _vms.addEventListener("click", function(){ stopVoiceMsg(false); });
 var _vmc = $("voiceRecCancel"); if(_vmc) _vmc.addEventListener("click", function(){ stopVoiceMsg(true); });

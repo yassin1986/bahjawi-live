@@ -215,3 +215,9 @@ body.uxs.inroom #listeners { display: none !important; }
   body.uxs.inroom:has(#roundBox:not([hidden])) .rwStage,
   body.uxs.inroom.kbOpen.rbBarOn .rwStage { padding-top: 6px !important; }
 }
+
+/* --- CHAT-KB-SEND5 (معاينة 28 ديسمبر v5): إصلاح إرسال الشات مع الكيبورد.
+   زر «صيفط» كيستقبل اللمسة بلا تأخير/تكبير مزدوج ديال المتصفح، باش
+   أول نقرة تصيفط والكيبورد ما يهبطش قبلها. المنطق فـ engine.js
+   (pointerdown + إعادة تركيز الحقل) — هادي غير لمسة العرض. */
+body.uxs.inroom #chatSendBtn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
