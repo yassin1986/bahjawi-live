@@ -62,13 +62,30 @@ body.uxs .gsItem .giftImg, body.uxs .giftFly .giftImg { background:#17101f; }
    كيخبي غير النصوص المكررة/التفسيرية اللي طلب ياسين يحيّدها:
    «مقعد» تحت كل مقعد فاضي، وسطر الحالة العلوي التفسيري،
    وبانر «المضيف · متصل»، وشارة «كيسمعو» الأولى فالسامعين.
+   ROOM-TEXT-CLEAN2 (مراجعة على مثال ياسين A2469002): المقعد الفاضي
+   كيبين غير رقم صغير موحّد «No.N» بحال المثال بلا كلمة «مقعد»،
+   وكتحيّد سطر «ما كاين حتى رسالة» الفاضي من الشات، ونصوص شريط
+   جدول اللعب التفسيرية (العنوان/حالتك/شروحات التفاصيل) كتبقى
+   غير الأزرار الوظيفية (التفاصيل/انضم/خرج). المقاعد المعمورة
+   كتحتفظ بالسمية ومجموع الهدايا، والمسدودة بـ«مغلق».
    بلا مساس بالصوت/الميك/الانضمام/المحفظة/الهدايا ولا بأي منطق:
    تغيير CSS عرضي فقط، والعناصر كتبقى فالصفحة كيتحدّث محتواها عادي. */
-body.uxs.inroom .seatBtn.free .lb,
 body.uxs.inroom .rwState,
 body.uxs.inroom .stageMeta,
 body.uxs.inroom #roomBanner .banner.ok,
 body.uxs.inroom .listeners .lChip:first-child { display: none !important; }
+body.uxs.inroom .seatGrid { counter-reset: roomseat 0; }
+body.uxs.inroom .seatBtn { counter-increment: roomseat 1; }
+body.uxs.inroom .seatBtn.free .lb { font-size: 0 !important; line-height: 1; min-height: 11px; }
+body.uxs.inroom .seatBtn.free .lb::after {
+  content: "No." counter(roomseat);
+  font-size: 9px; font-weight: 800; letter-spacing: .2px;
+  color: var(--muted2, #a89aa4);
+}
+body.uxs.inroom .chatCard .chatList .chatEmpty { display: none !important; }
+body.uxs.inroom #roundBox .rbTitleLbl,
+body.uxs.inroom #roundBox .rbMine,
+body.uxs.inroom #roundBox .rbDetail .hint { display: none !important; }
 @media (max-width: 900px) {
   body.uxs.inroom:not(.kbOpen) .rwInner {
     grid-template-rows: 38px 0 auto minmax(0, 1fr) 52px !important;
