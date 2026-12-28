@@ -453,7 +453,7 @@ Object.keys(I18N_APP).forEach(function(l){
 var I18N_STAGE = {
   ar: {
     stageTitle:"المرحلة · مقاعد الميك", micAsk:"طلب الميك", handAsk:"طلب الكلمة", leaveSeat:"قف من المقعد",
-    seatFreeShort:"مقعد", seatLockedShort:"مغلق", seatTaken:"هاد المقعد معمور، خود واحد آخر.",
+    seatFreeShort:"مقعد", seatLockedShort:"مغلق", seatCount:"{a} مقعد", seatTaken:"هاد المقعد معمور، خود واحد آخر.",
     seatLocked:"المقعد مسدود من المسؤول.", seatAsked:"طلبك وصل للمسؤول، تسنى شوية.",
     seatHere:"نتا فهاد المقعد.", listening:"كيسمعو", speaking:"فالمايك", pending:"طلبات",
     shEmptyTitle:"مقعد فاضي", shLockedTitle:"مقعد مسدود", shMineTitle:"المقعد ديالك", shOtherTitle:"مقعد",
@@ -466,7 +466,7 @@ var I18N_STAGE = {
   },
   fr: {
     stageTitle:"Scène · sièges micro", micAsk:"Demander le micro", handAsk:"Demander la parole", leaveSeat:"Quitter le siège",
-    seatFreeShort:"siège", seatLockedShort:"fermé", seatTaken:"Siège déjà pris, prends-en un autre.",
+    seatFreeShort:"siège", seatLockedShort:"fermé", seatCount:"{a} sièges", seatTaken:"Siège déjà pris, prends-en un autre.",
     seatLocked:"Siège fermé par l'hôte.", seatAsked:"Demande envoyée à l'hôte.",
     seatHere:"Tu es sur ce siège.", listening:"à l'écoute", speaking:"au micro", pending:"demandes",
     shEmptyTitle:"Siège libre", shLockedTitle:"Siège fermé", shMineTitle:"Ton siège", shOtherTitle:"Siège",
@@ -479,7 +479,7 @@ var I18N_STAGE = {
   },
   en: {
     stageTitle:"Stage · mic seats", micAsk:"Ask for mic", handAsk:"Raise hand", leaveSeat:"Leave seat",
-    seatFreeShort:"seat", seatLockedShort:"closed", seatTaken:"Seat taken, grab another one.",
+    seatFreeShort:"seat", seatLockedShort:"closed", seatCount:"{a} seats", seatTaken:"Seat taken, grab another one.",
     seatLocked:"Seat closed by the host.", seatAsked:"Request sent to the host.",
     seatHere:"You are on this seat.", listening:"listening", speaking:"on mic", pending:"requests",
     shEmptyTitle:"Free seat", shLockedTitle:"Closed seat", shMineTitle:"Your seat", shOtherTitle:"Seat",
@@ -1056,7 +1056,7 @@ function emptyState(hostId){
     players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid() }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
-    giftTotals: {}
+    giftTotals: {}, seatLimit: 20
   };
 }
 
@@ -2575,7 +2575,14 @@ function lkSetState(s, err){ LK_CFG.state = s; LK_CFG.err = err || ""; renderVoi
    الحالة كتعيش ف st.seats / st.locked عند المضيف،
    والصوت كيدوز عبر LiveKit: المقعد كيعطي الحق فالمايك.
    ========================================================= */
-var SEAT_N = 30;
+var SEAT_N = 30; /* السعة القصوى؛ العدد الباين كيحدّدو st.seatLimit (20 افتراضي/30) */
+function seatLimitOf(st){ var n = st && st.seatLimit; return n === 30 ? 30 : 20; }
+function seatVisibleCount(st){
+  var n = seatLimitOf(st);
+  if(!st || !st.seats) return n;
+  for(var i = SEAT_N - 1; i >= n; i--){ var r = st.seats[i]; if(r && !seatIsGhost(r)) return i + 1; }
+  return n;
+}
 
 function normSeats(st){
   if(!st) return;
@@ -2595,7 +2602,7 @@ function mySeatIdx(){
 function seatAt(i){ var st=app.st; normSeats(st); return (st && st.seats[i]) || null; }
 function firstFreeSeat(){
   var st=app.st; if(!st) return -1; normSeats(st);
-  for(var i=0;i<SEAT_N;i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
+  for(var i=0;i<seatLimitOf(st);i++){ if((!st.seats[i] || seatIsGhost(st.seats[i])) && !st.locked[i]) return i; }
   return -1;
 }
 function seatedIds(){
@@ -2983,7 +2990,7 @@ function renderVoice(){
     var seats = (st && st.seats) || [], locked = (st && st.locked) || {};
     var mine = mySeatIdx(), spk = LK_CFG.speakers || [];
     var h = "";
-    for(var i=0;i<SEAT_N;i++){
+    for(var i=0;i<seatVisibleCount(st);i++){
       var r = seats[i];
       if(r && seatIsGhost(r)) r = null;   /* شبح الخروج: الصورة كتختفي ملي يمشي النبض، بلا ما نتسناو المضيف */
       if(r){
@@ -3051,6 +3058,17 @@ function renderVoice(){
     hb.setAttribute("aria-pressed", rec2 && rec2.hand ? "true" : "false");
   }
   var lsb = $("leaveSeatBtn"); if(lsb) lsb.hidden = !(rec2);
+  var scb = $("seatCountBtn");
+  if(scb){
+    scb.hidden = !app.isHost;
+    var _sl = seatLimitOf(st);
+    scb.textContent = "🪑 " + t("seatCount", { a: _sl });
+    scb.onclick = function(){
+      if(!app.isHost || !app.st) return;
+      app.st.seatLimit = (seatLimitOf(app.st) === 20 ? 30 : 20);
+      broadcastState();
+    };
+  }
 
   var hint = $("vHint");
   var hintTxt = t("voiceBody");

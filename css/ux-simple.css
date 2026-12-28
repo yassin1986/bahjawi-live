@@ -91,3 +91,108 @@ body.uxs.inroom #roundBox .rbDetail .hint { display: none !important; }
     grid-template-rows: 38px 0 auto minmax(0, 1fr) 52px !important;
   }
 }
+
+/* --- ROOM-SEATS-LUXE3 (معاينة 28 ديسمبر v3): مقاعد فخمة كبيرة ---
+   20 مقعد افتراضياً (5x4) بكرسي ذهبي فخم بحال مثال ياسين A2469002،
+   قابلين الزيادة لـ30 بضغطة المضيف على شارة المقاعد (seatLimit فـst،
+   والمقعد المعمور ما كيتحيّدش). التوقعات الكبيرة خاصة بالتليفون:
+   كل 20 باينين فشاشة وحدة بلا سكرول صفحة؛ فاش كيتزادو على 20 الشبكة
+   كتولي قابلة للسكرول داخلياً. بلا مساس بالصوت/الميك/الانضمام/المحفظة. */
+body.uxs.inroom .seatBtn .av2,
+body.uxs.inroom .seatBtn.free .si,
+body.uxs.inroom .seatBtn.locked .si {
+  border: 2.5px solid #c9a227 !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 30%, rgba(245,197,66,.30), rgba(46,16,84,.55) 68%) !important;
+  box-shadow: 0 0 0 2px rgba(245,197,66,.18), 0 0 16px rgba(245,197,66,.28), inset 0 0 12px rgba(0,0,0,.35) !important;
+  position: relative;
+}
+body.uxs.inroom .seatBtn.free .si::before {
+  content: "" !important; position: absolute; inset: 4px;
+  border-radius: 50%; border: 1px solid rgba(245,197,66,.45); pointer-events: none;
+}
+body.uxs.inroom .seatBtn.free .si::after {
+  content: "" !important; width: 78%; height: 78%; display: block;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='20' y='7' width='24' height='21' rx='6' fill='%23d4af37' fill-opacity='.30' stroke='%23f5c542' stroke-width='2.6'/><rect x='10' y='24' width='9' height='17' rx='4.5' fill='%23d4af37' fill-opacity='.48' stroke='%23f5c542' stroke-width='2.6'/><rect x='45' y='24' width='9' height='17' rx='4.5' fill='%23d4af37' fill-opacity='.48' stroke='%23f5c542' stroke-width='2.6'/><rect x='15' y='27' width='34' height='11' rx='5' fill='%23f5c542' fill-opacity='.55' stroke='%23f5c542' stroke-width='2.4'/><path d='M19 44v7M45 44v7' stroke='%23d4af37' stroke-width='3.4' stroke-linecap='round'/><circle cx='32' cy='17.5' r='2.6' fill='%23ffe08a'/></svg>") center / contain no-repeat !important;
+  font-size: 0 !important;
+}
+body.uxs.inroom .seatBtn.hostseat .av2 {
+  border-color: #ffe08a !important;
+  box-shadow: 0 0 0 2px rgba(255,224,138,.55), 0 0 20px rgba(245,197,66,.45), inset 0 0 12px rgba(0,0,0,.35) !important;
+}
+body.uxs.inroom .seatBtn.mine .av2 { border-color: #fff !important; }
+body.uxs.inroom .seatBtn.speaking .av2 {
+  box-shadow: 0 0 0 2px #2ee6a8, 0 0 20px rgba(46,230,168,.55), inset 0 0 12px rgba(0,0,0,.35) !important;
+}
+body.uxs.inroom #seatCountBtn[hidden] { display: none !important; }
+body.uxs.inroom #seatCountBtn {
+  font-size: 11px !important; font-weight: 800; color: #f5c542 !important;
+  border-color: rgba(245,197,66,.55) !important;
+}
+@media (max-width: 900px) {
+  body.uxs.inroom .seatGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, clamp(94px, 12.5vh, 118px)) !important;
+    gap: 8px 4px !important;
+    flex: 0 1 auto !important; min-height: 0 !important;
+    overflow-y: auto !important; overflow-x: hidden !important;
+    overscroll-behavior: contain;
+  }
+  body.uxs.inroom .seatGrid > .seatBtn { grid-column: auto !important; height: auto !important; max-height: none !important; padding-top: 6px !important; }
+  body.uxs.inroom .seatBtn .av2,
+  body.uxs.inroom .seatBtn.free .si,
+  body.uxs.inroom .seatBtn.locked .si {
+    width: min(70px, 100%) !important; height: auto !important; aspect-ratio: 1 / 1;
+    font-size: 25px !important; flex: none;
+  }
+  body.uxs.inroom .seatBtn .nm2 {
+    font-size: 11.5px !important; line-height: 14px !important; height: 14px !important;
+    max-width: 100% !important; font-weight: 800;
+  }
+  body.uxs.inroom .seatBtn.free .lb { min-height: 14px !important; }
+  body.uxs.inroom .seatBtn.free .lb::after { font-size: 11px !important; color: #e8d9b0 !important; }
+  body.uxs.inroom .seatBtn.locked .lb { font-size: 11px !important; color: #e8d9b0 !important; height: 14px !important; line-height: 14px !important; }
+  body.uxs.inroom .seatBtn .seatGift { font-size: 10.5px !important; padding: 2px 8px !important; }
+  body.uxs.inroom .seatBtn .mi2 { bottom: 30px !important; inset-inline-end: calc(50% - 34px) !important; }
+  body.uxs.inroom .seatBtn .hd2 { inset-inline-start: calc(50% - 34px) !important; }
+  body.uxs.inroom .seatBtn .crown2 { inset-inline-start: calc(50% - 34px) !important; }
+  body.uxs.inroom.kbOpen .seatGrid { grid-template-rows: repeat(4, clamp(68px, 10vh, 86px)) !important; }
+  body.uxs.inroom.kbOpen .seatBtn .av2,
+  body.uxs.inroom.kbOpen .seatBtn.free .si,
+  body.uxs.inroom.kbOpen .seatBtn.locked .si { width: min(54px, 100%) !important; font-size: 19px !important; }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  body.uxs.inroom .seatGrid { grid-template-rows: repeat(4, clamp(80px, 11.5vh, 96px)) !important; }
+  body.uxs.inroom .seatBtn .av2,
+  body.uxs.inroom .seatBtn.free .si,
+  body.uxs.inroom .seatBtn.locked .si { width: min(60px, 100%) !important; font-size: 21px !important; }
+  body.uxs.inroom .seatBtn .nm2 { font-size: 10.5px !important; }
+  body.uxs.inroom .seatBtn.free .lb::after,
+  body.uxs.inroom .seatBtn.locked .lb { font-size: 10px !important; }
+}
+/* ROOM-SEATS-LUXE3 fix: المقعد الفاضي يبين غير الكرسي الذهبي الكبير
+   (نص 🎤 الأصلي مخفي بالكامل، والكرسي SVG فالوسط متمركز) */
+body.uxs.inroom .seatBtn.free .si {
+  font-size: 0 !important;
+  display: flex !important; align-items: center; justify-content: center;
+}
+body.uxs.inroom .seatBtn .crown2 { top: 0 !important; z-index: 6; }
+/* ROOM-SEATS-LUXE3 fix2: ملي كيتزادو المقاعد على 20، الصفوف الزايدة
+   كتاخد نفس ارتفاع الكبيرة وكتسنى الشبكة الداخلية (سكرول داخلي)،
+   باش التسميات ما تتقصش تحت الصف اللي من بعدها. */
+@media (max-width: 900px) {
+  body.uxs.inroom .seatGrid:has(> .seatBtn:nth-child(21)) {
+    grid-template-rows: repeat(5, clamp(94px, 12.5vh, 118px)) !important;
+  }
+  body.uxs.inroom .seatGrid:has(> .seatBtn:nth-child(26)) {
+    grid-template-rows: repeat(6, clamp(94px, 12.5vh, 118px)) !important;
+  }
+}
+/* ROOM-SEATS-LUXE3 fix3: المقاعد المزادة (21-30) كتبيّن سميتها/رقمها
+   بحال الباقي ملي المضيف كيوسّع الغرفة (القاعدة القديمة ديال trial-room
+   كانت كتخفي تسميات الصف الزايد) */
+body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .nm2,
+body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .lb { display: block !important; }
+body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .mi2 { display: grid !important; }
+body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .hd2,
+body.uxs.inroom .seatGrid > .seatBtn:nth-child(n+21) .crown2 { display: block !important; }
