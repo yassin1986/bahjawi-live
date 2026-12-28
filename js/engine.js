@@ -2551,7 +2551,7 @@ function paintRoomState(){
 var LK_CFG = {
   url: "wss://bahjawi-live-47ln490a.livekit.cloud",
   endpoint: "https://lingering-snow-a8bb.karimsoultan618.workers.dev/token",
-  key: "APIJbFxEvRihoKh",
+  key: "APIM6suFnupUcBM",
   cdn: "https://cdn.jsdelivr.net/npm/livekit-client@2.9.0/dist/livekit-client.umd.min.js",
   lib: null, room: null, state: "idle", err: "", mic: false, code: null, speakers: []
 };
