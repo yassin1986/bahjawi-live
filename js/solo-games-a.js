@@ -20,7 +20,7 @@
     function hit(){
       lives--; api.sfx("hurt");
       if(lives <= 0){ overFlag = true; api.gameOver(); }
-      else api.msg("💥 تصادم! بقاو ليك " + lives + " ❤️");
+      else api.msg("💥 تصادم! تبقّى لك " + lives + " ❤️");
     }
     function update(dt){
       if(overFlag) return;
@@ -167,7 +167,7 @@
     function loseLife(why){
       if(dead) return;
       lives--; api.sfx("hurt");
-      api.msg(why + " · بقاو " + Math.max(0,lives) + " ❤️");
+      api.msg(why + " · يبقون " + Math.max(0,lives) + " ❤️");
       if(lives <= 0){ dead = true; api.gameOver(); }
     }
     function segHit(x1,y1,x2,y2,cx,cy,r){
@@ -187,7 +187,7 @@
       for(var i = items.length-1; i >= 0; i--){
         var it = items[i];
         if(!it.bomb && !it.cut && it.y > 540){
-          items.splice(i,1); loseLife("🍉 فاتتك هادي!");
+          items.splice(i,1); loseLife("🍉 فاتتك هذه!");
         } else if(it.y > 560) items.splice(i,1);
       }
       parts.forEach(function(p){ p.t -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 500*dt; });
@@ -260,13 +260,13 @@
   window.BJSolo.register({
     id: "escape", ico: "🏃", name: "مغامرة الهروب",
     desc: "اجري واقفز واجمع العملات",
-    how: "كيجري بوحدو. اضغط الكانفاس ولا زر اقفز باش تنط فوق الصناديق والمخاريط، واجمع 🪙. زر انزل باش تنحني وتسرع الطيحة. 3 ❤️ وهدف المسافة لكل مرحلة.",
+    how: "تتحرك الشخصية وحدها. اضغط اللوحة أو زر «اقفز» لتنط فوق الصناديق والأقماع، واجمع 🪙. زر «انزل» للانحناء وتسريع السقوط. 3 ❤️ وهدف المسافة لكل مرحلة.",
     controls: [ {a:"jump", label:"⬆ اقفز"}, {a:"duck", label:"⬇ انزل"} ]
   }, escapeGame);
   window.BJSolo.register({
     id: "fruit", ico: "🍉", name: "قاطع الفواكه",
     desc: "قطّع الفواكه وتفادى القنابل",
-    how: "اسحب صبعك بسرعة فوق الفواكه باش تقطعها وتربح نقاط. 💣 القنبلة إلا قطعتيها كتنقص ❤️، والفواكه اللي كتفوتك كتنقص ❤️ حتى هي. وصل للنقاط الهدف باش تسالي المرحلة.",
+    how: "اسحب إصبعك بسرعة فوق الفواكه لتقطعها وتربح النقاط. 💣 القنبلة إذا قطعتها تنقص ❤️، والفواكه التي تفوتك تنقص ❤️ أيضاً. صل إلى نقاط الهدف لتُنهي المرحلة.",
     controls: []
   }, fruitGame);
 })();

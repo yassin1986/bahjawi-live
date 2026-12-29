@@ -29,7 +29,7 @@
       }
       cur2 = Math.floor(Math.random()*nColors());
       nxt = Math.floor(Math.random()*nColors());
-      api.msg("حرّك صبعك للتصويب وطلق باش تصيّب · طابق 3 ولا كثر");
+      api.msg("حرّك إصبعك للتصويب وأطلق لتصيب · طابِق 3 أو أكثر");
     }
     function neighbors(b){
       var pb = pos2(b.col,b.row), out = [];
@@ -296,7 +296,7 @@
       }
       var cands = doorCandsFor(treasurePos);
       doorPos = cands[0] || {x:Math.max(0,treasurePos.x-1),y:treasurePos.y};
-      /* تحقق الوصول: المفتاح والباب خاصهم يبقاو موصولين من البداية بلا ما يدوزو من خلية الكنز */
+      /* تحقق الوصول: المفتاح والباب خاصهم يبقاو موصولين من البداية دون ما يدوزو من خلية الكنز */
       var placed=false;
       for(var ti=0; ti<Math.min(24,tCands.length) && !placed; ti++){
         var tc={x:tCands[ti].x,y:tCands[ti].y};
@@ -308,7 +308,7 @@
           treasurePos=tc; doorPos=dc; placed=true; break;
         }
       }
-      /* نسدو كل مخارج الكنز إلا للباب، والباب مسدود بلا مفتاح */
+      /* نسدو كل مخارج الكنز إلا للباب، والباب مسدود دون مفتاح */
       var wT = walls[key(treasurePos.x,treasurePos.y)];
       wT.n=wT.s=wT.e=wT.w=true;
       if(doorPos.x===treasurePos.x&&doorPos.y===treasurePos.y-1){ wT.n=false; walls[key(doorPos.x,doorPos.y)].s=false; }
@@ -339,11 +339,11 @@
       var oppW = dx===1?"w":dx===-1?"e":dy===1?"n":"s";
       if(walls[key(nx,ny)][oppW]){ api.sfx("bounce"); return; }
       if(doorPos && !doorOpen && nx===doorPos.x && ny===doorPos.y){
-        if(!hasKey){ api.msg("🚪 الباب مقفل — خاصك 🔑 المفتاح أولاً"); api.sfx("hurt"); return; }
+        if(!hasKey){ api.msg("🚪 الباب مقفل — تحتاج 🔑 المفتاح أولاً"); api.sfx("hurt"); return; }
         doorOpen=true; api.addScore(30,"coin"); api.msg("🔓 تحل الباب! الكنز قريب");
       }
       player.x=nx; player.y=ny; steps++; api.sfx("click");
-      if(!hasKey && nx===keyPos.x && ny===keyPos.y){ hasKey=true; api.addScore(25,"coin"); api.msg("🔑 خديتي المفتاح! دابا للباب 🚪"); }
+      if(!hasKey && nx===keyPos.x && ny===keyPos.y){ hasKey=true; api.addScore(25,"coin"); api.msg("🔑 خديتي المفتاح! الآن للباب 🚪"); }
       gems.forEach(function(g){ if(!g.taken&&g.x===nx&&g.y===ny){ g.taken=true; api.addScore(15,"coin"); } });
       if(nx===treasurePos.x && ny===treasurePos.y){
         if(doorOpen){ dead=true; api.addScore(Math.max(50, 300-steps), "win"); api.levelComplete(); }
@@ -354,7 +354,7 @@
     function catchGuard(){
       lives--; api.sfx("hurt");
       if(lives<=0){ dead=true; api.gameOver(); return; }
-      api.msg("🛡️ الحارس شدّك! بقاو " + lives + " ❤️ — رجعتي للبداية");
+      api.msg("🛡️ الحارس شدّك! يبقون " + lives + " ❤️ — عدت للبداية");
       player={x:0,y:0};
       guard=null;
       setTimeout(function(){ if(!dead) guard = farthest(player,[keyPos,treasurePos,doorPos]); }, 1500);
@@ -482,20 +482,20 @@
         else if(k==="ArrowLeft"||k==="a") move(-1,0);
         else if(k==="ArrowRight"||k==="d") move(1,0);
       },
-      hud: function(){ return "❤️".repeat(Math.max(0,lives)) + (hasKey ? " · 🔑 عندك" : " · 🔑 بلا مفتاح") + " · خطوات " + steps; },
+      hud: function(){ return "❤️".repeat(Math.max(0,lives)) + (hasKey ? " · 🔑 عندك" : " · 🔑 دون مفتاح") + " · خطوات " + steps; },
       stop: function(){}
     };
   }
   window.BJSolo.register({
     id: "bubbles", ico: "🫧", name: "فقاعات السحر",
     desc: "صوّب وفرقع النقاط المتشابهة",
-    how: "حرّك صبعك (ولا الأسهم) للتصويب وطلق باش تصيّب. طابق 3 فقاعات ولا كثر بنفس اللون باش تفرقعهم، والفقاعات المعلقة كتطيح بنقاط إضافية. الجدار كيهبط كل 5 ضربات — إلا وصلات الفقاعات لخط الخطر كتسالي اللعبة. زر بدّل كيبدل لون الضربة.",
-    controls: [ {a:"swap", label:"🔁 بدّل اللون"} ]
+    how: "حرّك إصبعك (أو الأسهم) للتصويب وأطلق لتصيب. طابِق 3 فقاعات أو أكثر بنفس اللون لتفرقعها، وتزول الفقاعات المعلقة بنقاط إضافية. ينخفض الجدار كل 5 ضربات — إذا وصلت الفقاعات إلى خط الخطر انتهت اللعبة. زر «غيّر» يغير لون الضربة.",
+    controls: [ {a:"swap", label:"🔁 غيّر اللون"} ]
   }, bubblesGame);
   window.BJSolo.register({
     id: "treasure", ico: "💎", name: "لغز الكنز",
     desc: "غرف ومفاتيح وباب سري",
-    how: "تحرك بالأزرار ولا بالسحب فالمتاهة. جيب 🔑 المفتاح (وخود الجواهر 💠 فالطريق)، حل الباب 🚪، ووصل للكنز. فالمراحل 2+ كاين حارس 🛡️ كيطاردك — إلا شدّك كترجع للبداية وبال 3 ❤️.",
+    how: "تحرك بالأزرار ولا بالسحب فالمتاهة. جيب 🔑 المفتاح (وخذ الجواهر 💠 فالطريق)، حل الباب 🚪، ووصل للكنز. فالمراحل 2+ موجود حارس 🛡️ كيطاردك — إلا شدّك ترجع للبداية وبال 3 ❤️.",
     controls: [ {a:"up", label:"▲"}, {a:"left", label:"◀"}, {a:"down", label:"▼"}, {a:"right", label:"▶"} ]
   }, treasureGame);
 })();

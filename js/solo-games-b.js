@@ -44,7 +44,7 @@
         for(var y=0;y<ROWS;y++){ grid.push([]); for(var x=0;x<COLS;x++) grid[y].push(rnd(nc)); }
         tries++;
       } while((findMatches() || hasMove() === false) && tries < 40);
-      if(findMatches()){ /* نقي التطابقات الأولية يدوياً */ resolveMatches(true); }
+      if(findMatches()){ /* نقي التطايبقىت الأولية يدوياً */ resolveMatches(true); }
     }
     function resolveMatches(silent){
       var m = findMatches();
@@ -80,13 +80,13 @@
     function swap(a,b){
       var t=grid[a.y][a.x]; grid[a.y][a.x]=grid[b.y][b.x]; grid[b.y][b.x]=t;
       if(findMatches()){ moves--; api.sfx("click"); endTurn(); }
-      else { t=grid[a.y][a.x]; grid[a.y][a.x]=grid[b.y][b.x]; grid[b.y][b.x]=t; api.sfx("bounce"); api.msg("هاد التبديل ما كيعطي حتى تطابق"); }
+      else { t=grid[a.y][a.x]; grid[a.y][a.x]=grid[b.y][b.x]; grid[b.y][b.x]=t; api.sfx("bounce"); api.msg("هذا التبديل ما كيعطي حتى تطابق"); }
     }
     function reset(level){
       lvl = level; moves = 16 + level * 3; target = 260 + level * 220; localScore = 0;
       sel = null; phase = "idle"; popSet = null; cascade = 1; dead = false;
       newBoard();
-      api.msg("بدّل جوج كرات متجاورين · طابق 3 ولا كثر · الهدف " + target + " نقطة");
+      api.msg("غيّر كرتين متجاورتين · طابِق 3 أو أكثر · الهدف " + target + " نقطة");
     }
     function cellAt(x,y){
       var cx = Math.floor((x - OX) / CELL), cy = Math.floor((y - OY) / CELL);
@@ -190,11 +190,11 @@
       cones = cones.filter(function(cn){
         return Math.hypot(cn.x-car.x, cn.y-car.y) > 70 && !(cn.x > target.x-24 && cn.x < target.x+target.w+24 && cn.y > target.y-24 && cn.y < target.y+target.h+24);
       });
-      api.msg("شدّ الأزرار باش تسوق · ركن السيارة فالبلاصة الخضرا ووقف تماماً");
+      api.msg("شدّ الأزرار لكي تسوق · ركن السيارة فالمكان الخضرا وأوقف تماماً");
     }
     function crash(){
       hits++; api.sfx("hurt"); car.v = -car.v * 0.4;
-      api.msg(hits >= 3 ? "💥 3 تصادمات — بدا من الأول" : "💥 تصادم! بقاو " + (3-hits) + " محاولات");
+      api.msg(hits >= 3 ? "💥 3 تصادمات — ابدأ من الأول" : "💥 تصادم! يبقون " + (3-hits) + " محاولات");
       if(hits >= 3){ dead = true; api.gameOver(); }
     }
     function angDiff(a,b){
@@ -303,13 +303,13 @@
   window.BJSolo.register({
     id: "colors", ico: "🎈", name: "تحدي الألوان",
     desc: "طابق 3 كرات ولا أكثر",
-    how: "اضغط كرة وزيد اضغط جارتها (ولا اسحب) باش تبدلهم. طابق 3 ولا أكثر فصف ولا عمود باش تفرقعهم وتسال المرحلة بالنقاط الهدف قبل ما تسالي الحركات. كل سلسلة متتابعة كتضاعف النقاط.",
+    how: "اضغط كرة وأضف اضغط جارتها (ولا اسحب) لكي تبدلهم. طابق 3 ولا أكثر فصف ولا عمود لكي تفرقعهم وتسال المرحلة بالنقاط الهدف قبل ما تسالي الحركات. كل سلسلة متتابعة تضاعف النقاط.",
     controls: []
   }, colorsGame);
   window.BJSolo.register({
     id: "parking", ico: "🚗", name: "ملك الباركينغ",
-    desc: "سوق وركن فالبلاصة الخضرا",
-    how: "شدّ الأزرار باش تسوق: قدام/رجع/يسار/يمين. تفادى المخاريط والسيارات المركونة (3 تصادمات كتسال اللعبة)، وركن سيارتك فالبلاصة الخضرا P موجهة صح ووقف تماماً باش تربح.",
+    desc: "سوق وركن فالمكان الخضرا",
+    how: "شدّ الأزرار لكي تسوق: قدام/رجع/يسار/يمين. تفادى المخاريط والسيارات المركونة (3 تصادمات كتسال اللعبة)، وركن سيارتك فالمكان الخضرا P موجهة صح وأوقف تماماً لكي تربح.",
     controls: [ {a:"left", label:"◀ يسار"}, {a:"fwd", label:"▲ قدام"}, {a:"back", label:"▼ رجع"}, {a:"right", label:"يمين ▶"} ]
   }, parkingGame);
 })();

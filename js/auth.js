@@ -2,15 +2,15 @@
 /* =========================================================
    auth.js · تسجيل الدخول بالإيميل/كلمة السر (معاينة خاصة فقط)
    ---------------------------------------------------------
-   • كيستعمل نفس مشروع Supabase ديال التطبيق (SB_URL / SB_KEY
-     اللي كاينين فـ engine.js). المفتاح publishable عمومي،
-     ما كاين حتى service_role هنا.
-   • كلمة السر كتمشي نيشان من المتصفح ديال المستعمل لـ
+   • كيستعمل نفس مشروع Supabase الخاص بـ التطبيق (SB_URL / SB_KEY
+     الذي موجودون فـ engine.js). المفتاح publishable عمومي،
+     لا يوجد أي service_role هنا.
+   • كلمة السر كتمشي نيشان من المتصفح الخاص بـ المستعمل لـ
      /auth/v1/token (grant_type=password). ما كتتحفظش، ما
-     كتطبعش فالكونسول، وما كتتصيفطش لحتا بلاصة أخرى.
+     كتطبعش فالكونسول، وما كتتُرسلش لحتا مكان أخرى.
    • الجلسة (access_token + refresh_token) كتتحفظ فـ
-     localStorage ديال هاد الجهاز، وكتتجدد بوحدها.
-   • ما كيبدلش الغرف ولا الشات ولا الرسائل الصوتية: غير كارت
+     localStorage الخاص بـ هذا الجهاز، وتتجدد وحدها.
+   • ما يغيرش الغرف ولا الشات ولا الرسائل الصوتية: غير كارت
      زايد فـ «حسابي».
    ========================================================= */
 (function(){
@@ -103,7 +103,7 @@
   }
 
   /* تسجيل حساب جديد. إلا كان تأكيد الإيميل مفعّل، Supabase ما كيرجع حتى جلسة،
-     غير المستخدم الجديد — فهاد الحالة كنرجعو needsConfirmation وما كنحفظو جلسة. */
+     غير المستخدم الجديد — فهذا الحالة أرجعو needsConfirmation وما كنحفظو جلسة. */
   function signUp(email, password){
     return authFetch("/auth/v1/signup", {
       method: "POST",
@@ -202,13 +202,13 @@
     var intro = $("bhAuthIntro");
     if(intro){
       intro.textContent = (authMode === "signup")
-        ? "صاوب حساب جديد بالإيميل وكلمة السر. إلا كان تأكيد الإيميل مفعّل، غادي يوصلك ميساج تأكيد قبل ما تقدر تدخل. كلمة السر كتمشي نيشان للخادم، ما كتتحفظش هنا."
-        : "دخل بالإيميل وكلمة السر ديال حسابك فـ Supabase. كلمة السر كتمشي نيشان للخادم، ما كتتحفظش هنا وما كتطبعش.";
+        ? "أنشئ حساباً جديداً بالبريد الإلكتروني وكلمة السر. إذا كان تأكيد البريد مفعّلاً، ستصلك رسالة تأكيد قبل أن تتمكن من الدخول. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا."
+        : "ادخل بالبريد الإلكتروني وكلمة سر حسابك في Supabase. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.";
     }
     var btn = $("bhSignIn");
     if(btn && !busy) btn.textContent = submitLabel();
     var tg = $("bhToggleAuth");
-    if(tg) tg.textContent = (authMode === "signup") ? "عندك حساب؟ سجّل الدخول" : "ما عندكش حساب؟ سجّل جديد";
+    if(tg) tg.textContent = (authMode === "signup") ? "عندك حساب؟ سجّل الدخول" : "ليس لديك حساب؟ سجّل حساباً جديداً";
     var pw = $("bhPass");
     if(pw) pw.setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
     flash("", "bhErr");
@@ -234,15 +234,15 @@
     card.setAttribute("data-state", "loading");
     card.innerHTML =
       '<span class="label">🔐 الحساب · دخول / تسجيل جديد</span>' +
-      '<div class="bhPane bhPaneWait"><p class="hint" style="margin:8px 0 0">كنشوف واش كاينة جلسة…</p></div>' +
+      '<div class="bhPane bhPaneWait"><p class="hint" style="margin:8px 0 0">جارٍ التحقق من وجود جلسة…</p></div>' +
       '<div class="bhPane bhPaneOut">' +
-        '<p class="hint" id="bhAuthIntro" style="margin:8px 0 0">دخل بالإيميل وكلمة السر ديال حسابك فـ Supabase. كلمة السر كتمشي نيشان للخادم، ما كتتحفظش هنا وما كتطبعش.</p>' +
+        '<p class="hint" id="bhAuthIntro" style="margin:8px 0 0">ادخل بالبريد الإلكتروني وكلمة سر حسابك في Supabase. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.</p>' +
         '<div class="bhRow"><input id="bhEmail" type="email" inputmode="email" autocomplete="username" placeholder="email@example.com" spellcheck="false"></div>' +
         '<div class="bhRow"><input id="bhPass" type="password" autocomplete="current-password" placeholder="كلمة السر"></div>' +
         '<div class="bhRow"><button class="btn" type="button" id="bhSignIn">دخول</button></div>' +
-        '<div class="bhRow"><button class="bhMiniBtn" type="button" id="bhToggleAuth">ما عندكش حساب؟ سجّل جديد</button></div>' +
+        '<div class="bhRow"><button class="bhMiniBtn" type="button" id="bhToggleAuth">ليس لديك حساب؟ سجّل حساباً جديداً</button></div>' +
         '<div class="bhErr" id="bhErr"></div>' +
-        '<p class="bhHint">إلا نسيتي كلمة السر، بدلها من Supabase → Authentication → Users. ما كنسولوهمش هنا.</p>' +
+        '<p class="bhHint">إذا نسيت كلمة السر، غيّرها من Supabase → Authentication → Users. لا نسأل عنها هنا.</p>' +
       '</div>' +
       '<div class="bhPane bhPaneIn">' +
         '<div class="bhState"><span class="bhDot ok"></span><span id="bhStateTxt">متصل</span></div>' +
@@ -255,7 +255,7 @@
           '<button class="bhMiniBtn" type="button" id="bhSignOut">خروج</button>' +
         '</div>' +
         '<div class="bhErr" id="bhErr2"></div>' +
-        '<p class="bhHint">هاد الـuid هو اللي كنطابقو مع حسابك. صيفطو لينا فقط إلا طلبناه، ماشي كلمة السر.</p>' +
+        '<p class="bhHint">هذا المعرّف هو الذي نطابقه مع حسابك. أرسله إلينا فقط إذا طلبناه، وليس كلمة السر.</p>' +
       '</div>';
 
     /* كارت الدخول كيتحط فالأول ديال «حسابي» باش يبان نيشان */
@@ -292,7 +292,7 @@
         if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v);
         else { var t = el("textarea"); t.value = v; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
         flash("تنقل الـuid", "bhErr2");
-      }catch(e){ flash("ما قدرناش ننسخو. اختارو بيدك.", "bhErr2"); }
+      }catch(e){ flash("تعذّر علينا نسخه. اختره يدوياً.", "bhErr2"); }
     });
 
     var savedEmail = lsGet(LS_EMAIL);
@@ -326,14 +326,14 @@
     setState("signedin");
     if(!s) return;
     var uid = (s.user && s.user.id) || "";
-    if($("bhUid")) $("bhUid").textContent = uid || "(ما كاينش)";
+    if($("bhUid")) $("bhUid").textContent = uid || "(غير موجود)";
     var meta = [];
     if(s.user && s.user.email) meta.push("الإيميل: <b>" + escHtml(s.user.email) + "</b>");
     if(s.user && s.user.last_sign_in_at) meta.push("آخر دخول: " + escHtml(human(s.user.last_sign_in_at)));
     meta.push("الحساب مؤكد: " + (s.user && s.user.email_confirmed ? "نعم" : "لا / ما عرفناش"));
-    meta.push("الجلسة صالحة حتى: " + escHtml(human(new Date(s.expires_at).toISOString())) + " (كتتجدد بوحدها)");
+    meta.push("الجلسة صالحة حتى: " + escHtml(human(new Date(s.expires_at).toISOString())) + " (تتجدد تلقائياً)");
     if($("bhMeta")) $("bhMeta").innerHTML = meta.join("<br>");
-    if($("bhStateTxt")) $("bhStateTxt").textContent = "متصل بهاد الحساب";
+    if($("bhStateTxt")) $("bhStateTxt").textContent = "متصل بهذا الحساب";
   }
 
   function escHtml(s){
@@ -350,14 +350,14 @@
 
   function errText(e){
     var code = (e && (e.code || "")) + "";
-    if(code === "invalid_credentials" || /Invalid login credentials/i.test(e && e.message || "")) return "الإيميل ولا كلمة السر ماشي صحيحين.";
+    if(code === "invalid_credentials" || /Invalid login credentials/i.test(e && e.message || "")) return "البريد الإلكتروني أو كلمة السر غير صحيحين.";
     if(/Email not confirmed/i.test(e && e.message || "")) return "الحساب مازال ما تأكدش بالإيميل.";
-    if(code === "user_already_exists" || /already.*registered|already been registered|User already/i.test(e && e.message || "")) return "هاد الإيميل مسجل من قبل. جرّب تسجل الدخول.";
-    if(/password.*weak|Password should be|at least 6 characters/i.test(e && e.message || "")) return "كلمة السر خاصها تكون قوية (6 أحرف على الأقل).";
-    if(code === "over_email_send_rate_limit" || /rate limit|too many/i.test(e && e.message || "")) return "محاولات بزاف. تسنى شوية وعاود.";
-    if(/config_missing/.test(e && e.message || "")) return "إعدادات المشروع ما تحمّلاتش. عاود حمّل الصفحة.";
-    if(/Failed to fetch|NetworkError/i.test(e && e.message || "")) return "ما وصلناش للخادم. شوف الكونيكسيون وعاود.";
-    return "ما قدرناش ندخلو: " + ((e && e.message) ? String(e.message).slice(0,120) : "خطأ غير معروف");
+    if(code === "user_already_exists" || /already.*registered|already been registered|User already/i.test(e && e.message || "")) return "هذا البريد مسجل من قبل. جرّب تسجيل الدخول.";
+    if(/password.*weak|Password should be|at least 6 characters/i.test(e && e.message || "")) return "كلمة السر تحتاج تكون قوية (6 أحرف على الأقل).";
+    if(code === "over_email_send_rate_limit" || /rate limit|too many/i.test(e && e.message || "")) return "محاولات كثيرة. انتظر قليلاً وأعد المحاولة.";
+    if(/config_missing/.test(e && e.message || "")) return "إعدادات المشروع ما تحمّلاتش. أعد حمّل الصفحة.";
+    if(/Failed to fetch|NetworkError/i.test(e && e.message || "")) return "ما وصلناش للخادم. اعرض الكونيكسيون وأعد.";
+    return "تعذّر علينا الدخول: " + ((e && e.message) ? String(e.message).slice(0,120) : "خطأ غير معروف");
   }
 
   function doSignIn(){
@@ -365,12 +365,12 @@
     if(authMode === "signup"){ doSignUpFlow(); return; }
     var em = ($("bhEmail").value || "").trim().toLowerCase();
     var pw = $("bhPass").value || "";
-    if(!em || em.indexOf("@") === -1){ flash("كتب إيميل صحيح.", "bhErr", true); return; }
-    if(!pw){ flash("كتب كلمة السر.", "bhErr", true); return; }
+    if(!em || em.indexOf("@") === -1){ flash("اكتب بريداً إلكترونياً صحيحاً.", "bhErr", true); return; }
+    if(!pw){ flash("اكتب كلمة السر.", "bhErr", true); return; }
     busy = true;
     flash("", "bhErr");
     var btn = $("bhSignIn");
-    if(btn){ btn.disabled = true; btn.textContent = "كينتصل…"; }
+    if(btn){ btn.disabled = true; btn.textContent = "جارٍ الاتصال…"; }
     signIn(em, pw).then(function(s){
       /* من بعد الدخول كنمسحو كلمة السر من الخانة نيشان */
       try{ $("bhPass").value = ""; }catch(e){}
@@ -390,13 +390,13 @@
   function doSignUpFlow(){
     var em = ($("bhEmail").value || "").trim().toLowerCase();
     var pw = $("bhPass").value || "";
-    if(!em || em.indexOf("@") === -1){ flash("كتب إيميل صحيح.", "bhErr", true); return; }
-    if(!pw){ flash("كتب كلمة السر.", "bhErr", true); return; }
-    if(pw.length < 6){ flash("كلمة السر خاصها تكون 6 أحرف على الأقل.", "bhErr", true); return; }
+    if(!em || em.indexOf("@") === -1){ flash("اكتب بريداً إلكترونياً صحيحاً.", "bhErr", true); return; }
+    if(!pw){ flash("اكتب كلمة السر.", "bhErr", true); return; }
+    if(pw.length < 6){ flash("كلمة السر تحتاج تكون 6 أحرف على الأقل.", "bhErr", true); return; }
     busy = true;
     flash("", "bhErr");
     var btn = $("bhSignIn");
-    if(btn){ btn.disabled = true; btn.textContent = "كيتسجل…"; }
+    if(btn){ btn.disabled = true; btn.textContent = "جارٍ التسجيل…"; }
     signUp(em, pw).then(function(res){
       try{ $("bhPass").value = ""; }catch(e){}
       if(res && res.session){
@@ -407,7 +407,7 @@
         /* ما كاينة جلسة: خاص تأكيد الإيميل أولا */
         setAuthMode("signin");
         paintSignedOut("");
-        flash("تصاوب الحساب. شوف الإيميل ديالك واكّد الحساب، من بعد سجّل الدخول.", "bhErr");
+        flash("أُنشئ الحساب. انظر إلى بريدك وأكّد الحساب، ثم سجّل الدخول.", "bhErr");
       }
     }).catch(function(e){
       try{ $("bhPass").value = ""; }catch(_){}
@@ -428,10 +428,10 @@
     }).catch(function(e){
       if(e && e.status === 401){
         writeSession(null);
-        paintSignedOut("الجلسة انتهات. عاود دخل.");
+        paintSignedOut("انتهت الجلسة. أعد تسجيل الدخول.");
         notify(null);
       } else if(loud){
-        flash("ما قدرناش نتحققو دابا: " + errText(e), "bhErr2", true);
+        flash("تعذّر التحقق الآن: " + errText(e), "bhErr2", true);
       }
       return null;
     });

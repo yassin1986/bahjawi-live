@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=orgseat1229g">
+<link rel="stylesheet" href="css/ux-simple.css?v=orgfusha1229h">
 </head>
 <body class="uxs">
 
@@ -63,15 +63,15 @@
       <div class="vkHero">
         <div class="vkCrown" aria-hidden="true">👑</div>
         <h2>بهجاوي LIVE</h2>
-        <p>غرف صوتية مباشرة مع صحابك 🎧</p>
-        <button class="vkCta" type="button" data-tab="rooms">🎧 شوف الغرف</button>
+        <p>غرف صوتية مباشرة مع أصدقائك 🎧</p>
+        <button class="vkCta" type="button" data-tab="rooms">🎧 اعرض الغرف</button>
         <div class="vkFlag" style="margin-top:9px">🇲🇦 مراكش · غرف صوتية مباشرة</div>
       </div>
 
       <div class="searchRow">
         <label class="searchBar">
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-          <input type="search" id="homeSearch" placeholder="قلّب على غرفة، سميّة، ولا كود" autocomplete="off">
+          <input type="search" id="homeSearch" placeholder="ابحث عن غرفة أو اسم أو رمز" autocomplete="off">
         </label>
         <button class="filterBtn" type="button" id="filterBtn" aria-label="تصفية">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M7 12h10M10 17h4"/></svg>
@@ -83,19 +83,19 @@
       <div class="catRow" id="catRow"></div>
 
       <div class="secHead">
-        <h2><span class="liveDot" aria-hidden="true"></span>غرف مباشرة دابا</h2>
-        <button class="linkBtn" type="button" data-tab="rooms" id="homeSeeAll">شوف الكل</button>
+        <h2><span class="liveDot" aria-hidden="true"></span>غرف مباشرة الآن</h2>
+        <button class="linkBtn" type="button" data-tab="rooms" id="homeSeeAll">اعرض الكل</button>
       </div>
       <div class="liveRail" id="homeRooms"></div>
 
       <div class="secHead">
         <h2>غرف مشهورة وجاهزة</h2>
-        <span class="secPill"><span class="dot live" id="homeRoomsDot" aria-hidden="true"></span><span id="homeRoomsCount">0</span> شاعلة</span>
+        <span class="secPill"><span class="dot live" id="homeRoomsDot" aria-hidden="true"></span><span id="homeRoomsCount">0</span> مفعّلة</span>
       </div>
       <div class="popHouses" id="homeTop"></div>
 
       <div class="secHead">
-        <h2>أصدقاء ومتصلين دابا</h2>
+        <h2>أصدقاء ومتصلون الآن</h2>
         <span class="secPill" id="friendsCountPill">0 متصل</span>
       </div>
       <div class="friendRail" id="friendRail"></div>
@@ -109,18 +109,18 @@
       </div>
 
       <div class="card startCard" id="startCard">
-        <span class="label">دير غرفة ولا دخل بكود</span>
+        <span class="label">أنشئ غرفة أو ادخل برمز</span>
         <label class="fld">
-          <span>سميتك</span>
-          <input type="text" id="nickInput" maxlength="16" autocomplete="nickname" placeholder="مثلا ياسين">
+          <span>اسمك</span>
+          <input type="text" id="nickInput" maxlength="16" autocomplete="nickname" placeholder="مثال: ياسين">
         </label>
-        <button class="btn primary block" type="button" id="createBtn" data-create="1">🎙️ دير غرفة</button>
+        <button class="btn primary block" type="button" id="createBtn" data-create="1">🎙️ أنشئ غرفة</button>
         <div class="orSep"><i></i><span>ولا</span><i></i></div>
         <label class="fld" id="homeJoinCard">
           <span>كود الغرفة</span>
           <div class="joinRow">
             <input type="text" id="codeInput" class="codeInput" maxlength="6" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="ABC123">
-            <button class="btn" type="button" id="joinBtn">دخل</button>
+            <button class="btn" type="button" id="joinBtn">ادخل</button>
           </div>
         </label>
         <div class="err" id="homeErr"></div>
@@ -130,7 +130,7 @@
       <div class="miniRow">
         <button class="miniCard" type="button" data-tab="games">
           <span class="miniIco" aria-hidden="true">🎲</span>
-          <span class="miniTx"><b>ألعاب الغرف</b><i>كتلعب داخل الغرفة الصوتية</i></span>
+          <span class="miniTx"><b>ألعاب الغرف</b><i>تُلعب داخل الغرفة الصوتية</i></span>
         </button>
         <button class="miniCard" type="button" data-tab="radio">
           <span class="miniIco" aria-hidden="true">📻</span>
@@ -140,20 +140,20 @@
 
       <button class="soloHomeBtn" type="button" data-tab="casino">
         <span class="miniIco" aria-hidden="true">🎰</span>
-        <span class="miniTx"><b>BAHJAWI CASINO GAMES</b><i>6 ألعاب · نفس كوينز بهجاوي</i></span>
+        <span class="miniTx"><b>BAHJAWI CASINO GAMES</b><i>6 ألعاب · نفس عملات بهجاوي</i></span>
       </button>
 
       <button class="soloHomeBtn" type="button" id="soloHomeBtn">
         <span class="miniIco" aria-hidden="true">🎮</span>
-        <span class="miniTx"><b>ألعاب فردية</b><i>العب بوحدك · بلا غرفة وبلا كوينز</i></span>
+        <span class="miniTx"><b>ألعاب فردية</b><i>العب وحدك · دون غرفة ودون عملات</i></span>
       </button>
 
       <div class="honest">
-        <b>شنو خدام</b>
-        <p>غرف، شات، ميك، هدايا وألعاب فالغرفة.</p>
+        <b>ما يعمل</b>
+        <p>غرف، محادثة، ميكروفون، هدايا وألعاب في الغرفة.</p>
       </div>
 
-      <p class="foot">بهجاوي لايف · غرف صوتية مغربية · ما كاين حتى مفتاح سري فهاد الصفحة.</p>
+      <p class="foot">بهجاوي لايف · غرف صوتية مغربية · لا يوجد أي مفتاح سري في هذه الصفحة.</p>
     </div>
   </section>
 
@@ -162,22 +162,22 @@
     <div class="wrap">
       <div class="roomsHead">
         <h2>الغرف الصوتية</h2>
-        <span class="secPill"><span class="dot live" id="roomsDot"></span><span id="roomsLiveCount">0</span> شاعلة</span>
+        <span class="secPill"><span class="dot live" id="roomsDot"></span><span id="roomsLiveCount">0</span> مفعّلة</span>
       </div>
       <div class="catRow" id="catRowRooms"></div>
       <div class="roomsListV4" id="roomsList"></div>
       <div class="card" id="joinCardRooms">
-        <span class="label">دخل بكود</span>
+        <span class="label">ادخل بكود</span>
         <div class="joinRow">
           <input type="text" id="codeInput2" class="codeInput" maxlength="6" inputmode="latin" autocomplete="off" spellcheck="false" placeholder="ABC123">
-          <button class="btn" type="button" id="joinBtn2">دخل</button>
+          <button class="btn" type="button" id="joinBtn2">ادخل</button>
         </div>
         <div class="err" id="roomsErr"></div>
         <button class="btn ghost sm" type="button" id="roomsRefresh" style="margin-top:8px">حدّث اللائحة</button>
       </div>
       <div class="card firstRoom" id="firstRoom">
         <span class="label">ما لقيتيش غرفة؟</span>
-        <p class="hint" style="margin:7px 0 0">دير غرفتك نتا، وصيفط الكود لصحابك.</p>
+        <p class="hint" style="margin:7px 0 0">أنشئ غرفتك بنفسك، وأرسل الرمز إلى أصدقائك.</p>
         <div class="gap"></div>
         <button class="btn primary" type="button" data-tab="home" id="roomsCreate">🎙️ أنشئ غرفة</button>
       </div>
@@ -191,8 +191,8 @@
         <button class="linkBtn" type="button" data-tab="home">‹ رجع</button>
         <h2>ألعاب الغرف</h2>
       </div>
-      <p class="hint" style="margin:0 0 12px">ألعاب فردية بوحدك، وألعاب جماعية مع جوج+ فالغرفة.</p>
-      <div class="gamesSub"><span class="label">🎮 ألعاب فردية — العب بوحدك</span></div>
+      <p class="hint" style="margin:0 0 12px">ألعاب فردية وحدك، وألعاب جماعية مع لاعبين أو أكثر في الغرفة.</p>
+      <div class="gamesSub"><span class="label">🎮 ألعاب فردية — العب وحدك</span></div>
       <div id="soloHub" class="soloHub"></div>
       <div class="gamesSub"><span class="label">🎙️ ألعاب جماعية داخل الغرف الصوتية</span></div>
       <div id="gamesList" class="gameGrid"></div>
@@ -211,7 +211,7 @@
       <div class="card">
         <div class="rowBetween">
           <span class="label">بث مباشر</span>
-          <button class="btn sm ghost" type="button" id="radioStopBtn" hidden>وقّف</button>
+          <button class="btn sm ghost" type="button" id="radioStopBtn" hidden>أوقف</button>
         </div>
         <div id="radioListEl"></div>
         <p class="hint" id="radioHint"></p>
@@ -226,19 +226,19 @@
       <div class="roomsHead"><h2>حسابي</h2></div>
       <div class="card meHead">
         <span class="meAv" id="meAv">ب</span>
-        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز بهجاوي</i><i id="meId" dir="ltr" hidden></i></span>
+        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 عملات بهجاوي</i><i id="meId" dir="ltr" hidden></i></span>
       </div>
       <div class="meStats">
-        <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>كوينز</span></div>
+        <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>عملات</span></div>
         <div class="meStat"><span class="si2" aria-hidden="true">🎙️</span><b id="meStatRooms">0</b><span>غرف مباشرة</span></div>
         <div class="meStat"><span class="si2" aria-hidden="true">👥</span><b id="meStatFriends">0</b><span>متصلون</span></div>
       </div>
       <div class="card" id="meWalletCard">
         <span class="label">🪙 محفظتي</span>
-        <div class="walletRow"><span aria-hidden="true">🪙</span><span>رصيد كوينز بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
+        <div class="walletRow"><span aria-hidden="true">🪙</span><span>رصيد عملات بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
         <div class="walletRow"><span aria-hidden="true">🏆</span><span>المستوى ونقاط الخبرة والإنجازات</span><span style="margin-inline-start:auto;text-align:end">فبطاقة «النقط والمستوى» لتحت — محلية على جهازك</span></div>
         <div class="walletRow"><span aria-hidden="true">🎁</span><span>الهدايا والألعاب</span><span style="margin-inline-start:auto">من داخل الغرفة</span></div>
-        <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية وما كاين حتى شراء. الرصيد مربوط بالسيرفر إلا دخلتي بالحساب ديالك.</p>
+        <p class="hint" style="margin:8px 0 0">عملات افتراضية، ليست نقوداً حقيقية ولا يوجد أي شراء. الرصيد مرتبط بالخادم عند تسجيل الدخول بحسابك.</p>
       </div>
       <div class="card meListA" id="mePagesCard">
         <a class="meRow" href="#meFriendsCard"><span class="mi3" aria-hidden="true">👥</span><span>أصدقائي</span><span class="arr">‹</span></a>
@@ -252,7 +252,7 @@
         <span class="label">إعدادات</span>
         <div class="orgSetRow"><span class="orgSetT">الاسم في الغرف</span></div>
         <div class="joinRow" style="margin-top:8px">
-          <input type="text" id="nickInput2" maxlength="16" placeholder="سميتك">
+          <input type="text" id="nickInput2" maxlength="16" placeholder="اسمك">
           <button class="btn" type="button" id="nickSave">حفظ</button>
         </div>
         <div class="orgSetRow"><span class="orgSetT">اللغة</span></div>
@@ -261,23 +261,23 @@
           <button type="button" data-lang="fr">Français</button>
           <button type="button" data-lang="en">English</button>
         </div>
-        <div class="orgSetRow orgMusic"><span class="mi3" aria-hidden="true">🎵</span><span class="orgSetT">الموسيقى والإذاعة</span><button class="btn sm ghost" type="button" data-tab="radio">اسمع دابا</button></div>
+        <div class="orgSetRow orgMusic"><span class="mi3" aria-hidden="true">🎵</span><span class="orgSetT">الموسيقى والإذاعة</span><button class="btn sm ghost" type="button" data-tab="radio">استمع الآن</button></div>
         <div class="orgSetRow"><span class="mi3" aria-hidden="true">🎙️</span><span class="orgSetT">إعدادات الغرفة</span><span class="orgSetNote">المقاعد واللعبة من داخل الغرفة</span><button class="btn sm ghost" type="button" data-tab="rooms">الغرف</button></div>
         <div class="orgSetRow" id="meSignOutRow" style="display:none"><button class="btn ghost orgSignOut" type="button" id="meSignOutBtn">تسجيل الخروج</button></div>
       </div>
 <div class="card" id="meFriendsCard">
-        <span class="label">👥 الأصدقاء المتصلين دابا</span>
+        <span class="label">👥 الأصدقاء المتصلون الآن</span>
         <div id="meFriendsList" style="margin-top:8px"></div>
-        <p class="hint" style="margin:6px 0 0">هادو غير الناس اللي فغرفتك دابا. الأصدقاء الدائمين والرسائل الخاصة بين شخصين ما زال ما خدامين — ما كنعرضوش أرقام وهمية.</p>
+        <p class="hint" style="margin:6px 0 0">هؤلاء فقط الأشخاص الموجودون في غرفتك الآن. الأصدقاء الدائمون والرسائل الخاصة بين شخصين لا يزالان لا يعملان — لا نعرض أرقاماً وهمية.</p>
       </div>
       <div class="card" id="meNotifCard">
         <span class="label">🔔 الرسائل والإشعارات</span>
         <ul class="notesList" id="notesList2"></ul>
-        <p class="hint" style="margin:8px 0 0">الشات والرسائل الصوتية كيتم فداخل الغرفة. الرسائل الخاصة بين شخصين ما زال ما خداماش.</p>
+        <p class="hint" style="margin:8px 0 0">المحادثة والرسائل الصوتية تتم داخل الغرفة. الرسائل الخاصة بين شخصين لا تزال لا تعمل.</p>
       </div>
       <div class="card" id="adminCard">
         <span class="label">🛡️ إدارة الموقع</span>
-        <p class="hint" style="margin:8px 0 0">كنحمّلو اللوحة…</p>
+        <p class="hint" style="margin:8px 0 0">نحمّل اللوحة…</p>
       </div>
       <div class="card" id="meDailyCard">
         <span class="label">المكافأة اليومية وآخر العمليات</span>
@@ -286,7 +286,7 @@
         <p class="hint" id="meWalletMode" style="margin:8px 0 0"></p>
         <button class="btn ghost" type="button" id="ledgerRefreshBtn" style="margin-top:8px">آخر 20 عملية</button>
         <div id="walletLedger" style="margin-top:6px"></div>
-        <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
+        <p class="hint" style="margin:8px 0 0">عملات افتراضية، ليست نقوداً حقيقية. لا يوجد أي شراء.</p>
       </div>
 <div class="card" id="meQuickCard">
         <span class="label">تنقل سريع</span>
@@ -305,31 +305,31 @@
     <div class="wrap">
       <div class="roomsHead"><h2>الرسائل</h2></div>
       <div class="card msgsCard">
-        <span class="label">🧪 تتصفح دابا بصفة</span>
-        <span class="msgsTag">محاكاة — ماشي سيرفر</span>
-        <p class="msgsHint">هادو <b>حسابات تجريبية للاختبار فقط</b> على هاد الجهاز، ماشي أعضاء حقيقيين. بدّل الحساب باش تشوف نفس الرسائل والمتابعة من الجهة الأخرى. البيانات كتبقى فهاد الجهاز بوحدو.</p>
+        <span class="label">🧪 تتصفح الآن بصفة</span>
+        <span class="msgsTag">محاكاة — ليس خادم</span>
+        <p class="msgsHint">هذه <b>حسابات تجريبية للاختبار فقط</b> على هذا الجهاز، وليست أعضاء حقيقيين. غيّر الحساب لترى الرسائل نفسها والمتابعة من الجهة الأخرى. تبقى البيانات على هذا الجهاز وحده.</p>
         <div class="simSeg" role="group" aria-label="تبديل الحساب التجريبي">
           <button class="btn ghost simSegBtn on" type="button" id="simAsA">حساب تجريبي أ</button>
           <button class="btn ghost simSegBtn" type="button" id="simAsB">حساب تجريبي ب</button>
         </div>
-        <p class="msgsHint">كنتصفح دابا بصفة: <b id="simMeName">حساب تجريبي أ</b></p>
+        <p class="msgsHint">أتصفح الآن بصفة: <b id="simMeName">حساب تجريبي أ</b></p>
       </div>
       <div class="card msgsCard">
         <span class="label">💬 رسائل بين الأعضاء</span>
-        <span class="msgsTag">محاكاة — حتى يتربط بالسيرفر</span>
-        <p class="msgsHint">رسائل المحاكاة خدامة هنا بين الحسابين التجريبيين فقط. الإرسال الحقيقي بين الأعضاء ماشي مربوط بالسيرفر دابا.</p>
+        <span class="msgsTag">محاكاة — حتى يتربط بالخادم</span>
+        <p class="msgsHint">رسائل المحاكاة تعمل هنا بين الحسابين التجريبيين فقط. الإرسال الحقيقي بين الأعضاء غير مرتبط بالخادم الآن.</p>
         <div class="msgsRow"><span class="msgsAv" id="simOtherShort" aria-hidden="true">ب</span><span class="msgsTx"><b id="simOtherName">حساب تجريبي ب</b><small>حساب تجريبي للاختبار فقط</small></span></div>
         <div class="simThread" id="simThread" aria-live="polite"></div>
-        <p class="msgsHint" id="simUnread">ما كاين حتى رسالة جديدة فالمحاكاة</p>
-        <div class="msgsComposer simComposer"><input type="text" id="simMsgInput" maxlength="2000" placeholder="اكتب رسالة تجريبية…" autocomplete="off"><button class="btn" type="button" id="simMsgSend">صيفط</button></div>
-        <p class="msgsHint">شات الغرفة باقي خدام كيف ما هو داخل الغرفة.</p>
+        <p class="msgsHint" id="simUnread">لا توجد أي رسالة جديدة في المحاكاة</p>
+        <div class="msgsComposer simComposer"><input type="text" id="simMsgInput" maxlength="2000" placeholder="اكتب رسالة تجريبية…" autocomplete="off"><button class="btn" type="button" id="simMsgSend">أرسل</button></div>
+        <p class="msgsHint">محادثة الغرفة لا تزال تعمل كما هي داخل الغرفة.</p>
         <button class="btn ghost sm" type="button" id="simClearBtn">مسح بيانات المحاكاة</button>
       </div>
       <div class="card msgsCard">
         <span class="label">👥 المتابعة بين الأعضاء</span>
-        <span class="msgsTag">محاكاة — حتى يتربط بالسيرفر</span>
-        <p class="msgsHint">المتابعة هنا تجريبية على هاد الجهاز. الأرقام محسوبة من أفعال المحاكاة هنا فقط، ماشي متابعين حقيقيين.</p>
-        <div class="simSeg" role="group" aria-label="قوائم المتابعة فالمحاكاة">
+        <span class="msgsTag">محاكاة — حتى يتربط بالخادم</span>
+        <p class="msgsHint">المتابعة هنا تجريبية على هذا الجهاز. الأرقام محسوبة من إجراءات المحاكاة هنا فقط، وليست متابعين حقيقيين.</p>
+        <div class="simSeg" role="group" aria-label="قوائم المتابعة في المحاكاة">
           <button class="btn ghost simSegBtn on" type="button" id="simFollowTabFollowing">أتابع (<span id="simFollowingCount">0</span>)</button>
           <button class="btn ghost simSegBtn" type="button" id="simFollowTabFollowers">يتابعني (<span id="simFollowerCount">0</span>)</button>
         </div>
@@ -339,7 +339,7 @@
       <div class="card msgsCard">
         <span class="label">🔔 إشعارات الغرف</span>
         <ul class="notesList" id="msgsNotesList"></ul>
-        <p class="msgsHint">الرسائل الخاصة الحقيقية بين شخصين ما زال ما مربوطة بالسيرفر — اللي فوق محاكاة تجريبية محلية فقط.</p>
+        <p class="msgsHint">الرسائل الخاصة الحقيقية بين شخصين لا تزال غير مرتبطة بالخادم — ما سبق محاكاة تجريبية محلية فقط.</p>
       </div>
     </div>
   </section>
@@ -348,7 +348,7 @@
     <div class="rwInner">
 
       <div class="rwTop">
-        <button class="roundBtn xb" type="button" id="leaveBtn" aria-label="خرج من الغرفة">
+        <button class="roundBtn xb" type="button" id="leaveBtn" aria-label="اخرج من الغرفة">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
         <div class="rwHost">
@@ -367,7 +367,7 @@
 
       <div class="rwStage">
         <p class="stageMeta" id="stageMeta"></p>
-        <div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد الميك"></div>
+        <div class="seatGrid" id="seatGrid" role="group" aria-label="مقاعد الميكروفون"></div>
         <div class="listeners" id="listeners"></div>
       </div>
 
@@ -380,7 +380,7 @@
           <span class="micIco" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
           </span>
-          <span id="micBtnTxt">طلب الميك</span>
+          <span id="micBtnTxt">طلب الميكروفون</span>
         </button>
         <button class="ctlBtn" type="button" id="handBtn" aria-pressed="false">
           <span aria-hidden="true" style="font-size:19px">✋</span>
@@ -406,13 +406,13 @@
 
       <div class="rwPillRow">
         <span class="vPill" id="vPill" data-state="idle"><span class="dot" id="vDot" aria-hidden="true"></span><span id="vPillTxt" role="status" aria-live="polite">…</span></span>
-        <button class="chipBtn" type="button" id="leaveSeatBtn" hidden>قف من المقعد</button>
-        <button class="chipBtn" type="button" id="vRetry" hidden>عاود جرّب الصوت</button>
-        <button class="chipBtn" type="button" id="renBtn">✎ بدّل السميّة</button>
+        <button class="chipBtn" type="button" id="leaveSeatBtn" hidden>اترك المقعد</button>
+        <button class="chipBtn" type="button" id="vRetry" hidden>أعد جرّب الصوت</button>
+        <button class="chipBtn" type="button" id="renBtn">✎ غيّر الاسم</button>
         <button class="chipBtn" type="button" id="seatCountBtn" hidden>20 مقعد</button>
       </div>
       <div class="renRow" id="renRow" hidden>
-        <input type="text" id="renInput" maxlength="16" autocomplete="nickname" placeholder="سميتك">
+        <input type="text" id="renInput" maxlength="16" autocomplete="nickname" placeholder="اسمك">
         <button class="btn sm primary" type="button" id="renSave">حفظ</button>
         <button class="btn sm ghost" type="button" id="renCancel">إلغاء</button>
       </div>
@@ -423,33 +423,33 @@
         <div class="voiceRecBar" id="voiceRecBar" hidden>
           <span class="vmDot" aria-hidden="true"></span>
           <span id="voiceRecTime">0:00</span>
-          <span class="vmRecLb" id="voiceRecLb">كيقطع...</span>
+          <span class="vmRecLb" id="voiceRecLb">جارٍ التسجيل...</span>
           <button class="btn sm ghost" type="button" id="voiceRecCancel">حذف</button>
-          <button class="btn sm primary" type="button" id="voiceRecSend">صيفط</button>
+          <button class="btn sm primary" type="button" id="voiceRecSend">أرسل</button>
         </div>
         <form class="chatRow" id="chatForm" autocomplete="off">
-          <input type="text" id="chatInput" class="chatIn" maxlength="140" enterkeyhint="send" placeholder="كتب رسالة…" aria-label="message">
+          <input type="text" id="chatInput" class="chatIn" maxlength="140" enterkeyhint="send" placeholder="اكتب رسالة…" aria-label="message">
           <button class="btn sm ghost vmBtn" type="button" id="voiceMsgBtn" aria-label="رسالة صوتية" title="رسالة صوتية"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
-          <button class="btn sm primary" type="submit" id="chatSendBtn">صيفط</button>
+          <button class="btn sm primary" type="submit" id="chatSendBtn">أرسل</button>
         </form>
         <p class="hint" id="chatHint" hidden></p>
       </div>
 
       <div class="card" id="hostBox">
         <div class="rowBetween">
-          <span class="label">لعبة فالغرفة</span>
+          <span class="label">لعبة في الغرفة</span>
           <span class="secPill">ثانوي</span>
         </div>
         <div class="gGrid" id="gGrid"></div>
         <div class="gap"></div>
-        <button class="btn primary" type="button" id="startBtn">بدا اللعبة</button>
+        <button class="btn primary" type="button" id="startBtn">ابدأ اللعبة</button>
         <div class="gap"></div>
-        <button class="btn ghost" type="button" id="resumeBtn" hidden>رجع للعبة</button>
+        <button class="btn ghost" type="button" id="resumeBtn" hidden>ارجع إلى اللعبة</button>
         <p class="hint" id="startHint"></p>
       </div>
 
       <div class="card" id="tabBox" hidden>
-        <span class="label">تجرب بوحدك؟ (لاعب 2)</span>
+        <span class="label">تجرب وحدك؟ (اللاعب 2)</span>
         <p class="hint" style="margin:7px 0 0" id="tabBoxHintEl"></p>
         <div class="gap"></div>
         <button class="btn" type="button" id="openTabBtn">افتح تبويب ثاني</button>
@@ -489,7 +489,7 @@
         </div>
         <div class="disc" id="roomDisc"></div>
         <div class="switch" id="lobbyToggle" role="switch" aria-checked="true" tabindex="0">
-          <span class="lb">بين الغرفة فقائمة «غرف شاعلة دابا»</span>
+          <span class="lb">تظهر الغرفة في قائمة «غرف مباشرة الآن»</span>
           <span class="tg" aria-hidden="true"></span>
         </div>
       </div>
@@ -497,11 +497,11 @@
       <div id="seatSheet" hidden></div>
       <div id="toolsSheet" class="toolSheet" hidden>
         <div class="sh">الأدوات</div>
-        <button class="btn primary" type="button" id="toolsMicBtn">🎤 <span id="toolsMicTxt">طلب الميك</span></button>
+        <button class="btn primary" type="button" id="toolsMicBtn">🎤 <span id="toolsMicTxt">طلب الميكروفون</span></button>
         <button class="btn" type="button" id="toolsHandBtn">✋ <span id="toolsHandTxt">طلب الكلمة</span></button>
         <button class="btn" type="button" id="toolsShareBtn">🔗 شارك</button>
-        <button class="btn ghost" type="button" id="toolsLeaveBtn" hidden>قف من المقعد</button>
-        <button class="btn ghost sm" type="button" id="toolsCloseBtn">سد</button>
+        <button class="btn ghost" type="button" id="toolsLeaveBtn" hidden>اترك المقعد</button>
+        <button class="btn ghost sm" type="button" id="toolsCloseBtn">أغلق</button>
       </div>
       <div id="vAudio" hidden></div>
       <div class="giftFxHost" id="giftFx" aria-hidden="true"></div>
@@ -518,7 +518,7 @@
       <div class="disc" id="gameDisc" hidden></div>
       <div class="gap"></div>
       <div class="row">
-        <button class="btn ghost" type="button" id="backBtn">رجع للغرفة</button>
+        <button class="btn ghost" type="button" id="backBtn">ارجع إلى الغرفة</button>
       </div>
     </div>
   </section>
@@ -537,7 +537,7 @@
       <span>الرومات</span>
       <em class="navBadge" id="navRoomsBadge" hidden>0</em>
     </button>
-    <button class="navMic" type="button" id="navMic" aria-label="دير غرفة">
+    <button class="navMic" type="button" id="navMic" aria-label="أنشئ غرفة">
       <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>
     </button>
     <button class="navBtn" type="button" data-tab="games" aria-label="الألعاب">
@@ -560,16 +560,16 @@
   <div class="gsCard" role="dialog" aria-modal="true" aria-label="الهدايا">
     <div class="gsTop">
       <span class="gsBal"><span>🪙</span><b id="gsCoins">0</b></span>
-      <button class="xBtn" type="button" id="giftClose" aria-label="سد">✕</button>
+      <button class="xBtn" type="button" id="giftClose" aria-label="أغلق">✕</button>
     </div>
     <div class="gsToRow">
       <span class="gsToLb">لمن؟</span>
       <div class="gsToList" id="gsToList" role="group" aria-label="لمن الهدية"></div>
     </div>
     <div class="gsTabs" id="gsTabs">
-      <button class="gsTab on" type="button" data-gtab="hot">هادي</button>
-      <button class="gsTab" type="button" data-gtab="lucky">حظ</button>
-      <button class="gsTab" type="button" data-gtab="lux">فخمة</button>
+      <button class="gsTab on" type="button" data-gtab="hot">الشائعة</button>
+      <button class="gsTab" type="button" data-gtab="lucky">الحظ</button>
+      <button class="gsTab" type="button" data-gtab="lux">الفاخرة</button>
     </div>
     <div class="gsGrid" id="gsGrid"></div>
     <div class="gsQty" id="gsQty" role="group" aria-label="الكمية">
@@ -579,12 +579,12 @@
       <button class="gsQtyB" type="button" data-gqty="66" aria-pressed="false">×66</button>
     </div>
     <div class="gsBar">
-      <span class="gsSelected" id="gsSelected">اختار هدية</span>
+      <span class="gsSelected" id="gsSelected">اختر هدية</span>
       <span class="gsSum">🪙 <b id="gsTotal">0</b></span>
-      <button class="btn primary gsSend" type="button" id="gsSend" disabled>صيفط</button>
+      <button class="btn primary gsSend" type="button" id="gsSend" disabled>أرسل</button>
     </div>
     <p class="hint gsHint" id="gsHint" style="margin:6px 0 0"></p>
-    <p class="hint" style="margin:6px 0 0">كوينز افتراضية، ماشي فلوس حقيقية. الهدية كتنتاشر لجميع اللي فالغرفة.</p>
+    <p class="hint" style="margin:6px 0 0">عملات افتراضية، ليست نقوداً حقيقية. تظهر الهدية لجميع الموجودين في الغرفة.</p>
   </div>
 </div>
 
@@ -592,31 +592,31 @@
   <div class="gsCard" role="dialog" aria-modal="true" aria-label="الألعاب">
     <div class="gsTop">
       <span class="gsBal"><span>🎲</span><b>الألعاب</b></span>
-      <button class="xBtn" type="button" id="gamesClose" aria-label="سد">✕</button>
+      <button class="xBtn" type="button" id="gamesClose" aria-label="أغلق">✕</button>
     </div>
     <div class="gsTabs" id="roomHubTabs">
       <button class="gsTab on" type="button" data-roomhub-tab="games">🎲 الألعاب</button>
     </div>
     <div class="rhBody" id="gamesSheetGrid"></div>
     <div class="gsBar">
-      <span class="gsSelected" id="gamesSheetHint">اختار لعبة</span>
-      <button class="btn primary gsSend" type="button" id="gamesSoloBtn">العب بوحدك</button>
+      <span class="gsSelected" id="gamesSheetHint">اختر لعبة</span>
+      <button class="btn primary gsSend" type="button" id="gamesSoloBtn">العب وحدك</button>
     </div>
-    <p class="hint" id="gamesSheetNote" style="margin:8px 0 0">ألعاب الغرفة مع الصحاب، وأي لاعب حاضر يقدر يبدا ب«بدا اللعبة». الألعاب الفردية والكازينو كتلعبهم بوحدك هنا فالغرفة. «العب بوحدك» كيحل تبويب ثاني كلاعب 2 حقيقي، ماشي بوت.</p>
+    <p class="hint" id="gamesSheetNote" style="margin:8px 0 0">ألعاب الغرفة مع الأصدقاء، وأي لاعب حاضر يستطيع يبدأ ب«ابدأ اللعبة». الألعاب الفردية والكازينو تلعبهم وحدك هنا في الغرفة. «العب وحدك» يفتح تبويب ثاني كلاعب 2 حقيقي، ليس بوت.</p>
   </div>
 </div>
 
-<!-- ===== الطبقات ===== -->
+<!-- ===== الطيبقىت ===== -->
 <div class="sheet" id="infoSheet" hidden>
   <div class="sheetCard" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <div class="sheetTop"><b id="sheetTitle">تفاصيل</b><button class="xBtn" type="button" id="sheetClose" aria-label="سد">✕</button></div>
+    <div class="sheetTop"><b id="sheetTitle">تفاصيل</b><button class="xBtn" type="button" id="sheetClose" aria-label="أغلق">✕</button></div>
     <div id="sheetBody" class="sheetBody"></div>
   </div>
 </div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<!-- عناصر توافق: المحرك كيربط هاد المعرّفات، وهاد الواجهة الجديدة كترسم بدالها -->
+<!-- عناصر توافق: المحرك كيربط هذا المعرّفات، وهذا الواجهة الجديدة كترسم بدالها -->
 <div id="compat" hidden aria-hidden="true">
   <button id="homeCreate" type="button"></button>
   <button id="homeJoinCode" type="button"></button>
@@ -643,25 +643,25 @@
   <canvas id="dwCanvas" width="300" height="300"></canvas>
   <input id="dwInput" type="text">
 </div>
-<!-- ===== الكازينو داخل الغرفة: نفس جذر الكازينو، كيتنقل هنا وكيرجع بلاصتو ===== -->
+<!-- ===== الكازينو داخل الغرفة: نفس جذر الكازينو، كيتنقل هنا ويرجع مكانها ===== -->
 <div id="roomCasinoOverlay" hidden>
   <div class="rcShell">
     <div class="rcTop">
-      <button class="rcBack" type="button" id="roomCasinoBack" aria-label="رجع للغرفة">‹ رجع للغرفة</button>
-      <div class="sp"><b>🎰 كازينو بهجاوي</b><span>داخل الغرفة · نفس كوينز بهجاوي</span></div>
+      <button class="rcBack" type="button" id="roomCasinoBack" aria-label="ارجع إلى الغرفة">‹ رجع إلى الغرفة</button>
+      <div class="sp"><b>🎰 كازينو بهجاوي</b><span>داخل الغرفة · نفس عملات بهجاوي</span></div>
     </div>
     <div id="roomCasinoSlot"></div>
   </div>
 </div>
 
-<!-- ===== الألعاب الفردية (قسم مستقل، بلا غرفة وبلا كوينز) ===== -->
+<!-- ===== الألعاب الفردية (قسم مستقل، دون غرفة ودون عملات) ===== -->
 <div id="soloOverlay" hidden>
   <div class="soloShell">
     <div class="soloTop">
       <button class="soloIconBtn" type="button" id="soloBack" aria-label="رجع لبهجاوي لايف">‹ رجع</button>
-      <div class="sp"><b id="soloTitle">لعبة فردية</b><span id="soloSub">بوحدك · بلا غرفة · بلا كوينز</span></div>
+      <div class="sp"><b id="soloTitle">لعبة فردية</b><span id="soloSub">وحدك · دون غرفة · دون عملات</span></div>
       <button class="soloIconBtn" type="button" id="soloPause" aria-label="إيقاف مؤقت">⏸</button>
-      <button class="soloIconBtn" type="button" id="soloRestart" aria-label="عاود من الأول">🔁</button>
+      <button class="soloIconBtn" type="button" id="soloRestart" aria-label="أعد من الأول">🔁</button>
       <button class="soloIconBtn" type="button" id="soloSound" aria-label="الصوت">🔊</button>
       <button class="soloIconBtn" type="button" id="soloMusic" aria-label="الموسيقى">🎵</button>
     </div>
@@ -675,10 +675,10 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=orgseat1229g"></script>
+<script src="js/engine.js?v=orgfusha1229h"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
-<script src="js/shell.js?v=orgseat1229g"></script>
+<script src="js/shell.js?v=orgfusha1229h"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=auth2"></script>
@@ -688,7 +688,7 @@
 <script src="js/solo-games-b.js?v=solo1"></script>
 <script src="js/solo-games-c.js?v=solo1"></script>
 <script src="js/solo-games-d.js?v=solo1"></script>
-<!-- BAHJAWI CASINO GAMES · كوينز موحدة مع محفظة الغرفة والهدايا -->
+<!-- BAHJAWI CASINO GAMES · عملات موحدة مع محفظة الغرفة والهدايا -->
 <script src="js/casino-core.js?v=phase1"></script>
 <script src="js/casino-wheel.js?v=phase1"></script>
 <script src="js/casino-slot.js?v=phase1"></script>

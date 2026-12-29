@@ -1,9 +1,9 @@
 "use strict";
 /* =========================================================
    بهجاوي لايف · الواجهة الاجتماعية (معاينة)
-   كتعاود ترسم الرئيسية والغرف على شكل منصة اجتماعية،
-   وكتزيد ورقة الهدايا وشبكة المقاعد الدائرية.
-   ما كتمسش المنطق: الغرف والشات والميك والهدايا كلهم من engine.js
+   كتأعد ترسم الرئيسية والغرف على شكل منصة اجتماعية،
+   وكتأضف ورقة الهدايا وشبكة المقاعد الدائرية.
+   ما كتمسش المنطق: الغرف والشات والميكروفون والهدايا كلهم من engine.js
    ========================================================= */
 (function(){
   var S = window;
@@ -42,19 +42,19 @@
   var CATS = [
     { id:"all",  lb:"الكل" },
     { id:"chat", lb:"دردشة", kw:["دردشة","سوالف","قهوة","chat"] },
-    { id:"meet", lb:"تعارف", kw:["تعارف","صحاب","ناس","meet"] },
+    { id:"meet", lb:"تعارف", kw:["تعارف","أصدقاء","ناس","meet"] },
     { id:"music",lb:"موسيقى", kw:["موسيقى","طرب","شعبي","music","أغاني"] },
     { id:"night",lb:"سهرات", kw:["سهرة","سهرات","ليل","night"] },
     { id:"quiz", lb:"مسابقات", kw:["مسابقة","كويز","quiz"] }
   ];
   /* ---------- غرف جاهزة بمواضيع: الدردشة هي الموضوع، واللعب اختياري داخل الغرفة ---------- */
   var READY_ROOMS = [
-    { code:"ATAY01", title:"أتاي وسوالف", cat:"chat", img:"assets/rooms/atay.jpg", desc:"دردشة خفيفة مع كيسان أتاي", tags:["☕ دردشة","🎙️ ميك مباشر"] },
-    { code:"DAHK01", title:"ضحك وصحاب", cat:"meet", img:"assets/rooms/dahk.jpg", desc:"تلاقي ناس جداد وتبادل الضحك", tags:["👋 تعارف","🎙️ ميك مباشر"] },
-    { code:"GNAWA1", title:"طرب وكناوة", cat:"music", img:"assets/rooms/gnawa.jpg", desc:"موسيقى وطرب مغربي على المباشر", tags:["🎶 موسيقى","🎙️ ميك مباشر"] },
-    { code:"SAHRA1", title:"سهرة تحت النجوم", cat:"night", img:"assets/rooms/sahra.jpg", desc:"سمرة وحكايات حدا العافية فالصحراء", tags:["🌙 سهرات","🎙️ ميك مباشر"] },
-    { code:"HAKAYA", title:"حكايات الساحة", cat:"night", img:"assets/rooms/saha.jpg", desc:"حكايات ونقاش ليلة فمراكش", tags:["📖 حكايات","🎙️ ميك مباشر"] },
-    { code:"QUIZ01", title:"كويز وتحديات", cat:"quiz", img:"assets/rooms/quiz.jpg", desc:"أسئلة وتحديات خفيفة بين الصحاب", tags:["🧠 مسابقات","🎲 اللعب داخل الغرفة"] }
+    { code:"ATAY01", title:"أتاي وسوالف", cat:"chat", img:"assets/rooms/atay.jpg", desc:"محادثة خفيفة مع أكواب أتاي", tags:["☕ دردشة","🎙️ ميكروفون مباشر"] },
+    { code:"DAHK01", title:"ضحك وأصدقاء", cat:"meet", img:"assets/rooms/dahk.jpg", desc:"قابل أشخاصاً جدداً وتبادل الضحك", tags:["👋 تعارف","🎙️ ميكروفون مباشر"] },
+    { code:"GNAWA1", title:"طرب وكناوة", cat:"music", img:"assets/rooms/gnawa.jpg", desc:"موسيقى وطرب مغربي على المباشر", tags:["🎶 موسيقى","🎙️ ميكروفون مباشر"] },
+    { code:"SAHRA1", title:"سهرة تحت النجوم", cat:"night", img:"assets/rooms/sahra.jpg", desc:"سهرة وحكايات قرب النار في الصحراء", tags:["🌙 سهرات","🎙️ ميكروفون مباشر"] },
+    { code:"HAKAYA", title:"حكايات الساحة", cat:"night", img:"assets/rooms/saha.jpg", desc:"حكايات ونقاش ليلة في مراكش", tags:["📖 حكايات","🎙️ ميكروفون مباشر"] },
+    { code:"QUIZ01", title:"كويز وتحديات", cat:"quiz", img:"assets/rooms/quiz.jpg", desc:"أسئلة وتحديات خفيفة بين الأصدقاء", tags:["🧠 مسابقات","🎲 اللعب داخل الغرفة"] }
   ];
   function catLabel(id){
     var c = CATS.filter(function(x){ return x.id === id; })[0];
@@ -111,7 +111,7 @@
           '<span class="title">' + E(r.title) + '</span>' +
           '<span class="desc">' + E(r.desc) + '</span>' +
           '<span class="tags">' + rtags + '</span>' +
-          '<span class="cta">🎧 دخل وسولف</span>' +
+          '<span class="cta">🎧 ادخل وسولف</span>' +
         '</span></button>';
     }
     var nm = r.name || TT("roomsFree", "غرفة فاتحة");
@@ -132,21 +132,21 @@
         '<span class="host"><span class="hAv" style="background:' + grad(nm) + '">' + E(initial(nm)) + '</span>' +
           '<span class="hTx"><b>' + E(nm) + '</b><span>مضيف · ' + E(r.code) + '</span></span></span>' +
         '<span class="title">غرفة صوتية مفتوحة</span>' +
-        '<span class="tags"><span class="tg">🎙️ ميك مباشر</span>' + (g ? '<span class="tg">🎲 ' + E(g) + ' داخل الغرفة</span>' : '') + '</span>' +
-        '<span class="cta">🎧 دخل للغرفة</span>' +
+        '<span class="tags"><span class="tg">🎙️ ميكروفون مباشر</span>' + (g ? '<span class="tg">🎲 ' + E(g) + ' داخل الغرفة</span>' : '') + '</span>' +
+        '<span class="cta">🎧 ادخل إلى الغرفة</span>' +
       '</span></button>';
   }
 
   /* ---------- الرئيسية: الغرف المباشرة ---------- */
   function homeEmpty(){
-    return '<div class="empty"><div class="e">🎙️</div><b>ما لقينا حتى غرفة فهاد التصنيف</b>' +
-      '<span>جرب تصنيف آخر، ولا دير غرفة جديدة وصيفط الكود لصحابك.</span></div>';
+    return '<div class="empty"><div class="e">🎙️</div><b>لم نجد أي غرفة في هذا التصنيف</b>' +
+      '<span>جرّب تصنيفاً آخر، أو أنشئ غرفة جديدة وأرسل الرمز إلى أصدقائك.</span></div>';
   }
 
   S.renderHomeRooms = function(){
     var box = $("homeRooms"); if(!box) return;
     var mine = (app.code && !(typeof lobbyHidden === "function" && lobbyHidden()))
-      ? { code: app.code, name: app.nick || TT("you", "نتا"), n: online().length || 1, game: app.st && app.st.game, mine:true }
+      ? { code: app.code, name: app.nick || TT("you", "أنت"), n: online().length || 1, game: app.st && app.st.game, mine:true }
       : null;
     var list = roomsFiltered();
     var seen = {};
@@ -169,7 +169,7 @@
   S.renderRoomsTab = function(){
     var box = $("roomsList"); if(!box) return;
     var mine = app.code
-      ? { code: app.code, name: app.nick || TT("you","نتا"), n: online().length || 1, game: app.st && app.st.game, mine:true }
+      ? { code: app.code, name: app.nick || TT("you","أنت"), n: online().length || 1, game: app.st && app.st.game, mine:true }
       : null;
     var list = roomsFiltered();
     var h = "";
@@ -179,7 +179,7 @@
           '<span class="rAv"><img src="' + E(r.img) + '" alt="" loading="lazy"></span>' +
           '<div class="rMeta"><div class="rName">' + E(r.title) + '</div>' +
             '<div class="rSub"><span class="code">' + E(r.code) + '</span><span>· ' + E(catLabel(r.cat)) + '</span><span>· جاهزة للدخول</span></div></div>' +
-          '<button class="btn sm primary" type="button" data-joincode="' + E(r.code) + '">دخل</button>' +
+          '<button class="btn sm primary" type="button" data-joincode="' + E(r.code) + '">ادخل</button>' +
           '</div>';
       }
       var nm = r.name || TT("roomsFree","غرفة فاتحة");
@@ -187,10 +187,10 @@
       return '<div class="rCard' + (isMine ? " mine" : "") + '">' +
         '<span class="rAv" style="background:' + grad(nm) + '">' + (isMine ? "" : '<img src="' + E(["assets/rooms/sahra.jpg","assets/rooms/saha.jpg","assets/rooms/atay.jpg","assets/rooms/gnawa.jpg","assets/rooms/dahk.jpg","assets/rooms/quiz.jpg"][String(r.code||"").length % 6]) + '" alt="" loading="lazy">') + E(initial(nm)) + '</span>' +
         '<div class="rMeta"><div class="rName">' + E(nm) + '</div>' +
-          '<div class="rSub"><span class="code">' + E(r.code) + '</span><span>' + (Number(r.n)||1) + ' فالغرفة</span>' +
+          '<div class="rSub"><span class="code">' + E(r.code) + '</span><span>' + (Number(r.n)||1) + ' في الغرفة</span>' +
           (g ? '<span>· ' + E(g) + '</span>' : '') + '</div></div>' +
-        (isMine ? '<span class="tag host">ديالك</span>'
-                : '<button class="btn sm primary" type="button" data-joincode="' + E(r.code) + '">دخل</button>') +
+        (isMine ? '<span class="tag host">غرفتك</span>'
+                : '<button class="btn sm primary" type="button" data-joincode="' + E(r.code) + '">ادخل</button>') +
         '</div>';
     }
     if(mine) h += row(mine, true);
@@ -200,11 +200,11 @@
     list.forEach(function(r){ rseen[r.code] = 1; });
     var rready = readyFiltered(rseen);
     if(rready.length){
-      h += '<div class="rdySep">غرف جاهزة بمواضيع مختلفة — دخل بالكود وولي المضيف</div>';
+      h += '<div class="rdySep">غرف جاهزة بمواضيع مختلفة — ادخل بالكود وولي المضيف</div>';
       rready.forEach(function(r){ var c = {}; for(var k in r) c[k] = r[k]; c.ready = true; h += row(c, false); });
     }
-    if(!h) h = '<div class="empty"><div class="e">🎙️</div><b>ما لقينا حتى غرفة فهاد التصنيف</b>' +
-      '<span>جرب تصنيف آخر، ولا دير غرفة جديدة.</span></div>';
+    if(!h) h = '<div class="empty"><div class="e">🎙️</div><b>لم نجد أي غرفة في هذا التصنيف</b>' +
+      '<span>جرّب تصنيفاً آخر، أو أنشئ غرفة جديدة.</span></div>';
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
     var c = $("roomsLiveCount"); if(c) c.textContent = String(list.length + (mine?1:0));
     var d = $("roomsDot"); if(d) d.className = "dot " + ((list.length + (mine?1:0)) ? "live" : "dead");
@@ -215,7 +215,7 @@
   function paintStory(){
     var box = $("storyRail"); if(!box) return;
     var list = alive();
-    var h = '<button class="story add" type="button" data-create="1"><span class="ring">+</span><b>دير غرفة</b></button>';
+    var h = '<button class="story add" type="button" data-create="1"><span class="ring">+</span><b>أنشئ غرفة</b></button>';
     if(app.code){
       h += '<button class="story on" type="button" data-tab="room"><span class="ring" style="background:' + grad(app.nick||"me") + '">' +
         E(initial(app.nick||"أنا")) + '<em class="lv" style="font-style:normal">عندك</em></span><b>' + E(app.nick||"غرفتك") + '</b></button>';
@@ -247,8 +247,8 @@
         '<i class="hmeta">' + E(r.code) + ' · ' + E(catLabel(r.cat)) + '</i></button>';
     });
     if(!h){
-      h = '<div class="empty" style="padding:16px"><b>ما كاين حتى غرفة فهاد التصنيف</b>' +
-          '<span>جرب تصنيف آخر، ولا دير غرفة جديدة.</span></div>';
+      h = '<div class="empty" style="padding:16px"><b>لا توجد أي غرفة في هذا التصنيف</b>' +
+          '<span>جرّب تصنيفاً آخر، أو أنشئ غرفة جديدة.</span></div>';
     }
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
   }
@@ -262,7 +262,7 @@
         E(initial(p.name)) + '</span>' + E(p.name || "?") + '</span>';
     });
     if(!h){
-      h = '<span class="friendChip" style="opacity:.75">ما كاين حتى واحد متصل دابا · شارك كود الغرفة</span>';
+      h = '<span class="friendChip" style="opacity:.75">لا يوجد أي شخص متصل الآن · شارك رمز الغرفة</span>';
     }
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
     var pill = $("friendsCountPill"); if(pill) pill.textContent = list.length + " متصل";
@@ -272,12 +272,12 @@
 
   function paintHomeHead(){
     var box = $("homeHello"); if(box) box.textContent = (app.nick ? ("مرحبا " + app.nick) : "مرحبا بيك");
-    var sub = $("homeSub"); if(sub) sub.textContent = alive().length + " غرفة شاعلة دابا · ناس مراكش";
+    var sub = $("homeSub"); if(sub) sub.textContent = alive().length + " غرفة مباشرة الآن · أهل مراكش";
     var chip = $("homeCoinsChip");
     if(chip && typeof coinsGet === "function") chip.innerHTML = '<span>🪙</span><b>' + coinsGet() + '</b>';
     var mn = $("meName"); if(mn) mn.textContent = app.nick || "ضيف بهجاوي";
     var ma = $("meAv"); if(ma) ma.textContent = initial(app.nick || "ب");
-    var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " كوينز بهجاوي";
+    var mc = $("meCoins"); if(mc && typeof coinsGet === "function") mc.textContent = "🪙 " + coinsGet() + " عملات بهجاوي";
     var msc = $("meStatCoins"); if(msc && typeof coinsGet === "function") msc.textContent = String(coinsGet());
     var mwv = $("meWalletVal"); if(mwv && typeof coinsGet === "function") mwv.textContent = String(coinsGet());
     var msr = $("meStatRooms"); if(msr) msr.textContent = String(alive().length);
@@ -299,7 +299,7 @@
     var rdy = READY_ROOMS.filter(function(x){ return x.code === app.code; })[0];
     if(nm) nm.textContent = rdy ? rdy.title : (app.nick || "غرفتي");
     var lsn = $("rwListeners");
-    if(lsn) lsn.innerHTML = "<bdi>" + (online().length || 1) + " فالغرفة</bdi>";
+    if(lsn) lsn.innerHTML = "<bdi>" + (online().length || 1) + " في الغرفة</bdi>";
     var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
     var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
   }
@@ -329,7 +329,7 @@
     if(gTo && !list.some(function(p){ return p.id === gTo; })) gTo = null;
     if(!gTo && list.length) gTo = list[0].id;
     if(!list.length){
-      var empty = '<span class="gsEmpty">' + E(TT("giftRecipientsEmpty", "ما كاين حتى واحد قالس فالميك")) + '</span>';
+      var empty = '<span class="gsEmpty">' + E(TT("giftRecipientsEmpty", "لا يوجد أي شخص جالس على الميكروفون")) + '</span>';
       if(box._sig !== empty){ box.innerHTML = empty; box._sig = empty; }
       return;
     }
@@ -364,15 +364,15 @@
     var g0 = giftBy(gPick);
     var total = g0 ? g0.cost * gQty : 0;
     var sel = $("gsSelected");
-    if(sel) sel.textContent = g0 ? (giftName(g0) + " ×" + gQty) : TT("giftPickFirst", "اختار هدية");
+    if(sel) sel.textContent = g0 ? (giftName(g0) + " ×" + gQty) : TT("giftPickFirst", "اختر هدية");
     var tot = $("gsTotal");
     if(tot) tot.textContent = String(total);
     var enough = !!g0 && coins >= total;
     var btn = $("gsSend"); if(btn) btn.disabled = !g0 || !gTo || !enough;
     var hint = $("gsHint");
-    if(hint) hint.textContent = !g0 ? TT("giftPickPerson", "ختار هدية ومن بعد المستلم")
-      : !gTo ? TT("giftRecipientsEmpty", "ما كاين حتى واحد قالس فالميك")
-      : !enough ? TT("giftNotEnough", "الكوينز ما كفاوش") : "";
+    if(hint) hint.textContent = !g0 ? TT("giftPickPerson", "اختر هدية ومن بعد المستلم")
+      : !gTo ? TT("giftRecipientsEmpty", "لا يوجد أي شخص جالس على الميكروفون")
+      : !enough ? TT("giftNotEnough", "العملات غير كافية") : "";
     Array.prototype.forEach.call(document.querySelectorAll("#gsTabs .gsTab"), function(b){
       b.classList.toggle("on", b.dataset.gtab === gTab);
     });
@@ -380,7 +380,7 @@
 
   /* openGiftsWith(giftId, toId): من giftBox/المتجر، ولا من ورقة المقعد (toId) */
   function openGiftsWith(giftId, toId){
-    if(!app.code){ try{ showToast(TT("giftNeedRoom", "دخل لغرفة قبل باش تصيفط هدية")); }catch(e){} return; }
+    if(!app.code){ try{ showToast(TT("giftNeedRoom", "ادخل إلى غرفة قبل إرسال هدية")); }catch(e){} return; }
     gQty = 1;
     if(giftId){
       var g = giftBy(giftId);
@@ -417,7 +417,7 @@
   function paintRoomRadios(body, hint){
     var radios = (typeof APP_RADIOS !== "undefined" && APP_RADIOS) ? APP_RADIOS : [];
     var cur = (typeof appRadio !== "undefined") ? appRadio.id : null;
-    var h = rhSec("📻", "إذاعات مغربية", "شغّل واسمع هنا فالغرفة");
+    var h = rhSec("📻", "إذاعات مغربية", "شغّل وااستمع هنا في الغرفة");
     var curName = "";
     h += radios.map(function(r){
       var on = cur === r.id;
@@ -427,13 +427,13 @@
         '<span class="rhIco rad" aria-hidden="true">' + (RADIO_ICOS[r.id] || "📻") + '</span>' +
         '<span class="rhRadioTx"><b>' + E(r.name) + '</b><span>' + E(TT(r.descKey, "")) + '</span></span>' +
         (on
-          ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="rhRadioState">⏹ وقّف</span>'
+          ? '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="rhRadioState">⏹ أوقف</span>'
           : '<span class="rhRadioState">▶ شغّل</span>') +
         '</button>';
     }).join("");
-    if(cur) h += '<button class="rhStopAll" type="button" data-roomhub-radiostop="1">⏹ وقّف الإذاعة</button>';
+    if(cur) h += '<button class="rhStopAll" type="button" data-roomhub-radiostop="1">⏹ أوقف الإذاعة</button>';
     body.innerHTML = h;
-    if(hint) hint.textContent = cur ? ("📻 " + curName + " خدامة دابا") : "ختار إذاعة";
+    if(hint) hint.textContent = cur ? ("📻 " + curName + " تعمل الآن") : "اختر إذاعة";
   }
   function paintGamesSheet(){
     var body = $("gamesSheetGrid"); if(!body) return;
@@ -443,7 +443,7 @@
     });
     if(roomHubTab === "radio"){ paintRoomRadios(body, hint); return; }
     var list = (typeof APP_GAMES !== "undefined" && APP_GAMES) ? APP_GAMES : [];
-    var h = rhSec("👥", "ألعاب الغرفة", "مع الصحاب · أي واحد يقدر يبدا");
+    var h = rhSec("👥", "ألعاب الغرفة", "مع الأصدقاء · أي واحد يستطيع يبدا");
     h += '<div class="rhGrid">' + list.map(function(g){
       return rhTile("grp", g.ico, TT(g.nameKey, GAME_AR[g.key] || g.key), TT(g.subKey, ""),
         'data-gamespick="' + E(g.key) + '"', app.selGame === g.key);
@@ -451,7 +451,7 @@
     /* الألعاب الفردية: نفس الريجستري ديال solo-core */
     var soloIds = (window.BJSolo && BJSolo.ids) ? BJSolo.ids() : [];
     if(soloIds.length){
-      h += rhSec("🎮", "ألعاب فردية", "بوحدك هنا · بلا انتظار");
+      h += rhSec("🎮", "ألعاب فردية", "وحدك هنا · دون انتظار");
       h += '<div class="rhGrid">' + soloIds.map(function(id){
         var m = BJSolo.meta ? BJSolo.meta(id) : null; if(!m) return "";
         var sub = m.desc || "";
@@ -463,7 +463,7 @@
     if(window.CasinoCore && CasinoCore.list){
       var cs = CasinoCore.list();
       if(cs.length){
-        h += rhSec("🎰", "كازينو بهجاوي", "نفس كوينز بهجاوي");
+        h += rhSec("🎰", "كازينو بهجاوي", "نفس عملات بهجاوي");
         h += '<div class="rhGrid">' + cs.map(function(g){
           var nm = g.id, tg = "";
           try{ nm = CasinoCore.tr(g.name) || g.id; tg = CasinoCore.tr(g.tag || ""); }catch(e){}
@@ -473,7 +473,7 @@
     }
     body.innerHTML = h;
     var g0 = list.filter(function(x){ return x.key === app.selGame; })[0];
-    if(hint) hint.textContent = g0 ? (g0.ico + " " + TT(g0.nameKey, GAME_AR[g0.key] || g0.key)) : "اختار لعبة";
+    if(hint) hint.textContent = g0 ? (g0.ico + " " + TT(g0.nameKey, GAME_AR[g0.key] || g0.key)) : "اختر لعبة";
   }
   function refreshRoomHub(){
     var b = $("gamesSheetGrid"); if(!b) return;
@@ -486,7 +486,7 @@
     if(s && !s.hidden){ try{ refreshRoomHub(); }catch(e){} }
   };
   function openGames(){
-    if(!app.code){ try{ showToast("دخل لغرفة قبل باش تلعب"); }catch(e){} return; }
+    if(!app.code){ try{ showToast("ادخل إلى غرفة قبل اللعب"); }catch(e){} return; }
     paintGamesSheet();
     var s = $("gamesSheet"); if(s) s.hidden = false;
     var b = $("gamesSheetGrid"); if(b) b.scrollTop = 0;
@@ -494,12 +494,12 @@
   function closeGames(){ var s = $("gamesSheet"); if(s) s.hidden = true; }
 
   /* الكازينو داخل الغرفة: كاننقلو جذر الكازينو لطبقة خاصة وكنرجعوه بلاصتو،
-     جلسة الغرفة (app.code) ما كتمسّش وpaint كيبقى على الغرفة */
+     جلسة الغرفة (app.code) ما كتمسّش وpaint يبقى على الغرفة */
   var casinoHome = null;
   function openRoomCasino(id){
-    if(!window.CasinoCore){ try{ showToast("الكازينو ما جاهزش دابا"); }catch(e){} return; }
+    if(!window.CasinoCore){ try{ showToast("الكازينو غير جاهز الآن"); }catch(e){} return; }
     var root = $("casinoRoot"), slot = $("roomCasinoSlot"), ov = $("roomCasinoOverlay");
-    if(!root || !slot || !ov){ try{ showToast("الكازينو ما جاهزش دابا"); }catch(e){} return; }
+    if(!root || !slot || !ov){ try{ showToast("الكازينو غير جاهز الآن"); }catch(e){} return; }
     if(!casinoHome) casinoHome = root.parentNode;
     if(root.parentNode !== slot) slot.appendChild(root);
     ov.hidden = false;
@@ -532,7 +532,7 @@
     if(tgt.id === "gsSend"){
       var gg = giftBy(gPick);
       if(gg && gTo && typeof sendGift === "function"){
-        var __gp = sendGift(gPick, gTo, gQty);   /* الخصم كيدوز فمحفظة الخادم أو الكاش، مرة وحدة */
+        var __gp = sendGift(gPick, gTo, gQty);   /* الخصم يمر فمحفظة الخادم أو الكاش، مرة وحدة */
         Promise.resolve(__gp).then(function(ok){ if(ok !== false) closeGifts(); else paintGiftSheet(); });
       }else{
         paintGiftSheet();
@@ -587,7 +587,7 @@
       paintGamesSheet(); closeGames();
       var gName = GAME_AR[app.selGame] || app.selGame;
       var hb2 = $("hostBox"); if(hb2){ hb2.classList.remove("collapsed"); try{ hb2.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){} }
-      try{ showToast("ختارتي " + gName + "، اضغط بدا اللعبة"); }catch(e){}
+      try{ showToast("ختارتي " + gName + "، اضغط ابدأ اللعبة"); }catch(e){}
       return;
     }
     if(tgt.id === "navMic"){
@@ -601,7 +601,7 @@
     }
     if(tgt.dataset.create){ var c2 = $("createBtn"); if(c2) c2.click(); return; }
     if(tgt.dataset.joincode){
-      if(typeof app !== "undefined" && app.code){ try{ showToast("راك فالغرفة، خرج قبل"); }catch(e){} return; }
+      if(typeof app !== "undefined" && app.code){ try{ showToast("راك في الغرفة، خرج قبل"); }catch(e){} return; }
       var inp = $("codeInput"); if(inp){ inp.value = tgt.dataset.joincode; }
       var jb = $("joinBtn"); if(jb) jb.click();
       return;
@@ -625,7 +625,7 @@
     document.body.classList.toggle("inroom", inR);
     if(inRoom){
       if(!wasRoomVisible){
-        /* دخول جديد للغرفة: رجع التمرير للفوق باش يبانو المقاعد الفوقانين كاملين */
+        /* دخول جديد إلى الغرفة: رجع التمرير للفوق باش يبانو المقاعد الفوقانين كاملين */
         try{ var ri = document.querySelector(".rwInner"); if(ri) ri.scrollTop = 0; }catch(e){}
         try{ window.scrollTo(0,0); }catch(e){}
       }
@@ -693,7 +693,7 @@
   S.__bjSocial = { refresh: refreshAll, cats: function(){ return curCat; } };
 })();
 
-/* رصيد المحفظة فالشريط العلوي: كيتقرا من coinsGet، وكيبدا 0 بلا dash */
+/* رصيد المحفظة فالشريط العلوي: كيتقرا من coinsGet، وكيبدا 0 دون dash */
 (function(){
   function paintWalletVal(){
     var el = document.getElementById("walletVal");

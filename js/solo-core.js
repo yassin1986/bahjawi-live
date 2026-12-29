@@ -1,5 +1,5 @@
 "use strict";
-/* الألعاب الفردية · الإطار المشترك: كل لعبة مستقلة، بلا غرفة وبلا كوينز وبلا لاعب ثاني */
+/* الألعاب الفردية · الإطار المشترك: كل لعبة مستقلة، دون غرفة وبلا كوينز وبلا لاعب ثاني */
 (function(){
   var W = 400, H = 500, LSKEY = "bj_solo_v1";
   var registry = {}, order = [], store = {};
@@ -11,7 +11,7 @@
   function esc(s){ return String(s == null ? "" : s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;").split('"').join("&quot;"); }
   function clamp(v,a,b){ return v < a ? a : (v > b ? b : v); }
 
-  /* الصوت: مؤثرات قصيرة + موسيقى خفيفة اختيارية، كلشي WebAudio بلا ملفات */
+  /* الصوت: مؤثرات قصيرة + موسيقى خفيفة اختيارية، كلشي WebAudio دون ملفات */
   var AC = null, soundOn = true, musicOn = false, musicTimer = null, mStep = 0;
   var SCALE = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
   function ac(){
@@ -111,16 +111,16 @@
   function panel(html){ var p = $("soloPanel"); if(p){ p.innerHTML = html; p.hidden = !html; } }
   function showReady(firstLevel){
     var id = cur.meta.id, saved = lvlOf(id);
-    var btns = '<button class="btn primary" type="button" data-solo-act="start1">▶ ابدا من المرحلة 1</button>';
+    var btns = '<button class="btn primary" type="button" data-solo-act="start1">▶ اابدأ من المرحلة 1</button>';
     if(saved > 1) btns += '<button class="btn" type="button" data-solo-act="startSaved">كمل من المرحلة ' + saved + '</button>';
     btns += '<button class="btn ghost" type="button" data-solo-act="back">‹ رجع لبهجاوي لايف</button>';
     panel('<div class="pi">' + cur.meta.ico + '</div><h3>' + esc(cur.meta.name) + '</h3><p>' + esc(cur.meta.how) + '</p>' +
-      '<p>🏆 الرقم القياسي ديالك: ' + bestOf(id) + '</p><div class="pBtns">' + btns + '</div>');
+      '<p>🏆 الرقم القياسي الخاص بك: ' + bestOf(id) + '</p><div class="pBtns">' + btns + '</div>');
   }
   function showPaused(){
-    panel('<div class="pi">⏸️</div><h3>وقفت اللعبة</h3><p>النقاط: ⭐ ' + Math.floor(score) + ' · المرحلة ' + level + '</p>' +
+    panel('<div class="pi">⏸️</div><h3>أوقفت اللعبة</h3><p>النقاط: ⭐ ' + Math.floor(score) + ' · المرحلة ' + level + '</p>' +
       '<div class="pBtns"><button class="btn primary" type="button" data-solo-act="resume">▶ كمل</button>' +
-      '<button class="btn" type="button" data-solo-act="restartLevel">🔁 عاود هاد المرحلة</button>' +
+      '<button class="btn" type="button" data-solo-act="restartLevel">🔁 أعد هذا المرحلة</button>' +
       '<button class="btn ghost" type="button" data-solo-act="back">‹ رجع لبهجاوي لايف</button></div>');
   }
   function finishLevel(){
@@ -135,7 +135,7 @@
     if(gState === "over") return;
     gState = "over"; sfx("lose"); commitBest();
     panel('<div class="pi">🏁</div><h3>سالات اللعبة</h3><p>⭐ النقاط: ' + Math.floor(score) + '<br>وصلتي للمرحلة ' + level + '<br>🏆 القياسي: ' + bestOf(cur.meta.id) + '</p>' +
-      '<div class="pBtns"><button class="btn primary" type="button" data-solo-act="restartRun">🔁 عاود اللعب من الأول</button>' +
+      '<div class="pBtns"><button class="btn primary" type="button" data-solo-act="restartRun">🔁 أعد اللعب من الأول</button>' +
       '<button class="btn" type="button" data-solo-act="startSaved">كمل من القياسي (مرحلة ' + lvlOf(cur.meta.id) + ')</button>' +
       '<button class="btn ghost" type="button" data-solo-act="back">‹ رجع لبهجاوي لايف</button></div>');
   }
@@ -178,7 +178,7 @@
     var ov = $("soloOverlay"); ov.hidden = false;
     document.body.classList.add("soloOpen");
     $("soloTitle").textContent = meta.ico + " " + meta.name;
-    $("soloSub").textContent = "بوحدك · بلا غرفة · بلا كوينز";
+    $("soloSub").textContent = "وحدك · دون غرفة · دون عملات";
     $("soloMsg").textContent = "";
     $("soloPause").textContent = "⏸";
     paintControls();
@@ -305,8 +305,8 @@
         '<span>' + esc(m.desc) + '</span>' +
         '<span class="sb">🏆 ' + bestOf(id) + ' · مرحلة ' + lvlOf(id) + '</span></button>';
     }).join("");
-    box.innerHTML = '<div class="soloHubHead"><h3>🎮 ألعاب فردية</h3><span class="soloFree">بلا كوينز · بلا انتظار</span></div>' +
-      '<p class="hint" style="margin:0">العب بوحدك فأي وقت، بلا غرفة صوتية وبلا لاعب ثاني. النقاط والقياسي محفوظين فجهازك.</p>' +
+    box.innerHTML = '<div class="soloHubHead"><h3>🎮 ألعاب فردية</h3><span class="soloFree">دون عملات · دون انتظار</span></div>' +
+      '<p class="hint" style="margin:0">العب وحدك في أي وقت، دون غرفة صوتية ودون لاعب ثانٍ. تُحفظ النقاط والقياسي على جهازك.</p>' +
       '<div class="soloGrid">' + cards + '</div>';
   }
 

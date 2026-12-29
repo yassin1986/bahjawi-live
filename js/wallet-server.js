@@ -2,17 +2,17 @@
 /* =============================================================
    BAHJAWI SERVER WALLET · محفظة الخادم (Supabase)
    -------------------------------------------------------------
-   · الرصيد الحقيقي كيعيش فالخادم (profiles.coins + coin_ledger).
+   · الرصيد الحقيقي كيعيش في الخادم (profiles.coins + coin_ledger).
      bh_coins_v1 فالمتصفح ولى غير كاش للعرض، كيتزامن من الخادم.
-   · تسجيل الدخول: مجهول (anonymous) كيفما قرر ياسين، بلا تغيير.
-   · إلا كانت دوال الخادم ما مفعّلاش بعد (الـSQL ما تلصقش)، كنرجعو
-     للوضع المحلي بوضوح: الباج كيبان «وضع محلي تجريبي» وما كنقولو
+   · تسجيل الدخول: مجهول (anonymous) كما قرر ياسين، دون تغيير.
+   · إلا كانت دوال الخادم ما مفعّلاش بعد (الـSQL ما تلصقش)، أرجعو
+     للوضع المحلي بوضوح: الباج يظهر «وضع محلي تجريبي» وما كنقولو
      حتى شي حاجة على الحماية بالخادم.
    · الهدايا والكازينو (العجلة/السلوت/الروليت/النرد) والمكافأة
-     اليومية كيدوزو بالـRPC. بلاك جاك وبينغو كيبقاو محليين فهاد
+     اليومية يمرون بالـRPC. بلاك جاك وبينغو يبقون محليين فهاد
      المرحلة (مكتوبين بوضوح فالواجهة).
-   · Phase 1: فشل casino_play ما كيرجعش صامتاً للعب المحلي — كيرجع
-     {error} والألعاب كتوقف برسالة واضحة بلا خصم. Idempotency دابا
+   · Phase 1: فشل casino_play ما يرجعش صامتاً للعب المحلي — يرجع
+     {error} والألعاب تتوقف برسالة واضحة دون خصم. Idempotency الآن
      فالواجهة (مفتاح ثابت لكل إيماءة + منع التكرار فالجلسة)، والمفتاح
      الخادمي p_idempotency_key فـ database/phase1-wallet-security-v3.sql (DRAFT محلي، كيتنشر غير مورا تطبيق الـSQL بموافقة ياسين)
      حتى يتطبق بموافقة ياسين. سجل my_ledger مربوط بواجهة المحفظة.
@@ -50,9 +50,9 @@
     return REWARDS[s % 7];
   }
   /* جلسة الدخول بالإيميل ديال auth.js (الموقع الحي): إلا كانت مسجلة،
-     محفظة الخادم كتخدم بيها هي (نفس auth.uid) باش الرصيد يتبع الحساب
-     بين الأجهزة. بلا دخول بالإيميل، كنرجعو لجلسة المحفظة ديالنا
-     (bh_sb_session_v1: مجهولة كيفما كان فـ Phase 2). */
+     محفظة الخادم تعمل بيها هي (نفس auth.uid) لكي الرصيد يتبع الحساب
+     بين الأجهزة. دون دخول بالإيميل، أرجعو لجلسة المحفظة الخاص بـنا
+     (bh_sb_session_v1: مجهولة كما كان فـ Phase 2). */
   var LS_EMAIL_SESSION = "bj_auth_session_v1";
   function emailSession(){
     try{
@@ -253,9 +253,9 @@
   }
 
   /* Idempotency فالواجهة (Phase 1): نفس المفتاح = نفس العملية.
-     النقر المزدوج/إعادة نفس الإيماءة كيرجع نفس الوعد أو النتيجة
-     المخزنة فالجلسة، وما كيعاودش يخصم. الحماية الخادمية الكاملة
-     (p_idempotency_key + قيد فريد) كتصيفط دابا من الكلاينت، ولكن الحماية الخادمية كتبدا غير ملي يتطبق الـSQL v3 بموافقة ياسين. */
+     النقر المزدوج/إعادة نفس الإيماءة يرجع نفس الوعد أو النتيجة
+     المخزنة فالجلسة، وما كيأعدش يخصم. الحماية الخادمية الكاملة
+     (p_idempotency_key + قيد فريد) تُرسل الآن من الكلاينت، ولكن الحماية الخادمية تبدأ غير عندما يتطبق الـSQL v3 بموافقة ياسين. */
   var _pendingOps = {}, _doneOps = {};
   function opTrack(key, promise){
     if(!key || !promise || typeof promise.then !== "function") return promise;
@@ -291,7 +291,7 @@
     var recip = isUuid(opts.recipientUuid) ? opts.recipientUuid : null;
     if(state.mode !== "server") return Promise.resolve({ ok:false, local:true });
     if(recip && recip === state.userId) return Promise.resolve({ ok:false, error:"cannot gift yourself" });
-    var _idem = opts.idempotencyKey || newOperationKey(); /* v3: مفتاح لكل إيماءة؛ الخارجي كيعطيه باش إعادة المحاولة تعاود بنفسو */
+    var _idem = opts.idempotencyKey || newOperationKey(); /* v3: مفتاح لكل إيماءة؛ الخارجي كيعطيه لكي إعادة المحاولة تأعد بنفسو */
     var _cached = opCached(_idem);
     if(_cached) return _cached;
     var doneN = 0, last = null;
@@ -316,7 +316,7 @@
 
   function casinoPlay(game, bet, choice, idempotencyKey){
     if(state.mode !== "server") return Promise.resolve(null);
-    idempotencyKey = idempotencyKey || newOperationKey(); /* v3: كل عملية مالية كتصيفط مفتاح */
+    idempotencyKey = idempotencyKey || newOperationKey(); /* v3: كل عملية مالية تُرسل مفتاح */
     var _cachedC = opCached(idempotencyKey);
     if(_cachedC) return _cachedC;
     var body = { p_game:String(game || ""), p_bet:Math.floor(Number(bet) || 0), p_choice:(choice == null ? null : String(choice)), p_idempotency_key:idempotencyKey };
@@ -326,7 +326,7 @@
         var m = errMsg(r);
         state.lastError = m;
         if(/insufficient/i.test(m)) return { insufficient:true, error:m };
-        return { error:m }; /* Phase 1: فشل صريح، الألعاب كتوقف بلا لعب محلي */
+        return { error:m }; /* Phase 1: فشل صريح، الألعاب تتوقف دون لعب محلي */
       }
       var coinsVal = (d.coins != null ? d.coins : (d.balance != null ? d.balance : d.balance_after));
       if(coinsVal != null) setCache(coinsVal);
@@ -347,7 +347,7 @@
   }
 
   /* play_instant_game (v3): نفس نمط الكازينو - مفتاح لكل عملية،
-     نفس المفتاح فإعادة محاولة نفس العملية. بلا مستدعي حالي فالواجهة. */
+     نفس المفتاح فإعادة محاولة نفس العملية. دون مستدعي حالي فالواجهة. */
   function instantPlay(game, bet, idempotencyKey){
     if(state.mode !== "server") return Promise.resolve(null);
     var key = idempotencyKey || newOperationKey();
@@ -414,13 +414,13 @@
     try{ box = document.getElementById("walletLedger"); }catch(e){}
     if(!box) return;
     if(state.mode !== "server"){
-      box.innerHTML = '<p class="hint">سجل العمليات كيبان ملي تكون محفظة الخادم مفعلة. فالوضع المحلي ما كاينة حتى عملية خادمية.</p>';
+      box.innerHTML = '<p class="hint">سجل العمليات يظهر عندما تكون محفظة الخادم مفعلة. فالوضع المحلي لا توجد أي عملية خادمية.</p>';
       return;
     }
-    box.innerHTML = '<p class="hint">كنحمّلو آخر العمليات…</p>';
+    box.innerHTML = '<p class="hint">نحمّل آخر العمليات…</p>';
     myLedger(20).then(function(res){
-      if(!res.ok){ box.innerHTML = '<p class="hint">ما قدرتش نحمّل السجل دابا. عاود المحاولة بالزر.</p>'; return; }
-      if(!res.rows.length){ box.innerHTML = '<p class="hint">ما كاينة حتى عملية بعد فهاد الحساب.</p>'; return; }
+      if(!res.ok){ box.innerHTML = '<p class="hint">ما قدرتش نحمّل السجل الآن. أعد المحاولة بالزر.</p>'; return; }
+      if(!res.rows.length){ box.innerHTML = '<p class="hint">لا توجد أي عملية بعد فهذا الحساب.</p>'; return; }
       var h = '<ul class="notesList" style="margin:4px 0 0">';
       res.rows.forEach(function(r){ h += "<li>" + escLedger(ledgerRowText(r)) + "</li>"; });
       h += "</ul>";
@@ -542,13 +542,13 @@
         if(b.textContent !== t) b.textContent = t;
       }
       var mc = document.getElementById("meCoins");
-      if(mc && state.balance != null) mc.textContent = "🪙 " + state.balance + (state.mode === "server" ? " كوينز · محفظة الخادم" : " كوينز تجريبية محلية");
+      if(mc && state.balance != null) mc.textContent = "🪙 " + state.balance + (state.mode === "server" ? " عملات · محفظة الخادم" : " عملات تجريبية محلية");
       var mm = document.getElementById("meWalletMode");
       if(mm) mm.textContent = state.mode === "server"
-        ? "الرصيد محمي بالخادم: الهدايا والكازينو والمكافأة اليومية كتسجل فالخادم."
+        ? "الرصيد محمي بالخادم: الهدايا والكازينو والمكافأة اليومية تُسجَّل في الخادم."
         : (state.mode === "local"
-          ? "دابا وضع محلي تجريبي: الرصيد غير فهاد المتصفح. ملي يتفعّل الـSQL ديال الخادم، الباج كيولي «محفظة الخادم»."
-          : "كنتصلو بالمحفظة…");
+          ? "الآن الوضع محلي تجريبي: الرصيد في هذا المتصفح فقط. عندما يُفعَّل SQL الخاص بالخادم، سيصبح «محفظة الخادم»."
+          : "جارٍ الاتصال بالمحفظة…");
     }catch(e){}
   }
   function updateDailyUi(){
@@ -559,7 +559,7 @@
       if(state.mode === "server"){
         t = "سلسلة الأيام: " + state.streak + " · المكافأة الجاية: " + nextRewardFor(state.streak) + " 🪙 · مرة وحدة فالنهار بتوقيت المغرب.";
       }else if(state.mode === "local"){
-        t = "المكافأة اليومية بالخادم ما مفعّلاش بعد فهاد المعاينة — غادي تفعّل ملي يتلصق الـSQL.";
+        t = "المكافأة اليومية بالخادم ما مفعّلاش بعد فهذا المعاينة — سوف تفعّل عندما يتلصق الـSQL.";
       }else{ t = "…"; }
       if(st.textContent !== t) st.textContent = t;
       var btn = document.getElementById("dailyClaimBtn");
@@ -576,10 +576,10 @@
       if(!st) return;
       if(res && res.ok){
         st.textContent = res.already
-          ? "خديتي مكافأة اليوم ديجا ✓ · الرصيد دابا " + state.balance + " 🪙"
-          : "زدتي +" + res.awarded + " 🪙 · الرصيد دابا " + state.balance + " 🪙 · السلسلة: " + res.streak + " يوم";
+          ? "خديتي مكافأة اليوم ديجا ✓ · الرصيد الآن " + state.balance + " 🪙"
+          : "زدتي +" + res.awarded + " 🪙 · الرصيد الآن " + state.balance + " 🪙 · السلسلة: " + res.streak + " يوم";
       }else{
-        st.textContent = "ما قدرتش ناخد المكافأة دابا: " + (res && res.error ? res.error : "الخادم ما جاوبش");
+        st.textContent = "ما قدرتش ناخد المكافأة الآن: " + (res && res.error ? res.error : "الخادم ما جاوبش");
       }
       /* ما كنعيطوش لـupdateDailyUi هنا: غادي تكتب فوق رسالة النتيجة الخاصة */
     });
@@ -632,7 +632,7 @@
   }else{
     api.ready = init();
     /* الدخول/الخروج بالإيميل كيوقع فـ auth.js بوحدو: كنراقبو تبديل الجلسة
-       وكنعاودو التهيئة بنفس auth.uid الجديد (بلا ما نبدلو auth.js). */
+       وأعيدو التهيئة بنفس auth.uid الجديد (بلا ما نبدلو auth.js). */
     setInterval(function(){
       try{
         var em = emailSession();

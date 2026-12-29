@@ -24,7 +24,7 @@ var APP_RADIOS = [
   { id:"plus",    name:"Radio Plus Agadir", descKey:"rdPlus",    url:"https://stream-158.zeno.fm/bqdbb6hd0neuv" }
 ];
 var appRadio = { audio:null, id:null };
-/* آخر حالة إذاعة متزامنة فالغرفة: كتتبث فسنابشوت المضيف باش الداخل الجديد يلقاها */
+/* آخر حالة إذاعة متزامنة في الغرفة: كتتبث فسنابشوت المضيف باش الداخل الجديد يلقاها */
 var appRadioSync = { id:null, at:0, from:"" };
 var appRadioSeq = 0;
 var appRadioResumeArmed = false;
@@ -47,8 +47,8 @@ function radioBroadcast(id){
     send(m);
   }catch(e){}
 }
-/* سياسة المتصفح كتحبس الصوت بلا نقرة فهاد الجهاز (الحالة جاية من عضو آخر):
-   كنخليو الحالة ديال الغرفة، وأول نقرة كتشعل الصوت المحلي */
+/* سياسة المتصفح كتحبس الصوت دون نقرة فهاد الجهاز (الحالة جاية من عضو آخر):
+   كناتركو الحالة الخاص بـ الغرفة، وأول نقرة تُفعَّل الصوت المحلي */
 function radioArmResume(){
   if(appRadioResumeArmed) return;
   appRadioResumeArmed = true;
@@ -63,7 +63,7 @@ function radioArmResume(){
   document.addEventListener("pointerdown", h);
   document.addEventListener("click", h);
 }
-/* تطبيق حالة جاية من عضو آخر (ولا من سنابشوت المضيف): محلي فقط، بلا إعادة إذاعة باش ما ندخلوش فحلقة */
+/* تطبيق حالة جاية من عضو آخر (ولا من سنابشوت المضيف): محلي فقط، دون إعادة إذاعة باش ما ندخلوش فحلقة */
 function applyRadioRemote(m){
   if(!m || typeof m !== "object") return;
   var at = Number(m.at) || 0;
@@ -115,7 +115,7 @@ function radioPlayNow(id){
     var p = aud.play();
     if(p && p.catch){ p.catch(function(err){
       if(appRadio.audio !== aud) return;
-      if(err && err.name === "NotAllowedError"){ radioArmResume(); return; }  /* المتصفح بغا نقرة فهاد الجهاز */
+      if(err && err.name === "NotAllowedError"){ radioArmResume(); return; }  /* المتصفح بغا نقرة فهذا الجهاز */
       showToast(t("radioNote")); appRadio.id = null; appRadio.audio = null; renderRadioTab();
     }); }
     appRadio.id = id;
@@ -163,7 +163,7 @@ function renderMeTab(){
     var mid = $("meId"), uidEl = $("bhUid");
     if(mid){
       var uidTxt = uidEl ? String(uidEl.textContent || "").trim() : "";
-      if(signedIn && uidTxt && uidTxt !== "…" && uidTxt !== "(ما كاينش)"){ mid.textContent = "ID: " + uidTxt; mid.hidden = false; }
+      if(signedIn && uidTxt && uidTxt !== "…" && uidTxt !== "(غير موجود)"){ mid.textContent = "ID: " + uidTxt; mid.hidden = false; }
       else { mid.textContent = ""; mid.hidden = true; }
     }
   };
@@ -177,11 +177,11 @@ function renderMeTab(){
 }
 
 /* ---------- شاشة «الرسائل» (محاكاة orgsim1229e): رسائل ومتابعة بين حسابات تجريبية
-   تجربة محاكاة على هاد الجهاز فقط حتى يتربط بالسيرفر فمرحلتو: بيانات محلية
-   (localStorage) بين حسابين تجريبيين للاختبار، موسومة محاكاة بوضوح، بلا إرسال
-   حقيقي بين الأعضاء، بلا تقديم حسابات تجريبية كأعضاء حقيقيين، وبلا أرقام
+   تجربة محاكاة على هذا الجهاز فقط حتى يتربط بالخادم فمرحلتو: بيانات محلية
+   (localStorage) بين حسابين تجريبيين للاختبار، موسومة محاكاة بوضوح، دون إرسال
+   حقيقي بين الأعضاء، دون تقديم حسابات تجريبية كأعضاء حقيقيين، وبلا أرقام
    متابعين مخترعة — العدادات محسوبة من أفعال المحاكاة هنا فقط.
-   «حسابي» كيبقى بوحدو بلا تغيير. */
+   «حسابي» يبقى وحده دون تغيير. */
 var SIM_KEY_1229E = "bj_orgsim1229e_v1";
 var SIM_PEOPLE_1229E = {
   "qa-a": { id:"qa-a", name:"حساب تجريبي أ", short:"أ" },
@@ -289,7 +289,7 @@ function renderMsgsTab(){
   var thread = $("simThread");
   if(thread){
     if(!pair.length){
-      thread.innerHTML = '<div class="simEmpty">ما كاينة حتى رسالة تجريبية دابا — صيفط أول رسالة، وبدّل الحساب باش تشوفها من الجهة الأخرى.</div>';
+      thread.innerHTML = '<div class="simEmpty">لا توجد أي رسالة تجريبية الآن — أرسل أول رسالة، وغيّر الحساب لتراها من الجهة الأخرى.</div>';
     }else{
       var h = "";
       pair.forEach(function(m){
@@ -307,7 +307,7 @@ function renderMsgsTab(){
     try{ thread.scrollTop = thread.scrollHeight; }catch(e){}
   }
   var unreadEl = $("simUnread");
-  if(unreadEl) unreadEl.textContent = unread ? ("رسائل جديدة فالمحاكاة: " + unread + " — كتشوفها دابا فالخيط") : "ما كاين حتى رسالة جديدة فالمحاكاة";
+  if(unreadEl) unreadEl.textContent = unread ? ("رسائل جديدة في المحاكاة: " + unread + " — تراها الآن في المحادثة") : "لا توجد أي رسالة جديدة في المحاكاة";
   if(maxAt > beforeRead){ d.readAt[d.as] = maxAt; simSave1229e(d); }
   var following = [], followers = [];
   d.follows.forEach(function(f){
@@ -324,8 +324,8 @@ function renderMsgsTab(){
     var ids = simFollowView1229e === "following" ? following : followers;
     if(!ids.length){
       flist.innerHTML = '<div class="simEmpty">' + (simFollowView1229e === "following"
-        ? "ما كاتتابع حتى حساب تجريبي دابا فالمحاكاة — دوس زر المتابعة لتحت."
-        : "حتى حساب تجريبي ما كيتابعك دابا فالمحاكاة.") + '</div>';
+        ? "لا تتابع أي حساب تجريبي الآن في المحاكاة — اضغط زر المتابعة في الأسفل."
+        : "لا يتابعك أي حساب تجريبي الآن في المحاكاة.") + '</div>';
     }else{
       var fh = "";
       ids.forEach(function(pid){
@@ -378,9 +378,9 @@ function renderGamesTab(){
 }
 
 /* ---------- لائحة الغرف الحقيقية ----------
-   قناة لوبي مستقلة (اتصال وحدو) باش ما نمسّوش اتصال الغرفة اللي مجرب.
-   كل واحد داخل غرفة كيعلن كل 5 ثواني: الكود + السميّة + عدد اللاعبين + اللعبة.
-   الغرفة كتطيح من اللائحة إلا ما تجددش الإعلان ف 20 ثانية. */
+   قناة لوبي مستقلة (اتصال وحده) لكي ما نمسّوش اتصال الغرفة الذي مجرب.
+   كل واحد داخل غرفة كيعلن كل 5 ثواني: الكود + الاسم + عدد اللاعبين + اللعبة.
+   الغرفة تزول من اللائحة إلا ما تجددش الإعلان ف 20 ثانية. */
 var LOBBY_TOPIC = "realtime:" + CHAN_PREFIX + "lobby";
 var LOBBY_TTL = 20000;
 var LOBBY_ANNOUNCE_MS = 5000;
@@ -433,7 +433,7 @@ function lobbyAnnounce(){
 }
 function lobbyOnRoom(o){
   if(!o || !o.code) return;
-  if(o.code === app.code) return;              /* غرفتك كتتعرض من الحالة ديالك */
+  if(o.code === app.code) return;              /* غرفتك كتتعرض من الحالة الخاص بك */
   lobby.rooms[o.code] = { code:o.code, name:o.name || "", n:Number(o.n)||1, game:o.game || null, at: now() };
   paintLobbyUi();
 }
@@ -515,7 +515,7 @@ var TABS = ["home","rooms","games","msgs","radio","me"];
 var VIEW_IDS = { home:"vHome", rooms:"vRooms", games:"vGames", msgs:"vMsgs", radio:"vRadio", me:"vMe", room:"vRoom", game:"vGame" };
 
 /* تبسيط UX (معاينة): الغرف الحية وبطاقة الدخول لفوق، تنبيهات فالشريط السفلي،
-   الإعدادات/المحفظة/الإدارة كتبقى فحسابي. بلا تغيير فالصوت ولا المحفظة. */
+   الإعدادات/المحفظة/الإدارة تبقى فحسابي. دون تغيير فالصوت ولا المحفظة. */
 function uxSimpleInit(){
   if(document.body._uxs) return; document.body._uxs = true; document.body.classList.add("uxs");
   try{
@@ -562,7 +562,7 @@ function paintNav(){
 }
 function goTab(tab){
   if(TABS.indexOf(tab) === -1) return;
-  if(app.code){ /* داخل غرفة: نرجعو للغرفة، ما كنخلطوش الحالات */
+  if(app.code){ /* داخل غرفة: أرجعو إلى الغرفة، ما كنخلطوش الحالات */
     showToast(t("startHint"));
     return;
   }
@@ -572,7 +572,7 @@ function goTab(tab){
 }
 
 /* ---------- إنشاء/دخول (نفس منطق المحرك، بزيادة اختيار اللعبة) ---------- */
-/* سميّة: ما كنحبسوش اللاعب فالبيبان. إلا ما كتبش سميّة كنعطيوه واحدة ونقولو ليه يبدلها */
+/* اسم: ما كنحبسوش اللاعب فالبيبان. إلا ما كتبش اسم كنعطيوه واحدة ونقولو ليه يغيّرها */
 function ensureNick(){
   var f = ($("nickInput") && $("nickInput").value || "").trim();
   var v = app.nick || f;
@@ -615,7 +615,7 @@ function doJoinByCode(raw){
 
 /* ---------- بداية التطبيق ---------- */
 function initApp(){
-  /* سميّة + تبويب من الرابط */
+  /* اسم + تبويب من الرابط */
   var q = new URLSearchParams(location.search);
   var tab = q.get("tab");
   if(!app.code && tab && TABS.indexOf(tab) !== -1) app.screen = tab;
@@ -641,7 +641,7 @@ function initApp(){
   var seat = (q.get("seat") || "").replace(/[^0-9]/g, "");
   if(seat && seat !== "1"){
     /* تبويب/جهاز إضافي: المتصفح كينسخ sessionStorage ملي كتحل تبويب بـwindow.open،
-       فخاصنا هوية جديدة بلاصة هوية المضيف، وإلا الرسائل كلها كتترفض */
+       فخاصنا هوية جديدة مكان هوية المضيف، وإلا الرسائل كلها كتترفض */
     app.seat = true;
     app.peerId = uid();
     app.joinedAt = now();
@@ -656,7 +656,7 @@ function initApp(){
     $("codeInput").value = room;
     if($("codeInput2")) $("codeInput2").value = room;
     /* حارس التبويب المكرر: تبويب آخر فهاد الجهاز بنفس الرابط ما كيدخلش بوحدو
-       إلا كان تبويب الغرفة الأول مازال خدام هنا. نفس التبويب بعد إعادة التحميل
+       إلا كان تبويب الغرفة الأول مازال يعمل هنا. نفس التبويب بعد إعادة التحميل
        عندو نفس peerId فيدخل، و?seat=2 كيستثنى، وجهاز جديد ما عندو حتى سجل. */
     if(!app.seat && typeof rtabActiveOther === "function" && rtabActiveOther(room)){
       var hh = $("homeHint");
@@ -664,7 +664,7 @@ function initApp(){
     }else if(app.nick){
       app.code = room; app.screen = "room"; app.st = null; app.isHost = false;
     }else{
-      /* جهاز جديد من رابط الدعوة: كنعطيوه سمية مؤقتة وكندخلوه نيشان */
+      /* جهاز جديد من رابط الدعوة: كنعطيوه اسم مؤقتة وكندخلوه نيشان */
       app.nick = (t("playerWord") || "player") + " " + String(Math.floor(100 + Math.random()*900));
       store(LS_NICK, app.nick);
       app.code = room; app.screen = "room"; app.st = null; app.isHost = false;
@@ -692,7 +692,7 @@ function initApp(){
       tb2._wired = true;
       tb2.addEventListener("click", function(){
         if(!ts2.hidden){ ts2.hidden = true; return; }
-        var mt2 = $("toolsMicTxt"); if(mt2){ var ms2 = $("micBtnTxt"); mt2.textContent = (ms2 && ms2.textContent) || "طلب الميك"; }
+        var mt2 = $("toolsMicTxt"); if(mt2){ var ms2 = $("micBtnTxt"); mt2.textContent = (ms2 && ms2.textContent) || "طلب الميكروفون"; }
         var ht2 = $("toolsHandTxt"); if(ht2){ var hs2 = $("handBtnTxt"); ht2.textContent = (hs2 && hs2.textContent) || "طلب الكلمة"; }
         var th2 = $("toolsHandBtn"); if(th2){ var hb3 = $("handBtn"); th2.hidden = !!(hb3 && hb3.hidden); }
         var tl2 = $("toolsLeaveBtn"); if(tl2){ var lb3 = $("leaveSeatBtn"); tl2.hidden = !(lb3 && !lb3.hidden); }

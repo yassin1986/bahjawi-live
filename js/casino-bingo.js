@@ -1,8 +1,8 @@
 "use strict";
 /* =============================================================
    BAHJAWI CASINO GAMES · 6) Bingo · بينغو (جماعية فالأصل)
-   فهاد المعاينة كتبقى فردية: بطاقة وحدة، وأرقام كتخرج من سحب مولّد
-   محلياً. ما كاينش لاعبين آخرين، وما كنوعدوش بمباراة جماعية.
+   فهذا المعاينة تبقى فردية: بطاقة وحدة، وأرقام كتخرج من سحب مولّد
+   محلياً. لا يوجد لاعبين آخرين، وما كنوعدوش بمباراة جماعية.
    الهدف: خط كامل (5 فصف/عمود/قطر) ولا البطاقة كاملة.
    ============================================================= */
 (function(){
@@ -53,15 +53,15 @@
     type: "group",
     name: { ar:"بينغو", fr:"Bingo", en:"Bingo" },
     tag:  { ar:"بطاقة 5×5 · خط ولا كاملة", fr:"Carte 5×5 · ligne ou pleine", en:"5×5 card · line or full" },
-    typeNote: { ar:"كتخدم فهاد المعاينة وحدك بأرقام مولّدة، بلا لاعبين آخرين", fr:"En solo ici avec tirages simulés, sans autres joueurs", en:"Played solo here with simulated draws, no other players" },
+    typeNote: { ar:"تعمل فهذا المعاينة وحدك بأرقام مولّدة، دون لاعبين آخرين", fr:"En solo ici avec tirages simulés, sans autres joueurs", en:"Played solo here with simulated draws, no other players" },
     rules: {
       ar: [
-        "بينغو لعبة جماعية فالأصل، لكن فهاد المعاينة كتبقى فردية: بطاقة وحدة وأرقام كتخرج من سحب مولّد محلياً. ما كاينش لاعبين آخرين ولا مباراة حقيقية.",
-        "اختار الرهان والهدف: خط كامل كيدفع ×1.8، ولا البطاقة كاملة كتدفع ×12.",
-        "كل «اسحب رقم» كيطلع رقم جديد من 1 حتى 75. الأرقام كيتشطبو أوتوماتيكياً على البطاقة.",
-        "الخط كيتحسب فصف، عمود، ولا قطر. الوسط مجاني.",
-        "خط كامل: عندك حتى 50 رقم. البطاقة كاملة: 60 رقم. إلا سالو بلا هدف، الرهان كيتخسر.",
-        "الوضع المجاني بلا كوينز، والكوينز افتراضية ماشي فلوس حقيقية."
+        "بينغو لعبة جماعية فالأصل، لكن فهذا المعاينة تبقى فردية: بطاقة وحدة وأرقام كتخرج من سحب مولّد محلياً. لا يوجد لاعبين آخرين ولا مباراة حقيقية.",
+        "اختار الرهان والهدف: خط كامل يدفع ×1.8، ولا البطاقة كاملة كتدفع ×12.",
+        "كل «اسحب رقم» يظهر رقم جديد من 1 حتى 75. الأرقام يُشطبو أوتوماتيكياً على البطاقة.",
+        "الخط يُحسب فصف، عمود، ولا قطر. الوسط مجاني.",
+        "خط كامل: عندك حتى 50 رقم. البطاقة كاملة: 60 رقم. إلا سالو دون هدف، الرهان كيتخسر.",
+        "الوضع المجاني دون عملات، والعملات افتراضية ليس نقود حقيقية."
       ],
       fr: [
         "Le bingo est multijoueur à l'origine ; ici en aperçu c'est du solo : une carte, des tirages générés localement. Aucun autre joueur, aucune vraie partie.",
@@ -239,7 +239,7 @@
             detail: api.tr(g.name) + " · " + drawn.length + " رقم" });
         }else{
           api.sfx("lose");
-          setMsg(api.tr({ar:"سالى السحب بلا هدف · خسرت",fr:"Tirages épuisés · perdu",en:"Draws exhausted · lost"}), "bad");
+          setMsg(api.tr({ar:"سالى السحب دون هدف · خسرت",fr:"Tirages épuisés · perdu",en:"Draws exhausted · lost"}), "bad");
           api.record({ g:"bingo", bet:stake, delta: api.demo() ? 0 : -stake, out:"loss",
             detail: api.tr(g.name) + " · " + drawn.length + " رقم" });
         }
@@ -249,7 +249,7 @@
 
       function newCard(){
         if(!started){ card = makeCard(); marked = {}; drawn = []; paintCard(); paintBalls(); paintDraw(); setMsg(""); }
-        else setMsg(api.tr({ar:"كمّل هاد البطاقة قبل ما تبدلها",fr:"Termine cette carte d'abord",en:"Finish this card first"}), "bad");
+        else setMsg(api.tr({ar:"كمّل هذا البطاقة قبل ما تبدلها",fr:"Termine cette carte d'abord",en:"Finish this card first"}), "bad");
       }
 
       stage.addEventListener("click", function(ev){

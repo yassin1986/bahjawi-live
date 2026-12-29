@@ -3,13 +3,13 @@
    الرئيسية · الألعاب · المتجر · الأصدقاء · شريط الغرفة
    -------------------------------------------------------------
    القاعدة: ما كنبدلوش حتى دالة من المحرك، غير كنلبسو واجهة فوق
-   الحالة الحقيقية. كل رقم كيبان هنا جا من lobbyAlive() ولا من
-   players() — بلا غرف مزيفة، بلا بوتات، بلا رصيد مخترع.
+   الحالة الحقيقية. كل رقم يظهر هنا جا من lobbyAlive() ولا من
+   players() — دون غرف مزيفة، دون بوتات، دون رصيد مخترع.
    ============================================================= */
 (function(){
   "use strict";
 
-  var PREVIEW_NOTE = "معاينة خاصة · ماشي الموقع الحي";
+  var PREVIEW_NOTE = "معاينة خاصة · ليس الموقع الحي";
 
   /* ---------- صفائح (bottom sheet) ---------- */
   function openSheet(title, html){
@@ -56,7 +56,7 @@
       '</span>' +
       '<span class="lcBody"><b>' + esc(nm) + '</b>' +
         '<span>' + esc(r.code) + (gn ? " · " + esc(gn) : "") + '</span></span>' +
-      '<span class="lcFoot"><span class="lcJoin">' + (mine ? esc(t("resume") || "رجع") : esc(t("roomsJoin") || "دخل")) + '</span>' +
+      '<span class="lcFoot"><span class="lcJoin">' + (mine ? esc(t("resume") || "رجع") : esc(t("roomsJoin") || "ادخل")) + '</span>' +
         '<span class="lcMeta">' + n + ' ' + esc(t("roomsPlayers") || "لاعب") + '</span></span>' +
     '</button>';
   }
@@ -67,7 +67,7 @@
       '<span class="topRank' + (i === 0 ? " r1" : "") + '">' + (i + 1) + '</span>' +
       '<span class="topBody"><b>' + esc(nm) + '</b>' +
         '<span>' + esc(r.code) + (gn ? " · " + esc(gn) : "") + '</span></span>' +
-      '<button class="topJoin" type="button" data-joincode="' + esc(r.code) + '">' + esc(t("roomsJoin") || "دخل") + '</button>' +
+      '<button class="topJoin" type="button" data-joincode="' + esc(r.code) + '">' + esc(t("roomsJoin") || "ادخل") + '</button>' +
     '</div>';
   }
 
@@ -86,10 +86,10 @@
     rail.forEach(function(r, i){ h += liveCard(r, false, i + (mine ? 1 : 0)); });
 
     if(!h){
-      h = '<div class="emptyLive"><b>ما كاين حتى غرفة شاعلة دابا</b>' +
-          '<p>هاد اللائحة كتبيّن غير الغرف اللي فاتحينها ناس بجد من أجهزتهم فهاد اللحظة. ' +
-          'الغرفة كتطيح من اللائحة إلا ما تجدداتش 20 ثانية.</p>' +
-          '<button class="btn primary" type="button" data-tab="rooms">دير غرفة دابا</button></div>';
+      h = '<div class="emptyLive"><b>لا يوجد أي غرفة مفعّلة الآن</b>' +
+          '<p>هذا اللائحة اكتبّن غير الغرف الذي فاتحينها ناس بجد من أجهزتهم فهذا اللحظة. ' +
+          'الغرفة تزول من اللائحة إلا ما تجدداتش 20 ثانية.</p>' +
+          '<button class="btn primary" type="button" data-tab="rooms">أنشئ غرفة الآن</button></div>';
     }
     if(h !== lastRail){ box.innerHTML = h; lastRail = h; }
 
@@ -99,7 +99,7 @@
     if(tb){
       var t2 = top.length
         ? top.map(topRow).join("")
-        : '<div class="emptyLive"><b>ما كاين حتى غرفة</b><p>الترتيب كيتعمّر ملي تفتح غرف حقيقية.</p></div>';
+        : '<div class="emptyLive"><b>لا يوجد أي غرفة</b><p>الترتيب كيتعمّر عندما تفتح غرف حقيقية.</p></div>';
       if(t2 !== lastTop){ tb.innerHTML = t2; lastTop = t2; }
     }
 
@@ -114,21 +114,21 @@
 
     /* ترحيب + محفظة (بصدق) */
     var hi = $("homeHello");
-    if(hi) hi.textContent = app.nick ? ("أهلا " + app.nick) : "مرحبا، سميتك؟";
+    if(hi) hi.textContent = app.nick ? ("أهلا " + app.nick) : "مرحباً، ما اسمك؟";
     var sub = $("homeSub");
     if(sub) sub.textContent = count
-      ? (count + " غرفة شاعلة دابا · ألعاب مع ناس حقيقيين")
+      ? (count + " غرفة مفعّلة الآن · ألعاب مع ناس حقيقيين")
       : "غرف صوتية · ألعاب · ناس مراكش";
     var coins = (typeof coinsGet === "function") ? coinsGet() : null;
     var pill = $("walletVal"), pw = $("walletPill"), chip = $("homeCoinsChip");
     if(pill && pw){
       pill.textContent = "تجريبي " + coins;
       pw.classList.add("off");
-      pw.title = "كوينز تجريبية محلية، ماشي فلوس حقيقية";
+      pw.title = "عملات تجريبية محلية، ليس نقود حقيقية";
     }
     if(chip){
       chip.innerHTML = '<span>🪙</span><b>تجريبي</b>';
-      chip.title = "كوينز تجريبية محلية";
+      chip.title = "عملات تجريبية محلية";
     }
   }
 
@@ -147,11 +147,11 @@
       h += '<button class="giftTile tier-' + tier + '" type="button" data-gift="' + esc(g.id) + '">' +
         '<span class="gi" aria-hidden="true">' + ((typeof giftMediaHtml === "function") ? giftMediaHtml(g) : g.ico) + '</span>' +
         '<b>' + esc(nm) + '</b>' +
-        '<span class="price">' + g.cost + ' كوينز تجريبية</span>' +
-        '<span class="state">كتبان متحركة فالغرفة · الشراء الحقيقي ماشي متوفر</span>' +
+        '<span class="price">' + g.cost + ' عملات تجريبية</span>' +
+        '<span class="state">تظهر متحركة في الغرفة · الشراء الحقيقي ليس متوفر</span>' +
       '</button>';
     });
-    if(!h) h = '<p class="hint">ما كاين حتى هدية معروضة.</p>';
+    if(!h) h = '<p class="hint">لا يوجد أي هدية معروضة.</p>';
     box.innerHTML = h;
     box.dataset.done = "1";
   }
@@ -166,9 +166,9 @@
     }
     if(cnt) cnt.textContent = String(here.length);
     if(!here.length){
-      box.innerHTML = '<div class="emptyLive"><b>ما كاين حتى واحد معاك دابا</b>' +
-        '<p>الأصدقاء والمتابعين خاصهم حسابات مسجلة فقاعدة البيانات. ' +
-        'دابا كنعرضو غير الناس اللي معاك فنفس الغرفة بجد.</p></div>';
+      box.innerHTML = '<div class="emptyLive"><b>لا يوجد أي واحد معاك الآن</b>' +
+        '<p>الأصدقاء والمتابعين يحتاجون حسابات مسجلة فقاعدة البيانات. ' +
+        'الآن كنعرضو غير الناس الذي معاك فنفس الغرفة بجد.</p></div>';
       return;
     }
     box.innerHTML = here.map(function(p){
@@ -176,26 +176,26 @@
       return '<div class="fRow"><span class="fAv" aria-hidden="true">' +
         esc((p.name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
         '<span class="fBody"><b>' + esc(p.name || "?") + '</b>' +
-        '<span>' + (seated ? "فالميك" : "كيسمع") + ' · فنفس الغرفة</span></span>' +
-        '<span class="fTag">دابا</span></div>';
+        '<span>' + (seated ? "في الميكروفون" : "يستمع") + ' · فنفس الغرفة</span></span>' +
+        '<span class="fTag">الآن</span></div>';
     }).join("");
   }
 
   /* =============== الألعاب =============== */
   /* كل بطاقة إما لعبة حقيقية كتخدم دابا، ولا مكتوب عليها «ماشي متوفر».
-     ما كاين حتى زر كيدير شي حاجة غير اللي مكتوب عليه. */
+     لا يوجد أي زر ينشئ شي حاجة غير الذي مكتوب عليه. */
   var GAME_CARDS = [
-    { k:"quiz", pack:"who",    nm:"شكون أنا؟",      sub:"كويز بالدارجة · حزمة «شكون أنا»", ico:"🕵️", bg:["#7b3fe4","#3b1b78"], tag:"كتلعب" },
-    { k:"sp",                  nm:"أسرع ضغطة",      sub:"شكون كيضغط قبل · نقط",           ico:"⚡", bg:["#e8862c","#8c3d0c"], tag:"كتلعب" },
-    { k:"quiz", pack:"proverb",nm:"كمل المثل",      sub:"أمثال مغربية ناقصة",              ico:"📜", bg:["#1f7a63","#0a2e25"], tag:"كتلعب" },
-    { k:"quiz", pack:"iq",     nm:"تحدي الذكاء",    sub:"حساب ومنطق سريع",                 ico:"🧠", bg:["#2b6fb5","#0d2c4d"], tag:"كتلعب" },
-    { k:"ludo",                nm:"لودو",           sub:"2-4 لاعبين · زهر ونقط",           ico:"🎲", bg:["#c8323e","#5e1119"], tag:"كتلعب" },
-    { k:"xo",                  nm:"XO",             sub:"3 فـ3 · دور بدور",                ico:"⭕", bg:["#8a5cd6","#33196b"], tag:"كتلعب" },
-    { k:"draw",                nm:"ارسم وخمّن",     sub:"لوحة مشتركة · تخمين",             ico:"🎨", bg:["#e0559a","#65103d"], tag:"كتلعب" },
-    { k:"dom",                 nm:"دومينو",         sub:"2-4 لاعبين · طابلة",              ico:"🁫", bg:["#3f8f5e","#10301f"], tag:"كتلعب" },
-    { k:"hc",                  nm:"الورقة الراجحة",  sub:"أعلى ورقة كتاخد الدورة",          ico:"🃏", bg:["#a8902a","#3d3008"], tag:"كتلعب" },
-    { k:"duel",                nm:"مبارزة",         sub:"خاصها محرك خاص · ما تبناتش",      ico:"🤺", bg:["#4a4a55","#1a1a20"], tag:"ماشي متوفر", off:1 },
-    { k:"contest",             nm:"مسابقة بين الغرف",sub:"خاصها سيرفر كيجمع نقط الغرف",     ico:"🏆", bg:["#4a4a55","#1a1a20"], tag:"ماشي متوفر", off:1 }
+    { k:"quiz", pack:"who",    nm:"من أنا؟",      sub:"كويز بالدارجة · حزمة «من أنا»", ico:"🕵️", bg:["#7b3fe4","#3b1b78"], tag:"تلعب" },
+    { k:"sp",                  nm:"أسرع ضغطة",      sub:"من كيضغط قبل · نقط",           ico:"⚡", bg:["#e8862c","#8c3d0c"], tag:"تلعب" },
+    { k:"quiz", pack:"proverb",nm:"كمل المثل",      sub:"أمثال مغربية ناقصة",              ico:"📜", bg:["#1f7a63","#0a2e25"], tag:"تلعب" },
+    { k:"quiz", pack:"iq",     nm:"تحدي الذكاء",    sub:"حساب ومنطق سريع",                 ico:"🧠", bg:["#2b6fb5","#0d2c4d"], tag:"تلعب" },
+    { k:"ludo",                nm:"لودو",           sub:"2-4 لاعبين · زهر ونقط",           ico:"🎲", bg:["#c8323e","#5e1119"], tag:"تلعب" },
+    { k:"xo",                  nm:"XO",             sub:"3 فـ3 · دور بدور",                ico:"⭕", bg:["#8a5cd6","#33196b"], tag:"تلعب" },
+    { k:"draw",                nm:"ارسم وخمّن",     sub:"لوحة مشتركة · تخمين",             ico:"🎨", bg:["#e0559a","#65103d"], tag:"تلعب" },
+    { k:"dom",                 nm:"دومينو",         sub:"2-4 لاعبين · طابلة",              ico:"🁫", bg:["#3f8f5e","#10301f"], tag:"تلعب" },
+    { k:"hc",                  nm:"الورقة الراجحة",  sub:"أعلى ورقة تأخذ الدورة",          ico:"🃏", bg:["#a8902a","#3d3008"], tag:"تلعب" },
+    { k:"duel",                nm:"مبارزة",         sub:"تحتاج محرك خاص · ما تبناتش",      ico:"🤺", bg:["#4a4a55","#1a1a20"], tag:"ليس متوفر", off:1 },
+    { k:"contest",             nm:"مسابقة بين الغرف",sub:"تحتاج خادم كيجمع نقط الغرف",     ico:"🏆", bg:["#4a4a55","#1a1a20"], tag:"ليس متوفر", off:1 }
   ];
 
   function v4Games(){
@@ -222,7 +222,7 @@
     var el = ev.target.closest ? ev.target.closest("[data-v4game]") : null;
     if(!el) return;
     var k = el.dataset.v4game, pack = el.dataset.v4pack || "";
-    if(k === "duel" || k === "contest"){ showToast("هاد اللعبة ما تبناتش بعد"); return; }
+    if(k === "duel" || k === "contest"){ showToast("هذا اللعبة ما تبناتش بعد"); return; }
     if(typeof setQuizPack === "function") setQuizPack(pack || "general");
     if(typeof doCreateRoom !== "function"){ showToast("ما قدرتش نفتح الغرفة"); return; }
     doCreateRoom(k);
@@ -250,11 +250,11 @@
 
     $("rbMic").addEventListener("click", function(){
       var b = $("micBtn");
-      if(b) b.click(); else showToast("الميك ماشي متوفر دابا");
+      if(b) b.click(); else showToast("الميكروفون ليس متوفر الآن");
     });
     $("rbInvite").addEventListener("click", function(){
       var b = $("shareBtn") || $("copyBtn");
-      if(b) b.click(); else showToast("ما كاين كود دابا");
+      if(b) b.click(); else showToast("ما موجود كود الآن");
     });
     $("rbGift").addEventListener("click", function(){
       var gb = $("giftBox");
@@ -265,16 +265,16 @@
       }
     });
     $("rbManage").addEventListener("click", function(){
-      if(!app.code){ showToast("دخل لغرفة الأول"); return; }
+      if(!app.code){ showToast("ادخل إلى غرفة أولاً"); return; }
       if(app.isHost){
         var sg = $("seatGrid");
         if(sg){ try{ sg.scrollIntoView({ behavior:"smooth", block:"center" }); }catch(e){} }
-        showToast("نتا المضيف: اضغط على مقعد باش تسدو ولا تحللو");
+        showToast("أنت المضيف: اضغط على مقعد لإغلاقه أو فتحه");
       }else{
-        openSheet("الإدارة", "<p>الإدارة كتبقى عند <b>المضيف</b> فقط فهاد النسخة: " +
-          "هو اللي كيسد ويحل المقاعد وكيبدا الألعاب.</p>" +
-          "<p>صلاحيات مشرفين (kick / mute لغيره) <b>ماشي متوفرة</b> دابا: " +
-          "خاصها جدول أدوار فقاعدة البيانات وRLS مجرب قبل ما تتعرض.</p>");
+        openSheet("الإدارة", "<p>تبقى الإدارة عند <b>المضيف</b> فقط في هذه النسخة: " +
+          "هو الذي يغلق المقاعد ويفتحها ويبدأ الألعاب.</p>" +
+          "<p>صلاحيات المشرفين (kick / mute لغيره) <b>غير متوفرة</b> الآن: " +
+          "تحتاج إلى جدول أدوار في قاعدة البيانات وRLS مجرَّب قبل أن تُعرَض.</p>");
       }
     });
   }
@@ -296,7 +296,7 @@
     }
     var mt = $("rbMicTxt"), ms = $("rbMicSt");
     if(mt) mt.textContent = onMic ? "مكتوم؟" : "ميك";
-    if(ms) ms.textContent = seat ? (onMic ? "خدام" : "مسدود") : "بلا مقعد";
+    if(ms) ms.textContent = seat ? (onMic ? "يعمل" : "مسدود") : "دون مقعد";
 
     var mg = $("rbMgSt");
     if(mg) mg.textContent = app.isHost ? "مضيف" : "قراءة";
@@ -310,19 +310,19 @@
     });
     var wp = $("walletPill");
     if(wp) wp.addEventListener("click", function(){
-      openSheet("المحفظة والكوينز",
-        '<p><b>ما كاين حتى رصيد حقيقي معروض هنا.</b></p>' +
-        '<p>الكوينز اللي كتشوف فهاد المعاينة تجريبية ومحلية فالجهاز (' +
-        ((typeof coinsGet === "function") ? coinsGet() : 0) + ' كوينز تجريبية)، ' +
-        'كتستعمل غير باش تجرب الهدايا المتحركة فالغرفة.</p>' +
-        '<p>المحفظة الحقيقية خاصها: جدول <code>wallets</code> + RLS مجرب + بوابة دفع + سجل معاملات. ' +
-        'هادشي كامل ما تطبقش وما تنشرش حتى يوافق ياسين.</p>' +
+      openSheet("المحفظة والعملات",
+        '<p><b>لا يوجد أي رصيد حقيقي معروض هنا.</b></p>' +
+        '<p>العملات التي تراها في هذه المعاينة تجريبية ومحلية على الجهاز (' +
+        ((typeof coinsGet === "function") ? coinsGet() : 0) + ' عملات تجريبية)، ' +
+        'تُستعمل فقط لتجربة الهدايا المتحركة في الغرفة.</p>' +
+        '<p>المحفظة الحقيقية تحتاج: جدول <code>wallets</code> + RLS مجرب + بوابة دفع + سجل معاملات. ' +
+        'كل هذا لم يُطبَّق ولم يُنشر حتى يوافق ياسين.</p>' +
         '<p style="opacity:.6">' + PREVIEW_NOTE + '</p>');
     });
     var brand = $("brandHome");
     if(brand) brand.addEventListener("click", function(ev){
       ev.preventDefault();
-      if(app.code){ showToast("نتا فغرفة دابا"); return; }
+      if(app.code){ showToast("أنت في غرفة الآن"); return; }
       goTab("home");
     });
     var chip = $("homeCoinsChip");
@@ -338,13 +338,13 @@
       });
       html += '<h4>آخر أحداث الغرفة</h4>' +
         (ev2.length ? '<ul>' + ev2.join("") + '</ul>'
-                    : '<p>ما كاين حتى حدث دابا فهاد الغرفة.</p>');
+                    : '<p>لا يوجد أي حدث الآن فهذا الغرفة.</p>');
     }else{
-      html += '<p>ما كاين حتى إشعار: ما نتا فحتى غرفة دابا.</p>';
+      html += '<p>لا يوجد أي إشعار: لست في أي غرفة الآن.</p>';
     }
     html += '<h4>الإشعارات</h4>' +
-      '<p>الإشعارات الحقيقية (push على التيليفون) <b>ماشي متوفرة</b> فهاد المعاينة. ' +
-      'اللي كتشوف فوق غير أحداث حقيقية من الجلسة الحالية.</p>' +
+      '<p>الإشعارات الحقيقية (push على الهاتف) <b>غير متوفرة</b> في هذه المعاينة. ' +
+      'الذي ترى فوق غير أحداث حقيقية من الجلسة الحالية.</p>' +
       '<p style="opacity:.6">' + PREVIEW_NOTE + '</p>';
     openSheet("الإشعارات", html);
   }

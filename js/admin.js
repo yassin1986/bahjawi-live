@@ -1,26 +1,26 @@
 /* =========================================================
-   admin.js — إعدادات إدارة الموقع (معاينة خاصة، ماشي منشورة)
+   admin.js — إعدادات إدارة الموقع (معاينة خاصة، ليس منشورة)
    ---------------------------------------------------------
-   صدق مهم: هاد اللوحة دابا LOCAL DEMO على هاد الجهاز.
-   الأدوار كتتحفظ فـ localStorage (bj_admin_demo_v1) باش ياسين
-   يجرب الشكل والصلاحيات، ماشي حماية حقيقية: أي واحد يقدر
-   يبدل localStorage فالمتصفح ديالو. الحماية الحقيقية كتجي
+   صدق مهم: هذا اللوحة الآن LOCAL DEMO على هذا الجهاز.
+   الأدوار كتتحفظ فـ localStorage (bj_admin_demo_v1) لكي ياسين
+   يجرب الشكل والصلاحيات، ليس حماية حقيقية: أي واحد يستطيع
+   يغيّر localStorage فالمتصفح الخاص به. الحماية الحقيقية كتجي
    من الخادم: جدول admin_members + RLS + دوال (SQL جاهز فـ
    database/admin-members-v1.sql) خاص ياسين يلصقو راسو فـ
-   Supabase SQL Editor، وتسجيل دخول موحد (نفس auth.uid ديال
-   المحفظة الخادمية). حتى يتحققو هادو ما كاين حتى ادعاء حماية.
+   Supabase SQL Editor، وتسجيل دخول موحد (نفس auth.uid الخاص بـ
+   المحفظة الخادمية). حتى يتحققو هؤلاء لا يوجد أي ادعاء حماية.
    صلاحيات المعاينة:
-     owner   المالك: يبدل الأدوار، يزيد/يحيّد أعضاء، إشراف غرف.
-     general مشرف عام: إشراف غرف (حيّد لاعب / فرّغ مقعد)، بلا أدوار.
-     room    مشرف غرفة: إشراف غرف، بلا تبديل أدوار.
-     member  عضو: كيشوف رتبتو بوحدها، ما عندو حتى زر إشراف.
+     owner   المالك: يغيّر الأدوار، يزيد/يزيل أعضاء، إشراف غرف.
+     general مشرف عام: إشراف غرف (أزل لاعب / فرّغ مقعد)، دون أدوار.
+     room    مشرف غرفة: إشراف غرف، دون تبديل أدوار.
+     member  عضو: كياعرض رتبتو وحدها، ما عندو حتى زر إشراف.
    إشراف الغرفة كيمشي عبر المضيف (hostRemovePlayer / hostSeatClear
-   فـ engine.js) حيت حالة الغرفة كلها عند المضيف فهاد المعمارية.
+   فـ engine.js) حيت حالة الغرفة كلها عند المضيف فهذا المعمارية.
    ---------------------------------------------------------
-   PHASE 1 (معاينة، بلا نشر): الرتبة اللي كتفتح أفعال الغرفة فالواجهة
-   ما بقاتش تجي من هاد اللوحة المحلية. BHAdmin.myRole() كيرجع غير
+   PHASE 1 (معاينة، دون نشر): الرتبة الذي كتفتح أفعال الغرفة فالواجهة
+   ما يبقىتش تجي من هذا اللوحة المحلية. BHAdmin.myRole() يرجع غير
    الرتبة الموثقة من الخادم بـ RPC admin_my_role (نفس جلسة المحفظة)،
-   وmember إلا ما توثقاتش (fail-closed). تبديل الهوية هنا كيبدّل
+   وmember إلا ما توثقاتش (fail-closed). تبديل الهوية هنا كيغيّر
    غير عرض اللوحة المحلي، ما كيمنح حتى صلاحية فالغرف.
    ========================================================= */
 
@@ -88,8 +88,8 @@ function adminMyMember(){ var s = adminLoad(); return adminFind(s.meId, s); }
 function adminMyRole(){ var m = adminMyMember(); return m ? m.role : "member"; }
 
 /* الرتبة الموثقة من الخادم (Phase 1): admin_my_role كيرجع رتبة
-   صاحب الجلسة الحالي من admin_members. بلا جلسة خادم ولا رد صالح،
-   كنبقاو member (fail-closed) حتى يعاود المحفظة التحقق. */
+   صاحب الجلسة الحالي من admin_members. دون جلسة خادم ولا رد صالح،
+   كنيبقون member (fail-closed) حتى يأعد المحفظة التحقق. */
 var adminServerRoleState = { role:"member", verified:false, uid:null, promise:null };
 function adminServerRole(){ return adminServerRoleState.verified ? adminServerRoleState.role : "member"; }
 function adminRefreshServerRole(){
@@ -128,8 +128,8 @@ function adminMyWalletUid(){
   try{ if(window.BahjawiServerWallet && BahjawiServerWallet.userId) return BahjawiServerWallet.userId() || null; }catch(e){}
   return null;
 }
-/* v3: نفس UID الجلسة الحقيقية (auth.uid) - هو اللي كيتقارن فالخادم
-   مع الفاعل ديال الـproof. ما كنجيبوهش من أي ادعاء ديال الغرفة. */
+/* v3: نفس UID الجلسة الحقيقية (auth.uid) - هو اللي كيتقارن في الخادم
+   مع الفاعل الخاص بـ الـproof. ما كنجيبوهش من أي ادعاء الخاص بـ الغرفة. */
 function adminMyAuthUid(){ return adminMyWalletUid(); }
 
 /* v3: إثبات إشراف من الخادم، مرة وحدة، مربوط بـauth.uid ديال المرسل.
@@ -147,7 +147,7 @@ function adminRequestProof(){
   }catch(e){ return Promise.resolve(null); }
 }
 
-/* طلب إشراف كيمشي للمضيف: هو اللي كينفذ (بلا ما الغشاش يفرض راسو مباشرة فالمعاينة) */
+/* طلب إشراف كيمشي للمضيف: هو اللي كينفذ (بلا ما الغشاش يفرض راسو مباشرة في المعاينة) */
 function adminRequestRemovePlayer(id){
   if(!id) return false;
   try{
@@ -201,53 +201,53 @@ function adminRender(){
   var h = "";
   h += '<div class="adminHead"><span class="label">🛡️ إدارة الموقع</span>' +
        '<span class="adminBadge">معاينة محلية</span></div>';
-  h += '<div class="adminWarn">⚠️ <b>وضع تجريبي محلي (Local demo)</b> — الأدوار هنا محفوظة غير فهاد المتصفح، ماشي محمية من الخادم. الحماية الحقيقية كتحتاج: (1) تلصق ملف <span dir="ltr">database/admin-members-v1.sql</span> نتا فـ Supabase SQL Editor، و(2) تسجيل دخول موحّد. حتى يتحققو هادو، هاد اللوحة للتجربة والشكل بوحدها.</div>';
+  h += '<div class="adminWarn">⚠️ <b>وضع تجريبي محلي (Local demo)</b> — الأدوار هنا محفوظة في هذا المتصفح فقط، وليست محمية من الخادم. تحتاج الحماية الحقيقية إلى: (1) لصق ملف <span dir="ltr">database/admin-members-v1.sql</span> بنفسك في Supabase SQL Editor، و(2) تسجيل دخول موحّد. حتى يتحقق هذا، هذه اللوحة للتجربة والشكل فقط.</div>';
 
   /* أنا دابا — مبدّل تجريبي باش ياسين يجرب كل صلاحية */
   h += '<div class="adminRow">';
-  h += '<label class="adminLb" for="adminPersonaSel">أنا دابا (للتجربة)</label>';
+  h += '<label class="adminLb" for="adminPersonaSel">أنا الآن (للتجربة)</label>';
   h += '<select id="adminPersonaSel" class="adminSel">';
   s.members.forEach(function(m){
     h += '<option value="' + escA(m.id) + '"' + (m.id === s.meId ? " selected" : "") + '>' + escA(m.name) + ' — ' + escA(ADMIN_ROLES[m.role].label) + '</option>';
   });
   h += '</select></div>';
-  h += '<p class="hint" style="margin:4px 0 0">التبديل كيبدّل غير العرض المحلي ديال هاد اللوحة، ما كيمنح حتى صلاحية فالغرفة. صلاحية الغرفة كتجي من الرتبة الموثقة من الخادم (admin_my_role)، والمضيف كيعاود يتحقق منها فالخادم قبل التنفيذ.</p>';
+  h += '<p class="hint" style="margin:4px 0 0">التبديل كيغيّر غير العرض المحلي الخاص بـ هذا اللوحة، ما كيمنح حتى صلاحية في الغرفة. صلاحية الغرفة كتجي من الرتبة الموثقة من الخادم (admin_my_role)، والمضيف كيأعد يتحقق منها في الخادم قبل التنفيذ.</p>';
   var srvRole = adminServerRole();
   h += '<div class="adminMeLine">رتبتي التجريبية هنا: <b>' + escA(ADMIN_ROLES[myRole].label) + '</b>' +
-       ' · الرتبة الموثقة من الخادم دابا: <b>' + escA(ADMIN_ROLES[srvRole].label) + '</b>' +
+       ' · الرتبة الموثقة من الخادم الآن: <b>' + escA(ADMIN_ROLES[srvRole].label) + '</b>' +
        (adminServerRoleState.verified ? '' : ' (ما توثقاتش بعد من الخادم)') +
-       (adminIsModeratorRole(srvRole) ? ' · أفعال الإشراف فالغرفة مفتوحة ليك فالواجهة، والمضيف كيتحقق فالخادم قبل التنفيذ' : ' · ما عندك حتى فعل إشراف فالغرفة من هاد الحساب') + '</div>';
+       (adminIsModeratorRole(srvRole) ? ' · أفعال الإشراف في الغرفة مفتوحة لك في الواجهة، والمضيف يتحقق في الخادم قبل التنفيذ' : ' · ليس لديك أي فعل إشراف في الغرفة من هذا الحساب') + '</div>';
 
   /* اللائحة */
   h += '<div class="gap"></div><span class="label">أعضاء الإدارة (تجريبيين)</span>';
-  if(!isOwner) h += '<p class="hint" style="margin:4px 0 0">غير المالك يقدر يبدل الأدوار ويزيد/يحيّد أعضاء.</p>';
+  if(!isOwner) h += '<p class="hint" style="margin:4px 0 0">غير المالك يستطيع يغيّر الأدوار ويزيد/يزيل أعضاء.</p>';
   s.members.forEach(function(m){
     var selfRow = m.id === s.meId;
     h += '<div class="adminMemberRow' + (selfRow ? " me" : "") + '">' +
          '<span class="adminMemberAv" aria-hidden="true">' + escA((m.name || "?").trim().charAt(0)) + '</span>' +
          '<span class="adminMemberName">' + escA(m.name) + (selfRow ? ' <em>(أنت تجريبياً)</em>' : "") + '</span>' +
          '<select class="adminSel adminRoleSel" data-admin-role="' + escA(m.id) + '"' + (isOwner ? "" : " disabled") + ' aria-label="رتبة ' + escA(m.name) + '">' + adminRoleOptions(m.role) + '</select>' +
-         '<button class="btn ghost sm" type="button" data-admin-del="' + escA(m.id) + '"' + (isOwner && !selfRow ? "" : " disabled") + '>حيّد</button>' +
+         '<button class="btn ghost sm" type="button" data-admin-del="' + escA(m.id) + '"' + (isOwner && !selfRow ? "" : " disabled") + '>أزل</button>' +
          '</div>';
   });
 
   /* زيادة عضو تجريبي */
   h += '<div class="adminAddRow">';
-  h += '<input type="text" id="adminNewName" maxlength="24" placeholder="سمية عضو تجريبي جديد" autocomplete="off"' + (isOwner ? "" : " disabled") + '>';
+  h += '<input type="text" id="adminNewName" maxlength="24" placeholder="اسم عضو تجريبي جديد" autocomplete="off"' + (isOwner ? "" : " disabled") + '>';
   h += '<select id="adminNewRole" class="adminSel" aria-label="رتبة العضو الجديد"' + (isOwner ? "" : " disabled") + '>' + adminRoleOptions("member") + '</select>';
-  h += '<button class="btn sm" type="button" id="adminAddBtn"' + (isOwner ? "" : " disabled") + '>زيد عضو</button>';
+  h += '<button class="btn sm" type="button" id="adminAddBtn"' + (isOwner ? "" : " disabled") + '>أضف عضو</button>';
   h += '</div>';
-  h += '<p class="hint" style="margin:4px 0 0">فالحي، العضو الحقيقي كيجي بحسابو (auth user id من Supabase)، ماشي بسمية مدخلة بيدك — هادي غير باش تجرب اللوحة.</p>';
+  h += '<p class="hint" style="margin:4px 0 0">في النسخة الحية، يأتي العضو الحقيقي بحسابه (auth user id من Supabase)، وليس باسم مدخل يدوياً — هذه فقط لتجربة اللوحة.</p>';
 
-  /* مصفوفة الصلاحيات — غير اللي خدام فعلاً فالمعاينة */
-  h += '<div class="gap"></div><span class="label">شنو كتقدر كل رتبة (فالمعاينة)</span>';
+  /* مصفوفة الصلاحيات — غير اللي خدام فعلاً في المعاينة */
+  h += '<div class="gap"></div><span class="label">ما تستطيع كل رتبة (في المعاينة)</span>';
   h += '<table class="adminMatrix"><thead><tr><th>الصلاحية</th><th>المالك</th><th>مشرف عام</th><th>مشرف غرفة</th><th>عضو</th></tr></thead><tbody>';
   h += '<tr><td>تبديل الأدوار + زيادة/حذف أعضاء</td><td>' + adminTick(true) + '</td><td>' + adminTick(false) + '</td><td>' + adminTick(false) + '</td><td>' + adminTick(false) + '</td></tr>';
-  h += '<tr><td>حيّد لاعب من الغرفة (عبر المضيف)</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(false) + '</td></tr>';
+  h += '<tr><td>أزل لاعب من الغرفة (عبر المضيف)</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(false) + '</td></tr>';
   h += '<tr><td>فرّغ مقعد ميك (عبر المضيف)</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(false) + '</td></tr>';
-  h += '<tr><td>يشوف رتبتو فاللوحة</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td></tr>';
+  h += '<tr><td>ياعرض رتبتو فاللوحة</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td><td>' + adminTick(true) + '</td></tr>';
   h += '</tbody></table>';
-  h += '<p class="hint" style="margin:6px 0 0">ما زال ما خدام فهاد المعاينة: إسكات/منع الكلام من الخادم، بداية الألعاب للمشرف، قفل الغرف، وتغيير الكوينز. هادو للمرحلة الخادمية الجاية، ما كندّعيهمش دابا.</p>';
+  h += '<p class="hint" style="margin:6px 0 0">ما زال ما يعمل فهذا المعاينة: إسكات/منع الكلام من الخادم، بداية الألعاب للمشرف، قفل الغرف، وتغيير العملات. هؤلاء للمرحلة الخادمية الجاية، ما كندّعيهمش الآن.</p>';
 
   /* السجل المحلي */
   if(s.log && s.log.length){
@@ -256,8 +256,8 @@ function adminRender(){
     h += '</ul>';
   }
 
-  h += '<div class="gap"></div><button class="btn ghost sm" type="button" id="adminResetBtn">عاود الأمثلة التجريبية</button>';
-  h += '<p class="hint" style="margin:6px 0 0">الأساس ديال هاد المعاينة: إصلاح المقعد الميت (ghostseat2) فوق الحي 8cb6506، بلا نشر. الحي باقي بلا تغيير حتى تقول «انشر».</p>';
+  h += '<div class="gap"></div><button class="btn ghost sm" type="button" id="adminResetBtn">أعد الأمثلة التجريبية</button>';
+  h += '<p class="hint" style="margin:6px 0 0">الأساس الخاص بـ هذا المعاينة: إصلاح المقعد الميت (ghostseat2) فوق الحي 8cb6506، دون نشر. الحي باقي دون تغيير حتى تقول «انشر».</p>';
 
   box.innerHTML = h;
 
@@ -283,7 +283,7 @@ function adminRender(){
       if(!adminRoleValid(nr)){ adminRender(); return; }
       if(m.role === "owner" && nr !== "owner" && adminOwnerCount(s2) <= 1){
         adminRender();
-        try{ if(typeof showToast === "function") showToast("ما يقدرش يتحيّد آخر مالك"); }catch(e){}
+        try{ if(typeof showToast === "function") showToast("ما يستطيعش يأُزيل آخر مالك"); }catch(e){}
         return;
       }
       var old = ADMIN_ROLES[m.role].label;
@@ -303,12 +303,12 @@ function adminRender(){
       var m = adminFind(id, s2);
       if(!m || id === s2.meId) return;
       if(m.role === "owner" && adminOwnerCount(s2) <= 1){
-        try{ if(typeof showToast === "function") showToast("ما يقدرش يتحيّد آخر مالك"); }catch(e){}
+        try{ if(typeof showToast === "function") showToast("ما يستطيعش يأُزيل آخر مالك"); }catch(e){}
         return;
       }
       s2.members = s2.members.filter(function(x){ return x.id !== id; });
       adminSave();
-      adminLog("تحيّد العضو التجريبي: " + m.name);
+      adminLog("أُزيل العضو التجريبي: " + m.name);
       adminRender();
     });
   });
@@ -320,7 +320,7 @@ function adminRender(){
     var inp = box.querySelector("#adminNewName");
     var rsel = box.querySelector("#adminNewRole");
     var nm = inp ? String(inp.value || "").trim().slice(0,24) : "";
-    if(!nm){ try{ if(typeof showToast === "function") showToast("كتب سمية العضو التجريبي"); }catch(e){} return; }
+    if(!nm){ try{ if(typeof showToast === "function") showToast("اكتب اسم العضو التجريبي"); }catch(e){} return; }
     var nr = rsel && adminRoleValid(rsel.value) ? rsel.value : "member";
     var nid = "demo-" + Date.now().toString(36) + Math.floor(Math.random()*999);
     s2.members.push({ id:nid, name:nm, role:nr });

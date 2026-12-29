@@ -1,8 +1,8 @@
 "use strict";
 /* =============================================================
    BAHJAWI CASINO GAMES · 4) Blackjack · بلاك جاك (فردية)
-   رول واحد 52 ورقة، الديلر كيوقف على 17. بلاك جاك كيدفع 3:2.
-   بلا سبليت وبلا تأمين (مكتوب فالقواعد).
+   رول واحد 52 ورقة، الديلر يتوقف على 17. بلاك جاك يدفع 3:2.
+   دون سبليت وبلا تأمين (مكتوب فالقواعد).
    ============================================================= */
 (function(){
   if(!window.CasinoCore) return;
@@ -37,17 +37,17 @@
     art: "🃏",
     type: "solo",
     name: { ar:"بلاك جاك", fr:"Blackjack", en:"Blackjack" },
-    tag:  { ar:"نتا والديلر · 1 إلى 21", fr:"Vous contre le croupier", en:"You vs the dealer" },
-    typeNote: { ar:"ضد الديلر: فردية، بلا لاعبين آخرين", fr:"Contre le croupier", en:"Against the dealer" },
+    tag:  { ar:"أنت والديلر · 1 إلى 21", fr:"Vous contre le croupier", en:"You vs the dealer" },
+    typeNote: { ar:"ضد الديلر: فردية، دون لاعبين آخرين", fr:"Contre le croupier", en:"Against the dealer" },
     rules: {
       ar: [
-        "فردية: نتا ضد الديلر، بلا لاعبين آخرين فهاد المعاينة.",
-        "الهدف تقرب لـ21 بلا ما تفوت. الأص (A) كيسوى 1 ولا 11.",
-        "اختار الرهان ثم «وزّع». كتاخد ورقتين والديلر ورقة ظاهرة ووحدة مخفية.",
-        "«ورقة» كتزيد ورقة. «وقف» كتسالي دورك. «ضاعف» كتضاعف الرهان بورقة وحدة زايدة.",
-        "الديلر كيجر حتى 17 وكيوقف. بلاك جاك (21 بجوج ورقات) كيدفع 3:2.",
-        "فوت 21 = خسرت دغيا. التعادل = الرهان كيرجع ليك.",
-        "الوضع المجاني بلا كوينز. الكوينز كلها افتراضية ماشي فلوس حقيقية."
+        "فردية: نتا ضد الديلر، دون لاعبين آخرين فهذا المعاينة.",
+        "الهدف تقرب لـ21 دون ما تفوت. الأص (A) يساوي 1 ولا 11.",
+        "اختار الرهان ثم «وزّع». تأخذ ورقتين والديلر ورقة ظاهرة ووحدة مخفية.",
+        "«ورقة» كتأضف ورقة. «أوقف» كتسالي دورك. «ضاعف» تضاعف الرهان بورقة وحدة زايدة.",
+        "الديلر يسحب حتى 17 ويتوقف. بلاك جاك (21 بجوج ورقات) يدفع 3:2.",
+        "فوت 21 = خسرت مباشرة. التعادل = الرهان يرجع ليك.",
+        "الوضع المجاني دون عملات. العملات كلها افتراضية ليس نقود حقيقية."
       ],
       fr: [
         "Solo : vous contre le croupier.",
@@ -76,7 +76,7 @@
         '<div class="csBJTable">' +
           '<div class="csBJLb"><span>' + api.esc(api.tr({ar:"الديلر",fr:"Croupier",en:"Dealer"})) + '</span><b data-ui="dtot">·</b></div>' +
           '<div class="csBJHand" data-ui="dhand"></div>' +
-          '<div class="csBJLb"><span>' + api.esc(api.tr({ar:"نتا",fr:"Vous",en:"You"})) + '</span><b data-ui="ptot">·</b></div>' +
+          '<div class="csBJLb"><span>' + api.esc(api.tr({ar:"أنت",fr:"Vous",en:"You"})) + '</span><b data-ui="ptot">·</b></div>' +
           '<div class="csBJHand" data-ui="phand"></div>' +
         '</div>' +
         '<div class="csRow between" style="margin-top:11px">' +
@@ -89,7 +89,7 @@
           '<button class="csBtn primary" type="button" data-act="deal" style="flex:1">' +
             api.esc(api.tr({ar:"وزّع",fr:"Distribuer",en:"Deal"})) + '</button>' +
           '<button class="csBtn" type="button" data-act="hit" style="flex:1" disabled>' + api.esc(api.tr({ar:"ورقة",fr:"Carte",en:"Hit"})) + '</button>' +
-          '<button class="csBtn" type="button" data-act="stand" style="flex:1" disabled>' + api.esc(api.tr({ar:"وقف",fr:"Rester",en:"Stand"})) + '</button>' +
+          '<button class="csBtn" type="button" data-act="stand" style="flex:1" disabled>' + api.esc(api.tr({ar:"أوقف",fr:"Rester",en:"Stand"})) + '</button>' +
           '<button class="csBtn" type="button" data-act="double" style="flex:1" disabled>' + api.esc(api.tr({ar:"ضاعف",fr:"Doubler",en:"Double"})) + '</button>' +
           '<button class="csBtn ghost" type="button" data-act="clear" style="flex:0 0 auto" title="' + api.esc(api.t("reset")) + '">↺</button>' +
         '</div>';

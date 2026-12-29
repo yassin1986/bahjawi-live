@@ -2,18 +2,18 @@
 /* =============================================================
    BAHJAWI CASINO GAMES · النواة
    -------------------------------------------------------------
-   · الكوينز موحدة: الكازينو كيستعمل نفس رصيد الغرفة والهدايا.
-     ملي محفظة الخادم مفعّلة (wallet-server.js)، الرصيد الحقيقي
-     فالخادم وbh_coins_v1 غير كاش للعرض. بلا خادم: وضع محلي تجريبي.
-   · كوينز افتراضية، ماشي فلوس حقيقية، ماشي شراء.
-   · سجل جولات الكازينو (التاريخ/الإحصاء) كيبقى محفوظ بوحدو فـbj_casino_v1.
-   · كل لعبة وحدة مستقلة، كتسجل راسها هنا فـregister(). هاد الملف ما كيعرفش
+   · العملات موحدة: الكازينو كيستعمل نفس رصيد الغرفة والهدايا.
+     عندما محفظة الخادم مفعّلة (wallet-server.js)، الرصيد الحقيقي
+     في الخادم وbh_coins_v1 غير كاش للعرض. دون خادم: وضع محلي تجريبي.
+   · عملات افتراضية، ليس نقود حقيقية، ليس شراء.
+   · سجل جولات الكازينو (التاريخ/الإحصاء) يبقى محفوظ وحده فـbj_casino_v1.
+   · كل لعبة وحدة مستقلة، تُسجَّل راسها هنا فـregister(). هذا الملف ما كيعرفش
      قواعد حتى لعبة: غير كيرسم الهيكل وكيعطي الـAPI المشترك.
    ============================================================= */
 window.CasinoCore = (function(){
   var LS = "bj_casino_v1";
   var SHARED_KEY = "bh_coins_v1";
-  var START_BAL = 500; /* نفس الرصيد الافتراضي ديال محفظة الغرفة */
+  var START_BAL = 500; /* نفس الرصيد الافتراضي الخاص بـ محفظة الغرفة */
   var MAX_HIST = 60;
 
   /* ---------- الرصيد الموحد: نفس bh_coins_v1 ديال الغرفة والهدايا ---------- */
@@ -80,19 +80,19 @@ window.CasinoCore = (function(){
 
   /* ---------- نصوص الواجهة ---------- */
   var TX = {
-    badge:      { ar:"كوينز بهجاوي الموحدة", fr:"Jetons Bahjawi unifiés", en:"Unified Bahjawi coins" },
-    coinsNote:  { ar:"نفس كوينز بهجاوي ديال الغرفة والهدايا · افتراضية · ماشي فلوس حقيقية · بلا شراء", fr:"Mêmes jetons Bahjawi que salles et cadeaux · virtuels · pas d'argent réel · aucun achat", en:"Same Bahjawi coins as rooms and gifts · virtual · no real money · no purchases" },
-    localNote:  { ar:"الرصيد واحد مع الغرفة والهدايا، والرهان والربح كيتبدلو فنفس المحفظة. كوينز افتراضية فهاد المتصفح، بلا شراء وبلا فلوس حقيقية.", fr:"Solde unique avec les salles et cadeaux : mises et gains modifient le même portefeuille. Jetons virtuels dans ce navigateur, sans achat ni argent réel.", en:"One balance shared with rooms and gifts: stakes and wins change the same wallet. Virtual coins in this browser, no purchases, no real money." },
+    badge:      { ar:"عملات بهجاوي الموحدة", fr:"Jetons Bahjawi unifiés", en:"Unified Bahjawi coins" },
+    coinsNote:  { ar:"نفس عملات بهجاوي الخاص بـ الغرفة والهدايا · افتراضية · ليس نقود حقيقية · دون شراء", fr:"Mêmes jetons Bahjawi que salles et cadeaux · virtuels · pas d'argent réel · aucun achat", en:"Same Bahjawi coins as rooms and gifts · virtual · no real money · no purchases" },
+    localNote:  { ar:"الرصيد واحد مع الغرفة والهدايا، والرهان والربح يتغيرو فنفس المحفظة. عملات افتراضية فهذا المتصفح، دون شراء وبلا نقود حقيقية.", fr:"Solde unique avec les salles et cadeaux : mises et gains modifient le même portefeuille. Jetons virtuels dans ce navigateur, sans achat ni argent réel.", en:"One balance shared with rooms and gifts: stakes and wins change the same wallet. Virtual coins in this browser, no purchases, no real money." },
     serverTag:  { ar:"خادم ✓", fr:"serveur ✓", en:"server ✓" },
     localTag:   { ar:"محلي تجريبي", fr:"local démo", en:"local demo" },
-    serverNote: { ar:"محفظة الخادم مفعّلة: العجلة والسلوت والروليت والنرد كيتسجلو فالخادم. بلاك جاك وبينغو باقيين فالوضع المحلي التجريبي فهاد المرحلة.", fr:"Portefeuille serveur actif : roue, slot, roulette et dés sont enregistrés côté serveur. Blackjack et bingo restent en mode local démo à ce stade.", en:"Server wallet active: wheel, slot, roulette and dice settle on the server. Blackjack and bingo stay in local demo mode at this stage." },
-    serverErr:  { ar:"تعذر الاتصال بالخادم، ما تلعبات حتى جولة وما تقطع والو. عاود المحاولة.", fr:"Serveur injoignable : la manche n'a pas été jouée et rien n'a été débité. Réessaie.", en:"Couldn't reach the server — no round was played and nothing was charged. Try again." },
-    bjLocal:    { ar:"هاد اللعبة كتلعب محليا فالمتصفح فهاد المرحلة (تجريبي)، بلا تسجيل بالخادم.", fr:"Ce jeu reste local dans le navigateur à ce stade (démo), sans enregistrement serveur.", en:"This game stays local in the browser at this stage (demo), with no server settlement." },
+    serverNote: { ar:"محفظة الخادم مفعّلة: العجلة والسلوت والروليت والنرد يُسجَّلو في الخادم. بلاك جاك وبينغو باقيين فالوضع المحلي التجريبي فهذا المرحلة.", fr:"Portefeuille serveur actif : roue, slot, roulette et dés sont enregistrés côté serveur. Blackjack et bingo restent en mode local démo à ce stade.", en:"Server wallet active: wheel, slot, roulette and dice settle on the server. Blackjack and bingo stay in local demo mode at this stage." },
+    serverErr:  { ar:"تعذر الاتصال بالخادم، ما تلعبات حتى جولة وما تقطع والو. أعد المحاولة.", fr:"Serveur injoignable : la manche n'a pas été jouée et rien n'a été débité. Réessaie.", en:"Couldn't reach the server — no round was played and nothing was charged. Try again." },
+    bjLocal:    { ar:"هذا اللعبة تلعب محليا فالمتصفح فهذا المرحلة (تجريبي)، دون تسجيل بالخادم.", fr:"Ce jeu reste local dans le navigateur à ce stade (démo), sans enregistrement serveur.", en:"This game stays local in the browser at this stage (demo), with no server settlement." },
     balance:    { ar:"رصيد بهجاوي", fr:"Solde Bahjawi", en:"Bahjawi balance" },
-    demoRound: { ar:"جولة مجانية · بلا خصم وبلا ربح", fr:"Manche gratuite · sans mise ni gain", en:"Free round · no stake, no payout" },
+    demoRound: { ar:"جولة مجانية · دون خصم وبلا ربح", fr:"Manche gratuite · sans mise ni gain", en:"Free round · no stake, no payout" },
     demoOn:     { ar:"وضع مجاني", fr:"Mode gratuit", en:"Free play" },
-    demoOff:    { ar:"كوينز بهجاوي", fr:"Jetons Bahjawi", en:"Bahjawi coins" },
-    demoHint:   { ar:"وضع مجاني: كتلعب بلا ما تنقص الكوينز، والربح ما كيتزادش.", fr:"Mode gratuit : aucune mise débitée, aucun gain crédité.", en:"Free play: stakes are not charged, winnings are not added." },
+    demoOff:    { ar:"عملات بهجاوي", fr:"Jetons Bahjawi", en:"Bahjawi coins" },
+    demoHint:   { ar:"وضع مجاني: تلعب دون ما تنقص العملات، والربح ما كيتزادش.", fr:"Mode gratuit : aucune mise débitée, aucun gain crédité.", en:"Free play: stakes are not charged, winnings are not added." },
     play:       { ar:"العب", fr:"Jouer", en:"Play" },
     rules:      { ar:"القواعد", fr:"Règles", en:"Rules" },
     rulesTitle: { ar:"القواعد قبل اللعب", fr:"Règles avant de jouer", en:"Rules before you play" },
@@ -100,12 +100,12 @@ window.CasinoCore = (function(){
     back:       { ar:"‹ رجع", fr:"‹ Retour", en:"‹ Back" },
     solo:       { ar:"فردية", fr:"Solo", en:"Solo" },
     group:      { ar:"جماعية", fr:"Multijoueur", en:"Multiplayer" },
-    groupDemo:  { ar:"جماعية فالأصل · هنا كتبقى وحدك بأرقام مولّدة", fr:"Multijoueur à l'origine · ici en solo avec tirages simulés", en:"Multiplayer by design · here solo with simulated draws" },
+    groupDemo:  { ar:"جماعية فالأصل · هنا تبقى وحدك بأرقام مولّدة", fr:"Multijoueur à l'origine · ici en solo avec tirages simulés", en:"Multiplayer by design · here solo with simulated draws" },
     hist:       { ar:"سجل الجولات", fr:"Historique", en:"Round history" },
-    noHist:     { ar:"ما كايناش جولات دابا.", fr:"Aucune manche pour l'instant.", en:"No rounds yet." },
+    noHist:     { ar:"ما موجوداش جولات الآن.", fr:"Aucune manche pour l'instant.", en:"No rounds yet." },
     reset:      { ar:"مسح سجل الكازينو", fr:"Effacer l'historique casino", en:"Clear casino history" },
     resetOk:    { ar:"تمسح سجل الكازينو. الرصيد بقى كيف هو.", fr:"Historique casino effacé. Solde inchangé.", en:"Casino history cleared. Balance unchanged." },
-    resetConfirm:{ ar:"متأكد؟ غادي يتمسح سجل الكازينو بوحدو، والرصيد غادي يبقى كيف هو.", fr:"Sûr ? Seul l'historique casino sera effacé, solde inchangé.", en:"Sure? Only casino history will be cleared, balance stays the same." },
+    resetConfirm:{ ar:"متأكد؟ سوف يتمسح سجل الكازينو وحده، والرصيد سوف يبقى كيف هو.", fr:"Sûr ? Seul l'historique casino sera effacé, solde inchangé.", en:"Sure? Only casino history will be cleared, balance stays the same." },
     soundOn:    { ar:"الصوت", fr:"Son", en:"Sound" },
     win:        { ar:"ربحت", fr:"Gagné", en:"Won" },
     lose:       { ar:"خسرت", fr:"Perdu", en:"Lost" },
@@ -475,7 +475,7 @@ window.CasinoCore = (function(){
       }
       if(act === "reset"){
         if(window.confirm && !window.confirm(t("resetConfirm"))) return;
-        S.hist = []; S.plays = 0; S.wins = 0; syncBal(); save(); /* مسح السجل بوحدو: الرصيد الموحد ما كيتبدلش */
+        S.hist = []; S.plays = 0; S.wins = 0; syncBal(); save(); /* مسح السجل وحده: الرصيد الموحد ما يتغيرش */
         if(cur){ backToHub(); } else { renderCasino(); }
         return;
       }
@@ -495,7 +495,7 @@ window.CasinoCore = (function(){
   }
 
   (function init(){
-    /* نزيدو التبويب بلا ما نمسو shell.js ولا engine.js */
+    /* نزيدو التبويب دون ما نمسو shell.js ولا engine.js */
     try{
       if(window.TABS && window.TABS.indexOf("casino") === -1) window.TABS.push("casino");
       if(window.VIEW_IDS) window.VIEW_IDS.casino = "vCasino";

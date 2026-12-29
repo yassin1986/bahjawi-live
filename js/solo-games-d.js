@@ -15,7 +15,7 @@
       ballsLeft = 9 + level * 2; target = 3 + level;
       rimX0 = 288;
       ball = null; dragging = false; pull = null;
-      api.msg("اسحب للوراء (لتحت-اليسار) وصوّب، وطلق باش تدخل الكرة 🏀 · الهدف " + target + " سلات");
+      api.msg("اسحب للوراء (لتحت-اليسار) وصوّب، وطلق لكي تدخل الكرة 🏀 · الهدف " + target + " سلات");
     }
     function newBall(){
       ball = { x: BALL.x, y: BALL.y, vx: 0, vy: 0, flying: false, rot: 0, prevY: BALL.y };
@@ -32,7 +32,7 @@
     function shootFromPull(){
       if(!ball || ball.flying || dead) return;
       var v = dragVelocity(); if(!v) return;
-      if(v.sp < 180){ api.msg("اسحب أكثر للوراء باش تعطي قوة للضربة"); return; }
+      if(v.sp < 180){ api.msg("اسحب أكثر للوراء لكي تعطي قوة للضربة"); return; }
       ball.vx = v.vx; ball.vy = v.vy; ball.flying = true;
       api.sfx("shoot");
     }
@@ -208,7 +208,7 @@
       wavesTotal = 2 + Math.ceil(level/1.5);
       toSpawn = 0; spawnT = 0; betweenT = 1.2; state2 = "between";
       selSlot = -1; kills = 0;
-      api.msg("اضغط بلاصة بناء، واختار برج 🏹 ولا 💣 بذهب اللعبة (ماشي كوينز بهجاوي)");
+      api.msg("اضغط مكان بناء، واختار برج 🏹 ولا 💣 بذهب اللعبة (ليس عملات بهجاوي)");
     }
     function spawnEnemy(){
       var roll = Math.random();
@@ -224,11 +224,11 @@
     function towerCost(kind){ return kind==="archer"?50:110; }
     function upgradeCost(t){ return Math.round((t.kind==="archer"?40:85) * t.level); }
     function build(kind){
-      if(selSlot < 0){ api.msg("اضغط بلاصة بناء أولاً"); return; }
+      if(selSlot < 0){ api.msg("اضغط مكان بناء أولاً"); return; }
       var s = SLOTS[selSlot];
-      if(s.tower){ api.msg("هاد البلاصة عامرة — طوّر البرج ولا بعو"); return; }
+      if(s.tower){ api.msg("هذا المكان ممتلئة — طوّر البرج ولا بعو"); return; }
       var cost = towerCost(kind);
-      if(gold < cost){ api.msg("🪙 ذهب اللعبة ما كافيش (خاصك " + cost + ")"); api.sfx("hurt"); return; }
+      if(gold < cost){ api.msg("🪙 ذهب اللعبة ما كافيش (تحتاج " + cost + ")"); api.sfx("hurt"); return; }
       gold -= cost;
       s.tower = { kind:kind, level:1, cool:0, slot:selSlot };
       towers.push(s.tower);
@@ -236,15 +236,15 @@
       api.msg(kind==="archer" ? "🏹 برج رامي تبنى!" : "💣 برج مدفع تبنى!");
     }
     function upgradeSel(){
-      if(selSlot < 0 || !SLOTS[selSlot].tower){ api.msg("اختار برج باش تطورو"); return; }
+      if(selSlot < 0 || !SLOTS[selSlot].tower){ api.msg("اختار برج لكي تطورو"); return; }
       var t = SLOTS[selSlot].tower, cost = upgradeCost(t);
-      if(t.level >= 4){ api.msg("هاد البرج وصل لأقصى مستوى ⭐⭐⭐⭐"); return; }
+      if(t.level >= 4){ api.msg("هذا البرج وصل لأقصى مستوى ⭐⭐⭐⭐"); return; }
       if(gold < cost){ api.msg("ذهب اللعبة ما كافيش للتطوير (" + cost + ")"); api.sfx("hurt"); return; }
       gold -= cost; t.level++; api.sfx("win");
       api.msg("⬆️ تطوّر البرج للمستوى " + t.level);
     }
     function sellSel(){
-      if(selSlot < 0 || !SLOTS[selSlot].tower){ api.msg("اختار برج باش تبيعو"); return; }
+      if(selSlot < 0 || !SLOTS[selSlot].tower){ api.msg("اختار برج لكي تبيعو"); return; }
       var t = SLOTS[selSlot].tower;
       var refund = Math.round((towerCost(t.kind) + (t.level-1)*upgradeCost({kind:t.kind,level:1})) * 0.6);
       gold += refund;
@@ -407,7 +407,7 @@
             var t=SLOTS[i].tower;
             api.sfx("click");
             if(t) api.msg("برج " + (t.kind==="archer"?"🏹 رامي":"💣 مدفع") + " مستوى " + t.level + " · طوّر بـ" + upgradeCost(t) + " ولا بيعو");
-            else api.msg("بلاصة خاوية — اختار برج 🏹/💣 من الأزرار لتحت");
+            else api.msg("مكان خاوية — اختار برج 🏹/💣 من الأزرار لتحت");
             return;
           }
         }
@@ -428,13 +428,13 @@
   window.BJSolo.register({
     id: "basket", ico: "🏀", name: "ملك السلة",
     desc: "سحب، صوّب، وزير السلة",
-    how: "شدّ الكانفاس واسحب للوراء باش تصوّب (كالمنجنيق)، وطلق: النقط البيضاء كتوريك المسار. الكرة كترتد من اللوحة والحافة. سجل الهدف ديال السلات قبل ما تسالي الكرات. فالمرحلة 3+ السلة كتحرك!",
+    how: "شدّ الكانفاس واسحب للوراء لكي تصوّب (كالمنجنيق)، وطلق: النقط البيضاء كتوريك المسار. الكرة كترتد من اللوحة والحافة. سجل الهدف الخاص بـ السلات قبل ما تسالي الكرات. فالمرحلة 3+ السلة كتحرك!",
     controls: []
   }, basketGame);
   window.BJSolo.register({
     id: "kingdom", ico: "🏰", name: "حامي المملكة",
     desc: "ابنِ أبراج واحمي القلعة",
-    how: "الأعداء كيتجهو للقلعة 🏰. اضغط بلاصة + باش تختارها، وزر 🏹 رامي (50) ولا 💣 مدفع (110) بذهب اللعبة — ماشي كوينز بهجاوي — باش تبني. اقتل الأعداء باش تجمع الذهب، طوّر الأبراج ولا بيعهم. صمد حتى تسالي كل الموجات.",
+    how: "الأعداء كيتجهو للقلعة 🏰. اضغط مكان + لكي تختارها، وزر 🏹 رامي (50) ولا 💣 مدفع (110) بذهب اللعبة — ليس عملات بهجاوي — لكي تبني. اقتل الأعداء لكي تجمع الذهب، طوّر الأبراج ولا بيعهم. صمد حتى تسالي كل الموجات.",
     controls: [ {a:"archer", label:"🏹 رامي 50"}, {a:"cannon", label:"💣 مدفع 110"}, {a:"upgrade", label:"⬆ طوّر"}, {a:"sell", label:"بيع"} ]
   }, kingdomGame);
 })();
