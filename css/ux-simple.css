@@ -521,3 +521,25 @@ body.uxs #vMsgs .msgsSeg { display: flex; gap: 8px; margin: 4px 0 12px; }
 body.uxs #vMsgs .msgsSeg span { flex: 1 1 0; text-align: center; padding: 8px 6px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255,255,255,.14); color: var(--mut, #b9a8d8); }
 body.uxs #vMsgs .msgsSeg span.on { background: rgba(232,197,90,.18); border-color: rgba(232,197,90,.55); color: #f0d48a; }
 body.uxs #vMsgs .notesList { margin: 4px 0 8px; }
+
+/* --- ORGSIM1229E (preview 29 Dec, above orgmsg1229d, marker orgsim1229e) ---
+   Working simulation inside the dedicated messages view: switch between
+   two clearly-labelled test accounts on this device, send/receive and
+   read simulated member messages, and toggle a simulated follow. All
+   counts are derived from the local simulation actions only. No server,
+   no live publish, and this block contains no room-grid rules and no
+   sound changes. The account page stays separate. */
+body.uxs #vMsgs .simSeg { display:flex; gap:8px; margin:4px 0 12px; }
+body.uxs #vMsgs .simSegBtn { flex:1 1 0; text-align:center; }
+body.uxs #vMsgs .simSegBtn.on { background:rgba(232,197,90,.18); border-color:rgba(232,197,90,.55); color:#f0d48a; }
+body.uxs #vMsgs .simThread { display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; margin:12px 0 4px; padding:4px; }
+body.uxs #vMsgs .simEmpty { padding:12px; border:1px dashed rgba(232,197,90,.35); border-radius:14px; background:rgba(255,255,255,.03); font-size:12.5px; line-height:1.6; color:var(--mut, #b9a8d8); }
+body.uxs #vMsgs .simBubble { display:flex; flex-direction:column; gap:2px; max-width:85%; padding:9px 12px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); }
+body.uxs #vMsgs .simBubble.simMine { align-self:flex-end; background:rgba(232,197,90,.16); border-color:rgba(232,197,90,.45); }
+body.uxs #vMsgs .simBubble.simOther { align-self:flex-start; }
+body.uxs #vMsgs .simWho { font-size:11px; font-weight:700; color:#f0d48a; }
+body.uxs #vMsgs .simBody { font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+body.uxs #vMsgs .simTime { font-size:10.5px; color:var(--mut, #b9a8d8); }
+body.uxs #vMsgs .simComposer { opacity:1; }
+body.uxs #vMsgs .simFollowRow { margin:0 0 10px; }
+body.uxs #vMsgs #simFollowToggle { margin-top:4px; }

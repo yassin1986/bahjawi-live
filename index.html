@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=orgmsg1229d">
+<link rel="stylesheet" href="css/ux-simple.css?v=orgsim1229e">
 </head>
 <body class="uxs">
 
@@ -300,33 +300,49 @@
           </div>
   </section>
 
-  <!-- ===================== الرسائل والمتابعة (معاينة orgmsg1229d) ===================== -->
+  <!-- ===================== الرسائل والمتابعة (محاكاة orgsim1229e) ===================== -->
   <section id="vMsgs" class="view" hidden>
     <div class="wrap">
       <div class="roomsHead"><h2>الرسائل</h2></div>
       <div class="card msgsCard">
+        <span class="label">🧪 تتصفح دابا بصفة</span>
+        <span class="msgsTag">محاكاة — ماشي سيرفر</span>
+        <p class="msgsHint">هادو <b>حسابات تجريبية للاختبار فقط</b> على هاد الجهاز، ماشي أعضاء حقيقيين. بدّل الحساب باش تشوف نفس الرسائل والمتابعة من الجهة الأخرى. البيانات كتبقى فهاد الجهاز بوحدو.</p>
+        <div class="simSeg" role="group" aria-label="تبديل الحساب التجريبي">
+          <button class="btn ghost simSegBtn on" type="button" id="simAsA">حساب تجريبي أ</button>
+          <button class="btn ghost simSegBtn" type="button" id="simAsB">حساب تجريبي ب</button>
+        </div>
+        <p class="msgsHint">كنتصفح دابا بصفة: <b id="simMeName">حساب تجريبي أ</b></p>
+      </div>
+      <div class="card msgsCard">
         <span class="label">💬 رسائل بين الأعضاء</span>
-        <span class="msgsTag">معاينة — حتى يتربط بالسيرفر</span>
-        <p class="msgsHint">محادثاتك مع الأعضاء غتبان هنا. الإرسال الحقيقي ماشي خدام دابا، وهادي غير بنية المعاينة بلا أعضاء وهميين.</p>
-        <div class="msgsRow"><span class="msgsAv" aria-hidden="true">؟</span><span class="msgsTx"><b>محادثة عضو</b><small>آخر رسالة غتبان هنا ملي يتربط بالسيرفر</small></span></div>
-        <div class="msgsComposer"><input type="text" placeholder="اكتب رسالة لعضو…" disabled><button class="btn" type="button" disabled>صيفط</button></div>
+        <span class="msgsTag">محاكاة — حتى يتربط بالسيرفر</span>
+        <p class="msgsHint">رسائل المحاكاة خدامة هنا بين الحسابين التجريبيين فقط. الإرسال الحقيقي بين الأعضاء ماشي مربوط بالسيرفر دابا.</p>
+        <div class="msgsRow"><span class="msgsAv" id="simOtherShort" aria-hidden="true">ب</span><span class="msgsTx"><b id="simOtherName">حساب تجريبي ب</b><small>حساب تجريبي للاختبار فقط</small></span></div>
+        <div class="simThread" id="simThread" aria-live="polite"></div>
+        <p class="msgsHint" id="simUnread">ما كاين حتى رسالة جديدة فالمحاكاة</p>
+        <div class="msgsComposer simComposer"><input type="text" id="simMsgInput" maxlength="2000" placeholder="اكتب رسالة تجريبية…" autocomplete="off"><button class="btn" type="button" id="simMsgSend">صيفط</button></div>
         <p class="msgsHint">شات الغرفة باقي خدام كيف ما هو داخل الغرفة.</p>
+        <button class="btn ghost sm" type="button" id="simClearBtn">مسح بيانات المحاكاة</button>
       </div>
       <div class="card msgsCard">
         <span class="label">👥 المتابعة بين الأعضاء</span>
-        <span class="msgsTag">معاينة — حتى يتربط بالسيرفر</span>
-        <p class="msgsHint">الأعضاء لي كتابعهم ولي كيتابعوك غيبقاو هنا. المتابعة ماشي مربوطة بالسيرفر دابا، وبلا أرقام متابعين مخترعة وبلا أعضاء وهميين.</p>
-        <div class="msgsSeg"><span class="on">أتابع</span><span>يتابعني</span></div>
-        <div class="msgsRow"><span class="msgsAv" aria-hidden="true">؟</span><span class="msgsTx"><b>ما كاين حتى عضو دابا</b><small>غيبينو هنا ملي تتربط المتابعة بالسيرفر</small></span></div>
+        <span class="msgsTag">محاكاة — حتى يتربط بالسيرفر</span>
+        <p class="msgsHint">المتابعة هنا تجريبية على هاد الجهاز. الأرقام محسوبة من أفعال المحاكاة هنا فقط، ماشي متابعين حقيقيين.</p>
+        <div class="simSeg" role="group" aria-label="قوائم المتابعة فالمحاكاة">
+          <button class="btn ghost simSegBtn on" type="button" id="simFollowTabFollowing">أتابع (<span id="simFollowingCount">0</span>)</button>
+          <button class="btn ghost simSegBtn" type="button" id="simFollowTabFollowers">يتابعني (<span id="simFollowerCount">0</span>)</button>
+        </div>
+        <div id="simFollowList"></div>
+        <button class="btn sm" type="button" id="simFollowToggle">تابع الحساب التجريبي الآخر</button>
       </div>
       <div class="card msgsCard">
         <span class="label">🔔 إشعارات الغرف</span>
         <ul class="notesList" id="msgsNotesList"></ul>
-        <p class="msgsHint">الرسائل الخاصة بين شخصين ما زال ما خداماش.</p>
+        <p class="msgsHint">الرسائل الخاصة الحقيقية بين شخصين ما زال ما مربوطة بالسيرفر — اللي فوق محاكاة تجريبية محلية فقط.</p>
       </div>
     </div>
   </section>
-
   <!-- ===================== الغرفة ===================== -->
   <section id="vRoom" class="view roomWorld" hidden>
     <div class="rwInner">
@@ -647,10 +663,10 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=orgmsg1229d"></script>
+<script src="js/engine.js?v=orgsim1229e"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
-<script src="js/shell.js?v=orgmsg1229d"></script>
+<script src="js/shell.js?v=orgsim1229e"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=auth2"></script>

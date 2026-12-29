@@ -176,15 +176,170 @@ function renderMeTab(){
   try{ if(window.BHAdmin) BHAdmin.render(); }catch(e){}
 }
 
-/* ---------- شاشة «الرسائل» (معاينة orgmsg1229d): محادثات ومتابعة بين الأعضاء
-   هيكل معاينة فقط حتى يربط بالسيرفر — بلا إرسال حقيقي، بلا أعضاء وهميين،
-   بلا أرقام متابعين مخترعة. «حسابي» كيبقى بوحدو بلا تغيير. */
+/* ---------- شاشة «الرسائل» (محاكاة orgsim1229e): رسائل ومتابعة بين حسابات تجريبية
+   تجربة محاكاة على هاد الجهاز فقط حتى يتربط بالسيرفر فمرحلتو: بيانات محلية
+   (localStorage) بين حسابين تجريبيين للاختبار، موسومة محاكاة بوضوح، بلا إرسال
+   حقيقي بين الأعضاء، بلا تقديم حسابات تجريبية كأعضاء حقيقيين، وبلا أرقام
+   متابعين مخترعة — العدادات محسوبة من أفعال المحاكاة هنا فقط.
+   «حسابي» كيبقى بوحدو بلا تغيير. */
+var SIM_KEY_1229E = "bj_orgsim1229e_v1";
+var SIM_PEOPLE_1229E = {
+  "qa-a": { id:"qa-a", name:"حساب تجريبي أ", short:"أ" },
+  "qa-b": { id:"qa-b", name:"حساب تجريبي ب", short:"ب" }
+};
+var simFollowView1229e = "following";
+var simWired1229e = false;
+var simCache1229e = null;
+function simLoad1229e(){
+  if(simCache1229e) return simCache1229e;
+  var d = { as:"qa-a", msgs:[], follows:[], readAt:{} };
+  try{
+    var o = JSON.parse(localStorage.getItem(SIM_KEY_1229E) || "null");
+    if(o && SIM_PEOPLE_1229E[o.as]){
+      d.as = o.as;
+      if(o.msgs instanceof Array){
+        d.msgs = o.msgs.filter(function(m){
+          return m && SIM_PEOPLE_1229E[m.from] && SIM_PEOPLE_1229E[m.to] && m.from !== m.to && typeof m.body === "string" && m.body && isFinite(m.at);
+        });
+      }
+      if(o.follows instanceof Array){
+        var seen = {};
+        d.follows = o.follows.filter(function(f){
+          if(!f || !SIM_PEOPLE_1229E[f.from] || !SIM_PEOPLE_1229E[f.to] || f.from === f.to) return false;
+          var k = f.from + ">" + f.to;
+          if(seen[k]) return false;
+          seen[k] = 1;
+          return true;
+        });
+      }
+      if(o.readAt && typeof o.readAt === "object") d.readAt = o.readAt;
+    }
+  }catch(e){}
+  simCache1229e = d;
+  return d;
+}
+function simSave1229e(d){
+  simCache1229e = d;
+  try{ localStorage.setItem(SIM_KEY_1229E, JSON.stringify(d)); }catch(e){}
+}
+function simOther1229e(d){ return d.as === "qa-a" ? "qa-b" : "qa-a"; }
+function simSend1229e(){
+  var inp = $("simMsgInput"); if(!inp) return;
+  var body = String(inp.value || "").replace(/^\s+|\s+$/g, "");
+  if(!body){ try{ inp.focus(); }catch(e){} return; }
+  var d = simLoad1229e(), other = simOther1229e(d), now = Date.now();
+  d.msgs.push({ id:"m" + now + "-" + d.msgs.length, from:d.as, to:other, body:body.slice(0, 2000), at:now });
+  d.readAt[d.as] = now;
+  simSave1229e(d);
+  inp.value = "";
+  renderMsgsTab();
+  try{ inp.focus(); }catch(e){}
+}
 function renderMsgsTab(){
   var nl = $("msgsNotesList");
   if(nl && !nl.innerHTML){
     nl.innerHTML = '<li><span class="k">✓</span> ' + esc(t("notesWork")) + '</li>' +
                    '<li><span class="k">👥</span> ' + esc(t("notesSolo")) + '</li>' +
                    '<li><span class="k">…</span> ' + esc(t("notesPend")) + '</li>';
+  }
+  var d = simLoad1229e();
+  var me = SIM_PEOPLE_1229E[d.as], otherId = simOther1229e(d), other = SIM_PEOPLE_1229E[otherId];
+  if(!me || !other) return;
+  if(!simWired1229e){
+    simWired1229e = true;
+    var aBtn = $("simAsA"), bBtn = $("simAsB"), sendBtn = $("simMsgSend"), inp = $("simMsgInput");
+    var clearBtn = $("simClearBtn"), togBtn = $("simFollowToggle");
+    var tabF = $("simFollowTabFollowing"), tabR = $("simFollowTabFollowers");
+    if(aBtn) aBtn.addEventListener("click", function(){ var x = simLoad1229e(); x.as = "qa-a"; simSave1229e(x); renderMsgsTab(); });
+    if(bBtn) bBtn.addEventListener("click", function(){ var x = simLoad1229e(); x.as = "qa-b"; simSave1229e(x); renderMsgsTab(); });
+    if(sendBtn){
+      sendBtn.addEventListener("pointerdown", function(ev){ ev.preventDefault(); simSend1229e(); });
+      sendBtn.addEventListener("click", function(){ simSend1229e(); });
+    }
+    if(inp) inp.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); simSend1229e(); } });
+    if(clearBtn) clearBtn.addEventListener("click", function(){
+      var x = simLoad1229e(); x.msgs = []; x.follows = []; x.readAt = {}; simSave1229e(x); renderMsgsTab();
+    });
+    if(togBtn) togBtn.addEventListener("click", function(){
+      var x = simLoad1229e(), oth = simOther1229e(x), found = -1;
+      x.follows.forEach(function(f, i){ if(f.from === x.as && f.to === oth) found = i; });
+      if(found >= 0) x.follows.splice(found, 1);
+      else x.follows.push({ from:x.as, to:oth });
+      simSave1229e(x); renderMsgsTab();
+    });
+    if(tabF) tabF.addEventListener("click", function(){ simFollowView1229e = "following"; renderMsgsTab(); });
+    if(tabR) tabR.addEventListener("click", function(){ simFollowView1229e = "followers"; renderMsgsTab(); });
+  }
+  var meNameEl = $("simMeName"); if(meNameEl) meNameEl.textContent = me.name;
+  var otherNameEl = $("simOtherName"); if(otherNameEl) otherNameEl.textContent = other.name;
+  var otherShortEl = $("simOtherShort"); if(otherShortEl) otherShortEl.textContent = other.short;
+  var aBtn2 = $("simAsA"), bBtn2 = $("simAsB");
+  if(aBtn2) aBtn2.classList.toggle("on", d.as === "qa-a");
+  if(bBtn2) bBtn2.classList.toggle("on", d.as === "qa-b");
+  var inp2 = $("simMsgInput");
+  if(inp2) inp2.placeholder = "رسالة تجريبية من " + me.short + " إلى " + other.short + "…";
+  var pair = d.msgs.filter(function(m){
+    return (m.from === d.as && m.to === otherId) || (m.from === otherId && m.to === d.as);
+  }).sort(function(x, y){ return (x.at - y.at) || String(x.id).localeCompare(String(y.id)); });
+  var beforeRead = Number(d.readAt[d.as] || 0), unread = 0, maxAt = beforeRead;
+  pair.forEach(function(m){
+    if(m.at > maxAt) maxAt = m.at;
+    if(m.to === d.as && m.at > beforeRead) unread++;
+  });
+  var thread = $("simThread");
+  if(thread){
+    if(!pair.length){
+      thread.innerHTML = '<div class="simEmpty">ما كاينة حتى رسالة تجريبية دابا — صيفط أول رسالة، وبدّل الحساب باش تشوفها من الجهة الأخرى.</div>';
+    }else{
+      var h = "";
+      pair.forEach(function(m){
+        var mine = m.from === d.as;
+        var who = SIM_PEOPLE_1229E[m.from];
+        var when = "";
+        try{ when = new Date(m.at).toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }); }catch(e){}
+        h += '<div class="simBubble ' + (mine ? "simMine" : "simOther") + '">' +
+             '<span class="simWho">' + esc(who ? who.name : "?") + '</span>' +
+             '<span class="simBody">' + esc(m.body) + '</span>' +
+             '<span class="simTime">' + esc(when) + '</span></div>';
+      });
+      thread.innerHTML = h;
+    }
+    try{ thread.scrollTop = thread.scrollHeight; }catch(e){}
+  }
+  var unreadEl = $("simUnread");
+  if(unreadEl) unreadEl.textContent = unread ? ("رسائل جديدة فالمحاكاة: " + unread + " — كتشوفها دابا فالخيط") : "ما كاين حتى رسالة جديدة فالمحاكاة";
+  if(maxAt > beforeRead){ d.readAt[d.as] = maxAt; simSave1229e(d); }
+  var following = [], followers = [];
+  d.follows.forEach(function(f){
+    if(f.from === d.as) following.push(f.to);
+    if(f.to === d.as) followers.push(f.from);
+  });
+  var fcEl = $("simFollowingCount"); if(fcEl) fcEl.textContent = String(following.length);
+  var frEl = $("simFollowerCount"); if(frEl) frEl.textContent = String(followers.length);
+  var tabF2 = $("simFollowTabFollowing"), tabR2 = $("simFollowTabFollowers");
+  if(tabF2) tabF2.classList.toggle("on", simFollowView1229e === "following");
+  if(tabR2) tabR2.classList.toggle("on", simFollowView1229e === "followers");
+  var flist = $("simFollowList");
+  if(flist){
+    var ids = simFollowView1229e === "following" ? following : followers;
+    if(!ids.length){
+      flist.innerHTML = '<div class="simEmpty">' + (simFollowView1229e === "following"
+        ? "ما كاتتابع حتى حساب تجريبي دابا فالمحاكاة — دوس زر المتابعة لتحت."
+        : "حتى حساب تجريبي ما كيتابعك دابا فالمحاكاة.") + '</div>';
+    }else{
+      var fh = "";
+      ids.forEach(function(pid){
+        var pp = SIM_PEOPLE_1229E[pid]; if(!pp) return;
+        fh += '<div class="msgsRow simFollowRow"><span class="msgsAv" aria-hidden="true">' + esc(pp.short) + '</span>' +
+              '<span class="msgsTx"><b>' + esc(pp.name) + '</b><small>حساب تجريبي للاختبار فقط</small></span></div>';
+      });
+      flist.innerHTML = fh;
+    }
+  }
+  var tog2 = $("simFollowToggle");
+  if(tog2){
+    var isFollowing = following.indexOf(otherId) >= 0;
+    tog2.textContent = isFollowing ? ("كتابع " + other.name + " • إلغاء المتابعة") : ("تابع " + other.name);
   }
 }
 
