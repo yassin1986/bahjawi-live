@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=org1229a">
+<link rel="stylesheet" href="css/ux-simple.css?v=orgpanel1229b">
 </head>
 <body class="uxs">
 
@@ -226,7 +226,7 @@
       <div class="roomsHead"><h2>حسابي</h2></div>
       <div class="card meHead">
         <span class="meAv" id="meAv">ب</span>
-        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز بهجاوي</i></span>
+        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز بهجاوي</i><i id="meId" dir="ltr" hidden></i></span>
       </div>
       <div class="meStats">
         <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>كوينز</span></div>
@@ -279,7 +279,7 @@
         <span class="label">🛡️ إدارة الموقع</span>
         <p class="hint" style="margin:8px 0 0">كنحمّلو اللوحة…</p>
       </div>
-      <div class="card">
+      <div class="card" id="meDailyCard">
         <span class="label">المكافأة اليومية وآخر العمليات</span>
         <p class="hint" id="dailyStatus" style="margin:8px 0">…</p>
         <button class="btn" type="button" id="dailyClaimBtn">خذ مكافأة اليوم</button>
@@ -288,7 +288,7 @@
         <div id="walletLedger" style="margin-top:6px"></div>
         <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
       </div>
-<div class="card">
+<div class="card" id="meQuickCard">
         <span class="label">تنقل سريع</span>
         <div class="meGrid">
           <button class="meLink" type="button" data-tab="home"><span aria-hidden="true">🏠</span><span>الرئيسية</span></button>
@@ -331,7 +331,7 @@
       <div class="rwCtl">
         <button class="ctlBtn" type="button" id="chatToggle" aria-label="الشات">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 5.5h16v10H9l-5 4z"/></svg>
-          <span>شات</span>
+          <span>رسالة</span>
         </button>
         <button class="ctlBtn micCtl" type="button" id="micBtn" aria-pressed="false">
           <span class="micIco" aria-hidden="true">
@@ -345,7 +345,7 @@
         </button>
         <button class="ctlBtn" type="button" id="giftOpen" aria-label="هدايا">
           <span aria-hidden="true" style="font-size:19px">🎁</span>
-          <span>هدية</span>
+          <span>هدايا</span>
         </button>
         <button class="ctlBtn" type="button" id="gameToggle" aria-label="ألعاب">
           <span aria-hidden="true" style="font-size:19px">🎲</span>
@@ -624,7 +624,7 @@
 <script src="js/engine.js?v=chatkb5"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
-<script src="js/shell.js?v=org1229a"></script>
+<script src="js/shell.js?v=orgpanel1229b"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=auth2"></script>

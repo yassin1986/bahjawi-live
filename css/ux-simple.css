@@ -239,3 +239,249 @@ body.uxs .orgSetRow .orgSetNote + .btn { margin-inline-start: 0; }
 body.uxs .orgMusic { background: linear-gradient(90deg, rgba(233,189,88,.14), rgba(233,189,88,0)); border-radius: 12px; padding-inline: 8px; }
 body.uxs .orgSignOut { color: #ff7a7f; width: 100%; }
 body.uxs #meSignOutRow { justify-content: center; }
+
+/* --- ORG-PANEL-PROFILE1229B (معاينة 29 ديسمبر، فوق org1229a، علامة orgpanel1229b) ---
+   توضيح ياسين A2480758 + A2480836: الترتيب وقوة الكتابة، بشكل أنيق.
+   الغرفة: المقاعد كيبقاو كيف هما بلا أي تغيير فالشكل/الحجم/التوزيع/الحالات
+   (ممنوع هنا أي قاعدة تخص المقاعد)؛ كنبدلو غير تنظيم شريط الأدوات الموجود
+   أصلاً تحت المقاعد لبانل «الأدوات الأساسية» بالأزرار الخدامة الحالية فقط:
+   رسالة (chatToggle)، الميك (طلب الميك/طفي/شعل بنفس الزر الحالي)،
+   طلب الكلمة (handBtn ملي كيتفعّل)، هدايا، ألعاب، شارك.
+   ما كاين حتى رقم حظ ولا إخفاء تأثير ولا إعداد إطار ولا وقت افتتاح:
+   هادوك ما عندناش خدامين، ما كنخترعوهمش. الموسيقى كتبقى داخل الإعدادات.
+   الحساب: ترتيب صفحة البروفايل بحال المرجع بالبيانات الحقيقية فقط
+   (حرف الصورة، الاسم، الكوينز، ID الحقيقي ملي داخل، إحصائيات محسوبة)؛
+   ما كاين حتى VIP ولا ألماس ولا حقيبة/محل/مهمة ولا شارة/توثيق وهمية،
+   حيت ما عندنا ليهم حتى سيرفر. بلا مساس بالصوت/الميك/الانضمام/المحفظة/
+   الهدايا/الدخول: CSS عرضي + ترتيب، والمنطق كيبقى كيف هو. */
+body.uxs #vMe .wrap { display: flex; flex-direction: column; }
+body.uxs #vMe .wrap > * { order: 10; }
+body.uxs #vMe .roomsHead { display: none !important; }
+body.uxs #vMe .meHead { order: 1; align-items: center; padding: 14px 16px; margin-top: 2px; }
+body.uxs #vMe .meAv { width: 64px; height: 64px; font-size: 26px; flex: 0 0 64px; }
+body.uxs #vMe .meTx b { font-size: 17px; }
+body.uxs #vMe #meId {
+  font-style: normal; font-family: ui-monospace, Menlo, monospace;
+  font-size: 10px; color: var(--muted2, #a89aa4); word-break: break-all;
+}
+body.uxs #vMe #meId[hidden] { display: none !important; }
+body.uxs #vMe .meStats { order: 2; }
+body.uxs #vMe #meQuickCard { order: 3; }
+body.uxs #vMe #meWalletCard {
+  order: 4;
+  background: linear-gradient(160deg, rgba(245,197,66,.22), rgba(46,16,84,.55));
+  border: 1px solid rgba(245,197,66,.45);
+}
+body.uxs #vMe #meWalletVal { font-size: 22px; color: #ffe9a8; }
+body.uxs #vMe #bhAuthSlot { order: 5; }
+body.uxs #vMe #mePagesCard { order: 6; }
+body.uxs #vMe #meSettingsCard { order: 7; }
+body.uxs #vMe #meFriendsCard { order: 8; }
+body.uxs #vMe #meNotifCard { order: 9; }
+body.uxs #vMe #meDailyCard { order: 11; }
+body.uxs #vMe #adminCard { order: 12; }
+body.uxs #vMe #bj3Me { order: 13; }
+
+@media (max-width: 900px) {
+  body.uxs.inroom { --orgPanelH: 216px; }
+  body.uxs.inroom:not(.kbOpen) .rwInner {
+    grid-template-rows: 38px 16px auto minmax(0, 1fr) var(--orgPanelH) !important;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl {
+    grid-row: 5; height: var(--orgPanelH); min-height: 0;
+    display: flex !important; flex-wrap: wrap; align-content: flex-start; justify-content: center;
+    gap: 4px 6px; padding: 8px 10px 58px; margin: 0 !important;
+    background: linear-gradient(180deg, rgba(26,10,46,.93), rgba(14,5,26,.97));
+    border: 1px solid rgba(245,197,66,.28); border-radius: 20px;
+    box-shadow: 0 -6px 24px rgba(0,0,0,.35); overflow: hidden;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl::before {
+    content: "الأدوات الأساسية"; flex: 0 0 100%;
+    font-size: 13px; font-weight: 900; color: #ffe9a8; text-align: start; line-height: 20px;
+  }
+  body.uxs.inroom .rwCtl .ctlBtn[hidden] { display: none !important; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl .ctlBtn {
+    position: static !important; width: 22%; max-width: 76px; height: 64px; min-height: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px;
+    padding: 2px 0 0 !important; margin: 0 !important;
+    background: none !important; border: 0 !important; box-shadow: none !important;
+    color: #fff8ef; font-size: 11px; font-weight: 800; line-height: 1.2;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle svg {
+    width: 46px; height: 46px; padding: 11px; box-sizing: border-box; border-radius: 50%;
+    background: rgba(255,248,233,.10); border: 1px solid rgba(245,197,66,.35); color: #fff8ef;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle > span { display: block !important; font-size: 11px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn { font-size: 21px; line-height: 1.1; color: #ffe9a8; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtnTxt {
+    display: block; font-size: 11px; font-weight: 800; color: #fff8ef;
+    margin-top: 3px; white-space: nowrap;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn > span:first-child {
+    width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 21px; background: rgba(255,248,233,.10); border: 1px solid rgba(245,197,66,.35);
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtnTxt { display: block !important; font-size: 11px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen > span:first-child,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle > span:first-child {
+    width: 46px !important; height: 46px !important;
+    background: rgba(255,248,233,.10) !important; border: 1px solid rgba(245,197,66,.35) !important;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen > span:last-child,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle > span:last-child {
+    display: block !important; font-size: 11px;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:first-child {
+    width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 20px; background: rgba(255,248,233,.10); border: 1px solid rgba(245,197,66,.35);
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:last-child { display: block; font-size: 11px; }
+  body.uxs.inroom:not(.kbOpen) .chatCard {
+    inset-inline-start: 8px; inset-inline-end: 8px;
+    bottom: calc(6px + env(safe-area-inset-bottom)); z-index: 9;
+  }
+  body.uxs.inroom:not(.kbOpen) .chatCard .chatList {
+    margin: 0 0 calc(var(--orgPanelH) - 46px) 0 !important; max-height: 84px !important;
+  }
+  body.uxs.inroom:not(.kbOpen) .chatCard .voiceRecBar { width: 100% !important; }
+  body.uxs.inroom:not(.kbOpen) .rwPillRow {
+    bottom: calc(var(--orgPanelH) + 12px + env(safe-area-inset-bottom)) !important;
+  }
+  body.uxs.inroom.gamePicked #hostBox,
+  body.uxs.inroom:has(#hostBox #resumeBtn:not([hidden])) #hostBox {
+    bottom: calc(var(--orgPanelH) + 8px + env(safe-area-inset-bottom)) !important;
+  }
+  body.uxs.inroom #renRow {
+    bottom: calc(var(--orgPanelH) + 52px + env(safe-area-inset-bottom)) !important;
+  }
+  /* الكيبورد محلول: البانل كيرجع لصف 52px العادي (الميك + حقل الشات)،
+     بحال السلوك الحالي بلا تغيير فالإرسال. */
+  body.uxs.inroom.kbOpen .rwCtl {
+    height: 52px; padding: 0; background: transparent; border: 0;
+    box-shadow: none; border-radius: 0; overflow: visible; align-content: center;
+  }
+  body.uxs.inroom.kbOpen .rwCtl::before { display: none !important; content: none !important; }
+  body.uxs.inroom.kbOpen .rwCtl #micBtn { width: 54px; height: 52px; flex: none; }
+  body.uxs.inroom.kbOpen .rwCtl #micBtnTxt { font-size: 8px; margin-top: 1px; }
+  body.uxs.inroom.kbOpen .chatCard { inset-inline-end: 70px !important; }
+  body.uxs.inroom.kbOpen .chatCard .chatList { margin: 0 0 44px -62px !important; }
+  body.uxs.inroom.kbOpen .chatCard .voiceRecBar { width: calc(100% + 62px) !important; }
+  body.uxs.inroom.kbOpen.gamePicked #hostBox,
+  body.uxs.inroom.kbOpen:has(#hostBox #resumeBtn:not([hidden])) #hostBox {
+    bottom: calc(52px + 44px + 8px + env(safe-area-inset-bottom)) !important;
+  }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  body.uxs.inroom { --orgPanelH: 200px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl .ctlBtn { height: 58px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle svg { width: 42px; height: 42px; padding: 10px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn > span:first-child,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:first-child { width: 42px; height: 42px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen > span:first-child,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle > span:first-child { width: 42px !important; height: 42px !important; }
+}
+@media (max-width: 900px) and (max-height: 600px) {
+  body.uxs.inroom { --orgPanelH: 178px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl .ctlBtn { height: 53px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle svg { width: 38px; height: 38px; padding: 9px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn > span:first-child,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:first-child { width: 38px; height: 38px; font-size: 17px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen > span:first-child,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle > span:first-child { width: 38px !important; height: 38px !important; }
+}
+
+/* ORG-PANEL-FIX1229B1 (تصحيح محاكاة orgpanel1229b): قواعد trial-room
+   القديمة بالـID كانت كتفرض عرض/ارتفاع صغير على أزرار الشات/الطلب/المشاركة/
+   الميك، فالبانل تجمع فصف واحد والأيقونات تعصّرت. هاد التصحيح كيعطي كل زر
+   نفس المقاس بالـID، وكيدفع عنوان البانل شوية على الحافة باش ما يتقصّش
+   بالركن المدوّر. بلا أي مساس بالمقاعد ولا بالمنطق. */
+@media (max-width: 900px) {
+  body.uxs.inroom:not(.kbOpen) .rwCtl::before { padding-inline-start: 14px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn {
+    width: 22%; max-width: 76px; height: 64px; flex: none;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn { font-size: 23px !important; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtnTxt { font-size: 11px !important; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle svg { flex: none; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn > span:first-child { flex: none; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:first-child { flex: none; }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn { height: 58px; }
+}
+@media (max-width: 900px) and (max-height: 600px) {
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn { height: 53px; }
+}
+
+/* ORG-PANEL-FIX1229B2: trial-room كتفرض على أزرار الشات/الطلب/المشاركة
+   مقاس 34px دائري !important وعلى أيقوناتهم قياسات !important، فكانوا
+   كيغلّبو قواعد البانل العادية ويتجمعو فصف واحد. هنا كنكتبو نفس القياسات
+   بالـID وبـ!important باش كل زر فالبانل ياخد 22% ويتلفو الأيقونات فدوائر
+   كاملة، والميك كياخد دائرة عبر ::before حيت المحرك كيعاود يكتب محتوى
+   الزر (النص الأصلي كيتخبى بـfont-size:0 والـlabel كيبقى). */
+@media (max-width: 900px) {
+  body.uxs.inroom { --orgPanelH: 224px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn {
+    width: 22% !important; max-width: 76px; height: 64px !important; order: 0 !important;
+    background: none !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn { font-size: 0 !important; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn::before {
+    content: "🎙️"; font-size: 23px; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-items: center; flex: none;
+    background: rgba(255,248,233,.10); border: 1px solid rgba(245,197,66,.35);
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtnTxt { white-space: nowrap; font-size: 11px !important; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn > span:first-child {
+    width: 46px !important; height: 46px !important; font-size: 21px !important; flex: none;
+    background: rgba(255,248,233,.10) !important; border: 1px solid rgba(245,197,66,.35) !important;
+  }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:first-child {
+    width: 46px !important; height: 46px !important; font-size: 20px !important; flex: none;
+    background: rgba(255,248,233,.10) !important; border: 1px solid rgba(245,197,66,.35) !important;
+  }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  body.uxs.inroom { --orgPanelH: 212px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn { height: 58px !important; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn::before { width: 42px; height: 42px; font-size: 20px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn > span:first-child,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:first-child { width: 42px !important; height: 42px !important; }
+}
+@media (max-width: 900px) and (max-height: 600px) {
+  body.uxs.inroom { --orgPanelH: 200px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #giftOpen,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #gameToggle,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn { height: 53px !important; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #micBtn::before { width: 38px; height: 38px; font-size: 18px; }
+  body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn > span:first-child,
+  body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:first-child { width: 38px !important; height: 38px !important; }
+}

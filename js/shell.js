@@ -158,7 +158,14 @@ function renderMeTab(){
   var soBtn = $("meSignOutBtn");
   var syncSignOut = function(){
     var row = $("meSignOutRow"), card = $("bhAuthCard");
-    if(row && card) row.style.display = (card.getAttribute("data-state") === "signedin") ? "" : "none";
+    var signedIn = !!(card && card.getAttribute("data-state") === "signedin");
+    if(row && card) row.style.display = signedIn ? "" : "none";
+    var mid = $("meId"), uidEl = $("bhUid");
+    if(mid){
+      var uidTxt = uidEl ? String(uidEl.textContent || "").trim() : "";
+      if(signedIn && uidTxt && uidTxt !== "…" && uidTxt !== "(ما كاينش)"){ mid.textContent = "ID: " + uidTxt; mid.hidden = false; }
+      else { mid.textContent = ""; mid.hidden = true; }
+    }
   };
   if(soBtn && !soBtn.dataset.orgWired){
     soBtn.dataset.orgWired = "1";
