@@ -682,7 +682,7 @@ function initApp(){
       grid._wired = true;
       grid.addEventListener("click", function(ev){
         var b = ev.target.closest("[data-seat]"); if(!b) return;
-        seatTap(Number(b.getAttribute("data-seat")));
+        seatTap(Number(b.getAttribute("data-seat")), b);  /* orgseat1229i: الزر المنقور نفسو لحالة الرندر وقت النقرة */
       });
     }
     var mb2 = $("micBtn"); if(mb2 && !mb2._wired){ mb2._wired = true; mb2.addEventListener("click", askMic); }
@@ -707,6 +707,25 @@ function initApp(){
       var tsh2 = $("toolsShareBtn"); if(tsh2) tsh2.addEventListener("click", function(){ toolsGo("shareBtn"); });
       var tl3 = $("toolsLeaveBtn"); if(tl3) tl3.addEventListener("click", function(){ toolsGo("leaveSeatBtn"); });
       var tc2 = $("toolsCloseBtn"); if(tc2) tc2.addEventListener("click", function(){ ts2.hidden = true; });
+    }
+    var hub2 = $("hubBtn"), hubSheet2 = $("hubSheet");
+    if(hub2 && hubSheet2 && !hub2._wired){
+      hub2._wired = true;
+      hub2.addEventListener("click", function(){
+        if(!hubSheet2.hidden){ hubSheet2.hidden = true; return; }
+        var tsx = $("toolsSheet"); if(tsx) tsx.hidden = true;
+        hubSheet2.hidden = false;
+      });
+      /* orghub1229i: ثلاثة مداخل كتفوض النقر للأزرار الأصلية بنفس handlers ديالها،
+         بلا تبديل محتوى الهدايا/الألعاب/الأدوات. */
+      var hubGo = function(srcId){
+        hubSheet2.hidden = true;
+        var s4 = $(srcId); if(s4) s4.click();
+      };
+      var hg2 = $("hubGiftsBtn"); if(hg2) hg2.addEventListener("click", function(){ hubGo("giftOpen"); });
+      var hm2 = $("hubGamesBtn"); if(hm2) hm2.addEventListener("click", function(){ hubGo("gameToggle"); });
+      var ht4 = $("hubToolsBtn"); if(ht4) ht4.addEventListener("click", function(){ hubGo("toolsBtn"); });
+      var hc2 = $("hubCloseBtn"); if(hc2) hc2.addEventListener("click", function(){ hubSheet2.hidden = true; });
     }
     var lsb2 = $("leaveSeatBtn"); if(lsb2 && !lsb2._wired){ lsb2._wired = true; lsb2.addEventListener("click", leaveSeat); }
     var sheet = $("seatSheet");

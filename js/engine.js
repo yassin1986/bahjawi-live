@@ -1108,17 +1108,31 @@ function onMsg(m){
   if(m.t === "micAns"){ if(m.to === app.peerId){ LK_CFG.mutedByMe = false; renderVoice(); } return; }
   if(m.t === "seatAns"){
     if(m.to === app.peerId){
-      if(m.ok){ showToast(t("seatAsked")); }
-      else if(m.why === "locked"){ showToast(t("seatLocked")); }
+      if(m.ok){ app._seatTapCtx = null; showToast(t("seatAsked")); }
+      else if(m.why === "locked"){ app._seatTapCtx = null; showToast(t("seatLocked")); }
       else{
-        /* orgseat1229g: رفض المضيف بعنوان مقعد باين خاوي هنا ما كيخرجش «معمور» مضللة:
-           أعيد نرسمو، وإلا بقى ظاهر خاوي كنفتحو ورقة طلب الميكروفون من جديد؛
-           «مشغول» غير إلا ولى ظاهر مشغول بصورة شاغلو. */
+        /* orgseat1229i: «مشغول» غير إلا كان نفس المقعد ظاهر مشغول وقت النقرة وبقي
+           ظاهر مشغول من بعد. نقرة على مقعد مرسوم خاوي كتفتح الورقة فوراً؛ إلا رفض
+           المضيف بعنوان مقعد باين خاوي هنا (players قديمة/فارغة عند هاد الجهاز بينما
+           المضيف كيشوف شاغل) كنعاودو نفتحو الورقة بلا «مشغول» مضللة. عنصر مفقود
+           ولا idx غائب ما كيخرجش «مشغول» أبداً — حيدنا fall-through القديم. */
+        var _sidx = (typeof m.idx === "number" && isFinite(m.idx)) ? m.idx :
+          (app._seatTapCtx && typeof app._seatTapCtx.idx === "number" ? app._seatTapCtx.idx : -1);
+        var _ctx = (app._seatTapCtx && _sidx >= 0 && app._seatTapCtx.idx === _sidx &&
+          (now() - (app._seatTapCtx.at || 0)) < 120000) ? app._seatTapCtx : null;
         try{ paint(); }catch(e){}
-        var _ab = (typeof m.idx === "number") ? document.querySelector('#seatGrid [data-seat="' + m.idx + '"]') : null;
-        if(_ab && !_ab.classList.contains("free") && !_ab.classList.contains("locked")){ showToast(t("seatTaken")); }
-        else if(_ab && typeof openSeatAskSheet === "function" && !app.isHost){ openSeatAskSheet(m.idx); }
-        else{ showToast(t("seatTaken")); }
+        var _ab = (_sidx >= 0) ? document.querySelector('#seatGrid [data-seat="' + _sidx + '"]') : null;
+        var _nowFree = !!(_ab && _ab.classList.contains("free"));
+        var _nowLocked = !!(_ab && _ab.classList.contains("locked"));
+        var _nowOcc = !!(_ab && !_nowFree && !_nowLocked);
+        if(_nowLocked){ showToast(t("seatLocked")); }
+        else if(_nowOcc && !(_ctx && _ctx.free)){ showToast(t("seatTaken")); }
+        else if(_nowFree && !app.isHost && typeof openSeatAskSheet === "function"){
+          app._seatTapCtx = { idx:_sidx, at:now(), free:true, locked:false, occupied:false };
+          openSeatAskSheet(_sidx);
+        }
+        /* إلا ولى مشغول من بعد نقرة على مقعد كان باين خاوي، ولا العنصر ناقص:
+           سكوت بلا «مشغول» — النقرة الجاية على مقعد ظاهر مشغول غادي تقولها. */
       }
     }
     return;
@@ -2840,20 +2854,30 @@ function lkWarm(){
   }catch(e){}
 }
 
-function seatTap(i){
+function seatTap(i, tappedBtn){
   var st = app.st;
   if(!st){ showToast(t("voiceBody")); return; }
   normSeats(st);
   var rec = st.seats[i];
   if(rec && rec.id === app.peerId){ openSeatSheet(i); return; }
   if(app.isHost || (rec && window.BHAdmin && BHAdmin.canModerateRoom())){ openSeatSheet(i); return; }
-  /* orgseat1229g: النقرة تابعة لشنو باين فالشاشة. زر باين فاضي (.free) كيفتح ورقة طلب الميكروفون
-     حتى إلا تبدلات البيانات بين الرندر والنقرة؛ «مشغول» غير لمقعد ظاهر بصورة شاغلو. */
-  var _sb = document.querySelector('#seatGrid [data-seat="' + i + '"]');
+  /* orgseat1229i: كنلقط حالة الرندر من نفس الزر اللي تنقر (b فـ shell.js) وقت النقرة.
+     زر مرسوم خاوي (.free) كيفتح ورقة طلب الميكروفون فوراً بلا انتظار تحكيم وبلا
+     بيانات قديمة؛ «مشغول» غير لزر ظاهر مشغول فديك اللحظة. إلا الزر ناقص كنرجعو
+     لبيانات الحالة، وكنسجلو السياق باش seatAns المتأخر يبقى تابع لنفس القاعدة. */
+  var _sb = (tappedBtn && tappedBtn.classList) ? tappedBtn :
+    document.querySelector('#seatGrid [data-seat="' + i + '"]');
   var _looksFree = !!(_sb && _sb.classList.contains("free"));
   var _looksLocked = !!(_sb && _sb.classList.contains("locked"));
-  if(_looksLocked || (!_sb && st.locked[i])){ showToast(t("seatLocked")); return; }
-  if(!_looksFree && rec && seatLooksOccupied(rec)){ showToast(t("seatTaken")); return; }
+  var _looksOcc = !!(_sb && !_looksFree && !_looksLocked);
+  if(!_sb){
+    _looksLocked = !!st.locked[i];
+    _looksOcc = !!(rec && seatLooksOccupied(rec));
+    _looksFree = !_looksLocked && !_looksOcc;
+  }
+  app._seatTapCtx = { idx:i, at:now(), free:_looksFree, locked:_looksLocked, occupied:_looksOcc };
+  if(_looksLocked){ showToast(t("seatLocked")); return; }
+  if(_looksOcc){ showToast(t("seatTaken")); return; }
   /* orgtools1229f: النقر على مقعد فارغ كيوري ورقة فيها «طلب مايك — اجلس على الميك».
      التأكيد ينشئ نفس seatReq الذي كان يُرسل نيشان قبل هذا التغيير، دون تغيير فالصوت. */
   openSeatAskSheet(i);
