@@ -485,3 +485,16 @@ body.uxs #vMe #bj3Me { order: 13; }
   body.uxs.inroom:not(.kbOpen) .rwCtl #handBtn > span:first-child,
   body.uxs.inroom:not(.kbOpen) .rwCtl #shareBtn > span:first-child { width: 38px !important; height: 38px !important; }
 }
+
+/* --- ORG-FIX1229C (preview 29 Dec, above orgpanel1229b, marker orgfix1229c) ---
+   Correction C5785-T1876.M1: chat stays in its original place (composer
+   pinned at the bottom under the panel, as before), so the "رسالة"
+   chatToggle is not part of the room tools panel any more; games and
+   gifts stay here in the room tools with their existing handlers;
+   broadcasts/music live only in the Ana settings (the existing
+   orgMusic row), not in the in-room games sheet (its radio tab was
+   removed from index.html above). Seats are untouched: this block
+   contains no seat rules at all. No sound/chat-send/wallet/login change. */
+@media (max-width: 900px) {
+  body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle { display: none !important; }
+}
