@@ -579,3 +579,9 @@ body.uxs.inroom.kbOpen .rwCtl #toolsBtn { display: none !important; }
   body.uxs.inroom { --orgPanelH: 144px; }
   body.uxs.inroom:not(.kbOpen) .rwCtl #toolsBtn > span:first-child { width: 38px !important; height: 38px !important; font-size: 17px !important; }
 }
+
+/* --- ORGSEAT1229G (preview 29 Dec, فوق e7e3d95): إصلاح نقرة المقعد فالهاتف الحقيقي.
+   الرسالة العابرة (.on) كتبقى pointer-events:none كيف ما كانت، ولكن الموضع ديالها
+   فالغرفة كان كيغطي صف هدايا/ألعاب/أدوات بصرياً. هنا كترجع فوق البانل السفلي
+   (--orgPanelH) فما كتحجبش هادك الأزرار. بلا تغيير فالمقاعد/الشات. */
+body.uxs.inroom #toast { bottom: calc(var(--orgPanelH, 168px) + 10px); }

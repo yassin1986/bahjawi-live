@@ -1106,7 +1106,23 @@ function onMsg(m){
   if(m.t === "seatLeave"){ if(app.isHost) hostOnSeatLeave(m); return; }
   if(m.t === "micAsk"){ if(m.to === app.peerId) { app.micAskSentAt = now(); } if(app.isHost) hostOnGrant({ id:m.from, on:true }); return; }
   if(m.t === "micAns"){ if(m.to === app.peerId){ LK_CFG.mutedByMe = false; renderVoice(); } return; }
-  if(m.t === "seatAns"){ if(m.to === app.peerId) showToast(m.ok ? t("seatAsked") : t(m.why === "locked" ? "seatLocked" : "seatTaken")); return; }
+  if(m.t === "seatAns"){
+    if(m.to === app.peerId){
+      if(m.ok){ showToast(t("seatAsked")); }
+      else if(m.why === "locked"){ showToast(t("seatLocked")); }
+      else{
+        /* orgseat1229g: رفض المضيف بعنوان مقعد باين خاوي هنا ما كيخرجش «معمور» مضللة:
+           كنعاود نرسمو، وإلا بقى باين خاوي كنفتحو ورقة طلب الميك من جديد؛
+           «معمور» غير إلا ولى باين معمور بصورة شاغلو. */
+        try{ paint(); }catch(e){}
+        var _ab = (typeof m.idx === "number") ? document.querySelector('#seatGrid [data-seat="' + m.idx + '"]') : null;
+        if(_ab && !_ab.classList.contains("free") && !_ab.classList.contains("locked")){ showToast(t("seatTaken")); }
+        else if(_ab && typeof openSeatAskSheet === "function" && !app.isHost){ openSeatAskSheet(m.idx); }
+        else{ showToast(t("seatTaken")); }
+      }
+    }
+    return;
+  }
   if(m.t === "hand"){ if(app.isHost) hostOnHand(m); return; }
   if(m.t === "adminRemove"){ if(app.isHost) hostOnAdminRemove(m); return; }
   if(m.t === "adminSeatClear"){ if(app.isHost) hostOnAdminSeatClear(m); return; }
@@ -2634,6 +2650,16 @@ function seatIsGhost(r){
   var p = findPlayer(r.id);
   return !p || !isOnline(p);
 }
+/* orgseat1229g: مقعد باين معمور/خاوي فهاد الجهاز خاصو يكون بنفس القاعدة فالرندر وفالنقرة.
+   المضيف هو صاحب المقاعد: كيفرغ مقعد اللي مشى النبض ديالو (pruneGhostSeats) وكيبث الحالة.
+   فالرندر/النقرة عند الضيف كنعتبرو الشاغل حاضر إلا كاين فبلايرز ديال آخر حالة، بلا seen ديال
+   هاد الجهاز وحده (12s) اللي كان كيخلي مقعد باين خاوي وهو معمور عند المضيف، فتخرج «معمور».
+   seatIsGhost كتبقى كيف هي لقرار المضيف فالطلبات/الألعاب. */
+function seatLooksOccupied(rec){
+  if(!rec || !rec.id) return false;
+  if(rec.id === app.peerId) return true;
+  return !!findPlayer(rec.id);
+}
 
 /* --- المضيف: كتابة المقاعد --- */
 /* شخص واحد = مقعد واحد: فرّغ كل المقاعد الأخرى ديال نفس الشخص */
@@ -2764,11 +2790,11 @@ function hostOnSeatReq(m){
   normSeats(st);
   var i = Number(m.idx);
   if(!(i >= 0 && i < SEAT_N)) return;
-  if(st.locked[i]){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"locked" }); return; }
+  if(st.locked[i]){ send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"locked", idx:i }); return; }
   if(st.seats[i] && st.seats[i].id !== m.from && !seatIsGhost(st.seats[i])){
     var already = mySeatIdxOf(m.from, st);
     if(already >= 0) st.seats[already] = null;
-    send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"taken" });
+    send({ t:"seatAns", from:app.peerId, to:m.from, ok:false, why:"taken", idx:i });
     broadcastState(); return;
   }
   clearOtherSeats(st, m.from, i);
@@ -2821,8 +2847,13 @@ function seatTap(i){
   var rec = st.seats[i];
   if(rec && rec.id === app.peerId){ openSeatSheet(i); return; }
   if(app.isHost || (rec && window.BHAdmin && BHAdmin.canModerateRoom())){ openSeatSheet(i); return; }
-  if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
-  if(st.locked[i]){ showToast(t("seatLocked")); return; }
+  /* orgseat1229g: النقرة تابعة لشنو باين فالشاشة. زر باين فاضي (.free) كيفتح ورقة طلب الميك
+     حتى إلا تبدلات البيانات بين الرندر والنقرة؛ «معمور» غير لمقعد باين بصورة شاغلو. */
+  var _sb = document.querySelector('#seatGrid [data-seat="' + i + '"]');
+  var _looksFree = !!(_sb && _sb.classList.contains("free"));
+  var _looksLocked = !!(_sb && _sb.classList.contains("locked"));
+  if(_looksLocked || (!_sb && st.locked[i])){ showToast(t("seatLocked")); return; }
+  if(!_looksFree && rec && seatLooksOccupied(rec)){ showToast(t("seatTaken")); return; }
   /* orgtools1229f: النقر على مقعد فاضي كيوري ورقة فيها «طلب مايك — اجلس على الميك».
      التأكيد كيدير نفس seatReq اللي كان كيتصيفط نيشان قبل هاد التغيير، بلا تغيير فالصوت. */
   openSeatAskSheet(i);
@@ -3025,7 +3056,7 @@ function renderVoice(){
     var h = "";
     for(var i=0;i<seatVisibleCount(st);i++){
       var r = seats[i];
-      if(r && seatIsGhost(r)) r = null;   /* شبح الخروج: الصورة كتختفي ملي يمشي النبض، بلا ما نتسناو المضيف */
+      if(r && !seatLooksOccupied(r)) r = null;   /* orgseat1229g: الشبح هنا = شاغل ما بقاش فبلايرز أخر حالة من المضيف */
       if(r){
         var isMe = r.id === app.peerId;
         var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
