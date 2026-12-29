@@ -221,3 +221,21 @@ body.uxs.inroom #listeners { display: none !important; }
    أول نقرة تصيفط والكيبورد ما يهبطش قبلها. المنطق فـ engine.js
    (pointerdown + إعادة تركيز الحقل) — هادي غير لمسة العرض. */
 body.uxs.inroom #chatSendBtn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* --- ORG1229 (معاينة تنظيم 29 ديسمبر): صفحة «حسابي» والإعدادات ---
+   الترتيب وقوة الكتابة: إحصائيات حقيقية قصيرة، قائمة مرتبة بلا شروحات،
+   وبطاقة إعدادات فيها غير الموجود الخدام: الاسم، اللغة، الموسيقى
+   والإذاعة (data-tab=radio الحقيقي)، إعدادات الغرفة (من داخل الغرفة)،
+   وتسجيل الخروج (كيتفعّل ملي الحساب داخل). بلا VIP/ألماس/أزرار وهمية. */
+body.uxs #vMe .meStats b { font-size: 20px; }
+body.uxs #vMe .meStats span { font-size: 11px; }
+body.uxs #mePagesCard button.meRow { width: 100%; font: inherit; text-align: start; background: none; border: none; border-bottom: 1px solid rgba(255,248,233,.07); cursor: pointer; }
+body.uxs .orgSetRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 2px; border-bottom: 1px solid rgba(255,248,233,.07); }
+body.uxs .orgSetRow:last-child { border-bottom: none; }
+body.uxs .orgSetT { font-weight: 800; font-size: 13.5px; }
+body.uxs .orgSetNote { font-size: 11px; opacity: .75; margin-inline-start: auto; }
+body.uxs .orgSetRow .btn { margin-inline-start: auto; }
+body.uxs .orgSetRow .orgSetNote + .btn { margin-inline-start: 0; }
+body.uxs .orgMusic { background: linear-gradient(90deg, rgba(233,189,88,.14), rgba(233,189,88,0)); border-radius: 12px; padding-inline: 8px; }
+body.uxs .orgSignOut { color: #ff7a7f; width: 100%; }
+body.uxs #meSignOutRow { justify-content: center; }

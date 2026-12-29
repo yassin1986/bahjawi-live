@@ -155,6 +155,17 @@ function renderMeTab(){
                    '<li><span class="k">👥</span> ' + esc(t("notesSolo")) + '</li>' +
                    '<li><span class="k">…</span> ' + esc(t("notesPend")) + '</li>';
   }
+  var soBtn = $("meSignOutBtn");
+  var syncSignOut = function(){
+    var row = $("meSignOutRow"), card = $("bhAuthCard");
+    if(row && card) row.style.display = (card.getAttribute("data-state") === "signedin") ? "" : "none";
+  };
+  if(soBtn && !soBtn.dataset.orgWired){
+    soBtn.dataset.orgWired = "1";
+    soBtn.addEventListener("click", function(){ var t = $("bhSignOut"); if(t) t.click(); });
+    setInterval(syncSignOut, 900);
+  }
+  syncSignOut();
   try{ if(window.BHAdmin) BHAdmin.render(); }catch(e){}
 }
 

@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=chatkb5">
+<link rel="stylesheet" href="css/ux-simple.css?v=org1229a">
 </head>
 <body class="uxs">
 
@@ -229,49 +229,46 @@
         <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 كوينز بهجاوي</i></span>
       </div>
       <div class="meStats">
-        <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>كوينز بهجاوي</span></div>
-        <div class="meStat"><span class="si2" aria-hidden="true">🎙️</span><b id="meStatRooms">0</b><span>غرف شاعلة دابا</span></div>
-        <div class="meStat"><span class="si2" aria-hidden="true">👥</span><b id="meStatFriends">0</b><span>متصلون دابا</span></div>
+        <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>كوينز</span></div>
+        <div class="meStat"><span class="si2" aria-hidden="true">🎙️</span><b id="meStatRooms">0</b><span>غرف مباشرة</span></div>
+        <div class="meStat"><span class="si2" aria-hidden="true">👥</span><b id="meStatFriends">0</b><span>متصلون</span></div>
       </div>
-      <div class="card">
-        <span class="label">سميتك فالغرف</span>
+      <div class="card" id="meWalletCard">
+        <span class="label">🪙 محفظتي</span>
+        <div class="walletRow"><span aria-hidden="true">🪙</span><span>رصيد كوينز بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
+        <div class="walletRow"><span aria-hidden="true">🏆</span><span>المستوى ونقاط الخبرة والإنجازات</span><span style="margin-inline-start:auto;text-align:end">فبطاقة «النقط والمستوى» لتحت — محلية على جهازك</span></div>
+        <div class="walletRow"><span aria-hidden="true">🎁</span><span>الهدايا والألعاب</span><span style="margin-inline-start:auto">من داخل الغرفة</span></div>
+        <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية وما كاين حتى شراء. الرصيد مربوط بالسيرفر إلا دخلتي بالحساب ديالك.</p>
+      </div>
+      <div class="card meListA" id="mePagesCard">
+        <a class="meRow" href="#meFriendsCard"><span class="mi3" aria-hidden="true">👥</span><span>أصدقائي</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meNotifCard"><span class="mi3" aria-hidden="true">🔔</span><span>الرسائل والإشعارات</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">🪙</span><span>محفظتي</span><span class="arr">‹</span></a>
+                <button class="meRow" type="button" data-tab="radio"><span class="mi3" aria-hidden="true">🎵</span><span>الموسيقى والإذاعة</span><span class="arr">‹</span></button>
+        <a class="meRow" href="#meSettingsCard"><span class="mi3" aria-hidden="true">🎙️</span><span>إعدادات الغرفة</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#adminCard"><span class="mi3" aria-hidden="true">🛡️</span><span>الإدارة</span><span class="arr">‹</span></a>
+      </div>
+            <div class="card" id="meSettingsCard">
+        <span class="label">إعدادات</span>
+        <div class="orgSetRow"><span class="orgSetT">الاسم في الغرف</span></div>
         <div class="joinRow" style="margin-top:8px">
           <input type="text" id="nickInput2" maxlength="16" placeholder="سميتك">
           <button class="btn" type="button" id="nickSave">حفظ</button>
         </div>
-        <div class="gap"></div>
+        <div class="orgSetRow"><span class="orgSetT">اللغة</span></div>
         <div class="langRow" id="langRow">
           <button type="button" data-lang="ar">العربية</button>
           <button type="button" data-lang="fr">Français</button>
           <button type="button" data-lang="en">English</button>
         </div>
+        <div class="orgSetRow orgMusic"><span class="mi3" aria-hidden="true">🎵</span><span class="orgSetT">الموسيقى والإذاعة</span><button class="btn sm ghost" type="button" data-tab="radio">اسمع دابا</button></div>
+        <div class="orgSetRow"><span class="mi3" aria-hidden="true">🎙️</span><span class="orgSetT">إعدادات الغرفة</span><span class="orgSetNote">المقاعد واللعبة من داخل الغرفة</span><button class="btn sm ghost" type="button" data-tab="rooms">الغرف</button></div>
+        <div class="orgSetRow" id="meSignOutRow" style="display:none"><button class="btn ghost orgSignOut" type="button" id="meSignOutBtn">تسجيل الخروج</button></div>
       </div>
-      <div class="card">
-        <span class="label">تنقل سريع</span>
-        <div class="meGrid">
-          <button class="meLink" type="button" data-tab="home"><span aria-hidden="true">🏠</span><span>الرئيسية</span></button>
-          <button class="meLink" type="button" data-tab="rooms"><span aria-hidden="true">🎙️</span><span>الغرف</span></button>
-          <button class="meLink" type="button" data-tab="games"><span aria-hidden="true">🎲</span><span>الألعاب</span></button>
-          <button class="meLink" type="button" data-tab="radio"><span aria-hidden="true">📻</span><span>الإذاعة</span></button>
-        </div>
-      </div>
-      <div class="card meListA" id="mePagesCard">
-        <a class="meRow" href="#meFriendsCard"><span class="mi3" aria-hidden="true">👥</span><span>أصدقائي<small>الناس المتصلين دابا فالغرف</small></span><span class="arr">‹</span></a>
-        <a class="meRow" href="#meNotifCard"><span class="mi3" aria-hidden="true">🔔</span><span>الرسائل والإشعارات<small>أحداث الغرفة كتوصلك فهاد البلاصة وفالجرس الفوقاني</small></span><span class="arr">‹</span></a>
-        <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">🪙</span><span>محفظتي والمستوى والإنجازات<small>الكوينز ديالك والإنجازات الحقيقية</small></span><span class="arr">‹</span></a>
-        <a class="meRow" href="#adminCard"><span class="mi3" aria-hidden="true">🛡️</span><span>لوحة الإدارة والمراقبة<small>الرتب والحظر فالغرف — تجربة محلية</small></span><span class="arr">‹</span></a>
-      </div>
-      <div class="card" id="meFriendsCard">
+<div class="card" id="meFriendsCard">
         <span class="label">👥 الأصدقاء المتصلين دابا</span>
         <div id="meFriendsList" style="margin-top:8px"></div>
         <p class="hint" style="margin:6px 0 0">هادو غير الناس اللي فغرفتك دابا. الأصدقاء الدائمين والرسائل الخاصة بين شخصين ما زال ما خدامين — ما كنعرضوش أرقام وهمية.</p>
-      </div>
-      <div class="card" id="meWalletCard">
-        <span class="label">🪙 المحفظة والمستوى والإنجازات</span>
-        <div class="walletRow"><span aria-hidden="true">🪙</span><span>رصيد كوينز بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
-        <div class="walletRow"><span aria-hidden="true">🏆</span><span>المستوى ونقاط الخبرة والإنجازات</span><span style="margin-inline-start:auto;text-align:end">فبطاقة «النقط والمستوى» لتحت — محلية على جهازك</span></div>
-        <div class="walletRow"><span aria-hidden="true">🎁</span><span>الهدايا والألعاب</span><span style="margin-inline-start:auto">من داخل الغرفة</span></div>
-        <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية وما كاين حتى شراء. الرصيد مربوط بالسيرفر إلا دخلتي بالحساب ديالك.</p>
       </div>
       <div class="card" id="meNotifCard">
         <span class="label">🔔 الرسائل والإشعارات</span>
@@ -283,7 +280,7 @@
         <p class="hint" style="margin:8px 0 0">كنحمّلو اللوحة…</p>
       </div>
       <div class="card">
-        <span class="label">المحفظة والمكافأة اليومية</span>
+        <span class="label">المكافأة اليومية وآخر العمليات</span>
         <p class="hint" id="dailyStatus" style="margin:8px 0">…</p>
         <button class="btn" type="button" id="dailyClaimBtn">خذ مكافأة اليوم</button>
         <p class="hint" id="meWalletMode" style="margin:8px 0 0"></p>
@@ -291,7 +288,16 @@
         <div id="walletLedger" style="margin-top:6px"></div>
         <p class="hint" style="margin:8px 0 0">كوينز افتراضية، ماشي فلوس حقيقية. ما كاين حتى شراء.</p>
       </div>
-    </div>
+<div class="card">
+        <span class="label">تنقل سريع</span>
+        <div class="meGrid">
+          <button class="meLink" type="button" data-tab="home"><span aria-hidden="true">🏠</span><span>الرئيسية</span></button>
+          <button class="meLink" type="button" data-tab="rooms"><span aria-hidden="true">🎙️</span><span>الغرف</span></button>
+          <button class="meLink" type="button" data-tab="games"><span aria-hidden="true">🎲</span><span>الألعاب</span></button>
+          <button class="meLink" type="button" data-tab="radio"><span aria-hidden="true">📻</span><span>الإذاعة</span></button>
+        </div>
+      </div>
+          </div>
   </section>
 
   <!-- ===================== الغرفة ===================== -->
@@ -618,7 +624,7 @@
 <script src="js/engine.js?v=chatkb5"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
-<script src="js/shell.js?v=uxsimple2"></script>
+<script src="js/shell.js?v=org1229a"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=auth2"></script>
