@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=orgsim1229e">
+<link rel="stylesheet" href="css/ux-simple.css?v=orgtools1229f">
 </head>
 <body class="uxs">
 
@@ -394,6 +394,10 @@
           <span aria-hidden="true" style="font-size:19px">🎲</span>
           <span>ألعاب</span>
         </button>
+        <button class="ctlBtn" type="button" id="toolsBtn" aria-label="أدوات" aria-haspopup="true">
+          <span aria-hidden="true" style="font-size:19px">🧰</span>
+          <span>أدوات</span>
+        </button>
         <button class="ctlBtn" type="button" id="shareBtn" aria-label="شارك">
           <span aria-hidden="true" style="font-size:19px">🔗</span>
           <span>شارك</span>
@@ -491,6 +495,14 @@
       </div>
 
       <div id="seatSheet" hidden></div>
+      <div id="toolsSheet" class="toolSheet" hidden>
+        <div class="sh">الأدوات</div>
+        <button class="btn primary" type="button" id="toolsMicBtn">🎤 <span id="toolsMicTxt">طلب الميك</span></button>
+        <button class="btn" type="button" id="toolsHandBtn">✋ <span id="toolsHandTxt">طلب الكلمة</span></button>
+        <button class="btn" type="button" id="toolsShareBtn">🔗 شارك</button>
+        <button class="btn ghost" type="button" id="toolsLeaveBtn" hidden>قف من المقعد</button>
+        <button class="btn ghost sm" type="button" id="toolsCloseBtn">سد</button>
+      </div>
       <div id="vAudio" hidden></div>
       <div class="giftFxHost" id="giftFx" aria-hidden="true"></div>
     </div>
@@ -663,10 +675,10 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=orgsim1229e"></script>
+<script src="js/engine.js?v=orgtools1229f"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
-<script src="js/shell.js?v=orgsim1229e"></script>
+<script src="js/shell.js?v=orgtools1229f"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=auth2"></script>

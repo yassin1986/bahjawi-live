@@ -687,6 +687,27 @@ function initApp(){
     }
     var mb2 = $("micBtn"); if(mb2 && !mb2._wired){ mb2._wired = true; mb2.addEventListener("click", askMic); }
     var hb2 = $("handBtn"); if(hb2 && !hb2._wired){ hb2._wired = true; hb2.addEventListener("click", toggleHand); }
+    var tb2 = $("toolsBtn"), ts2 = $("toolsSheet");
+    if(tb2 && ts2 && !tb2._wired){
+      tb2._wired = true;
+      tb2.addEventListener("click", function(){
+        if(!ts2.hidden){ ts2.hidden = true; return; }
+        var mt2 = $("toolsMicTxt"); if(mt2){ var ms2 = $("micBtnTxt"); mt2.textContent = (ms2 && ms2.textContent) || "طلب الميك"; }
+        var ht2 = $("toolsHandTxt"); if(ht2){ var hs2 = $("handBtnTxt"); ht2.textContent = (hs2 && hs2.textContent) || "طلب الكلمة"; }
+        var th2 = $("toolsHandBtn"); if(th2){ var hb3 = $("handBtn"); th2.hidden = !!(hb3 && hb3.hidden); }
+        var tl2 = $("toolsLeaveBtn"); if(tl2){ var lb3 = $("leaveSeatBtn"); tl2.hidden = !(lb3 && !lb3.hidden); }
+        ts2.hidden = false;
+      });
+      var toolsGo = function(srcId){
+        ts2.hidden = true;
+        var s3 = $(srcId); if(s3) s3.click();
+      };
+      var tm2 = $("toolsMicBtn"); if(tm2) tm2.addEventListener("click", function(){ toolsGo("micBtn"); });
+      var th3 = $("toolsHandBtn"); if(th3) th3.addEventListener("click", function(){ toolsGo("handBtn"); });
+      var tsh2 = $("toolsShareBtn"); if(tsh2) tsh2.addEventListener("click", function(){ toolsGo("shareBtn"); });
+      var tl3 = $("toolsLeaveBtn"); if(tl3) tl3.addEventListener("click", function(){ toolsGo("leaveSeatBtn"); });
+      var tc2 = $("toolsCloseBtn"); if(tc2) tc2.addEventListener("click", function(){ ts2.hidden = true; });
+    }
     var lsb2 = $("leaveSeatBtn"); if(lsb2 && !lsb2._wired){ lsb2._wired = true; lsb2.addEventListener("click", leaveSeat); }
     var sheet = $("seatSheet");
     if(sheet && !sheet._docwired){ sheet._docwired = true; }

@@ -457,7 +457,7 @@ var I18N_STAGE = {
     seatLocked:"المقعد مسدود من المسؤول.", seatAsked:"طلبك وصل للمسؤول، تسنى شوية.",
     seatHere:"نتا فهاد المقعد.", listening:"كيسمعو", speaking:"فالمايك", pending:"طلبات",
     shEmptyTitle:"مقعد فاضي", shLockedTitle:"مقعد مسدود", shMineTitle:"المقعد ديالك", shOtherTitle:"مقعد",
-    shSit:"قف فهاد المقعد", shLock:"سد هاد المقعد", shUnlock:"فتح هاد المقعد",
+    shSit:"قف فهاد المقعد", shAskMicSit:"🎤 طلب مايك — اجلس على الميك", shLock:"سد هاد المقعد", shUnlock:"فتح هاد المقعد",
     shGrant:"سمح بالصوت 🎙️", shRevoke:"قطع الصوت 🔇", shKick:"خرج من المقعد", shRemovePlayer:"حيّد اللاعب نهائياً", shGhostSeat:"هاد المقعد ديال لاعب ما دخلش ولا تقطع الاتصال ديالو.", pRemove:"حيّد", playerRemoved:"تحيّد اللاعب من الغرفة", adminRemoved:"تحيّد اللاعب بطلب المشرف", adminSeatCleared:"تفرّغ المقعد بطلب المشرف", adminReqSent:"تصيفط طلب التحييد للمضيف", adminDenied:"ما عندكش صلاحية الإشراف", shAdminKick:"فرّغ المقعد (مشرف)", shAdminRemove:"حيّد اللاعب (مشرف)", pAdminRemove:"حيّد (مشرف)", shLove:"صيفط ❤️", shClose:"سد",
     micNoSeat:"خاصك مقعد فالمرحلة قبل الميك.", micPending:"طلب الميك ديالك كيتسنى الموافقة.",
     micGranted:"المسؤول سمح ليك بالصوت. هدر دابا.", micRevoked:"الصوت تقطع من المسؤول.",
@@ -470,7 +470,7 @@ var I18N_STAGE = {
     seatLocked:"Siège fermé par l'hôte.", seatAsked:"Demande envoyée à l'hôte.",
     seatHere:"Tu es sur ce siège.", listening:"à l'écoute", speaking:"au micro", pending:"demandes",
     shEmptyTitle:"Siège libre", shLockedTitle:"Siège fermé", shMineTitle:"Ton siège", shOtherTitle:"Siège",
-    shSit:"Prendre ce siège", shLock:"Fermer ce siège", shUnlock:"Ouvrir ce siège",
+    shSit:"Prendre ce siège", shAskMicSit:"🎤 Demander le micro — s'asseoir ici", shLock:"Fermer ce siège", shUnlock:"Ouvrir ce siège",
     shGrant:"Autoriser le micro 🎙️", shRevoke:"Couper le micro 🔇", shKick:"Retirer du siège", shRemovePlayer:"Retirer le joueur complètement", shGhostSeat:"Siège d'un joueur jamais entré ou déconnecté.", pRemove:"Retirer", playerRemoved:"Joueur retiré du salon", shLove:"Envoyer ❤️", shClose:"Fermer",
     micNoSeat:"Prends un siège avant le micro.", micPending:"Ta demande de micro attend l'hôte.",
     micGranted:"L'hôte t'a autorisé. Parle.", micRevoked:"Le micro a été coupé par l'hôte.",
@@ -483,7 +483,7 @@ var I18N_STAGE = {
     seatLocked:"Seat closed by the host.", seatAsked:"Request sent to the host.",
     seatHere:"You are on this seat.", listening:"listening", speaking:"on mic", pending:"requests",
     shEmptyTitle:"Free seat", shLockedTitle:"Closed seat", shMineTitle:"Your seat", shOtherTitle:"Seat",
-    shSit:"Take this seat", shLock:"Close this seat", shUnlock:"Open this seat",
+    shSit:"Take this seat", shAskMicSit:"🎤 Request mic — sit here", shLock:"Close this seat", shUnlock:"Open this seat",
     shGrant:"Allow mic 🎙️", shRevoke:"Mute 🔇", shKick:"Remove from seat", shRemovePlayer:"Remove player completely", shGhostSeat:"This seat belongs to a player who never entered or disconnected.", pRemove:"Remove", playerRemoved:"Player removed from the room", shLove:"Send ❤️", shClose:"Close",
     micNoSeat:"Take a seat first.", micPending:"Your mic request is waiting for the host.",
     micGranted:"The host allowed your mic. Talk.", micRevoked:"The host muted you.",
@@ -2823,9 +2823,9 @@ function seatTap(i){
   if(app.isHost || (rec && window.BHAdmin && BHAdmin.canModerateRoom())){ openSeatSheet(i); return; }
   if(rec && !seatIsGhost(rec)){ showToast(t("seatTaken")); return; }
   if(st.locked[i]){ showToast(t("seatLocked")); return; }
-  lkWarm();
-  send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid() });
-  showToast(t("seatAsked"));
+  /* orgtools1229f: النقر على مقعد فاضي كيوري ورقة فيها «طلب مايك — اجلس على الميك».
+     التأكيد كيدير نفس seatReq اللي كان كيتصيفط نيشان قبل هاد التغيير، بلا تغيير فالصوت. */
+  openSeatAskSheet(i);
 }
 
 function leaveSeat(){
@@ -2909,6 +2909,26 @@ function applyMicPolicy(){
   }
 }
 
+/* --- ورقة طلب الميك من مقعد فاضي (orgtools1229f) --- */
+function openSeatAskSheet(i){
+  var box = $("seatSheet"); if(!box) return;
+  var h = '<div class="sh">' + esc(t("shEmptyTitle")) + " · #" + (i + 1) + '</div>';
+  h += '<button class="btn primary" type="button" data-sh="askSeatMic">' + esc(t("shAskMicSit")) + '</button>';
+  h += '<button class="btn ghost sm" type="button" data-sh="close">' + esc(t("shClose")) + '</button>';
+  box.innerHTML = h; box.hidden = false;
+  box.onclick = function(ev){
+    var b = ev.target.closest("[data-sh]"); if(!b) return;
+    var a = b.getAttribute("data-sh");
+    if(a === "close"){ closeSeatSheet(); return; }
+    if(a === "askSeatMic"){
+      lkWarm();
+      send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid() });
+      showToast(t("seatAsked"));
+    }
+    closeSeatSheet();
+  };
+}
+
 /* --- الشيت السفلي للمقعد --- */
 function openSeatSheet(i){
   var box = $("seatSheet"); if(!box) return;
@@ -2934,7 +2954,7 @@ function openSeatSheet(i){
     if(rec) h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
     if(rec && !mine) h += '<button class="btn ghost" type="button" data-sh="kick">' + esc(t("shKick")) + '</button>';
     if(rec && !mine && app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="removePlayer">' + esc(t("shRemovePlayer")) + '</button>';
-    if(!rec && !mine) h += '<button class="btn" type="button" data-sh="sit">' + esc(t("shSit")) + '</button>';
+    if(!rec && !mine) h += '<button class="btn primary" type="button" data-sh="sit">' + esc(t("shAskMicSit")) + '</button>';
     if(!rec) h += '<button class="btn ghost" type="button" data-sh="' + (locked ? "unlock" : "lock") + '">' + esc(t(locked ? "shUnlock" : "shLock")) + '</button>';
   }else if(window.BHAdmin && BHAdmin.canModerateRoom() && rec && !mine){
     h += '<p class="hint" style="margin:4px 0 0">مشرف: هاد الأزرار كتصيفط طلب للمضيف، وهو كيتحقق من رتبتك فالخادم قبل التنفيذ.</p>';
@@ -2961,6 +2981,11 @@ function openSeatSheet(i){
     if(a === "adminRemove"){ if(window.BHAdmin && BHAdmin.requestRemovePlayer(rec.id)) showToast(t("adminReqSent")); }
     if(a === "lock"){ hostLock(i, true); }
     if(a === "unlock"){ hostLock(i, false); }
+    if(a === "askSeatMic"){
+      lkWarm();
+      send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid() });
+      showToast(t("seatAsked"));
+    }
     if(a === "sit"){
       hostSeatSet(i, { id:app.peerId, name:(app.nick || "?"), mic:true, hand:false });
       lkWarm();
