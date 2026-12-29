@@ -625,3 +625,6 @@ body.uxs.inroom.kbOpen .rwCtl #hubBtn { display: none !important; }
 @media (max-width: 900px) and (max-height: 600px) {
   body.uxs.inroom:not(.kbOpen) .rwCtl #hubBtn > span:first-child { width: 38px !important; height: 38px !important; }
 }
+
+/* comp1229j: إخفاء ورقة الموحد عند فتح لوحة المفاتيح لئلا تسد صندوق الشات */
+body.uxs.inroom.kbOpen #hubSheet{display:none !important}

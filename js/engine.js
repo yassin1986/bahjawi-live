@@ -2614,7 +2614,7 @@ function lkSetState(s, err){ LK_CFG.state = s; LK_CFG.err = err || ""; renderVoi
    والصوت يمر عبر LiveKit: المقعد كيعطي الحق على الميكروفون.
    ========================================================= */
 var SEAT_N = 30; /* السعة القصوى؛ العدد الظاهر كيحدّدو st.seatLimit (20 افتراضي/30) */
-function seatLimitOf(st){ var n = st && st.seatLimit; return n === 30 ? 30 : 20; }
+function seatLimitOf(st){ var n = parseInt(st && st.seatLimit, 10); return (isFinite(n) && n >= 5 && n <= 30) ? n : 20; } /* comp1229j: المضيف يختار 5..30 بخطوات 5، الافتراضي 20 كما هو */
 function seatVisibleCount(st){
   var n = seatLimitOf(st);
   if(!st || !st.seats) return n;
@@ -3153,7 +3153,7 @@ function renderVoice(){
     scb.textContent = "🪑 " + t("seatCount", { a: _sl });
     scb.onclick = function(){
       if(!app.isHost || !app.st) return;
-      app.st.seatLimit = (seatLimitOf(app.st) === 20 ? 30 : 20);
+      var _cur = seatLimitOf(app.st); app.st.seatLimit = (_cur >= 30 ? 5 : _cur + 5);
       broadcastState();
     };
   }

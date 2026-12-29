@@ -124,6 +124,26 @@
     });
   }
 
+  /* comp1229j: password recovery via server link. Neutral reply. */
+  function recover(email){
+    var back = location.origin + location.pathname;
+    return authFetch("/auth/v1/recover", { method: "POST", body: { email: email, redirect_to: back } }).then(function(){ return true; });
+  }
+  function setNewPassword(accessToken, password){
+    return authFetch("/auth/v1/user", { method: "PUT", token: accessToken, body: { password: password } });
+  }
+  var recoveryToken = "";
+  (function(){
+    try{
+      var h = location.hash || "";
+      if(h.indexOf("type=recovery") !== -1){
+        var m = h.match(/access_token=([^&]+)/);
+        if(m) recoveryToken = decodeURIComponent(m[1]);
+        if(history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+      }
+    }catch(e){}
+  })();
+
   function refresh(){
     var s = readSession();
     if(!s || !s.refresh_token) return Promise.reject(new Error("no_session"));
@@ -177,6 +197,7 @@
       "#bhAuthCard[data-state=signedin] .bhPaneIn{display:block}",
       "#bhAuthCard[data-state=signedout] .bhPaneOut{display:block}",
       "#bhAuthCard[data-state=loading] .bhPaneWait{display:block}",
+      "#bhAuthCard[data-state=recover] .bhPaneRecover{display:block}",
       "#bhAuthCard .bhUid{display:block;direction:ltr;text-align:left;font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all;background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px;margin-top:6px;user-select:all}",
       "#bhAuthCard .bhState{display:inline-flex;align-items:center;gap:6px;font-size:12px;opacity:.85}",
       "#bhAuthCard .bhDot{width:8px;height:8px;border-radius:50%;background:#e0575c;display:inline-block}",
@@ -203,12 +224,12 @@
     if(intro){
       intro.textContent = (authMode === "signup")
         ? "أنشئ حساباً جديداً بالبريد الإلكتروني وكلمة السر. إذا كان تأكيد البريد مفعّلاً، ستصلك رسالة تأكيد قبل أن تتمكن من الدخول. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا."
-        : "ادخل بالبريد الإلكتروني وكلمة سر حسابك في Supabase. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.";
+        : "أدخل البريد الإلكتروني وكلمة السر لحسابك. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.";
     }
     var btn = $("bhSignIn");
     if(btn && !busy) btn.textContent = submitLabel();
     var tg = $("bhToggleAuth");
-    if(tg) tg.textContent = (authMode === "signup") ? "عندك حساب؟ سجّل الدخول" : "ليس لديك حساب؟ سجّل حساباً جديداً";
+    if(tg) tg.textContent = (authMode === "signup") ? "لديك حساب؟ سجّل الدخول" : "ليس لديك حساب؟ سجّل حساباً جديداً";
     var pw = $("bhPass");
     if(pw) pw.setAttribute("autocomplete", authMode === "signup" ? "new-password" : "current-password");
     flash("", "bhErr");
@@ -234,20 +255,28 @@
     card.setAttribute("data-state", "loading");
     card.innerHTML =
       '<span class="label">🔐 الحساب · دخول / تسجيل جديد</span>' +
-      '<div class="bhPane bhPaneWait"><p class="hint" style="margin:8px 0 0">جارٍ التحقق من وجود جلسة…</p></div>' +
+      '<div class="bhPane bhPaneWait"><p class="hint" style="margin:8px 0 0">جارٍ التحقق من جلستك…</p></div>' +
       '<div class="bhPane bhPaneOut">' +
-        '<p class="hint" id="bhAuthIntro" style="margin:8px 0 0">ادخل بالبريد الإلكتروني وكلمة سر حسابك في Supabase. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.</p>' +
+        '<p class="hint" id="bhAuthIntro" style="margin:8px 0 0">أدخل البريد الإلكتروني وكلمة السر لحسابك. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.</p>' +
         '<div class="bhRow"><input id="bhEmail" type="email" inputmode="email" autocomplete="username" placeholder="email@example.com" spellcheck="false"></div>' +
         '<div class="bhRow"><input id="bhPass" type="password" autocomplete="current-password" placeholder="كلمة السر"></div>' +
         '<div class="bhRow"><button class="btn" type="button" id="bhSignIn">دخول</button></div>' +
+        '<div class="bhRow"><button class="bhMiniBtn" type="button" id="bhForgot">نسيت كلمة السر؟ أرسل رابط الاستعادة</button></div>' +
         '<div class="bhRow"><button class="bhMiniBtn" type="button" id="bhToggleAuth">ليس لديك حساب؟ سجّل حساباً جديداً</button></div>' +
         '<div class="bhErr" id="bhErr"></div>' +
-        '<p class="bhHint">إذا نسيت كلمة السر، غيّرها من Supabase → Authentication → Users. لا نسأل عنها هنا.</p>' +
+        '<p class="bhHint">إذا نسيت كلمة السر، أدخل بريدك ثم اضغط زر الاستعادة أعلاه، وستصلك رسالة فيها رابط لتعيين كلمة سر جديدة.</p>' +
       '</div>' +
+      '<div class="bhPane bhPaneRecover">' +
+        '<p class="hint" style="margin:8px 0 0">أدخل كلمة السر الجديدة لحسابك.</p>' +
+        '<div class="bhRow"><input id="bhNewPass" type="password" autocomplete="new-password" placeholder="كلمة السر الجديدة"></div>' +
+        '<div class="bhRow"><input id="bhNewPass2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة السر الجديدة"></div>' +
+        '<div class="bhRow"><button class="btn" type="button" id="bhSetNew">تعيين كلمة السر الجديدة</button></div>' +
+        '<div class="bhRow"><button class="bhMiniBtn" type="button" id="bhCancelRecover">إلغاء</button></div>' +
+        '<div class="bhErr" id="bhErr3"></div>' +
       '<div class="bhPane bhPaneIn">' +
         '<div class="bhState"><span class="bhDot ok"></span><span id="bhStateTxt">متصل</span></div>' +
         '<div class="bhMeta" id="bhMeta"></div>' +
-        '<span class="label" style="margin-top:10px">auth.uid()</span>' +
+        '<span class="label" style="margin-top:10px">معرّف حسابك</span>' +
         '<code class="bhUid" id="bhUid">…</code>' +
         '<div class="bhRow">' +
           '<button class="bhMiniBtn" type="button" id="bhCopyUid">نسخ الـuid</button>' +
@@ -255,7 +284,7 @@
           '<button class="bhMiniBtn" type="button" id="bhSignOut">خروج</button>' +
         '</div>' +
         '<div class="bhErr" id="bhErr2"></div>' +
-        '<p class="bhHint">هذا المعرّف هو الذي نطابقه مع حسابك. أرسله إلينا فقط إذا طلبناه، وليس كلمة السر.</p>' +
+        '<p class="bhHint">هذا المعرّف يميّز حسابك.</p>' +
       '</div>';
 
     /* كارت الدخول كيتحط فالأول ديال «حسابي» باش يبان نيشان */
@@ -283,6 +312,9 @@
     $("bhPass").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); doSignIn(); } });
     $("bhEmail").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("bhPass").focus(); } });
     $("bhSignOut").addEventListener("click", doSignOut);
+    var bf2 = $("bhForgot"); if(bf2) bf2.addEventListener("click", doRecover);
+    var bs2 = $("bhSetNew"); if(bs2) bs2.addEventListener("click", doSetNew);
+    var bc2 = $("bhCancelRecover"); if(bc2) bc2.addEventListener("click", function(){ recoveryToken=""; paintSignedOut(""); });
     $("bhVerify").addEventListener("click", function(){ doVerify(true); });
     $("bhCopyUid").addEventListener("click", function(){
       var s = current();
@@ -291,7 +323,7 @@
       try{
         if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v);
         else { var t = el("textarea"); t.value = v; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
-        flash("تنقل الـuid", "bhErr2");
+        flash("نُسخ المعرّف", "bhErr2");
       }catch(e){ flash("تعذّر علينا نسخه. اختره يدوياً.", "bhErr2"); }
     });
 
@@ -351,12 +383,12 @@
   function errText(e){
     var code = (e && (e.code || "")) + "";
     if(code === "invalid_credentials" || /Invalid login credentials/i.test(e && e.message || "")) return "البريد الإلكتروني أو كلمة السر غير صحيحين.";
-    if(/Email not confirmed/i.test(e && e.message || "")) return "الحساب مازال ما تأكدش بالإيميل.";
+    if(/Email not confirmed/i.test(e && e.message || "")) return "لم يُؤكَّد هذا الحساب بالبريد بعد.";
     if(code === "user_already_exists" || /already.*registered|already been registered|User already/i.test(e && e.message || "")) return "هذا البريد مسجل من قبل. جرّب تسجيل الدخول.";
     if(/password.*weak|Password should be|at least 6 characters/i.test(e && e.message || "")) return "كلمة السر تحتاج تكون قوية (6 أحرف على الأقل).";
     if(code === "over_email_send_rate_limit" || /rate limit|too many/i.test(e && e.message || "")) return "محاولات كثيرة. انتظر قليلاً وأعد المحاولة.";
-    if(/config_missing/.test(e && e.message || "")) return "إعدادات المشروع ما تحمّلاتش. أعد حمّل الصفحة.";
-    if(/Failed to fetch|NetworkError/i.test(e && e.message || "")) return "ما وصلناش للخادم. اعرض الكونيكسيون وأعد.";
+    if(/config_missing/.test(e && e.message || "")) return "لم تُحمَّل إعدادات المشروع. أعد تحميل الصفحة.";
+    if(/Failed to fetch|NetworkError/i.test(e && e.message || "")) return "تعذّر الاتصال بالخادم. تحقق من الاتصال ثم أعد المحاولة.";
     return "تعذّر علينا الدخول: " + ((e && e.message) ? String(e.message).slice(0,120) : "خطأ غير معروف");
   }
 
@@ -449,6 +481,47 @@
     });
   }
 
+  function paintRecover(){
+    setState("recover");
+    setTimeout(function(){ var n = $("bhNewPass"); if(n) try{ n.focus(); }catch(e){} }, 60);
+  }
+  function doRecover(){
+    if(busy) return;
+    var em = $("bhEmail") ? $("bhEmail").value.trim() : "";
+    if(!em || em.indexOf("@") === -1){ flash("أدخل بريداً إلكترونياً صحيحاً أولاً.", "bhErr", true); return; }
+    busy = true;
+    var btn = $("bhForgot"); if(btn){ btn.disabled = true; btn.textContent = "جارٍ الإرسال…"; }
+    recover(em).then(function(){
+      busy = false;
+      if(btn){ btn.disabled = false; btn.textContent = "نسيت كلمة السر؟ أرسل رابط الاستعادة"; }
+      flash("إذا كان هذا البريد مسجلاً، ستصلك رسالة فيها رابط لتعيين كلمة سر جديدة.", "bhErr");
+    }).catch(function(e){
+      busy = false;
+      if(btn){ btn.disabled = false; btn.textContent = "نسيت كلمة السر؟ أرسل رابط الاستعادة"; }
+      flash(errText(e), "bhErr", true);
+    });
+  }
+  function doSetNew(){
+    if(busy) return;
+    var a = $("bhNewPass") ? $("bhNewPass").value : "";
+    var b = $("bhNewPass2") ? $("bhNewPass2").value : "";
+    if(a.length < 6){ flash("كلمة السر الجديدة تحتاج 6 أحرف على الأقل.", "bhErr3", true); return; }
+    if(a !== b){ flash("كلمتا السر غير متطابقتين.", "bhErr3", true); return; }
+    if(!recoveryToken){ flash("رابط الاستعادة غير صالح. اطلب رابطاً جديداً.", "bhErr3", true); return; }
+    busy = true;
+    var btn = $("bhSetNew"); if(btn){ btn.disabled = true; btn.textContent = "جارٍ التعيين…"; }
+    setNewPassword(recoveryToken, a).then(function(){
+      busy = false; recoveryToken = ""; writeSession(null);
+      try{ $("bhNewPass").value=""; $("bhNewPass2").value=""; }catch(e){}
+      paintSignedOut("تم تعيين كلمة السر الجديدة. سجّل الدخول الآن.");
+      notify(null);
+    }).catch(function(e){
+      busy = false;
+      if(btn){ btn.disabled = false; btn.textContent = "تعيين كلمة السر الجديدة"; }
+      flash(errText(e), "bhErr3", true);
+    });
+  }
+
   function notify(s){
     try{
       S.dispatchEvent(new CustomEvent("bh-auth", { detail: { signedIn: !!(s && s.user && s.user.id), uid: (s && s.user && s.user.id) || "", email: (s && s.user && s.user.email) || "" } }));
@@ -459,6 +532,7 @@
   function boot(){
     var card = build();
     if(!card) return;
+    if(recoveryToken){ paintRecover(); return; }
     var s = current();
     if(!s){ paintSignedOut(""); return; }
     setState("loading");
@@ -485,7 +559,7 @@
   setInterval(function(){
     if(!$(UI_ID) && document.getElementById("vMe")){
       var c = build();
-      if(c){ var s = current(); if(s) paintSignedIn(s); else paintSignedOut(""); }
+      if(c){ if(recoveryToken){ paintRecover(); } else { var s = current(); if(s) paintSignedIn(s); else paintSignedOut(""); } }
     }
   }, 2500);
 
@@ -497,6 +571,7 @@
     signUp: signUp,
     signOut: signOut,
     verify: verify,
-    refresh: refresh
+    refresh: refresh,
+    recover: recover
   };
 })();

@@ -201,7 +201,7 @@ function adminRender(){
   var h = "";
   h += '<div class="adminHead"><span class="label">🛡️ إدارة الموقع</span>' +
        '<span class="adminBadge">معاينة محلية</span></div>';
-  h += '<div class="adminWarn">⚠️ <b>وضع تجريبي محلي (Local demo)</b> — الأدوار هنا محفوظة في هذا المتصفح فقط، وليست محمية من الخادم. تحتاج الحماية الحقيقية إلى: (1) لصق ملف <span dir="ltr">database/admin-members-v1.sql</span> بنفسك في Supabase SQL Editor، و(2) تسجيل دخول موحّد. حتى يتحقق هذا، هذه اللوحة للتجربة والشكل فقط.</div>';
+  h += '<div class="adminWarn">⚠️ <b>وضع محلي تجريبي</b> — الأدوار هنا محفوظة في هذا المتصفح فقط، وليست محمية من الخادم بعد. حتى تُفعَّل حماية الخادم، هذه اللوحة للتجربة فقط.</div>';
 
   /* أنا دابا — مبدّل تجريبي باش ياسين يجرب كل صلاحية */
   h += '<div class="adminRow">';
@@ -211,7 +211,7 @@ function adminRender(){
     h += '<option value="' + escA(m.id) + '"' + (m.id === s.meId ? " selected" : "") + '>' + escA(m.name) + ' — ' + escA(ADMIN_ROLES[m.role].label) + '</option>';
   });
   h += '</select></div>';
-  h += '<p class="hint" style="margin:4px 0 0">التبديل كيغيّر غير العرض المحلي الخاص بـ هذا اللوحة، ما كيمنح حتى صلاحية في الغرفة. صلاحية الغرفة كتجي من الرتبة الموثقة من الخادم (admin_my_role)، والمضيف كيأعد يتحقق منها في الخادم قبل التنفيذ.</p>';
+  h += '<p class="hint" style="margin:4px 0 0">هذا التبديل يغيّر العرض المحلي في هذه اللوحة فقط، ولا يمنح أي صلاحية في الغرفة. صلاحية الغرفة تأتي من الرتبة الموثقة من الخادم.</p>';
   var srvRole = adminServerRole();
   h += '<div class="adminMeLine">رتبتي التجريبية هنا: <b>' + escA(ADMIN_ROLES[myRole].label) + '</b>' +
        ' · الرتبة الموثقة من الخادم الآن: <b>' + escA(ADMIN_ROLES[srvRole].label) + '</b>' +

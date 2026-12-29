@@ -711,21 +711,24 @@ function initApp(){
     var hub2 = $("hubBtn"), hubSheet2 = $("hubSheet");
     if(hub2 && hubSheet2 && !hub2._wired){
       hub2._wired = true;
+      var closeHub = function(){ hubSheet2.hidden = true; hub2.setAttribute("aria-expanded","false"); };
+      hub2.setAttribute("aria-expanded","false");
+      document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !hubSheet2.hidden) closeHub(); });
       hub2.addEventListener("click", function(){
-        if(!hubSheet2.hidden){ hubSheet2.hidden = true; return; }
+        if(!hubSheet2.hidden){ closeHub(); return; }
         var tsx = $("toolsSheet"); if(tsx) tsx.hidden = true;
-        hubSheet2.hidden = false;
+        hubSheet2.hidden = false; hub2.setAttribute("aria-expanded","true");
       });
       /* orghub1229i: ثلاثة مداخل كتفوض النقر للأزرار الأصلية بنفس handlers ديالها،
          بلا تبديل محتوى الهدايا/الألعاب/الأدوات. */
       var hubGo = function(srcId){
-        hubSheet2.hidden = true;
+        closeHub();
         var s4 = $(srcId); if(s4) s4.click();
       };
       var hg2 = $("hubGiftsBtn"); if(hg2) hg2.addEventListener("click", function(){ hubGo("giftOpen"); });
       var hm2 = $("hubGamesBtn"); if(hm2) hm2.addEventListener("click", function(){ hubGo("gameToggle"); });
       var ht4 = $("hubToolsBtn"); if(ht4) ht4.addEventListener("click", function(){ hubGo("toolsBtn"); });
-      var hc2 = $("hubCloseBtn"); if(hc2) hc2.addEventListener("click", function(){ hubSheet2.hidden = true; });
+      var hc2 = $("hubCloseBtn"); if(hc2) hc2.addEventListener("click", closeHub);
     }
     var lsb2 = $("leaveSeatBtn"); if(lsb2 && !lsb2._wired){ lsb2._wired = true; lsb2.addEventListener("click", leaveSeat); }
     var sheet = $("seatSheet");
