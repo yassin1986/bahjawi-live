@@ -498,3 +498,26 @@ body.uxs #vMe #bj3Me { order: 13; }
 @media (max-width: 900px) {
   body.uxs.inroom:not(.kbOpen) .rwCtl #chatToggle { display: none !important; }
 }
+
+/* --- ORGMSG1229D (preview 29 Dec, above orgfix1229c, marker orgmsg1229d) ---
+   Correction: the bottom messages tab opens a dedicated messages view
+   (vMsgs) instead of the whole account page. It holds only the member
+   conversation structure and the member-follow structure, both clearly
+   labelled preview until linked to the server (disabled composer, no
+   fake members, no invented follower counts), plus the existing real
+   room notes. The account page keeps its own cards unchanged. This
+   block contains no room-grid rules and no sound changes. */
+body.uxs #vMsgs .msgsCard { padding: 16px; }
+body.uxs #vMsgs .msgsTag { display: inline-block; margin: 2px 0 8px; padding: 3px 10px; border-radius: 999px; background: rgba(232,197,90,.16); border: 1px solid rgba(232,197,90,.45); color: #f0d48a; font-size: 11px; font-weight: 700; }
+body.uxs #vMsgs .msgsHint { margin: 4px 0 10px; font-size: 12.5px; line-height: 1.6; color: var(--mut, #b9a8d8); }
+body.uxs #vMsgs .msgsRow { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px dashed rgba(232,197,90,.35); border-radius: 14px; background: rgba(255,255,255,.03); }
+body.uxs #vMsgs .msgsAv { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #f0d48a; border: 2px solid rgba(232,197,90,.6); background: rgba(232,197,90,.08); }
+body.uxs #vMsgs .msgsTx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.uxs #vMsgs .msgsTx b { font-size: 14px; }
+body.uxs #vMsgs .msgsTx small { font-size: 12px; color: var(--mut, #b9a8d8); line-height: 1.5; }
+body.uxs #vMsgs .msgsComposer { display: flex; gap: 8px; margin-top: 12px; opacity: .55; }
+body.uxs #vMsgs .msgsComposer input { flex: 1 1 auto; min-width: 0; }
+body.uxs #vMsgs .msgsSeg { display: flex; gap: 8px; margin: 4px 0 12px; }
+body.uxs #vMsgs .msgsSeg span { flex: 1 1 0; text-align: center; padding: 8px 6px; border-radius: 999px; font-size: 13px; font-weight: 700; border: 1px solid rgba(255,255,255,.14); color: var(--mut, #b9a8d8); }
+body.uxs #vMsgs .msgsSeg span.on { background: rgba(232,197,90,.18); border-color: rgba(232,197,90,.55); color: #f0d48a; }
+body.uxs #vMsgs .notesList { margin: 4px 0 8px; }

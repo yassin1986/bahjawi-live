@@ -855,6 +855,7 @@ function applyLang(){
   if(app.screen === "games") renderGamesTab();
   if(app.screen === "radio") renderRadioTab();
   if(app.screen === "me") renderMeTab();
+  if(app.screen === "msgs") { try{ renderMsgsTab(); }catch(e){} }
   renderHomeRooms(); paintLobbyUi();
 }
 (function(){ var _lb2 = $("langBtn"); if(!_lb2) return; _lb2.addEventListener("click", function(){
@@ -2500,6 +2501,7 @@ function paint(){
   if(app.screen === "games") renderGamesTab();
   if(app.screen === "radio") renderRadioTab();
   if(app.screen === "me") renderMeTab();
+  if(app.screen === "msgs") { try{ renderMsgsTab(); }catch(e){} }
   renderHomeRooms();
   paintLobbyToggle();
   /* الهدايا: نفس الكتالوغ فـ giftBox، والورقة كتتحدث مع حالة الغرفة */

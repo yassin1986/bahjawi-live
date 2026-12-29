@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=orgfix1229c">
+<link rel="stylesheet" href="css/ux-simple.css?v=orgmsg1229d">
 </head>
 <body class="uxs">
 
@@ -298,6 +298,33 @@
         </div>
       </div>
           </div>
+  </section>
+
+  <!-- ===================== الرسائل والمتابعة (معاينة orgmsg1229d) ===================== -->
+  <section id="vMsgs" class="view" hidden>
+    <div class="wrap">
+      <div class="roomsHead"><h2>الرسائل</h2></div>
+      <div class="card msgsCard">
+        <span class="label">💬 رسائل بين الأعضاء</span>
+        <span class="msgsTag">معاينة — حتى يتربط بالسيرفر</span>
+        <p class="msgsHint">محادثاتك مع الأعضاء غتبان هنا. الإرسال الحقيقي ماشي خدام دابا، وهادي غير بنية المعاينة بلا أعضاء وهميين.</p>
+        <div class="msgsRow"><span class="msgsAv" aria-hidden="true">؟</span><span class="msgsTx"><b>محادثة عضو</b><small>آخر رسالة غتبان هنا ملي يتربط بالسيرفر</small></span></div>
+        <div class="msgsComposer"><input type="text" placeholder="اكتب رسالة لعضو…" disabled><button class="btn" type="button" disabled>صيفط</button></div>
+        <p class="msgsHint">شات الغرفة باقي خدام كيف ما هو داخل الغرفة.</p>
+      </div>
+      <div class="card msgsCard">
+        <span class="label">👥 المتابعة بين الأعضاء</span>
+        <span class="msgsTag">معاينة — حتى يتربط بالسيرفر</span>
+        <p class="msgsHint">الأعضاء لي كتابعهم ولي كيتابعوك غيبقاو هنا. المتابعة ماشي مربوطة بالسيرفر دابا، وبلا أرقام متابعين مخترعة وبلا أعضاء وهميين.</p>
+        <div class="msgsSeg"><span class="on">أتابع</span><span>يتابعني</span></div>
+        <div class="msgsRow"><span class="msgsAv" aria-hidden="true">؟</span><span class="msgsTx"><b>ما كاين حتى عضو دابا</b><small>غيبينو هنا ملي تتربط المتابعة بالسيرفر</small></span></div>
+      </div>
+      <div class="card msgsCard">
+        <span class="label">🔔 إشعارات الغرف</span>
+        <ul class="notesList" id="msgsNotesList"></ul>
+        <p class="msgsHint">الرسائل الخاصة بين شخصين ما زال ما خداماش.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ===================== الغرفة ===================== -->
@@ -620,10 +647,10 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=chatkb5"></script>
+<script src="js/engine.js?v=orgmsg1229d"></script>
 <script src="js/packs.js?v=sw2"></script>
 <script src="js/admin.js?v=admin2"></script>
-<script src="js/shell.js?v=orgpanel1229b"></script>
+<script src="js/shell.js?v=orgmsg1229d"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=auth2"></script>

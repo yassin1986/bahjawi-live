@@ -176,6 +176,18 @@ function renderMeTab(){
   try{ if(window.BHAdmin) BHAdmin.render(); }catch(e){}
 }
 
+/* ---------- شاشة «الرسائل» (معاينة orgmsg1229d): محادثات ومتابعة بين الأعضاء
+   هيكل معاينة فقط حتى يربط بالسيرفر — بلا إرسال حقيقي، بلا أعضاء وهميين،
+   بلا أرقام متابعين مخترعة. «حسابي» كيبقى بوحدو بلا تغيير. */
+function renderMsgsTab(){
+  var nl = $("msgsNotesList");
+  if(nl && !nl.innerHTML){
+    nl.innerHTML = '<li><span class="k">✓</span> ' + esc(t("notesWork")) + '</li>' +
+                   '<li><span class="k">👥</span> ' + esc(t("notesSolo")) + '</li>' +
+                   '<li><span class="k">…</span> ' + esc(t("notesPend")) + '</li>';
+  }
+}
+
 /* ---------- شاشة «الألعاب» ---------- */
 function renderGamesTab(){
   var box = $("gamesList"); if(!box) return;
@@ -344,8 +356,8 @@ function renderRoomsTab(){
 }
 
 /* ---------- شريط التنقل ---------- */
-var TABS = ["home","rooms","games","radio","me"];
-var VIEW_IDS = { home:"vHome", rooms:"vRooms", games:"vGames", radio:"vRadio", me:"vMe", room:"vRoom", game:"vGame" };
+var TABS = ["home","rooms","games","msgs","radio","me"];
+var VIEW_IDS = { home:"vHome", rooms:"vRooms", games:"vGames", msgs:"vMsgs", radio:"vRadio", me:"vMe", room:"vRoom", game:"vGame" };
 
 /* تبسيط UX (معاينة): الغرف الحية وبطاقة الدخول لفوق، تنبيهات فالشريط السفلي،
    الإعدادات/المحفظة/الإدارة كتبقى فحسابي. بلا تغيير فالصوت ولا المحفظة. */
@@ -372,8 +384,7 @@ function uxSimpleInit(){
       nb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg><span>الرسائل</span><em class="navBadge" id="uxBellDot" hidden>•</em>';
       nb.addEventListener("click", function(){
         document.body.dataset.uxmsg = "1";
-        goTab("me");
-        setTimeout(function(){ var c = $("meNotifCard"); if(c) c.scrollIntoView({ block: "start" }); }, 80);
+        goTab("msgs");
       });
       navInner.insertBefore(nb, meBtn);
       navInner.addEventListener("click", function(ev){
@@ -392,7 +403,7 @@ function paintNav(){
     }
   });
   var um = $("uxMsgBtn");
-  if(um) um.classList.toggle("on", app.screen === "me" && document.body.dataset.uxmsg === "1");
+  if(um) um.classList.toggle("on", app.screen === "msgs");
 }
 function goTab(tab){
   if(TABS.indexOf(tab) === -1) return;
