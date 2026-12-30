@@ -845,3 +845,11 @@ html.bh-gated #bhGate {
   #bhSplash .bhSplashMsg{animation:none;opacity:0;}
   #bhSplash .bhSplashMsg:first-child{opacity:1;}
 }
+
+/* --- ME-SHORTEN1230 (preview 30 Dec): shorten My Account ---
+   Duplicates only: quick-nav card duplicates bottom nav + radio row;
+   settings card repeats music + room-settings rows already in the pages list above.
+   CSS only, no logic/sound/wallet/auth change. */
+body.uxs #vMe #meQuickCard { display: none !important; }
+body.uxs #vMe #meSettingsCard .orgMusic,
+body.uxs #vMe #meSettingsCard .orgMusic + .orgSetRow { display: none !important; }
