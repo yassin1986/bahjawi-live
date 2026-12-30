@@ -291,8 +291,8 @@
         '<p class="bhHint">هذا المعرّف يميّز حسابك.</p>' +
       '</div>';
 
-    /* كارت الدخول كيتحط فالأول ديال «حسابي» باش يبان نيشان */
-    var slot = document.getElementById("bhAuthSlot");
+    /* logingate1230c: الكارت كيتبنى فالأول فخانة بوابة الدخول؛ ملي تنجح الجلسة كيرجع لـ«حسابي» */
+    var slot = gateSlot() || document.getElementById("bhAuthSlot");
     if(slot) slot.appendChild(card);
     else wrap.insertBefore(card, wrap.firstChild);
 
@@ -301,6 +301,7 @@
     var keepTop = function(){
       var w = anchor.parentElement;
       if(!w) return;
+      if(anchor.id === "bhGateSlot") return; /* بوابة الدخول: التاج يبقى فوق الخانة */
       if(w.firstElementChild !== anchor) w.insertBefore(anchor, w.firstElementChild);
     };
     keepTop();
@@ -349,7 +350,22 @@
     if(c) c.setAttribute("data-state", st);
   }
 
+  /* logingate1230c: قبل الجلسة تبان صفحة الدخول بوحدها (بلا بهجاوي وبلا تبويبات)،
+     وملي تنجح جلسة الحساب الحالية يبان بهجاوي والتبويبات ويرجع الكارت لـ«حسابي». */
+  function gateSlot(){ return $("bhGateSlot"); }
+  function setGate(locked){
+    try{ document.documentElement.classList.toggle("bh-gated", !!locked); }catch(e){}
+    var g = $("bhGate");
+    if(g) g.setAttribute("aria-hidden", locked ? "false" : "true");
+  }
+  function placeCard(inGate){
+    var c = $(UI_ID); if(!c) return;
+    var target = inGate ? (gateSlot() || $("bhAuthSlot")) : ($("bhAuthSlot") || gateSlot());
+    if(target && c.parentElement !== target) target.appendChild(c);
+  }
+
   function paintSignedOut(msg){
+    placeCard(true); setGate(true);
     setState("signedout");
     var c = $(UI_ID);
     if(!c) return;
@@ -359,6 +375,7 @@
   }
 
   function paintSignedIn(s){
+    placeCard(false); setGate(false);
     setState("signedin");
     if(!s) return;
     var uid = (s.user && s.user.id) || "";
@@ -486,6 +503,7 @@
   }
 
   function paintRecover(){
+    placeCard(true); setGate(true);
     setState("recover");
     setTimeout(function(){ var n = $("bhNewPass"); if(n) try{ n.focus(); }catch(e){} }, 60);
   }
@@ -539,6 +557,7 @@
     if(recoveryToken){ paintRecover(); return; }
     var s = current();
     if(!s){ paintSignedOut(""); return; }
+    placeCard(true); setGate(true);
     setState("loading");
     var p;
     if(s.expires_at && s.expires_at - Date.now() < REFRESH_SKEW_MS){

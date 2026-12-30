@@ -785,3 +785,39 @@ body.uxs #vMe .meRow .mi3 {
 body.uxs #vMsgs .card { border-color: rgba(245,197,66,.28) !important; }
 body.uxs #vMsgs .simBubble { border-radius: 16px !important; }
 body.uxs #vMsgs .simComposer input { min-height: 44px !important; }
+
+/* ===== logingate1230c: بوابة الدخول قبل الجلسة — صفحة الدخول بوحدها، بلا تبويبات وبلا محتوى بهجاوي ===== */
+html.bh-gated #topbar,
+html.bh-gated #app,
+html.bh-gated .navbar { display: none !important; }
+html.bh-gated body { background: #160826 !important; }
+#bhGate { display: none; }
+html.bh-gated #bhGate {
+  display: flex !important;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  padding: calc(26px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(139,92,246,.35), rgba(22,8,38,0) 60%),
+    linear-gradient(180deg, #2a1050 0%, #160826 55%, #0d0518 100%);
+}
+#bhGate .bhGateWrap { width: 100%; max-width: 430px; margin: auto 0; }
+#bhGate .bhGateCrown {
+  font-size: 46px; line-height: 1.15; text-align: center; margin-bottom: 4px;
+  filter: drop-shadow(0 6px 14px rgba(245,197,66,.45));
+}
+#bhGate #bhAuthCard {
+  border: 1px solid rgba(245,197,66,.55) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  padding: 18px 16px !important;
+  background: linear-gradient(160deg, rgba(46,16,84,.72), rgba(23,16,31,.94)) !important;
+}
+#bhGate #bhAuthCard .bhBrand { font-size: 22px !important; line-height: 1.25 !important; }
+#bhGate #bhAuthCard input { min-height: 46px !important; font-size: 16px !important; }
+#bhGate #bhAuthCard #bhSignIn { min-height: 48px !important; font-size: 15px !important; width: 100% !important; }
+#bhGate #bhAuthCard .bhMiniBtn { min-height: 40px !important; }
+#bhGate .bhGateNote {
+  text-align: center; color: rgba(255,255,255,.72); font-size: 12.5px; margin: 12px 0 0; line-height: 1.7;
+}

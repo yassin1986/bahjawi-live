@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#0b0705">
+<script>document.documentElement.classList.add("bh-gated");</script>
 <meta name="description" content="بهجاوي لايف · منصة اجتماعية صوتية مغربية. غرف دردشة وطرب وسهرات بأصوات حقيقية.">
 <title>بهجاوي لايف · غرف صوتية</title>
 <link rel="stylesheet" href="css/fonts.css?v=1">
@@ -15,9 +16,18 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=visual1230b">
+<link rel="stylesheet" href="css/ux-simple.css?v=logingate1230c">
 </head>
 <body class="uxs">
+
+<!-- ===== بوابة الدخول (logingate1230c): قبل الجلسة تبان وحدها، بلا تبويبات وبلا محتوى بهجاوي ===== -->
+<section id="bhGate" aria-label="تسجيل الدخول">
+  <div class="bhGateWrap">
+    <div class="bhGateCrown" aria-hidden="true">👑</div>
+    <div id="bhGateSlot"></div>
+    <p class="bhGateNote">سجّل الدخول أو أنشئ حساباً جديداً للمتابعة إلى بهجاوي لايف.</p>
+  </div>
+</section>
 
 <!-- ===== الشريط العلوي ===== -->
 <header class="topbar" id="topbar">
@@ -692,7 +702,7 @@
 <script src="js/shell.js?v=comp1229j"></script>
 <script src="js/features.js"></script>
 <script src="js/social.js?v=realgifts1"></script>
-<script src="js/auth.js?v=auth3comp1230a"></script>
+<script src="js/auth.js?v=authlogingate1230c"></script>
 <script src="js/wallet-server.js?v=phase1"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
