@@ -898,3 +898,15 @@ body.uxs #vMe #nickInput2 { min-height: 40px !important; }
 body.uxs #vMe #nickSave,
 body.uxs #vMe #dailyClaimBtn,
 body.uxs #vMe #ledgerRefreshBtn { min-height: 40px !important; padding: 8px 14px !important; }
+
+/* --- ME-GATHER2-1230 (preview v4): truly merge the list cards (kill .card bottom margin + inner borders) --- */
+body.uxs #vMe #mePagesCard,
+body.uxs #vMe #meSettingsCard,
+body.uxs #vMe #meFriendsCard,
+body.uxs #vMe #meNotifCard,
+body.uxs #vMe #meDailyCard,
+body.uxs #vMe #adminCard { margin: 0 !important; }
+body.uxs #vMe #meSettingsCard,
+body.uxs #vMe #meFriendsCard,
+body.uxs #vMe #meNotifCard,
+body.uxs #vMe #meDailyCard { border: none !important; }
