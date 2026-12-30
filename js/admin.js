@@ -178,6 +178,21 @@ function adminRequestClearSeat(i){
   return false;
 }
 
+function adminRequestMoveSeat(fromIdx,toIdx,targetId){
+  var fi=Number(fromIdx), ti=Number(toIdx);
+  if(!(fi>=0&&ti>=0&&targetId)) return false;
+  try{
+    if(typeof app!=="undefined" && app && app.isHost && typeof hostMoveSeat==="function"){ return !!hostMoveSeat(fi,ti); }
+    if(!adminIsModeratorRole(adminServerRole())) return false;
+    adminRequestProof().then(function(pr){
+      if(typeof send!=="function") return;
+      send({ t:"adminSeatMove", from:app.peerId, fromIdx:fi, toIdx:ti, target:targetId, wu:adminMyAuthUid(), proof:(pr && pr.nonce) || null, proofActor:(pr && pr.actor) || null });
+    });
+    return true;
+  }catch(e){}
+  return false;
+}
+
 function escA(s){
   if(typeof esc === "function") return esc(s);
   return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; });
@@ -352,6 +367,7 @@ window.BHAdmin = {
   roleLabel: function(r){ return adminRoleValid(r) ? ADMIN_ROLES[r].label : ADMIN_ROLES.member.label; },
   requestRemovePlayer: adminRequestRemovePlayer,
   requestClearSeat: adminRequestClearSeat,
+  requestMoveSeat: adminRequestMoveSeat,
   render: adminRender,
   _load: adminLoad
 };

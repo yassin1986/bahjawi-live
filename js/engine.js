@@ -458,7 +458,7 @@ var I18N_STAGE = {
     seatHere:"أنت في هذا المقعد.", listening:"يستمعون", speaking:"على الميكروفون", pending:"طلبات",
     shEmptyTitle:"مقعد فارغ", shLockedTitle:"مقعد مغلق", shMineTitle:"مقعدك", shOtherTitle:"مقعد",
     shSit:"اجلس على هذا المقعد", shAskMicSit:"🎤 طلب الميكروفون — اجلس على الميكروفون", shLock:"أغلق هذا المقعد", shUnlock:"افتح هذا المقعد",
-    shGrant:"اسمح بالصوت 🎙️", shRevoke:"اقطع الصوت 🔇", shKick:"أخرج من المقعد", shRemovePlayer:"أزل اللاعب نهائياً", shGhostSeat:"هذا المقعد للاعب لم يدخل أو انقطع اتصاله.", pRemove:"أزل", playerRemoved:"أُزيل اللاعب من الغرفة", adminRemoved:"أُزيل اللاعب بطلب المشرف", adminSeatCleared:"تفرّغ المقعد بطلب المشرف", adminReqSent:"تُرسل طلب التحييد للمضيف", adminDenied:"ليس لديك صلاحية الإشراف", shAdminKick:"فرّغ المقعد (مشرف)", shAdminRemove:"أزل اللاعب (مشرف)", pAdminRemove:"أزل (مشرف)", shLove:"أرسل ❤️", shClose:"أغلق",
+    shGrant:"اسمح بالصوت 🎙️", shRevoke:"اقطع الصوت 🔇", shKick:"أخرج من المقعد", shRemovePlayer:"أزل اللاعب نهائياً", shGhostSeat:"هذا المقعد للاعب لم يدخل أو انقطع اتصاله.", pRemove:"أزل", playerRemoved:"أُزيل اللاعب من الغرفة", adminRemoved:"أُزيل اللاعب بطلب المشرف", adminSeatCleared:"تفرّغ المقعد بطلب المشرف", adminReqSent:"تُرسل طلب التحييد للمضيف", adminDenied:"ليس لديك صلاحية الإشراف", shAdminKick:"فرّغ المقعد (مشرف)", shAdminRemove:"أزل اللاعب (مشرف)", pAdminRemove:"أزل (مشرف)", shLove:"أرسل ❤️", shClose:"أغلق", shMoveSeat:"نقل إلى مقعد آخر", shMoveTo:"المقعد الوجهة", seatMoved:"نُقل العضو إلى مقعده الجديد.", seatMoveBad:"لا يمكن النقل إلى ذلك المقعد.", roleHost:"المضيف", roleMod:"مشرف", roleSpeaker:"متحدث", roleListener:"مستمع",
     micNoSeat:"تحتاج إلى مقعد في المرحلة قبل الميكروفون.", micPending:"طلب الميكروفون الخاص بك يُنتظر الموافقة.",
     micGranted:"اسمح لك المسؤول بالصوت. تحدث الآن.", micRevoked:"قطع المسؤول الصوت.",
     handOn:"وصل طلب الكلمة.", handOff:"أُلغي طلب الكلمة.",
@@ -471,7 +471,7 @@ var I18N_STAGE = {
     seatHere:"Tu es sur ce siège.", listening:"à l'écoute", speaking:"au micro", pending:"demandes",
     shEmptyTitle:"Siège libre", shLockedTitle:"Siège fermé", shMineTitle:"Ton siège", shOtherTitle:"Siège",
     shSit:"Prendre ce siège", shAskMicSit:"🎤 Demander le micro — s'asseoir ici", shLock:"Fermer ce siège", shUnlock:"Ouvrir ce siège",
-    shGrant:"Autoriser le micro 🎙️", shRevoke:"Couper le micro 🔇", shKick:"Retirer du siège", shRemovePlayer:"Retirer le joueur complètement", shGhostSeat:"Siège d'un joueur jamais entré ou déconnecté.", pRemove:"Retirer", playerRemoved:"Joueur retiré du salon", shLove:"Envoyer ❤️", shClose:"Fermer",
+    shGrant:"Autoriser le micro 🎙️", shRevoke:"Couper le micro 🔇", shKick:"Retirer du siège", shRemovePlayer:"Retirer le joueur complètement", shGhostSeat:"Siège d'un joueur jamais entré ou déconnecté.", pRemove:"Retirer", playerRemoved:"Joueur retiré du salon", shLove:"Envoyer ❤️", shClose:"Fermer", shMoveSeat:"Déplacer vers un autre siège", shMoveTo:"Siège de destination", seatMoved:"Le membre a été déplacé.", seatMoveBad:"Déplacement impossible vers ce siège.", roleHost:"Hôte", roleMod:"Modérateur", roleSpeaker:"Intervenant", roleListener:"Auditeur",
     micNoSeat:"Prends un siège avant le micro.", micPending:"Ta demande de micro attend l'hôte.",
     micGranted:"L'hôte t'a autorisé. Parle.", micRevoked:"Le micro a été coupé par l'hôte.",
     handOn:"Demande de parole envoyée.", handOff:"Demande retirée.",
@@ -484,7 +484,7 @@ var I18N_STAGE = {
     seatHere:"You are on this seat.", listening:"listening", speaking:"on mic", pending:"requests",
     shEmptyTitle:"Free seat", shLockedTitle:"Closed seat", shMineTitle:"Your seat", shOtherTitle:"Seat",
     shSit:"Take this seat", shAskMicSit:"🎤 Request mic — sit here", shLock:"Close this seat", shUnlock:"Open this seat",
-    shGrant:"Allow mic 🎙️", shRevoke:"Mute 🔇", shKick:"Remove from seat", shRemovePlayer:"Remove player completely", shGhostSeat:"This seat belongs to a player who never entered or disconnected.", pRemove:"Remove", playerRemoved:"Player removed from the room", shLove:"Send ❤️", shClose:"Close",
+    shGrant:"Allow mic 🎙️", shRevoke:"Mute 🔇", shKick:"Remove from seat", shRemovePlayer:"Remove player completely", shGhostSeat:"This seat belongs to a player who never entered or disconnected.", pRemove:"Remove", playerRemoved:"Player removed from the room", shLove:"Send ❤️", shClose:"Close", shMoveSeat:"Move to another seat", shMoveTo:"Destination seat", seatMoved:"Member moved to the new seat.", seatMoveBad:"Cannot move to that seat.", roleHost:"Host", roleMod:"Moderator", roleSpeaker:"Speaker", roleListener:"Listener",
     micNoSeat:"Take a seat first.", micPending:"Your mic request is waiting for the host.",
     micGranted:"The host allowed your mic. Talk.", micRevoked:"The host muted you.",
     handOn:"Hand raised.", handOff:"Hand lowered.",
@@ -1140,6 +1140,7 @@ function onMsg(m){
   if(m.t === "hand"){ if(app.isHost) hostOnHand(m); return; }
   if(m.t === "adminRemove"){ if(app.isHost) hostOnAdminRemove(m); return; }
   if(m.t === "adminSeatClear"){ if(app.isHost) hostOnAdminSeatClear(m); return; }
+  if(m.t === "adminSeatMove"){ if(app.isHost) hostOnAdminSeatMove(m); return; }
   if(m.t === "love"){ loveFxAt(m.idx); return; }
   if(m.t === "gift"){
     var _gi = seatIdxOfId(m.to);
@@ -2772,6 +2773,53 @@ function hostOnAdminSeatClear(m){
     send({ t:"toast", to:from, msg:t("adminSeatCleared") });
   });
 }
+function hostMoveSeat(fromIdx,toIdx){
+  if(!app.isHost || !app.st) return false;
+  var fi=Number(fromIdx), ti=Number(toIdx);
+  if(!(isFinite(fi)&&isFinite(ti))) return false;
+  fi=Math.floor(fi); ti=Math.floor(ti);
+  if(fi===ti || fi<0 || ti<0 || ti>=SEAT_N || ti>=seatLimitOf(app.st)) return false;
+  normSeats(app.st);
+  var rec=app.st.seats[fi];
+  if(!rec || !rec.id) return false;
+  if(app.st.locked[ti]) return false;
+  var dst=app.st.seats[ti];
+  if(dst && !seatIsGhost(dst)) return false;
+  app.st.seats[ti]={ id:rec.id, name:rec.name, mic:!!rec.mic, hand:!!rec.hand, walletUserId:(rec.walletUserId||null), at:now() };
+  app.st.seats[fi]=null;
+  clearOtherSeats(app.st, rec.id, ti);
+  app.version++; app.st.v=app.version;
+  broadcastState();
+  return true;
+}
+function hostOnAdminSeatMove(m){
+  if(!app.isHost || !app.st || !m) return;
+  var fi=Number(m.fromIdx), ti=Number(m.toIdx);
+  if(!(isFinite(fi)&&isFinite(ti)) || !m.target || m.target===m.from || m.target===app.peerId) return;
+  var from=m.from;
+  adminVerifySenderRole(adminSenderUid(m), m.proof, m.proofActor).then(function(role){
+    if(!app.isHost || !app.st) return;
+    if(!role){ send({t:"toast",to:from,msg:t("adminDenied")}); return; }
+    normSeats(app.st);
+    var rec=app.st.seats[Math.floor(fi)];
+    if(!rec || rec.id!==m.target){ send({t:"toast",to:from,msg:t("seatMoveBad")}); return; }
+    if(hostMoveSeat(fi,ti)) send({t:"toast",to:from,msg:t("seatMoved")});
+    else send({t:"toast",to:from,msg:t("seatMoveBad")});
+  });
+}
+function seatMoveOptionsHtml(fromIdx){
+  var st=app.st; if(!st) return "";
+  normSeats(st);
+  var lim=seatLimitOf(st), opts="";
+  for(var j=0;j<lim;j++){
+    if(j===fromIdx || st.locked[j]) continue;
+    var d=st.seats[j];
+    if(d && !seatIsGhost(d)) continue;
+    opts+='<option value="'+j+'">#'+(j+1)+'</option>';
+  }
+  if(!opts) return "";
+  return '<div class="shMoveRow"><label>'+esc(t("shMoveTo"))+' <select id="moveSeatSel" class="moveSel" aria-label="'+esc(t("shMoveTo"))+'">'+opts+'</select></label><button class="btn ghost" type="button" data-sh="moveSeat">'+esc(t("shMoveSeat"))+'</button></div>';
+}
 /* المضيف كيحيّد لاعب نهائياً: مقاعدو + سجل اللاعب (غير فاللوبي، فاللعبة كنخليو الجولة) */
 function hostRemovePlayer(id){
   if(!app.isHost || !app.st || !id || id === app.peerId) return false;
@@ -2992,6 +3040,13 @@ function openSeatSheet(i){
   var mine = rec && rec.id === app.peerId;
   var h = '<div class="sh">' + esc((rec ? (rec.name || "?") : (locked ? t("shLockedTitle") : t("shEmptyTitle"))) + " · #" + (i + 1)) + '</div>';
   if(rec){
+    var _rp=findPlayer(rec.id);
+    var _role=(app.hostId && rec.id===app.hostId)?t("roleHost"):((_rp && window.BHAdmin && BHAdmin.isModeratorRole(_rp.adminRole))?t("roleMod"):(rec.mic?t("roleSpeaker"):t("roleListener")));
+    h+='<p class="hint" style="margin:4px 0 0">'+esc(_role)+(rec.hand?' · '+esc(t("pending")):'')+'</p>';
+  }else if(locked){
+    h+='<p class="hint" style="margin:4px 0 0">'+esc(t("seatLocked"))+'</p>';
+  }
+  if(rec){
     var gt = giftTotalsFor(rec.id);
     var lastG = gt.last ? giftById(gt.last.id) : null;
     h += '<div class="shGifts">' +
@@ -3009,11 +3064,13 @@ function openSeatSheet(i){
     if(rec) h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
     if(rec && !mine) h += '<button class="btn ghost" type="button" data-sh="kick">' + esc(t("shKick")) + '</button>';
     if(rec && !mine && app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="removePlayer">' + esc(t("shRemovePlayer")) + '</button>';
+    if(rec) h += seatMoveOptionsHtml(i);
     if(!rec && !mine) h += '<button class="btn primary" type="button" data-sh="sit">' + esc(t("shAskMicSit")) + '</button>';
     if(!rec) h += '<button class="btn ghost" type="button" data-sh="' + (locked ? "unlock" : "lock") + '">' + esc(t(locked ? "shUnlock" : "shLock")) + '</button>';
   }else if(window.BHAdmin && BHAdmin.canModerateRoom() && rec && !mine){
     h += '<p class="hint" style="margin:4px 0 0">مشرف: هذه الأزرار ترسل طلباً إلى المضيف، وهو يتحقق من رتبتك في الخادم قبل التنفيذ.</p>';
     h += '<button class="btn ghost" type="button" data-sh="adminKick">' + esc(t("shAdminKick")) + '</button>';
+    h += seatMoveOptionsHtml(i);
     if(app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="adminRemove">' + esc(t("shAdminRemove")) + '</button>';
   }else if(mine){
     h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
@@ -3034,6 +3091,13 @@ function openSeatSheet(i){
     if(a === "removePlayer"){ if(hostRemovePlayer(rec.id)) showToast(t("playerRemoved")); }
     if(a === "adminKick"){ if(window.BHAdmin && BHAdmin.requestClearSeat(i)) showToast(t("adminReqSent")); }
     if(a === "adminRemove"){ if(window.BHAdmin && BHAdmin.requestRemovePlayer(rec.id)) showToast(t("adminReqSent")); }
+    if(a === "moveSeat"){
+      var _sel=document.getElementById("moveSeatSel");
+      var _dest=_sel?Number(_sel.value):-1;
+      if(app.isHost){ showToast(hostMoveSeat(i,_dest)?t("seatMoved"):t("seatMoveBad")); }
+      else if(window.BHAdmin && rec && BHAdmin.requestMoveSeat && BHAdmin.requestMoveSeat(i,_dest,rec.id)){ showToast(t("adminReqSent")); }
+      else { showToast(t("adminDenied")); }
+    }
     if(a === "lock"){ hostLock(i, true); }
     if(a === "unlock"){ hostLock(i, false); }
     if(a === "askSeatMic"){
@@ -3086,11 +3150,13 @@ function renderVoice(){
         var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
         var gt = giftTotalsFor(r.id).coins || 0;
         var isHostSeat = !!(app.hostId && r.id === app.hostId);
+        var _sp2=findPlayer(r.id); var isModSeat=!isHostSeat && !!(window.BHAdmin && _sp2 && BHAdmin.isModeratorRole(_sp2.adminRole));
         h += '<button class="seatBtn on' + (isMe ? " mine" : "") + (isHostSeat ? " hostseat" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
              '" type="button" data-seat="' + i + '" aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "") +
              (gt ? " · " + gt + " " + t("giftCoin") : "")) + '">' +
              (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
              (isHostSeat ? '<span class="crown2" aria-hidden="true">👑</span>' : "") +
+             (isModSeat ? '<span class="mod2" aria-hidden="true" title="' + esc(t("roleMod")) + '">🛡️</span>' : "") +
              '<span class="mi2" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
              '<span class="av2" aria-hidden="true">' + esc((r.name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
              '<span class="nm2">' + esc(r.name || "?") + '</span>' +

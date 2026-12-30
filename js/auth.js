@@ -206,6 +206,10 @@
       "#bhAuthCard .bhHint{font-size:12px;opacity:.72;margin-top:8px;line-height:1.6}",
       "#bhAuthCard .bhMeta{font-size:12px;opacity:.75;margin-top:6px;line-height:1.7;word-break:break-word}",
       "#bhAuthCard .bhMiniBtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:inherit;border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer}",
+      "#bhAuthCard{border:1px solid rgba(245,197,66,.45);background:linear-gradient(160deg,rgba(46,16,84,.55),rgba(23,16,31,.88));border-radius:18px;padding:16px}",
+      "#bhAuthCard .bhBrand{font-size:20px;font-weight:900;color:#f5c542;text-align:center;margin:2px 0 4px}",
+      "#bhAuthCard .bhSub{text-align:center;color:rgba(255,255,255,.75);font-size:12.5px;margin:0 0 8px}",
+      "#bhAuthCard #bhSignIn{background:linear-gradient(90deg,#8b5cf6,#c9a227);border:0;color:#fff;font-weight:800}",
       "#bhAuthCard .bhMiniBtn:active{transform:scale(.98)}"
     ].join("\n");
     document.head.appendChild(st);
@@ -254,7 +258,7 @@
     card.id = UI_ID;
     card.setAttribute("data-state", "loading");
     card.innerHTML =
-      '<span class="label">🔐 الحساب · دخول / تسجيل جديد</span>' +
+      '<div class="bhBrand">بهجاوي لايف</div><p class="bhSub">غرف صوتية مغربية · دخول آمن بحسابك</p><span class="label">🔐 الحساب · دخول / تسجيل جديد</span>' +
       '<div class="bhPane bhPaneWait"><p class="hint" style="margin:8px 0 0">جارٍ التحقق من جلستك…</p></div>' +
       '<div class="bhPane bhPaneOut">' +
         '<p class="hint" id="bhAuthIntro" style="margin:8px 0 0">أدخل البريد الإلكتروني وكلمة السر لحسابك. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.</p>' +
@@ -272,7 +276,7 @@
         '<div class="bhRow"><input id="bhNewPass2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة السر الجديدة"></div>' +
         '<div class="bhRow"><button class="btn" type="button" id="bhSetNew">تعيين كلمة السر الجديدة</button></div>' +
         '<div class="bhRow"><button class="bhMiniBtn" type="button" id="bhCancelRecover">إلغاء</button></div>' +
-        '<div class="bhErr" id="bhErr3"></div>' +
+        '<div class="bhErr" id="bhErr3"></div></div>' +
       '<div class="bhPane bhPaneIn">' +
         '<div class="bhState"><span class="bhDot ok"></span><span id="bhStateTxt">متصل</span></div>' +
         '<div class="bhMeta" id="bhMeta"></div>' +
