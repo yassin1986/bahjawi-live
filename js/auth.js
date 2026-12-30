@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   auth.js · تسجيل الدخول بالإيميل/كلمة السر (معاينة خاصة فقط)
+   auth.js · تسجيل الدخول بالإيميل/كلمة السر + زر Google (googlebtn1230d، معاينة خاصة فقط)
    ---------------------------------------------------------
    • كيستعمل نفس مشروع Supabase الخاص بـ التطبيق (SB_URL / SB_KEY
      الذي موجودون فـ engine.js). المفتاح publishable عمومي،
@@ -129,6 +129,26 @@
     var back = location.origin + location.pathname;
     return authFetch("/auth/v1/recover", { method: "POST", body: { email: email, redirect_to: back } }).then(function(){ return true; });
   }
+  /* googlebtn1230d: دخول Google عبر Supabase OAuth الحقيقي (بلا أي جلسة وهمية).
+     كنقيسو نقطة /auth/v1/authorize بـredirect manual: إلا كانت 302 (opaqueredirect)
+     المزود مفعّل وكنبدلو الصفحة ليه؛ إلا كانت 400 كنقرو الخطأ وكنبينوه فالواجهة. */
+  function signInWithGoogle(){
+    var c = cfg();
+    if(!c.url || !c.key) return Promise.reject(new Error("config_missing"));
+    var back = location.origin + location.pathname;
+    var authorize = c.url + "/auth/v1/authorize?provider=google&flow_type=implicit&redirect_to=" + encodeURIComponent(back);
+    return fetch(authorize, { method: "GET", redirect: "manual", headers: { "apikey": c.key }, cache: "no-store" })
+      .then(function(r){
+        if(r.type === "opaqueredirect" || r.redirected){ location.href = authorize; return null; }
+        return r.text().then(function(txt){
+          var msg = "";
+          try{ var d = JSON.parse(txt || "{}"); msg = d.error_description || d.error || d.msg || ""; }catch(e){}
+          var err = new Error(msg || ("HTTP " + r.status));
+          err.status = r.status;
+          throw err;
+        });
+      });
+  }
   function setNewPassword(accessToken, password){
     return authFetch("/auth/v1/user", { method: "PUT", token: accessToken, body: { password: password } });
   }
@@ -140,6 +160,33 @@
         var m = h.match(/access_token=([^&]+)/);
         if(m) recoveryToken = decodeURIComponent(m[1]);
         if(history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+      }
+    }catch(e){}
+  })();
+
+  /* googlebtn1230d: رجوع OAuth من Google كيجيب الجلسة فالـhash (implicit) أو خطأ فالـhash/الـquery */
+  var oauthErrorMsg = "";
+  (function(){
+    try{
+      var h = location.hash || "", qs = location.search || "";
+      var both = h + qs;
+      function param(src, k){ var m = src.match(new RegExp("[#?&]" + k + "=([^&]+)")); return m ? decodeURIComponent(m[1]) : ""; }
+      if(h.indexOf("access_token=") !== -1 && h.indexOf("type=recovery") === -1){
+        var d = {
+          access_token: param(h, "access_token"),
+          refresh_token: param(h, "refresh_token"),
+          expires_in: parseInt(param(h, "expires_in") || "3600", 10) || 3600,
+          token_type: param(h, "token_type") || "bearer"
+        };
+        var s2 = normalizeSession(d);
+        if(s2){
+          writeSession(s2);
+          if(history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+        }
+      } else if(both.indexOf("error") !== -1){
+        var em = param(both, "error_description") || param(both, "error") || "";
+        if(em) oauthErrorMsg = em;
+        if(history && history.replaceState) history.replaceState(null, "", location.pathname);
       }
     }catch(e){}
   })();
@@ -210,7 +257,12 @@
       "#bhAuthCard .bhBrand{font-size:20px;font-weight:900;color:#f5c542;text-align:center;margin:2px 0 4px}",
       "#bhAuthCard .bhSub{text-align:center;color:rgba(255,255,255,.75);font-size:12.5px;margin:0 0 8px}",
       "#bhAuthCard #bhSignIn{background:linear-gradient(90deg,#8b5cf6,#c9a227);border:0;color:#fff;font-weight:800}",
-      "#bhAuthCard .bhMiniBtn:active{transform:scale(.98)}"
+      "#bhAuthCard .bhMiniBtn:active{transform:scale(.98)}",
+      "#bhAuthCard .bhGoogleBtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;border-radius:999px;border:0;background:#ffffff;color:#222222;font-size:15px;font-weight:700;cursor:pointer;padding:10px 16px}",
+      "#bhAuthCard .bhGoogleBtn svg{width:20px;height:20px;flex:0 0 auto}",
+      "#bhAuthCard .bhGoogleBtn:active{transform:scale(.98)}",
+      "#bhAuthCard .bhGoogleBtn:disabled{opacity:.6;cursor:wait}",
+      "#bhAuthCard .bhOr{text-align:center;font-size:12px;opacity:.7;margin-top:10px}"
     ].join("\n");
     document.head.appendChild(st);
   }
@@ -262,6 +314,8 @@
       '<div class="bhPane bhPaneWait"><p class="hint" style="margin:8px 0 0">جارٍ التحقق من جلستك…</p></div>' +
       '<div class="bhPane bhPaneOut">' +
         '<p class="hint" id="bhAuthIntro" style="margin:8px 0 0">أدخل البريد الإلكتروني وكلمة السر لحسابك. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.</p>' +
+        '<div class="bhRow"><button class="bhGoogleBtn" type="button" id="bhGoogle">' + '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/><path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/><path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/><path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/></svg>' + '<span>تسجيل الدخول عبر Google</span></button></div>' +
+        '<div class="bhOr">أو بالبريد الإلكتروني وكلمة السر</div>' +
         '<div class="bhRow"><input id="bhEmail" type="email" inputmode="email" autocomplete="username" placeholder="email@example.com" spellcheck="false"></div>' +
         '<div class="bhRow"><input id="bhPass" type="password" autocomplete="current-password" placeholder="كلمة السر"></div>' +
         '<div class="bhRow"><button class="btn" type="button" id="bhSignIn">دخول</button></div>' +
@@ -318,6 +372,7 @@
     $("bhEmail").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); $("bhPass").focus(); } });
     $("bhSignOut").addEventListener("click", doSignOut);
     var bf2 = $("bhForgot"); if(bf2) bf2.addEventListener("click", doRecover);
+    var bg2 = $("bhGoogle"); if(bg2) bg2.addEventListener("click", doGoogle);
     var bs2 = $("bhSetNew"); if(bs2) bs2.addEventListener("click", doSetNew);
     var bc2 = $("bhCancelRecover"); if(bc2) bc2.addEventListener("click", function(){ recoveryToken=""; paintSignedOut(""); });
     $("bhVerify").addEventListener("click", function(){ doVerify(true); });
@@ -409,8 +464,24 @@
     if(/password.*weak|Password should be|at least 6 characters/i.test(e && e.message || "")) return "كلمة السر تحتاج تكون قوية (6 أحرف على الأقل).";
     if(code === "over_email_send_rate_limit" || /rate limit|too many/i.test(e && e.message || "")) return "محاولات كثيرة. انتظر قليلاً وأعد المحاولة.";
     if(/config_missing/.test(e && e.message || "")) return "لم تُحمَّل إعدادات المشروع. أعد تحميل الصفحة.";
+    if(/not enabled|provider.*disabled|disabled.*provider|unsupported.*provider/i.test(e && e.message || "")) return "الدخول بـGoogle غير مفعّل بعد في إعدادات المشروع. يمكنك الدخول بالبريد الإلكتروني وكلمة السر الآن.";
     if(/Failed to fetch|NetworkError/i.test(e && e.message || "")) return "تعذّر الاتصال بالخادم. تحقق من الاتصال ثم أعد المحاولة.";
     return "تعذّر علينا الدخول: " + ((e && e.message) ? String(e.message).slice(0,120) : "خطأ غير معروف");
+  }
+
+  function doGoogle(){
+    if(busy) return;
+    busy = true;
+    flash("", "bhErr");
+    var btn = $("bhGoogle");
+    if(btn){ btn.disabled = true; }
+    signInWithGoogle().then(function(){
+      /* إلا نجح الفحص غادي نتبدلو الصفحة لـSupabase/Google؛ ما كاينة حتى جلسة هنا */
+    }).catch(function(e){
+      busy = false;
+      if(btn){ btn.disabled = false; }
+      paintSignedOut(errText(e));
+    });
   }
 
   function doSignIn(){
@@ -556,7 +627,7 @@
     if(!card) return;
     if(recoveryToken){ paintRecover(); return; }
     var s = current();
-    if(!s){ paintSignedOut(""); return; }
+    if(!s){ paintSignedOut(oauthErrorMsg ? errText({message: oauthErrorMsg}) : ""); return; }
     placeCard(true); setGate(true);
     setState("loading");
     var p;
@@ -595,6 +666,7 @@
     signOut: signOut,
     verify: verify,
     refresh: refresh,
-    recover: recover
+    recover: recover,
+    signInWithGoogle: signInWithGoogle
   };
 })();

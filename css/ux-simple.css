@@ -818,6 +818,8 @@ html.bh-gated #bhGate {
 #bhGate #bhAuthCard input { min-height: 46px !important; font-size: 16px !important; }
 #bhGate #bhAuthCard #bhSignIn { min-height: 48px !important; font-size: 15px !important; width: 100% !important; }
 #bhGate #bhAuthCard .bhMiniBtn { min-height: 40px !important; }
+/* googlebtn1230d */
+#bhGate #bhAuthCard .bhGoogleBtn { min-height: 52px !important; }
 #bhGate .bhGateNote {
   text-align: center; color: rgba(255,255,255,.72); font-size: 12.5px; margin: 12px 0 0; line-height: 1.7;
 }
