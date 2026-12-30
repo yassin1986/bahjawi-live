@@ -865,3 +865,36 @@ body.uxs #vMe #mePagesCard a[href="#meFriendsCard"],
 body.uxs #vMe #mePagesCard a[href="#meNotifCard"] { display: none !important; }
 body.uxs #vMe #meWalletCard .walletRow + .walletRow { display: none !important; }
 body.uxs #vMe #mePagesCard .meRow { min-height: 40px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+
+/* --- ME-GATHER1230 (preview 30 Dec v3): gather Me like the reference shape, real data only ---
+   One compact harmonious stack: compact head + stats row, one gold wallet bar,
+   then pages/settings/friends/notifications/daily/admin merged into a single list card.
+   No VIP/diamonds/shop/tasks invented; bottom nav unchanged. CSS only. */
+body.uxs #vMe .meHead { padding: 10px 14px !important; }
+body.uxs #vMe .meAv { width: 54px !important; height: 54px !important; flex-basis: 54px !important; font-size: 22px !important; }
+body.uxs #vMe .meStats { display: grid !important; grid-template-columns: repeat(3,1fr); gap: 0 !important; margin: 0 !important; padding: 2px 4px 4px; }
+body.uxs #vMe .meStat { background: transparent !important; border: none !important; border-radius: 0 !important; padding: 4px 2px !important; }
+body.uxs #vMe .meStat .si2 { display: none !important; }
+body.uxs #vMe .meStats b { font-size: 17px !important; margin-top: 0 !important; }
+body.uxs #vMe #meWalletCard { padding: 8px 14px !important; margin-top: 0 !important; }
+body.uxs #vMe #meWalletCard .label { display: none !important; }
+body.uxs #vMe #meWalletCard .walletRow { padding: 4px 2px !important; }
+body.uxs #vMe #mePagesCard { margin-top: 0 !important; border-radius: 18px 18px 0 0 !important; border-bottom: none !important; padding: 4px 14px 8px !important; }
+body.uxs #vMe #meSettingsCard,
+body.uxs #vMe #meFriendsCard,
+body.uxs #vMe #meNotifCard,
+body.uxs #vMe #meDailyCard { margin-top: 0 !important; border-radius: 0 !important; border-top: none !important; border-bottom: none !important; padding: 8px 14px !important; }
+body.uxs #vMe #adminCard { margin-top: 0 !important; border-radius: 0 0 18px 18px !important; border-top: none !important; padding: 8px 14px !important; }
+body.uxs #vMe #meSettingsCard .label { display: none !important; }
+body.uxs #vMe #meFriendsCard,
+body.uxs #vMe #meNotifCard { display: block !important; }
+body.uxs #vMe #mePagesCard a[href="#meFriendsCard"],
+body.uxs #vMe #mePagesCard a[href="#meNotifCard"] { display: flex !important; }
+body.uxs #vMe #meNotifCard .hint { display: none !important; }
+body.uxs #vMe .orgSetRow { padding: 7px 2px !important; }
+body.uxs #vMe #langRow { gap: 6px !important; margin-top: 2px !important; }
+body.uxs #vMe #langRow button { min-height: 36px !important; padding: 6px 10px !important; }
+body.uxs #vMe #nickInput2 { min-height: 40px !important; }
+body.uxs #vMe #nickSave,
+body.uxs #vMe #dailyClaimBtn,
+body.uxs #vMe #ledgerRefreshBtn { min-height: 40px !important; padding: 8px 14px !important; }
