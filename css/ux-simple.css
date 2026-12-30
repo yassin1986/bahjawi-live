@@ -853,3 +853,15 @@ html.bh-gated #bhGate {
 body.uxs #vMe #meQuickCard { display: none !important; }
 body.uxs #vMe #meSettingsCard .orgMusic,
 body.uxs #vMe #meSettingsCard .orgMusic + .orgSetRow { display: none !important; }
+
+/* --- ME-SHORTEN2-1230 (preview 30 Dec v2): shorten Me further, duplicates/placeholders only ---
+   Hide duplicate stats (coins already in profile+wallet), wallet explanatory rows,
+   and empty friends/notifications placeholder cards + their page rows (bottom Messages tab keeps messages).
+   Compact remaining page rows. CSS only, no logic/sound/wallet/auth change. */
+body.uxs #vMe .meStats { display: none !important; }
+body.uxs #vMe #meFriendsCard,
+body.uxs #vMe #meNotifCard { display: none !important; }
+body.uxs #vMe #mePagesCard a[href="#meFriendsCard"],
+body.uxs #vMe #mePagesCard a[href="#meNotifCard"] { display: none !important; }
+body.uxs #vMe #meWalletCard .walletRow + .walletRow { display: none !important; }
+body.uxs #vMe #mePagesCard .meRow { min-height: 40px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
