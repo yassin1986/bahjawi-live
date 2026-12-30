@@ -409,6 +409,7 @@
     if(c1){
       var o = profGet();
       var sig1 = [o.points, o.wins, o.draws, o.losses, o.gifts, app.lang, o.kinds.length].join(",");
+      try{ window.__BH_ME_PROFILE__ = { points:o.points, level:lvlOf(o.points), wins:o.wins, draws:o.draws, losses:o.losses, gifts:o.gifts, games:o.games }; }catch(e){}
       if(sig1 !== lastMeSig){ lastMeSig = sig1; c1.innerHTML = meCardHTML(); }
     }
     var c2 = document.getElementById("bj3Room");

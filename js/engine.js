@@ -3149,14 +3149,17 @@ function renderVoice(){
         var isMe = r.id === app.peerId;
         var speaking = spk.indexOf(r.id) !== -1 || spk.indexOf(r.name) !== -1;
         var gt = giftTotalsFor(r.id).coins || 0;
+        var _cpMap = window.__BH_CP_PARTNERS__ || {};
+        var _cpInfo = (r.walletUserId && _cpMap[r.walletUserId]) ? _cpMap[r.walletUserId] : null;
         var isHostSeat = !!(app.hostId && r.id === app.hostId);
         var _sp2=findPlayer(r.id); var isModSeat=!isHostSeat && !!(window.BHAdmin && _sp2 && BHAdmin.isModeratorRole(_sp2.adminRole));
         h += '<button class="seatBtn on' + (isMe ? " mine" : "") + (isHostSeat ? " hostseat" : "") + (r.mic ? " live2" : "") + (speaking ? " speaking" : "") +
              '" type="button" data-seat="' + i + '" aria-label="' + esc((r.name || "?") + " " + (r.mic ? t("speaking") : "") +
-             (gt ? " · " + gt + " " + t("giftCoin") : "")) + '">' +
+             (gt ? " · " + gt + " " + t("giftCoin") : "") + (_cpInfo ? " · CP مستوى " + (_cpInfo.level || 1) : "")) + '">' +
              (r.hand ? '<span class="hd2" aria-hidden="true">✋</span>' : "") +
              (isHostSeat ? '<span class="crown2" aria-hidden="true">👑</span>' : "") +
              (isModSeat ? '<span class="mod2" aria-hidden="true" title="' + esc(t("roleMod")) + '">🛡️</span>' : "") +
+             (_cpInfo ? '<span class="cpBadge2" aria-hidden="true" title="شريك CP">💞 CP ' + (_cpInfo.level || 1) + '</span>' : "") +
              '<span class="mi2" aria-hidden="true">' + (r.mic ? "🎙️" : "🔇") + '</span>' +
              '<span class="av2" aria-hidden="true">' + esc((r.name || "?").trim().charAt(0).toUpperCase()) + '</span>' +
              '<span class="nm2">' + esc(r.name || "?") + '</span>' +

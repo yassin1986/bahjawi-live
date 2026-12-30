@@ -267,20 +267,25 @@ body.uxs #vMe #meId {
 body.uxs #vMe #meId[hidden] { display: none !important; }
 body.uxs #vMe .meStats { order: 2; }
 body.uxs #vMe #meQuickCard { order: 3; }
+body.uxs #vMe #cpSpaceCard { order: 4; }
 body.uxs #vMe #meWalletCard {
-  order: 4;
+  order: 5;
   background: linear-gradient(160deg, rgba(245,197,66,.22), rgba(46,16,84,.55));
   border: 1px solid rgba(245,197,66,.45);
 }
 body.uxs #vMe #meWalletVal { font-size: 22px; color: #ffe9a8; }
-body.uxs #vMe #bhAuthSlot { order: 5; }
-body.uxs #vMe #mePagesCard { order: 6; }
-body.uxs #vMe #meSettingsCard { order: 7; }
-body.uxs #vMe #meFriendsCard { order: 8; }
-body.uxs #vMe #meNotifCard { order: 9; }
-body.uxs #vMe #meDailyCard { order: 11; }
-body.uxs #vMe #adminCard { order: 12; }
-body.uxs #vMe #bj3Me { order: 13; }
+body.uxs #vMe #meBagCard { order: 6; }
+body.uxs #vMe #meTasksCard { order: 7; }
+body.uxs #vMe #meShopCard { order: 8; }
+body.uxs #vMe #meVipCard { order: 9; }
+body.uxs #vMe #bhAuthSlot { order: 10; }
+body.uxs #vMe #mePagesCard { order: 11; }
+body.uxs #vMe #meSettingsCard { order: 12; }
+body.uxs #vMe #meFriendsCard { order: 13; }
+body.uxs #vMe #meNotifCard { order: 14; }
+body.uxs #vMe #meDailyCard { order: 15; }
+body.uxs #vMe #adminCard { order: 16; }
+body.uxs #vMe #bj3Me { order: 17; }
 
 @media (max-width: 900px) {
   body.uxs.inroom { --orgPanelH: 216px; }
@@ -910,3 +915,45 @@ body.uxs #vMe #meSettingsCard,
 body.uxs #vMe #meFriendsCard,
 body.uxs #vMe #meNotifCard,
 body.uxs #vMe #meDailyCard { border: none !important; }
+
+/* cp1230f: قسم «أنا» + فضاء CP */
+.meAvImg{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(245,197,66,.65);flex:0 0 auto;background:rgba(255,255,255,.06);}
+.cpBadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:linear-gradient(90deg,#8b5cf6,#c9a227);color:#fff;font-size:11px;font-weight:800;}
+.cpSec{margin:14px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;font-weight:700;}
+.cpRelCard{border:1px solid rgba(245,197,66,.35);background:linear-gradient(160deg,rgba(46,16,84,.45),rgba(23,16,31,.75));border-radius:16px;padding:12px;margin:8px 0;}
+.cpRelHead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.cpLvl{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#ffe9a8;background:rgba(139,92,246,.25);border:1px solid rgba(245,197,66,.4);border-radius:999px;padding:3px 10px;}
+.cpBar{height:8px;border-radius:999px;background:rgba(255,255,255,.10);overflow:hidden;margin:6px 0;}
+.cpBar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#8b5cf6,#f5c542);}
+.cpAch{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.cpAchChip{font-size:11px;border-radius:999px;padding:3px 9px;border:1px solid rgba(255,255,255,.16);opacity:.55;}
+.cpAchChip.got{opacity:1;border-color:rgba(245,197,66,.55);color:#ffe9a8;background:rgba(201,162,39,.12);}
+.cpBtnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.cpMiniRow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px;}
+.cpMiniRow.unread{border-color:rgba(245,197,66,.55);background:rgba(201,162,39,.10);}
+.cpMiniRow i{font-style:normal;opacity:.6;font-size:11px;}
+.cpSearchRow{display:flex;gap:8px;margin-top:12px;}
+.cpSearchRow .btn{flex:0 0 auto;white-space:nowrap;}
+.cpSearchRow input{flex:1 1 auto;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;color:inherit;padding:10px 12px;font-size:14px;}
+.cpSearchRow input:focus{outline:none;border-color:rgba(245,197,66,.6);}
+.cpBadge2{position:absolute;top:2px;inset-inline-start:2px;z-index:3;font-size:9px;font-weight:800;line-height:1;color:#ffe9a8;background:linear-gradient(90deg,rgba(139,92,246,.92),rgba(201,162,39,.92));border-radius:999px;padding:2px 6px;pointer-events:none;}
+
+.cpHint{font-size:12.5px;color:rgba(255,248,233,.78);line-height:1.7;margin:8px 0;}
+
+/* --- CP-GATHER1230 (preview 30 Dec): CP space inside the gathered Me stack ---
+   Wallet gold bar stays directly under stats; the CP card becomes the top of
+   the merged list stack (pages/settings/friends/notifications/daily/admin),
+   so «أنا» stays one harmonious shape. Bag/tasks/shop/VIP cards from cp1230f
+   are intentionally not carried over here (length); cp.js guards their absence.
+   CSS only, no logic/sound/wallet/auth change. */
+body.uxs #vMe #meWalletCard { order: 4 !important; }
+body.uxs #vMe #cpSpaceCard { order: 5 !important; margin: 0 !important; border-bottom: none !important; border-radius: 18px 18px 0 0 !important; padding: 8px 14px !important; }
+body.uxs #vMe #bhAuthSlot { order: 6 !important; }
+body.uxs #vMe #mePagesCard { order: 7 !important; border-radius: 0 !important; }
+body.uxs #vMe #meSettingsCard { order: 8 !important; }
+body.uxs #vMe #meFriendsCard { order: 9 !important; }
+body.uxs #vMe #meNotifCard { order: 10 !important; }
+body.uxs #vMe #meDailyCard { order: 11 !important; }
+body.uxs #vMe #adminCard { order: 12 !important; }
+body.uxs #vMe .meAvImg { width: 54px !important; height: 54px !important; flex-basis: 54px !important; }
+body.uxs #vMe #meEmail { font-size: 11px; opacity: .75; }
