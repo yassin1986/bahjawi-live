@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   auth.js · تسجيل الدخول بالإيميل/كلمة السر + زر Google (googlebtn1230d، معاينة خاصة فقط)
+   auth.js · تسجيل الدخول بالإيميل/كلمة السر + زر Google ومدخل فخم (anagoogle1230e، معاينة خاصة فقط)
    ---------------------------------------------------------
    • كيستعمل نفس مشروع Supabase الخاص بـ التطبيق (SB_URL / SB_KEY
      الذي موجودون فـ engine.js). المفتاح publishable عمومي،
@@ -24,6 +24,31 @@
   function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
   function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+  /* anagoogle1230e: مدخل فخم قبل بوابة الدخول. كيبقى 2.6 ثواني على الأقل (أو حتى يضغطو عليه)،
+     ومن بعد كيتخبى بالتدريج. paint* كيعيطو ليه ملي تبان الحالة الحقيقية. */
+  var splashStart = Date.now();
+  var splashDone = false;
+  function splashMinMs(){
+    try{ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 250; }catch(e){}
+    return 2600;
+  }
+  function dismissSplash(instant){
+    if(splashDone) return;
+    splashDone = true;
+    var el = document.getElementById("bhSplash");
+    if(!el) return;
+    var wait = instant ? 0 : Math.max(0, splashMinMs() - (Date.now() - splashStart));
+    setTimeout(function(){
+      el.classList.add("bhSplashOut");
+      setTimeout(function(){ try{ el.remove(); }catch(e){ el.style.display = "none"; } }, 560);
+    }, wait);
+  }
+  try{
+    var splashEl0 = document.getElementById("bhSplash");
+    if(splashEl0) splashEl0.addEventListener("click", function(){ dismissSplash(true); });
+  }catch(e){}
+  setTimeout(function(){ dismissSplash(false); }, 5000);
 
   function cfg(){
     var url = (typeof S.SB_URL === "string" && S.SB_URL) ? S.SB_URL : "";
@@ -76,16 +101,33 @@
     });
   }
 
+  /* anagoogle1230e: هوية العرض من التوكن نفسه (sub/email) ملي Google كيرجع غير بالتوكنات بلا user.
+     غير للعرض الفوري فـ«أنا»؛ التحقق الحقيقي كيبقى بـ/auth/v1/user. */
+  function jwtIdentity(token){
+    try{
+      var parts = String(token || "").split(".");
+      if(!parts[1]) return {};
+      var b = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      while(b.length % 4) b += "=";
+      var bin = atob(b);
+      var bytes = new Uint8Array(bin.length);
+      for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var o = JSON.parse(new TextDecoder().decode(bytes));
+      return { id: o.sub || "", email: o.email || "" };
+    }catch(e){ return {}; }
+  }
+
   function normalizeSession(d){
     if(!d || !d.access_token) return null;
     var ttl = (typeof d.expires_in === "number" ? d.expires_in : 3600) * 1000;
     var u = d.user || {};
+    var ji = jwtIdentity(d.access_token);
     return {
       access_token: d.access_token,
       refresh_token: d.refresh_token || (readSession() || {}).refresh_token || "",
       token_type: d.token_type || "bearer",
       expires_at: Date.now() + ttl,
-      user: { id: u.id || "", email: u.email || "", last_sign_in_at: u.last_sign_in_at || "", email_confirmed: !!(u.email_confirmed_at || (u.confirmed_at)) }
+      user: { id: u.id || ji.id || "", email: u.email || ji.email || "", last_sign_in_at: u.last_sign_in_at || "", email_confirmed: !!(u.email_confirmed_at || (u.confirmed_at) || ji.email) }
     };
   }
 
@@ -181,6 +223,7 @@
         var s2 = normalizeSession(d);
         if(s2){
           writeSession(s2);
+          if(s2.user && s2.user.email) lsSet(LS_EMAIL, s2.user.email);
           if(history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
         }
       } else if(both.indexOf("error") !== -1){
@@ -216,6 +259,14 @@
         writeSession(s);
       }
       return s;
+    });
+  }
+
+  /* anagoogle1230e: التحقق مع محاولة ثانية عند الفشل العابر (ماشي 401) */
+  function verifyRetry(){
+    return verify().catch(function(e){
+      if(e && e.status === 401) throw e;
+      return new Promise(function(res){ setTimeout(res, 700); }).then(function(){ return verify(); });
     });
   }
 
@@ -310,7 +361,7 @@
     card.id = UI_ID;
     card.setAttribute("data-state", "loading");
     card.innerHTML =
-      '<div class="bhBrand">بهجاوي لايف</div><p class="bhSub">غرف صوتية مغربية · دخول آمن بحسابك</p><span class="label">🔐 الحساب · دخول / تسجيل جديد</span>' +
+      '<div class="bhBrand">بهجاوي لايف</div><p class="bhSub">غرف صوتية مغربية · دخول آمن بحسابك</p><span class="label" id="bhAuthLabel">🔐 الحساب · دخول / تسجيل جديد</span>' +
       '<div class="bhPane bhPaneWait"><p class="hint" style="margin:8px 0 0">جارٍ التحقق من جلستك…</p></div>' +
       '<div class="bhPane bhPaneOut">' +
         '<p class="hint" id="bhAuthIntro" style="margin:8px 0 0">أدخل البريد الإلكتروني وكلمة السر لحسابك. تُرسل كلمة السر مباشرة إلى الخادم، ولا تُحفظ هنا ولا تُطبع.</p>' +
@@ -419,9 +470,13 @@
     if(target && c.parentElement !== target) target.appendChild(c);
   }
 
+  function setAuthLabel(txt){ var n = $("bhAuthLabel"); if(n) n.textContent = txt; }
+
   function paintSignedOut(msg){
     placeCard(true); setGate(true);
     setState("signedout");
+    setAuthLabel("🔐 الحساب · دخول / تسجيل جديد");
+    dismissSplash(false);
     var c = $(UI_ID);
     if(!c) return;
     if(msg) flash(msg, "bhErr", true);
@@ -432,7 +487,10 @@
   function paintSignedIn(s){
     placeCard(false); setGate(false);
     setState("signedin");
+    setAuthLabel("🔐 الحساب · متصل");
+    dismissSplash(false);
     if(!s) return;
+    if(s.user && s.user.email) lsSet(LS_EMAIL, s.user.email);
     var uid = (s.user && s.user.id) || "";
     if($("bhUid")) $("bhUid").textContent = uid || "(غير موجود)";
     var meta = [];
@@ -576,6 +634,8 @@
   function paintRecover(){
     placeCard(true); setGate(true);
     setState("recover");
+    setAuthLabel("🔐 الحساب · استعادة كلمة السر");
+    dismissSplash(false);
     setTimeout(function(){ var n = $("bhNewPass"); if(n) try{ n.focus(); }catch(e){} }, 60);
   }
   function doRecover(){
@@ -628,10 +688,25 @@
     if(recoveryToken){ paintRecover(); return; }
     var s = current();
     if(!s){ paintSignedOut(oauthErrorMsg ? errText({message: oauthErrorMsg}) : ""); return; }
+    /* anagoogle1230e: جلسة Google القديمة (قبل هاد الإصلاح) كتتحفظ بلا user — نعمّرو الهوية من التوكن،
+       ونتحققو من الخادم قبل ما نرسمو «أنا»، باش ما تبانش فورم الدخول لشخص داخل بالحساب. */
+    if(!s.user || !s.user.id){
+      var ji0 = jwtIdentity(s.access_token);
+      var ou = s.user || {};
+      s.user = { id: ou.id || ji0.id || "", email: ou.email || ji0.email || "", last_sign_in_at: ou.last_sign_in_at || "", email_confirmed: !!ou.email_confirmed };
+      writeSession(s);
+      if(s.user.email) lsSet(LS_EMAIL, s.user.email);
+    }
     placeCard(true); setGate(true);
     setState("loading");
+    var needUser = !(s.user && s.user.id);
     var p;
-    if(s.expires_at && s.expires_at - Date.now() < REFRESH_SKEW_MS){
+    if(needUser){
+      p = verifyRetry().then(function(v){ return v || current(); }).catch(function(e){
+        if(e && e.status === 401){ writeSession(null); return null; }
+        return current();
+      });
+    } else if(s.expires_at && REFRESH_SKEW_MS > (s.expires_at - Date.now())){
       p = refresh().catch(function(){ return null; });
     } else {
       p = Promise.resolve(s);
@@ -640,7 +715,8 @@
       if(!sess){ writeSession(null); paintSignedOut(""); notify(null); return; }
       paintSignedIn(sess);
       notify(sess);
-      return doVerify(false);
+      if(!needUser) return doVerify(false);
+      return sess;
     });
   }
 

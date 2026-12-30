@@ -823,3 +823,25 @@ html.bh-gated #bhGate {
 #bhGate .bhGateNote {
   text-align: center; color: rgba(255,255,255,.72); font-size: 12.5px; margin: 12px 0 0; line-height: 1.7;
 }
+
+/* ===== anagoogle1230e: مدخل بهجاوي الفخم قبل بوابة الدخول — هوية مغربية، بلا صوت تلقائي ===== */
+#bhSplash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px 16px;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(120% 60% at 50% 0%,rgba(245,197,66,.20),rgba(22,8,38,0) 62%),repeating-linear-gradient(45deg,rgba(245,197,66,.055) 0 2px,transparent 2px 18px),repeating-linear-gradient(-45deg,rgba(139,92,246,.07) 0 2px,transparent 2px 18px),linear-gradient(180deg,#2a1050 0%,#160826 55%,#0d0518 100%);transition:opacity .5s ease,visibility .5s ease;}
+#bhSplash.bhSplashOut{opacity:0;visibility:hidden;pointer-events:none;}
+#bhSplash .bhSplashWrap{width:100%;max-width:430px;}
+#bhSplash .bhSplashArch{width:150px;height:196px;margin:0 auto 16px;display:grid;place-items:center;border:2px solid rgba(245,197,66,.8);border-radius:999px 999px 18px 18px;background:linear-gradient(180deg,rgba(245,197,66,.16),rgba(139,92,246,.14));box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.18);}
+#bhSplash .bhSplashCrown{font-size:56px;line-height:1;filter:drop-shadow(0 6px 14px rgba(245,197,66,.45));}
+#bhSplash .bhSplashTitle{margin:0;font-size:36px;font-weight:900;line-height:1.2;color:#f5c542;text-shadow:0 4px 18px rgba(0,0,0,.45);}
+#bhSplash .bhSplashSub{margin:8px 0 0;font-size:15px;line-height:1.7;color:rgba(255,255,255,.86);}
+#bhSplash .bhSplashMsgs{position:relative;height:1.9em;margin-top:14px;font-size:17px;font-weight:700;line-height:1.9;color:#ffe9a8;}
+#bhSplash .bhSplashMsg{position:absolute;inset:0;opacity:0;animation:bhSplashM1 2.55s linear both;}
+#bhSplash .bhSplashMsg:nth-child(2){animation-name:bhSplashM2;}
+#bhSplash .bhSplashMsg:nth-child(3){animation-name:bhSplashM3;}
+@keyframes bhSplashM1{0%{opacity:0}9%{opacity:1}29%{opacity:1}37%{opacity:0}100%{opacity:0}}
+@keyframes bhSplashM2{0%{opacity:0}36%{opacity:0}44%{opacity:1}62%{opacity:1}70%{opacity:0}100%{opacity:0}}
+@keyframes bhSplashM3{0%{opacity:0}69%{opacity:0}77%{opacity:1}93%{opacity:1}100%{opacity:0}}
+#bhSplash .bhSplashFoot{margin:18px 0 0;font-size:11px;letter-spacing:.24em;color:rgba(255,255,255,.55);direction:ltr;}
+@media (prefers-reduced-motion: reduce){
+  #bhSplash{transition:none;}
+  #bhSplash .bhSplashMsg{animation:none;opacity:0;}
+  #bhSplash .bhSplashMsg:first-child{opacity:1;}
+}
