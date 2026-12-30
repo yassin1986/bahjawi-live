@@ -252,12 +252,25 @@
       <div class="roomsHead"><h2>حسابي</h2></div>
       <div class="card meHead">
         <span class="meAv" id="meAv">ب</span>
-        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meCoins">🪙 500 عملات بهجاوي</i><i id="meId" dir="ltr" hidden></i></span>
+        <img class="meAvImg" id="meAvatarImg" alt="" hidden>
+        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meEmail" dir="ltr"></i><i id="meCoins">🪙 500 عملات بهجاوي</i><i id="meLevelChip"></i><i id="meId" dir="ltr" hidden></i></span>
       </div>
       <div class="meStats">
         <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>عملات</span></div>
         <div class="meStat"><span class="si2" aria-hidden="true">🎙️</span><b id="meStatRooms">0</b><span>غرف مباشرة</span></div>
         <div class="meStat"><span class="si2" aria-hidden="true">👥</span><b id="meStatFriends">0</b><span>متصلون</span></div>
+      </div>
+      <div class="card" id="cpSpaceCard">
+        <span class="label">💞 فضاء CP</span>
+        <p class="cpHint" id="cpSpaceStatus" style="margin:8px 0">كنحمّل فضاء CP…</p>
+        <p class="cpHint" id="cpMsg" style="margin:0 0 8px" hidden></p>
+        <div id="cpSpaceBody"></div>
+        <div class="cpSearchRow">
+          <input type="text" id="cpSearchInput" maxlength="40" placeholder="ابحث عن عضو بالاسم (حرفان على الأقل)" autocomplete="off">
+          <button class="btn sm" type="button" id="cpSearchBtn">بحث</button>
+        </div>
+        <div id="cpSearchResults"></div>
+        <button class="btn ghost sm" type="button" id="cpRefreshBtn" style="margin-top:8px">تحديث فضاء CP</button>
       </div>
       <div class="card" id="meWalletCard">
         <span class="label">🪙 محفظتي</span>
@@ -266,10 +279,33 @@
         <div class="walletRow"><span aria-hidden="true">🎁</span><span>الهدايا والألعاب</span><span style="margin-inline-start:auto">من داخل الغرفة</span></div>
         <p class="hint" style="margin:8px 0 0">عملات افتراضية، ليست نقوداً حقيقية ولا يوجد أي شراء. الرصيد مرتبط بالخادم عند تسجيل الدخول بحسابك.</p>
       </div>
+      <div class="card" id="meBagCard">
+        <span class="label">🎁 حقيبتي</span>
+        <div id="meBagBody" style="margin-top:8px"><p class="cpHint">كنحمّل الحقيبة…</p></div>
+      </div>
+      <div class="card" id="meTasksCard">
+        <span class="label">✅ المهام والتقدم</span>
+        <div id="meTasksBody" style="margin-top:8px"></div>
+      </div>
+      <div class="card" id="meShopCard">
+        <span class="label">🛍️ المحل</span>
+        <p class="cpHint" style="margin:8px 0">هدايا بهجاوي والألعاب تُفتح من داخل الغرفة بعملات افتراضية — لا يوجد شراء حقيقي.</p>
+        <button class="btn" type="button" id="meShopBtn">افتح محل الهدايا</button>
+        <p class="cpHint" id="meShopHint" style="margin:8px 0 0"></p>
+      </div>
+      <div class="card" id="meVipCard">
+        <span class="label">👑 VIP</span>
+        <p class="cpHint" style="margin:8px 0 0">VIP غير مفعّل بعد فبهجاوي لايف. يحتاج نظام اشتراك ودفع حقيقي وموافقة منفصلة قبل أي تفعيل — لا يوجد زر شراء ولا شارة VIP وهمية هنا.</p>
+      </div>
       <div class="card meListA" id="mePagesCard">
+        <a class="meRow" href="#cpSpaceCard"><span class="mi3" aria-hidden="true">💞</span><span>فضاء CP</span><span class="cpBadge" id="cpMenuBadge" hidden></span><span class="arr">‹</span></a>
         <a class="meRow" href="#meFriendsCard"><span class="mi3" aria-hidden="true">👥</span><span>أصدقائي</span><span class="arr">‹</span></a>
-        <a class="meRow" href="#meNotifCard"><span class="mi3" aria-hidden="true">🔔</span><span>الرسائل والإشعارات</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meNotifCard"><span class="mi3" aria-hidden="true">🔔</span><span>الرسائل والإشعارات</span><span class="cpBadge" id="cpNotifBadge" hidden></span><span class="arr">‹</span></a>
         <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">🪙</span><span>محفظتي</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meBagCard"><span class="mi3" aria-hidden="true">🎁</span><span>حقيبتي</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meTasksCard"><span class="mi3" aria-hidden="true">✅</span><span>المهام</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meShopCard"><span class="mi3" aria-hidden="true">🛍️</span><span>المحل</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meVipCard"><span class="mi3" aria-hidden="true">👑</span><span>VIP</span><span class="arr">‹</span></a>
                 <button class="meRow" type="button" data-tab="radio"><span class="mi3" aria-hidden="true">🎵</span><span>الموسيقى والإذاعة</span><span class="arr">‹</span></button>
         <a class="meRow" href="#meSettingsCard"><span class="mi3" aria-hidden="true">🎙️</span><span>إعدادات الغرفة</span><span class="arr">‹</span></a>
         <a class="meRow" href="#adminCard"><span class="mi3" aria-hidden="true">🛡️</span><span>الإدارة</span><span class="arr">‹</span></a>
@@ -720,6 +756,7 @@
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=authanagoogle1230e"></script>
 <script src="js/wallet-server.js?v=phase1"></script>
+<script src="js/cp.js?v=cp1230f"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>

@@ -127,7 +127,9 @@
       refresh_token: d.refresh_token || (readSession() || {}).refresh_token || "",
       token_type: d.token_type || "bearer",
       expires_at: Date.now() + ttl,
-      user: { id: u.id || ji.id || "", email: u.email || ji.email || "", last_sign_in_at: u.last_sign_in_at || "", email_confirmed: !!(u.email_confirmed_at || (u.confirmed_at) || ji.email) }
+      user: { id: u.id || ji.id || "", email: u.email || ji.email || "", last_sign_in_at: u.last_sign_in_at || "", email_confirmed: !!(u.email_confirmed_at || (u.confirmed_at) || ji.email),
+        avatar_url: (u.user_metadata && (u.user_metadata.avatar_url || u.user_metadata.picture)) || "",
+        display_name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || "" }
     };
   }
 
@@ -255,7 +257,9 @@
     if(!s) return Promise.reject(new Error("no_session"));
     return authFetch("/auth/v1/user", { token: s.access_token }).then(function(u){
       if(u && u.id){
-        s.user = { id: u.id, email: u.email || s.user.email, last_sign_in_at: u.last_sign_in_at || s.user.last_sign_in_at, email_confirmed: !!(u.email_confirmed_at || u.confirmed_at) };
+        s.user = { id: u.id, email: u.email || s.user.email, last_sign_in_at: u.last_sign_in_at || s.user.last_sign_in_at, email_confirmed: !!(u.email_confirmed_at || u.confirmed_at),
+          avatar_url: (u.user_metadata && (u.user_metadata.avatar_url || u.user_metadata.picture)) || (s.user && s.user.avatar_url) || "",
+          display_name: (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || (s.user && s.user.display_name) || "" };
         writeSession(s);
       }
       return s;
