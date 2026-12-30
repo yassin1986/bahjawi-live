@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=comp1230a">
+<link rel="stylesheet" href="css/ux-simple.css?v=visual1230b">
 </head>
 <body class="uxs">
 
@@ -33,7 +33,7 @@
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
         <span class="dotBadge" id="bellDot" hidden></span>
       </button>
-      <button class="walletPill" type="button" id="walletPill" aria-label="المحفظة">
+      <button class="walletPill" type="button" id="walletPill" data-tab="me" aria-label="المحفظة">
         <span class="c" aria-hidden="true">🪙</span><b id="walletVal">0</b>
       </button>
       <span class="connPill" id="connPill" data-conn="idle" role="status" aria-live="polite">
@@ -55,7 +55,7 @@
           <span id="homeSub">غرف صوتية · ناس مراكش</span>
         </div>
         <div class="hiRight">
-          <div class="wvCoins" id="homeCoinsChip"><span>🪙</span><b>تجريبي</b></div>
+          <div class="wvCoins" id="homeCoinsChip" data-tab="me" role="button" aria-label="المحفظة"><span>🪙</span><b>تجريبي</b></div>
           <button class="avatarBtn" type="button" data-tab="me" aria-label="حسابي">🧿</button>
         </div>
       </div>

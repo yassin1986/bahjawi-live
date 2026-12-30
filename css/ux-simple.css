@@ -635,3 +635,153 @@ body.uxs #seatSheet .shMoveRow{display:flex;gap:8px;align-items:center;flex-wrap
 body.uxs #seatSheet .moveSel{background:rgba(255,255,255,.08);border:1px solid rgba(245,197,66,.45);border-radius:10px;color:inherit;padding:7px 8px;max-width:100%}
 body.uxs .seatBtn .mod2{position:absolute;top:2px;inset-inline-end:2px;font-size:11px;line-height:1;z-index:6;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 body.uxs .card{border-color:rgba(245,197,66,.18)}
+
+/* --- VISUAL1230B (preview 30 Dec, above comp1230a 971c47f, marker visual1230b) ---
+   Next visual pass from reference A2553569 while preserving Bahjawi's
+   Moroccan purple/gold identity, current backgrounds, seat shape and
+   5x4 default distribution, 5-30 seat choice, chat placement, realistic
+   gifts and every existing handler. This block is presentation only:
+   square seat avatars in every state (the keyboard state previously
+   mixed a 54px width with a 42px height), badges pinned to the avatar
+   perimeter, a non-overlapping top bar on small phones, a compact
+   three-tile unified hub, a two-column tools sheet, gift/game sheets
+   that shrink to content instead of stretching, and auth/account
+   polish. No sound, LiveKit, wallet, login backend, gift data or SQL
+   is touched by these rules. */
+@media (max-width: 430px) {
+  body.uxs .topbar { padding-inline: 10px !important; }
+  body.uxs .topbar .brandRow { gap: 8px !important; }
+  body.uxs .topbar .brand { flex: 0 0 auto !important; gap: 6px !important; min-width: 0 !important; }
+  body.uxs .topbar .brand .crown svg { width: 22px !important; height: 15px !important; }
+  body.uxs .topbar .brandTx b { font-size: 15px !important; white-space: nowrap; }
+  body.uxs .topbar .brandTx i { font-size: 8px !important; letter-spacing: 2px !important; }
+  body.uxs .topbar .topTools { flex: 0 0 auto !important; gap: 5px !important; margin-inline-start: auto !important; }
+  body.uxs .topbar .walletPill { height: 34px !important; padding: 0 8px !important; gap: 4px !important; font-size: 11px !important; }
+  body.uxs .topbar .walletPill b { font-size: 11px !important; }
+  body.uxs .topbar #walletModeBadge { font-size: 9px !important; margin-inline-start: 3px !important; white-space: nowrap; }
+  body.uxs .topbar .connPill { position: relative; height: 28px !important; padding: 0 7px !important; }
+  body.uxs .topbar #connTxt {
+    position: absolute !important; width: 1px !important; height: 1px !important;
+    overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important;
+  }
+}
+@media (max-width: 900px) {
+  body.uxs.inroom .seatGrid > .seatBtn .av2,
+  body.uxs.inroom .seatGrid > .seatBtn.free .si,
+  body.uxs.inroom .seatGrid > .seatBtn.locked .si {
+    width: min(70px, 100%) !important; height: min(70px, 100%) !important;
+    aspect-ratio: 1 / 1 !important; flex: none !important;
+  }
+  body.uxs.inroom .seatGrid > .seatBtn .nm2 { max-width: min(70px, 100%) !important; }
+  body.uxs.inroom .seatGrid > .seatBtn .mi2 {
+    top: auto !important; bottom: 25px !important;
+    inset-inline-end: calc(50% - 33px) !important;
+    width: 18px !important; height: 18px !important; z-index: 6 !important;
+  }
+  body.uxs.inroom .seatGrid > .seatBtn .crown2 {
+    top: 3px !important; inset-inline-start: calc(50% - 33px) !important;
+    font-size: 13px !important; line-height: 1 !important; z-index: 7 !important;
+  }
+  body.uxs.inroom .seatGrid > .seatBtn .hd2 {
+    top: 2px !important; inset-inline-start: calc(50% - 33px) !important; z-index: 7 !important;
+  }
+  body.uxs.inroom .seatGrid > .seatBtn .mod2 {
+    top: 4px !important; inset-inline-end: calc(50% - 33px) !important;
+    font-size: 12px !important; line-height: 1 !important; z-index: 7 !important;
+  }
+  body.uxs.inroom .seatGrid > .seatBtn .seatGift {
+    position: static !important; transform: none !important;
+    margin: 1px 0 0 !important; max-width: 100% !important;
+    overflow: hidden !important; text-overflow: ellipsis !important;
+  }
+  body.uxs.inroom .seatGrid > .seatBtn.free .lb {
+    font-size: 0 !important; color: transparent !important;
+  }
+  body.uxs.inroom .seatGrid > .seatBtn.free .lb::after { font-size: 11px !important; }
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn .av2,
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn.free .si,
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn.locked .si {
+    width: min(54px, 100%) !important; height: min(54px, 100%) !important;
+    aspect-ratio: 1 / 1 !important;
+  }
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn .av2,
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn.locked .si { font-size: 20px !important; }
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn.free .si { font-size: 0 !important; }
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn .mi2 {
+    bottom: 17px !important; inset-inline-end: calc(50% - 25px) !important;
+  }
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn .crown2,
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn .hd2 {
+    top: 2px !important; inset-inline-start: calc(50% - 25px) !important; font-size: 11px !important;
+  }
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn .mod2 {
+    top: 3px !important; inset-inline-end: calc(50% - 25px) !important; font-size: 11px !important;
+  }
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn.free .lb { font-size: 0 !important; }
+  body.uxs.inroom.kbOpen .seatGrid > .seatBtn.free .lb::after { font-size: 10px !important; }
+  body.uxs.inroom .chatCard .chatMsg { max-width: 84% !important; overflow-wrap: anywhere !important; }
+  body.uxs.inroom .chatCard #chatInput { min-width: 0 !important; }
+  body.uxs.inroom .chatCard #chatSendBtn { flex: 0 0 auto !important; min-width: 54px !important; }
+}
+@media (max-width: 900px) and (max-height: 700px) {
+  body.uxs.inroom:not(.kbOpen) .seatGrid > .seatBtn .av2,
+  body.uxs.inroom:not(.kbOpen) .seatGrid > .seatBtn.free .si,
+  body.uxs.inroom:not(.kbOpen) .seatGrid > .seatBtn.locked .si {
+    width: min(60px, 100%) !important; height: min(60px, 100%) !important;
+  }
+  body.uxs.inroom:not(.kbOpen) .seatGrid > .seatBtn .mi2 {
+    bottom: 21px !important; inset-inline-end: calc(50% - 28px) !important;
+  }
+  body.uxs.inroom:not(.kbOpen) .seatGrid > .seatBtn .crown2,
+  body.uxs.inroom:not(.kbOpen) .seatGrid > .seatBtn .hd2 {
+    inset-inline-start: calc(50% - 28px) !important;
+  }
+  body.uxs.inroom:not(.kbOpen) .seatGrid > .seatBtn .mod2 {
+    inset-inline-end: calc(50% - 28px) !important;
+  }
+}
+@media (max-width: 900px) {
+  #hubSheet {
+    display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px !important; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+  #hubSheet .sh { grid-column: 1 / -1; margin: 0 !important; }
+  #hubSheet .btn { width: auto !important; min-height: 56px !important; padding: 8px 4px !important; font-size: 12.5px !important; }
+  #hubSheet #hubCloseBtn { grid-column: 1 / -1; min-height: 38px !important; }
+  #toolsSheet {
+    display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px !important; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+  #toolsSheet .sh { grid-column: 1 / -1; margin: 0 !important; }
+  #toolsSheet .btn { width: auto !important; min-height: 48px !important; padding: 8px 6px !important; font-size: 12.5px !important; }
+  #toolsSheet #toolsCloseBtn { grid-column: 1 / -1; min-height: 38px !important; }
+}
+body.uxs .sheet .gsCard { max-height: 74vh !important; }
+body.uxs .sheet .gsGrid { flex: 0 1 auto !important; align-content: start !important; max-height: 40vh !important; }
+body.uxs #gamesSheet .rhBody { flex: 0 1 auto !important; max-height: 54vh !important; }
+body.uxs #gamesSheet #roomHubTabs { display: none !important; }
+body.uxs .sheet .gsTab { min-height: 40px !important; }
+body.uxs .sheet .gsQtyB { min-height: 36px !important; }
+body.uxs #vMe #bhAuthCard {
+  border: 1px solid rgba(245,197,66,.55) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08) !important;
+  padding: 18px 16px !important;
+}
+body.uxs #vMe #bhAuthCard .bhBrand { font-size: 22px !important; line-height: 1.25 !important; }
+body.uxs #vMe #bhAuthCard .bhBrand::before {
+  content: "👑" !important; display: inline-block !important; font-size: 24px !important;
+  line-height: 1 !important; margin-inline-end: 7px !important; vertical-align: -3px !important;
+  filter: drop-shadow(0 3px 8px rgba(245,197,66,.45)) !important;
+}
+body.uxs #vMe #bhAuthCard input { min-height: 46px !important; font-size: 16px !important; }
+body.uxs #vMe #bhAuthCard #bhSignIn { min-height: 48px !important; font-size: 15px !important; }
+body.uxs #vMe #bhAuthCard .bhMiniBtn { min-height: 40px !important; }
+body.uxs #vMe .meRow { min-height: 48px !important; align-items: center !important; }
+body.uxs #vMe .meRow .mi3 {
+  width: 34px !important; height: 34px !important; border-radius: 50% !important;
+  display: grid !important; place-items: center !important; flex: 0 0 34px !important;
+  background: rgba(245,197,66,.12) !important; border: 1px solid rgba(245,197,66,.28) !important;
+}
+body.uxs #vMsgs .card { border-color: rgba(245,197,66,.28) !important; }
+body.uxs #vMsgs .simBubble { border-radius: 16px !important; }
+body.uxs #vMsgs .simComposer input { min-height: 44px !important; }
