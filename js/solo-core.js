@@ -123,9 +123,22 @@
       '<button class="btn" type="button" data-solo-act="restartLevel">🔁 أعد هذا المرحلة</button>' +
       '<button class="btn ghost" type="button" data-solo-act="back">‹ رجع لبهجاوي لايف</button></div>');
   }
+  /* walletfix-complete: نهاية حقيقية (مرحلة مكتملة/نهاية اللعبة) تُبلَّغ
+     لمحفظة الخادم لتقدّم الأهداف (games_played) عند توفرها؛ لا شيء
+     يتغير محلياً، ولا تُمنح أي جوائز وهمية من هنا. */
+  function reportTargetActivity(){
+    try{
+      var WV = window.BahjawiServerWallet;
+      if(WV && typeof WV.recordActivity === "function" && cur){
+        var key = "solo-end-" + cur.meta.id + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random()*1e9).toString(36);
+        var pr = WV.recordActivity("games_played", 1, key);
+        if(pr && pr.catch) pr.catch(function(){});
+      }
+    }catch(e){}
+  }
   function finishLevel(){
     if(gState !== "playing") return;
-    gState = "done"; sfx("win"); commitBest();
+    gState = "done"; sfx("win"); commitBest(); reportTargetActivity();
     panel('<div class="pi">🎉</div><h3>ساليتي المرحلة ' + level + '!</h3><p>⭐ النقاط: ' + Math.floor(score) + '<br>🏆 القياسي: ' + bestOf(cur.meta.id) + '</p>' +
       '<div class="pBtns"><button class="btn primary" type="button" data-solo-act="next">المرحلة ' + (level + 1) + ' ‹</button>' +
       '<button class="btn ghost" type="button" data-solo-act="back">‹ رجع لبهجاوي لايف</button></div>');
@@ -133,7 +146,7 @@
   }
   function finishRun(){
     if(gState === "over") return;
-    gState = "over"; sfx("lose"); commitBest();
+    gState = "over"; sfx("lose"); commitBest(); reportTargetActivity();
     panel('<div class="pi">🏁</div><h3>سالات اللعبة</h3><p>⭐ النقاط: ' + Math.floor(score) + '<br>وصلتي للمرحلة ' + level + '<br>🏆 القياسي: ' + bestOf(cur.meta.id) + '</p>' +
       '<div class="pBtns"><button class="btn primary" type="button" data-solo-act="restartRun">🔁 أعد اللعب من الأول</button>' +
       '<button class="btn" type="button" data-solo-act="startSaved">كمل من القياسي (مرحلة ' + lvlOf(cur.meta.id) + ')</button>' +

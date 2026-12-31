@@ -511,7 +511,7 @@ var I18N_G3 = {
     spGo:"لقط!", spWait:"ننتظرك…", spWin:"{n} كان أسرع", spWrong:"ليس هي",
     nextRound:"الجولة التالية",
     giftTitle:"هدايا الغرفة", giftCoin:"العملات", giftDemo:"عملات افتراضية، ليست نقوداً حقيقية ولا شراء.",
-    gRose:"وردة", gDrum:"دقة", gCrown:"تاج", giftSent:"أرسلت {g} إلى {n}", giftNoCoins:"العملات غير كافية",
+    gRose:"وردة", gDrum:"دقة", gCrown:"تاج", giftSent:"أرسلت {g} إلى {n}", giftNoCoins:"العملات غير كافية", giftServerErr:"تعذّرت العملية الآن ({e}). لم يتم أي خصم؛ أعد المحاولة.",
     dakkaBtn:"دقة مراكشية", dakkaOff:"أوقف الدقة", dakkaNote:"تسمعها عندك فقط، وليس في الغرفة."
   },
   fr: {
@@ -525,7 +525,7 @@ var I18N_G3 = {
     spGo:"Tape !", spWait:"En attente…", spWin:"{n} a été plus rapide", spWrong:"Raté",
     nextRound:"Manche suivante",
     giftTitle:"Cadeaux du salon", giftCoin:"Coins", giftDemo:"Pièces virtuelles, pas d'argent réel.",
-    gRose:"Rose", gDrum:"Darbouka", gCrown:"Couronne", giftSent:"{g} envoyé à {n}", giftNoCoins:"Pas assez de coins",
+    gRose:"Rose", gDrum:"Darbouka", gCrown:"Couronne", giftSent:"{g} envoyé à {n}", giftNoCoins:"Pas assez de coins", giftServerErr:"Opération impossible maintenant ({e}). Aucun débit ; réessayez.",
     dakkaBtn:"Dakka marrakchie", dakkaOff:"Stop dakka", dakkaNote:"Tu l'entends seulement chez toi."
   },
   en: {
@@ -539,7 +539,7 @@ var I18N_G3 = {
     spGo:"Tap!", spWait:"Waiting…", spWin:"{n} was faster", spWrong:"Not that one",
     nextRound:"Next round",
     giftTitle:"Room gifts", giftCoin:"Coins", giftDemo:"Virtual coins, not real money, no purchases.",
-    gRose:"Rose", gDrum:"Darbouka", gCrown:"Crown", giftSent:"{g} sent to {n}", giftNoCoins:"Not enough coins",
+    gRose:"Rose", gDrum:"Darbouka", gCrown:"Crown", giftSent:"{g} sent to {n}", giftNoCoins:"Not enough coins", giftServerErr:"Operation failed just now ({e}). Nothing was charged; please retry.",
     dakkaBtn:"Marrakech dakka", dakkaOff:"Stop dakka", dakkaNote:"You only hear it on your device."
   }
 };
@@ -4536,17 +4536,31 @@ function myWalletUserId(){
    ليس هوية صلاحية، وعمر مايأتي الادعاء من رسالة جاية. */
 function myAuthUid(){ return myWalletUserId(); }
 
+/* walletfix-complete: الرصيد المعروض في الوضع الخادمي يأتي من محفظة
+   الخادم (WV.balance)، وفي الانتظار يظهر «…» بلا رقم قديم. */
+function walletDisplayCoins(){
+  try{
+    var WVd = window.BahjawiServerWallet;
+    if(WVd && typeof WVd.mode === "function"){
+      var m = WVd.mode();
+      if(m === "server" && typeof WVd.balance === "function" && WVd.balance() != null) return WVd.balance();
+      if(m === "pending") return null;
+    }
+  }catch(e){}
+  return coinsGet();
+}
+
 function renderGifts(){
   var box = $("giftBox"); if(!box) return;
   if(!app.code || !app.st){ box.hidden = true; return; }
   box.hidden = false;
-  var coins = coinsGet();
+  var coins = walletDisplayCoins();
   var h = '<div class="row" style="justify-content:space-between;align-items:center">' +
     '<span class="label">' + esc(t("giftTitle")) + '</span>' +
-    '<span class="coinPill" id="coinPill">🪙 ' + esc(t("giftCoin")) + ' ' + coins + '</span></div>';
+    '<span class="coinPill" id="coinPill">🪙 ' + esc(t("giftCoin")) + ' ' + (coins == null ? "…" : coins) + '</span></div>';
   h += '<div class="giftBar">';
   GIFT_CATALOG.forEach(function(g){
-    h += '<button class="giftBtn tier-' + giftTier(g) + '" type="button" data-gift="' + esc(g.id) + '"' + (coins < g.cost ? " disabled" : "") + '>' +
+    h += '<button class="giftBtn tier-' + giftTier(g) + '" type="button" data-gift="' + esc(g.id) + '"' + (coins == null || coins < g.cost ? " disabled" : "") + '>' +
       '<span class="gi">' + giftMediaHtml(g) + '</span>' + esc(giftLabel(g)) + '<small>' + g.cost + ' 🪙</small></button>';
   });
   h += '</div>';
@@ -4576,15 +4590,53 @@ async function sendGift(id, toId, qty){
   var _idemKey = "gift-" + app.peerId + "-" + Date.now().toString(36) + "-" + Math.floor(Math.random() * 1e9).toString(36);
   /* محفظة الخادم: الخصم كيدوز فالـRPC (ذري)، والكاش كيتزامن من الرد. إلا كان الوضع محلي، كنخصمو من الكاش كيفما كان قبل. */
   var srvDone = false;
-  if(window.BahjawiServerWallet && window.BahjawiServerWallet.mode() === "server"){
+  var WV = window.BahjawiServerWallet;
+  var isServerMode = !!(WV && WV.mode && WV.mode() === "server");
+  if(WV && WV.mode && WV.mode() === "pending" && WV.ready){
+    try{ await WV.ready; }catch(eReady){}
+    isServerMode = !!(WV.mode && WV.mode() === "server");
+    if(WV.mode() === "pending"){
+      sendGift._busy = false;
+      showToast(t("giftServerErr", { e:(WV.state && WV.state.lastError) || "sync" }));
+      return false;
+    }
+  }
+  if(isServerMode){
+    var syncOk = true;
+    try{ await WV.sync(); }catch(eSync){ syncOk = false; }
+    if(WV.state && WV.state.lastSyncOk === false) syncOk = false;
+    if(!syncOk || WV.mode() !== "server"){
+      sendGift._busy = false;
+      showToast(t("giftServerErr", { e:(WV.state && WV.state.lastError) || "sync" }));
+      return false;
+    }
+    var serverBal = (typeof WV.balance === "function") ? WV.balance() : null;
+    if(serverBal == null){
+      sendGift._busy = false;
+      showToast(t("giftServerErr", { e:"sync" }));
+      return false;
+    }
+    if(Number(serverBal) < total){
+      sendGift._busy = false;
+      showToast(t("giftNoCoins"));
+      return false;
+    }
     var sres = null;
     try{
-      sres = await window.BahjawiServerWallet.sendGift({
+      sres = await WV.sendGift({
         roomId:app.code, recipientUuid:(toRec.walletUserId || null), giftKey:g.id, qty:qty, idempotencyKey:_idemKey
       });
     }catch(e){ sres = null; }
-    if(!sres || !sres.ok){ sendGift._busy = false; showToast(t("giftNoCoins")); return false; }
-    srvDone = true;
+    if(sres && sres.ok){ srvDone = true; }
+    else {
+      var sentN = (sres && Number(sres.sent)) || 0;
+      if(sentN > 0){ qty = sentN; total = g.cost * sentN; srvDone = true; }
+      else {
+        sendGift._busy = false;
+        showToast((sres && sres.insufficient) ? t("giftNoCoins") : t("giftServerErr", { e:(sres && sres.error) || "server" }));
+        return false;
+      }
+    }
   }
   if(!srvDone){
     if(coinsGet() < total){ sendGift._busy = false; showToast(t("giftNoCoins")); return false; }   /* لا يوجد خصم جزئي */
