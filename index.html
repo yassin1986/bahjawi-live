@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=cpgather1230">
+<link rel="stylesheet" href="css/ux-simple.css?v=gems1231">
 </head>
 <body class="uxs">
 
@@ -275,6 +275,8 @@
       <div class="card" id="meWalletCard">
         <span class="label">🪙 محفظتي</span>
         <div class="walletRow"><span aria-hidden="true">🪙</span><span>رصيد عملات بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
+        <div class="walletRow gemsRow"><span aria-hidden="true">💎</span><span>رصيد الجواهر</span><b id="meGemsVal" style="margin-inline-start:auto">0</b></div>
+        <p class="hint" id="meGemsHint" style="margin:4px 0 0">الجواهر كتجي من الهدايا اللي كتوصل بيها — مسودة معاينة، نظام الجواهر مازال ما مطبق فالخادم حتى يفعّلو ياسين.</p>
         <div class="walletRow"><span aria-hidden="true">🏆</span><span>المستوى ونقاط الخبرة والإنجازات</span><span style="margin-inline-start:auto;text-align:end">فبطاقة «النقط والمستوى» لتحت — محلية على جهازك</span></div>
         <div class="walletRow"><span aria-hidden="true">🎁</span><span>الهدايا والألعاب</span><span style="margin-inline-start:auto">من داخل الغرفة</span></div>
         <p class="hint" style="margin:8px 0 0">عملات افتراضية، ليست نقوداً حقيقية ولا يوجد أي شراء. الرصيد مرتبط بالخادم عند تسجيل الدخول بحسابك.</p>
@@ -284,6 +286,7 @@
         <a class="meRow" href="#meFriendsCard"><span class="mi3" aria-hidden="true">👥</span><span>أصدقائي</span><span class="arr">‹</span></a>
         <a class="meRow" href="#meNotifCard"><span class="mi3" aria-hidden="true">🔔</span><span>الرسائل والإشعارات</span><span class="cpBadge" id="cpNotifBadge" hidden></span><span class="arr">‹</span></a>
         <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">🪙</span><span>محفظتي</span><span class="arr">‹</span></a>
+        <a class="meRow" href="#meWalletCard"><span class="mi3" aria-hidden="true">💎</span><span>جواهري</span><span class="arr">‹</span></a>
                 <button class="meRow" type="button" data-tab="radio"><span class="mi3" aria-hidden="true">🎵</span><span>الموسيقى والإذاعة</span><span class="arr">‹</span></button>
         <a class="meRow" href="#meSettingsCard"><span class="mi3" aria-hidden="true">🎙️</span><span>إعدادات الغرفة</span><span class="arr">‹</span></a>
         <a class="meRow" href="#adminCard"><span class="mi3" aria-hidden="true">🛡️</span><span>الإدارة</span><span class="arr">‹</span></a>
@@ -735,6 +738,7 @@
 <script src="js/auth.js?v=authanagoogle1230e"></script>
 <script src="js/wallet-server.js?v=phase1"></script>
 <script src="js/cp.js?v=cp1230f"></script>
+<script src="js/gems.js?v=gems1231"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>

@@ -957,3 +957,8 @@ body.uxs #vMe #meDailyCard { order: 11 !important; }
 body.uxs #vMe #adminCard { order: 12 !important; }
 body.uxs #vMe .meAvImg { width: 54px !important; height: 54px !important; flex-basis: 54px !important; }
 body.uxs #vMe #meEmail { font-size: 11px; opacity: .75; }
+
+/* --- GEMS1231 (preview 31 Dec): gems balance inside the gathered wallet --- */
+body.uxs #vMe #meWalletCard .gemsRow { display: flex !important; }
+body.uxs #vMe #meGemsVal { color: #7dd3fc !important; }
+body.uxs #vMe #meGemsHint { font-size: 11px !important; line-height: 1.5 !important; }
