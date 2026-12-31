@@ -165,7 +165,6 @@ function renderPage(){ try{
   var banN=Object.keys(ban).length;
   var privVal=sup?'<span class="switch" data-ri-priv role="switch" aria-checked="'+(r.privateRoom?"true":"false")+'" tabindex="0"><span class="tg" aria-hidden="true"></span></span>':(r.privateRoom?"خاصة 🔒":"عامة");
   var h='';
-  if(sup) h+='<button type="button" class="riRow riBanShortcut" data-ri-row="ban"><span>🚫 قائمة الحظر</span><span class="riVal">'+(banN?String(banN)+" محظور":"فارغة")+'<span class="riArr">‹</span></span></button>';
   h+=withEditor("cover",rowHtml("cover","غطاء الغرفة",thumb,sup));
   h+=withEditor("rid",rowHtml("rid","معرف الغرفة",'<span dir="ltr">'+E(app.code||"")+'</span>',true));
   if(sup||r.name) h+=withEditor("name",rowHtml("name","اسم الغرفة",E(r.name||title()),sup));
