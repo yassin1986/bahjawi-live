@@ -990,3 +990,136 @@ body.uxs #vMe #meWalletCard #meGemsHint { display: block !important; }
 body.uxs #vMe .meHeadNickRow { flex-wrap: wrap; }
 body.uxs #vMe .meHeadNickRow input { flex: 1 1 120px; min-width: 110px; }
 body.uxs #vMe .meHeadNickRow .btn { flex: 0 0 auto; white-space: nowrap; }
+
+/* --- ME-PICTURE1231 (preview 31 Dec): Me first screen literally like the sent picture ---
+   Hero (transparent over palace asset, avatar LEFT, name+real ID), ONE gold wallet
+   bar (coins number only), ONE slim CP bar, then ONE dark card with exactly 6 rows:
+   أصدقائي / الرسائل والإشعارات / محفظتي / الموسيقى والإذاعة / إعدادات الغرفة / الإدارة.
+   Everything real below the fold, in order: expanded CP card, gems card (moved out
+   of the gold bar, ids unchanged for gems.js), account/auth slot, settings, friends,
+   notifications, daily+ledger, admin. Name edit stays as a small pencil icon next
+   to the name (same meNickEditBtn -> nickSave flow); picture upload stays as the
+   camera badge on the avatar (local-preview). Stats row hidden (coins are in the
+   gold bar; friends/rooms live in their cards/home). CSS+order only in this block:
+   no sound/wallet/auth/CP/gems logic change, no live publish, no production SQL. */
+body.uxs #vMe .meStats { display: none !important; }
+body.uxs #vMe .meHead {
+  order: 1 !important; direction: ltr !important; position: relative !important;
+  margin: 0 -16px !important; padding: 18px 18px 16px !important;
+  background: transparent !important; border: none !important; box-shadow: none !important;
+  border-radius: 0 !important; gap: 16px !important;
+}
+body.uxs #vMe .meHead::before {
+  content: "" !important; position: absolute !important; inset: 0 0 -44px !important; z-index: 0 !important; pointer-events: none !important;
+  background:
+    linear-gradient(180deg, rgba(34,12,64,.42), rgba(22,8,38,.30) 48%, rgba(22,8,38,.08) 78%, rgba(22,8,38,0) 100%),
+    url("../assets/gifts/palace.webp") center 14% / cover no-repeat !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 99%) !important;
+  mask-image: linear-gradient(180deg, #000 58%, transparent 99%) !important;
+}
+body.uxs #vMe .meHead > * { position: relative !important; z-index: 1 !important; }
+body.uxs #vMe .meAvWrap { flex: 0 0 72px !important; width: 72px !important; height: 72px !important; }
+body.uxs #vMe .meAvWrap .meAv,
+body.uxs #vMe .meAvWrap .meAvImg { width: 72px !important; height: 72px !important; border: 2.5px solid rgba(245,197,66,.9) !important; font-size: 30px !important; }
+body.uxs #vMe .meAvCam { bottom: -4px !important; inset-inline-end: auto !important; right: -6px !important; width: 26px !important; height: 26px !important; font-size: 12px !important; }
+body.uxs #vMe .meTx { text-align: left !important; gap: 2px !important; }
+body.uxs #vMe .meTx b { font-size: 23px !important; line-height: 1.25 !important; color: #fff !important; text-shadow: 0 2px 10px rgba(0,0,0,.55) !important; }
+body.uxs #vMe .meNickBtn {
+  width: 28px !important; height: 28px !important; padding: 0 !important; flex: 0 0 28px !important;
+  display: grid !important; place-items: center !important; font-size: 13px !important; line-height: 1 !important;
+}
+body.uxs #vMe #meEmail,
+body.uxs #vMe #meCoins { display: none !important; }
+body.uxs #vMe #meId {
+  display: block !important; font-family: ui-monospace, Menlo, monospace !important;
+  font-size: 11px !important; color: rgba(255,248,255,.78) !important; letter-spacing: .2px !important;
+  white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; max-width: 255px !important;
+}
+body.uxs #vMe #meId[hidden] { display: none !important; }
+body.uxs #vMe .meHeadNickRow { margin-top: 10px !important; }
+body.uxs #vMe .meAvatarNote { max-width: 265px !important; }
+body.uxs #vMe #meWalletCard {
+  order: 2 !important; position: relative !important; overflow: hidden !important;
+  margin: 10px 0 0 !important; padding: 0 !important; border-radius: 18px !important;
+  border: 1px solid rgba(255,233,168,.9) !important;
+  background: linear-gradient(90deg, #c98f2d 0%, #f7c948 38%, #eab308 72%, #cf9826 100%) !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.55) !important;
+}
+body.uxs #vMe #meWalletCard::after {
+  content: "☆" !important; position: absolute !important; right: 20px !important; top: 50% !important;
+  transform: translateY(-54%) !important; font-size: 54px !important; line-height: 1 !important;
+  color: rgba(122,72,0,.20) !important; pointer-events: none !important;
+}
+body.uxs #vMe #meWalletCard .label { display: none !important; }
+body.uxs #vMe #meWalletCard .walletRow { display: none !important; }
+body.uxs #vMe #meWalletCard .walletRow:first-of-type {
+  display: flex !important; direction: ltr !important; align-items: center !important; gap: 14px !important;
+  padding: 13px 20px !important; border: none !important; position: relative !important; z-index: 1 !important;
+}
+body.uxs #vMe #meWalletCard .walletRow:first-of-type > span:first-child { font-size: 30px !important; line-height: 1 !important; }
+body.uxs #vMe #meWalletCard .walletRow:first-of-type > span:nth-child(2) { display: none !important; }
+body.uxs #vMe #meWalletCard #meWalletVal {
+  margin: 0 !important; font-size: 31px !important; font-weight: 900 !important; color: #2b1702 !important; line-height: 1.1 !important;
+}
+body.uxs #vMe #meWalletCard .hint { display: none !important; }
+body.uxs #vMe #meCpBar {
+  order: 3 !important; display: flex !important; align-items: center !important; gap: 12px !important;
+  margin: 12px 0 0 !important; padding: 9px 16px !important; min-height: 54px !important;
+  border-radius: 16px !important; border: 1px solid rgba(255,255,255,.13) !important;
+  background: linear-gradient(180deg, #2c1454, #1e0b3a) !important;
+  color: #fff8e9 !important; font-size: 17px !important; font-weight: 800 !important; text-decoration: none !important;
+}
+body.uxs #vMe #meCpBar .mi3 {
+  width: 38px !important; height: 38px !important; flex: 0 0 38px !important; font-size: 19px !important;
+  background: radial-gradient(circle at 35% 30%, rgba(244,114,182,.32), rgba(80,20,60,.55)) !important;
+  border: 1.5px solid rgba(245,197,66,.85) !important;
+}
+body.uxs #vMe #meCpBar .arr { margin-inline-start: auto !important; color: #a78bfa !important; font-size: 24px !important; opacity: 1 !important; }
+body.uxs #vMe #mePagesCard {
+  order: 4 !important; margin: 12px 0 0 !important; padding: 6px 16px !important;
+  border-radius: 18px !important; border: 1px solid rgba(245,197,66,.24) !important;
+  background: linear-gradient(180deg, #221038, #180826) !important;
+  box-shadow: 0 12px 28px rgba(0,0,0,.35) !important;
+}
+body.uxs #vMe #mePagesCard .meRow {
+  min-height: 58px !important; padding: 8px 2px !important; font-size: 16.5px !important;
+  border-bottom: 1px solid rgba(255,248,233,.08) !important;
+}
+body.uxs #vMe #mePagesCard .meRow:last-child { border-bottom: none !important; }
+body.uxs #vMe #mePagesCard .meRow .mi3 {
+  width: 41px !important; height: 41px !important; flex: 0 0 41px !important; font-size: 20px !important;
+  background: radial-gradient(circle at 35% 30%, #4a2a7a, #241536) !important;
+  border: 1.5px solid rgba(245,197,66,.85) !important;
+}
+body.uxs #vMe #mePagesCard .meRow .arr { color: #a78bfa !important; font-size: 22px !important; opacity: 1 !important; }
+body.uxs #vMe #cpSpaceCard {
+  order: 5 !important; margin: 14px 0 0 !important; padding: 16px !important; border-radius: 18px !important;
+  border: 1px solid rgba(245,197,66,.28) !important;
+  background: linear-gradient(180deg, #221038, #180826) !important;
+}
+body.uxs #vMe #meGemsCard {
+  order: 6 !important; margin: 14px 0 0 !important; padding: 14px 16px !important; border-radius: 18px !important;
+  border: 1px solid rgba(245,197,66,.28) !important;
+  background: linear-gradient(180deg, #221038, #180826) !important;
+}
+body.uxs #vMe #meGemsCard .gemsRow { display: flex !important; }
+body.uxs #vMe #meGemsCard #meGemsHint { display: block !important; font-size: 11.5px !important; }
+body.uxs #vMe #bhAuthSlot { order: 7 !important; margin: 14px 0 0 !important; }
+body.uxs #vMe #meSettingsCard { order: 8 !important; }
+body.uxs #vMe #meFriendsCard { order: 9 !important; }
+body.uxs #vMe #meNotifCard { order: 10 !important; }
+body.uxs #vMe #meDailyCard { order: 11 !important; }
+body.uxs #vMe #adminCard { order: 12 !important; }
+body.uxs #vMe #meSettingsCard,
+body.uxs #vMe #meFriendsCard,
+body.uxs #vMe #meNotifCard,
+body.uxs #vMe #meDailyCard,
+body.uxs #vMe #adminCard {
+  margin: 14px 0 0 !important; padding: 14px 16px !important; border-radius: 18px !important;
+  border: 1px solid rgba(245,197,66,.24) !important;
+  background: linear-gradient(180deg, #221038, #180826) !important;
+}
+body.uxs #vMe #meSettingsCard .label { display: block !important; }
+body.uxs #vMe #bj3Me { order: 13 !important; }
+body.uxs #vMe #meQuickCard { order: 14 !important; display: none !important; }
+body.uxs #vMe .card { scroll-margin-top: 78px !important; }
