@@ -56,11 +56,58 @@
     { code:"HAKAYA", title:"حكايات الساحة", cat:"night", img:"assets/rooms/saha.jpg", desc:"حكايات ونقاش ليلة في مراكش", tags:["📖 حكايات","🎙️ ميكروفون مباشر"] },
     { code:"QUIZ01", title:"كويز وتحديات", cat:"quiz", img:"assets/rooms/quiz.jpg", desc:"أسئلة وتحديات خفيفة بين الأصدقاء", tags:["🧠 مسابقات","🎲 اللعب داخل الغرفة"] }
   ];
+  /* ---------- شريط دول الغرف (CTRY1231): دول عربية فقط — إضافة فوق الرومات، بلا تغيير شكل الغرف ----------
+     «شائع · الكل» = كل الغرف (المغرب وغيره). دولة = غرف تلك الدولة فقط.
+     الغرف الجاهزة المغربية (READY_ROOMS) تظهر مع «الكل» ومع «المغرب» فقط.
+     بلا دولة للغرفة = المغرب (الافتراضي الحالي في إعلان اللوبي). */
+  var ARAB_COUNTRIES = [["MA","المغرب","🇲🇦"],["DZ","الجزائر","🇩🇿"],["TN","تونس","🇹🇳"],["LY","ليبيا","🇱🇾"],["MR","موريتانيا","🇲🇷"],["EG","مصر","🇪🇬"],["SD","السودان","🇸🇩"],["SA","السعودية","🇸🇦"],["AE","الإمارات","🇦🇪"],["QA","قطر","🇶🇦"],["KW","الكويت","🇰🇼"],["BH","البحرين","🇧🇭"],["OM","عُمان","🇴🇲"],["JO","الأردن","🇯🇴"],["LB","لبنان","🇱🇧"],["SY","سوريا","🇸🇾"],["IQ","العراق","🇮🇶"],["PS","فلسطين","🇵🇸"],["YE","اليمن","🇾🇪"],["KM","جزر القمر","🇰🇲"],["DJ","جيبوتي","🇩🇯"],["SO","الصومال","🇸🇴"]];
+  var curCountry = "all"; /* بلا حفظ: كل زيارة كتبدا بـ«شائع · الكل» باش الرومات ما يختفيوش */
+  function ctryOf(id){ for(var i=0;i<ARAB_COUNTRIES.length;i++){ if(ARAB_COUNTRIES[i][0]===id) return ARAB_COUNTRIES[i]; } return null; }
+  function roomCountry(r){ var c = r && r.country; return ctryOf(c) ? c : "MA"; }
+  function mineCountry(){ try{ return roomCountry((app.st && app.st.roomInfo) || {}); }catch(e){ return "MA"; } }
+  function countryOk(code){ return curCountry === "all" || code === curCountry; }
+  function ctryName(code){ var c = ctryOf(code); return c ? c[1] : "المغرب"; }
+  function ctryFlag(code){ var c = ctryOf(code); return c ? c[2] : "🇲🇦"; }
+  function paintCountryStrip(){
+    if(curCountry !== "all" && !ctryOf(curCountry)) curCountry = "all";
+    /* uxSimpleInit يحرّك قائمة غرف الرئيسية في سياق آخر؛ الشريط يبقى فوق الرومات دائماً */
+    try{
+      var _hr = $("countryRow"), _hl = $("homeRooms");
+      if(_hr && _hl && !_hr._placed){
+        var _sec = _hl.parentNode && _hl.parentNode.querySelector(".secHead");
+        if(_sec && _sec.parentNode) _sec.parentNode.insertBefore(_hr, _sec);
+        else if(_hl.parentNode) _hl.parentNode.insertBefore(_hr, _hl);
+        _hr._placed = true;
+      }
+      var _rr = $("countryRowRooms"), _rl = $("roomsList");
+      if(_rr && _rl && !_rr._placed){ if(_rl.parentNode && _rr.parentNode !== _rl.parentNode) _rl.parentNode.insertBefore(_rr, _rl); _rr._placed = true; }
+    }catch(e){}
+    var counts = {};
+    alive().forEach(function(r){ var c = roomCountry(r); counts[c] = (counts[c] || 0) + 1; });
+    var h = '<button type="button" class="ctryChip' + (curCountry === "all" ? " on" : "") + '" data-country="all" aria-pressed="' + (curCountry === "all") + '"><span class="ctryFl">👑</span><span>شائع · الكل</span></button>';
+    ARAB_COUNTRIES.forEach(function(c){
+      var n = counts[c[0]] || 0;
+      h += '<button type="button" class="ctryChip' + (curCountry === c[0] ? " on" : "") + '" data-country="' + c[0] + '" aria-pressed="' + (curCountry === c[0]) + '"><span class="ctryFl">' + c[2] + '</span><span>' + E(c[1]) + '</span>' + (n ? '<span class="ctryN">' + n + '</span>' : '') + '</button>';
+    });
+    ["countryRow","countryRowRooms"].forEach(function(id){ var box = $(id); if(box && box._sig !== h){ box.innerHTML = h; box._sig = h; } });
+  }
+  function countryEmptyHtml(){
+    return '<div class="empty"><div class="e">' + ctryFlag(curCountry) + '</div><b>لا توجد غرف بعد من ' + E(ctryName(curCountry)) + '</b><span>أنشئ غرفتك، واختر «' + E(ctryName(curCountry)) + '» في «دولة الغرفة» من معلومات الغرفة، وستظهر هنا لبقية الأعضاء.</span></div>';
+  }
+  function setCountry(code){
+    if(code !== "all" && !ctryOf(code)) code = "all";
+    curCountry = code;
+    paintCountryStrip();
+    try{ if(typeof renderHomeRooms === "function") renderHomeRooms(); }catch(e){}
+    try{ if(typeof renderRoomsTab === "function") renderRoomsTab(); }catch(e){}
+    try{ paintPop(); }catch(e){}
+  }
   function catLabel(id){
     var c = CATS.filter(function(x){ return x.id === id; })[0];
     return c ? c.lb : "";
   }
   function readyFiltered(exclude){
+    if(curCountry !== "all" && curCountry !== "MA") return []; /* الغرف الجاهزة مغربية */
     var c = CATS.filter(function(x){ return x.id === curCat; })[0] || CATS[0];
     return READY_ROOMS.filter(function(r){
       if(exclude && exclude[r.code]) return false;
@@ -80,6 +127,7 @@
     var c = CATS.filter(function(x){ return x.id === curCat; })[0] || CATS[0];
     var out = list.filter(function(r){
       var hay = (String(r.name||"") + " " + String(r.code||"") + " " + String(GAME_AR[r.game]||"")).toLowerCase();
+      if(!countryOk(roomCountry(r))) return false;
       if(curQuery && hay.indexOf(curQuery.toLowerCase()) === -1) return false;
       if(c.id !== "all" && !(c.kw || []).some(function(k){ return hay.indexOf(k.toLowerCase()) !== -1; })) return false;
       return true;
@@ -122,7 +170,7 @@
       : "linear-gradient(140deg,rgba(233,189,88,.34),rgba(255,77,109,.22) 55%,rgba(53,208,192,.18))";
     var COV_IMGS = ["assets/rooms/sahra.jpg","assets/rooms/saha.jpg","assets/rooms/atay.jpg","assets/rooms/gnawa.jpg","assets/rooms/dahk.jpg","assets/rooms/quiz.jpg"];
     var covHash = 0; String(r.code || nm || "").split("").forEach(function(ch){ covHash = (covHash * 31 + ch.charCodeAt(0)) % 997; });
-    var covImg = ghost ? "" : '<img src="' + E(COV_IMGS[covHash % COV_IMGS.length]) + '" alt="" loading="lazy">';
+    var covImg = (ghost || roomCountry(r) !== "MA") ? "" : '<img src="' + E(COV_IMGS[covHash % COV_IMGS.length]) + '" alt="" loading="lazy">';
     return '<button class="liveCard' + (ghost ? " ghost" : "") + (feat ? " feat" : "") + '" type="button" data-joincode="' + E(r.code) + '">' +
       '<span class="cov" style="background:' + cov + '">' + covImg +
         '<span class="lvBadge"><i></i>LIVE</span>' +
@@ -148,6 +196,7 @@
     var mine = (app.code && !(typeof lobbyHidden === "function" && lobbyHidden()))
       ? { code: app.code, name: app.nick || TT("you", "أنت"), n: online().length || 1, game: app.st && app.st.game, mine:true }
       : null;
+    if(mine && !countryOk(mineCountry())) mine = null;
     var list = roomsFiltered();
     var seen = {};
     if(mine) seen[mine.code] = 1;
@@ -159,7 +208,7 @@
     if(mine){ h += liveCard(mine, true, false, fi === 0); fi++; }
     list.slice(0, 6).forEach(function(r){ h += liveCard(r, false, false, fi === 0); fi++; });
     ready.forEach(function(r){ h += liveCard(r, false, false, fi === 0); fi++; });
-    if(!h) h = homeEmpty();
+    if(!h) h = (curCountry !== "all" && curCountry !== "MA") ? countryEmptyHtml() : homeEmpty();
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
     var c = $("homeRoomsCount"); if(c) c.textContent = String(list.length + (mine ? 1 : 0));
     var d = $("homeRoomsDot"); if(d) d.className = "dot " + ((list.length + (mine?1:0)) ? "live" : "dead");
@@ -171,6 +220,7 @@
     var mine = app.code
       ? { code: app.code, name: app.nick || TT("you","أنت"), n: online().length || 1, game: app.st && app.st.game, mine:true }
       : null;
+    if(mine && !countryOk(mineCountry())) mine = null;
     var list = roomsFiltered();
     var h = "";
     function row(r, isMine){
@@ -185,7 +235,7 @@
       var nm = r.name || TT("roomsFree","غرفة فاتحة");
       var g = r.game ? (GAME_AR[r.game] || r.game) : "";
       return '<div class="rCard' + (isMine ? " mine" : "") + '">' +
-        '<span class="rAv" style="background:' + grad(nm) + '">' + (isMine ? "" : '<img src="' + E(["assets/rooms/sahra.jpg","assets/rooms/saha.jpg","assets/rooms/atay.jpg","assets/rooms/gnawa.jpg","assets/rooms/dahk.jpg","assets/rooms/quiz.jpg"][String(r.code||"").length % 6]) + '" alt="" loading="lazy">') + E(initial(nm)) + '</span>' +
+        '<span class="rAv" style="background:' + grad(nm) + '">' + (isMine || roomCountry(r) !== "MA" ? "" : '<img src="' + E(["assets/rooms/sahra.jpg","assets/rooms/saha.jpg","assets/rooms/atay.jpg","assets/rooms/gnawa.jpg","assets/rooms/dahk.jpg","assets/rooms/quiz.jpg"][String(r.code||"").length % 6]) + '" alt="" loading="lazy">') + E(initial(nm)) + '</span>' +
         '<div class="rMeta"><div class="rName">' + E(nm) + '</div>' +
           '<div class="rSub"><span class="code">' + E(r.code) + '</span><span>' + (Number(r.n)||1) + ' في الغرفة</span>' +
           (g ? '<span>· ' + E(g) + '</span>' : '') + '</div></div>' +
@@ -203,7 +253,7 @@
       h += '<div class="rdySep">غرف جاهزة بمواضيع مختلفة — ادخل بالكود وولي المضيف</div>';
       rready.forEach(function(r){ var c = {}; for(var k in r) c[k] = r[k]; c.ready = true; h += row(c, false); });
     }
-    if(!h) h = '<div class="empty"><div class="e">🎙️</div><b>لم نجد أي غرفة في هذا التصنيف</b>' +
+    if(!h) h = (curCountry !== "all" && curCountry !== "MA") ? countryEmptyHtml() : '<div class="empty"><div class="e">🎙️</div><b>لم نجد أي غرفة في هذا التصنيف</b>' +
       '<span>جرّب تصنيفاً آخر، أو أنشئ غرفة جديدة.</span></div>';
     if(box._sig !== h){ box.innerHTML = h; box._sig = h; }
     var c = $("roomsLiveCount"); if(c) c.textContent = String(list.length + (mine?1:0));
@@ -230,7 +280,7 @@
 
   function paintPop(){
     var box = $("homeTop"); if(!box) return;
-    var list = alive().slice().sort(function(a,b){ return (Number(b.n)||1) - (Number(a.n)||1); });
+    var list = alive().filter(function(r){ return countryOk(roomCountry(r)); }).slice().sort(function(a,b){ return (Number(b.n)||1) - (Number(a.n)||1); });
     var h = "";
     list.slice(0, 10).forEach(function(r){
       var nm = r.name || "غرفة";
@@ -284,6 +334,7 @@
   }
 
   function refreshAll(){
+    try{ paintCountryStrip(); }catch(e){}
     try{ paintCats(); }catch(e){}
     try{ paintStory(); }catch(e){}
     try{ paintPop(); }catch(e){}
@@ -522,9 +573,10 @@
 
   /* ================= الربط ================= */
   document.addEventListener("click", function(ev){
-    var tgt = ev.target.closest ? ev.target.closest("[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#gsQty [data-gqty],#gsToList [data-gto],[data-gto],#gamesSheetGrid [data-gamespick],[data-roomhub-tab],[data-roomhub-solo],[data-roomhub-casino],[data-roomhub-radio],[data-roomhub-radiostop],#roomCasinoBack,#giftOpen,#giftClose,#gsSend,#gamesClose,#gamesSoloBtn,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
+    var tgt = ev.target.closest ? ev.target.closest("[data-country],[data-cat],[data-joincode],[data-create],[data-gtab],#gsGrid [data-gpick],#gsQty [data-gqty],#gsToList [data-gto],[data-gto],#gamesSheetGrid [data-gamespick],[data-roomhub-tab],[data-roomhub-solo],[data-roomhub-casino],[data-roomhub-radio],[data-roomhub-radiostop],#roomCasinoBack,#giftOpen,#giftClose,#gsSend,#gamesClose,#gamesSoloBtn,#chatToggle,#gameToggle,#navMic,#filterBtn") : null;
     if(!tgt) return;
     if(tgt.dataset.cat){ curCat = tgt.dataset.cat; paintCats(); refreshAll(); return; }
+    if(tgt.dataset.country){ setCountry(tgt.dataset.country); return; }
     if(tgt.dataset.gtab){ gTab = tgt.dataset.gtab; paintGiftSheet(); return; }
     if(tgt.dataset.gto){ gTo = tgt.dataset.gto; paintGiftSheet(); return; }
     if(tgt.dataset.gqty){ gQty = Number(tgt.dataset.gqty) || 1; paintGiftSheet(); return; }
@@ -691,7 +743,7 @@
   else setTimeout(boot, 0);
 
   /* للاختبار */
-  S.__bjSocial = { refresh: refreshAll, cats: function(){ return curCat; } };
+  S.__bjSocial = { refresh: refreshAll, cats: function(){ return curCat; }, country: function(){ return curCountry; }, setCountry: setCountry, countries: ARAB_COUNTRIES };
 })();
 
 /* رصيد المحفظة فالشريط العلوي: كيتقرا من coinsGet، وكيبدا 0 دون dash */

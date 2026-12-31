@@ -14,8 +14,9 @@ var IMG = {
 };
 var COVERS = [["","الافتراضي"],["atay","أتاي ونقاش"],["dahk","ضحك وسوالف"],["gnawa","غناوة"],["sahra","سهرة"],["saha","حكايات"],["quiz","مسابقات"],["palace","القصر"],["zellige","الزليج"]];
 var DECORS = [["","بدون زخرفة"],["palace","القصر"],["zellige","الزليج المغربي"],["atay","أتاي"],["sahra","السهرة"],["gnawa","غناوة"],["dahk","ضحك"]];
+var DECORS_NEUTRAL = [["","بدون زخرفة"],["palace","القصر"],["zellige","الزليج"],["atay","جلسة وسوالف"],["sahra","ليلة تحت النجوم"],["gnawa","طرب"],["dahk","ضحك وسوالف"]];
 var STYLES = [["chat","غرفة الدردشة"],["games","غرفة الألعاب"],["radio","غرفة موسيقى وراديو"]];
-var COUNTRIES = [["MA","المغرب","🇲🇦"],["DZ","الجزائر","🇩🇿"],["TN","تونس","🇹🇳"],["SA","السعودية","🇸🇦"],["AE","الإمارات","🇦🇪"],["QA","قطر","🇶🇦"],["KW","الكويت","🇰🇼"],["EG","مصر","🇪🇬"]];
+var COUNTRIES = [["MA","المغرب","🇲🇦"],["DZ","الجزائر","🇩🇿"],["TN","تونس","🇹🇳"],["LY","ليبيا","🇱🇾"],["MR","موريتانيا","🇲🇷"],["EG","مصر","🇪🇬"],["SD","السودان","🇸🇩"],["SA","السعودية","🇸🇦"],["AE","الإمارات","🇦🇪"],["QA","قطر","🇶🇦"],["KW","الكويت","🇰🇼"],["BH","البحرين","🇧🇭"],["OM","عُمان","🇴🇲"],["JO","الأردن","🇯🇴"],["LB","لبنان","🇱🇧"],["SY","سوريا","🇸🇾"],["IQ","العراق","🇮🇶"],["PS","فلسطين","🇵🇸"],["YE","اليمن","🇾🇪"],["KM","جزر القمر","🇰🇲"],["DJ","جيبوتي","🇩🇯"],["SO","الصومال","🇸🇴"]];
 
 function E(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function $(id){ return document.getElementById(id); }
@@ -105,7 +106,7 @@ function galHtml(list,cur,attr){ var h='<div class="riGal">';
   return h+"</div>"; }
 function editorHtml(key){ var r=ri();
   if(key==="cover") return '<div class="riEdit">'+galHtml(COVERS,r.cover,"ri-cover")+'</div>';
-  if(key==="decor") return '<div class="riEdit"><p class="hint" style="margin:0 0 8px">خلفية الغرفة كتتبدل لجميع الأعضاء فالحين.</p>'+galHtml(DECORS,r.decor,"ri-decor")+'</div>';
+  if(key==="decor"){ var _nonMA=(r.country&&r.country!=="MA"); var _dl=_nonMA?DECORS_NEUTRAL:DECORS; var _dh=_nonMA?'<p class="hint" style="margin:0 0 8px">خلفية غرفتك كما تختارها أنت — لا تُفرض عليها زخرفة بلدٍ آخر.</p>':'<p class="hint" style="margin:0 0 8px">خلفية الغرفة تتغير لجميع الأعضاء الآن.</p>'; return '<div class="riEdit">'+_dh+galHtml(_dl,r.decor,"ri-decor")+'</div>'; }
   if(key==="name") return '<div class="riEdit"><input type="text" id="riNameIn" maxlength="30" value="'+E(r.name)+'" placeholder="اسم الغرفة" autocomplete="off"><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="name">حفظ</button></div></div>';
   if(key==="topic") return '<div class="riEdit"><input type="text" id="riTopicIn" maxlength="60" value="'+E(r.topic)+'" placeholder="موضوع الغرفة" autocomplete="off"><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="topic">حفظ</button></div></div>';
   if(key==="announce") return '<div class="riEdit"><textarea id="riAnnIn" maxlength="300" rows="3" placeholder="إعلان الغرفة…">'+E(r.announce)+'</textarea><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="announce">حفظ</button><button type="button" class="btn sm ghost" data-ri-clear="announce">مسح الإعلان</button></div></div>';
@@ -202,5 +203,5 @@ setInterval(function(){ try{
 window.BHRoomInfo={ defaults:defaults, ri:ri, title:title, headTitle:headTitle, coverImg:coverImg,
   isSupervisor:isSupervisor, bannedSelf:bannedSelf, submitPatch:submitPatch, applyLocal:applyLocal,
   hostOnReq:hostOnReq, openInfo:openInfo, closeInfo:closeInfo, renderHeadBits:renderHeadBits,
-  renderPage:renderPage, sanitize:sanitize, styleLabel:styleLabel };
+  renderPage:renderPage, sanitize:sanitize, styleLabel:styleLabel, countries:COUNTRIES, countryOf:countryOf };
 })();

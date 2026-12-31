@@ -1243,3 +1243,15 @@ body.uxs .rwHost:focus-visible{outline:2px solid var(--gold,#f5c542);outline-off
 #roomInfoView .switch{padding:2px 0}
 #vRoom.riHasDecor .rwStage{background-image:linear-gradient(rgba(12,7,26,.52),rgba(12,7,26,.70)),var(--ri-decor)!important;background-size:cover!important;background-position:center!important}
 #roomBanner .riAnnounce{margin:0 0 4px}
+
+/* CTRY1231 countries strip (preview 31 Dec): Arab-only room-country filter above the
+   rooms on Home and Rooms. Addition only — room cards keep their shape/names.
+   Bahjawi's own identity stays Moroccan; a host picks his country in room info
+   and chooses his own room decor there (default: none). */
+body.uxs .ctryRow{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 2px 10px;margin:2px 0 0}
+body.uxs .ctryRow::-webkit-scrollbar{display:none}
+body.uxs .ctryChip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 13px;border-radius:999px;border:1px solid rgba(245,197,66,.38);background:linear-gradient(180deg,#2b1450,#1c0b38);color:#f3e9ff;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+body.uxs .ctryChip .ctryFl{font-size:17px;line-height:1}
+body.uxs .ctryChip .ctryN{min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:rgba(245,197,66,.28);color:#ffe9a8;font-size:11px;font-weight:800;display:inline-grid;place-items:center}
+body.uxs .ctryChip.on{background:linear-gradient(180deg,#ffd964,#e3ac2e);border-color:#ffe9a8;color:#2a1600;font-weight:800;box-shadow:0 2px 10px rgba(245,197,66,.35)}
+body.uxs .ctryChip.on .ctryN{background:rgba(42,22,0,.22);color:#2a1600}

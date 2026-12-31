@@ -466,7 +466,7 @@ function paintLobbyUi(){
 var UX_ROOM_IMGS = { ATAY01:"assets/rooms/atay.jpg", DAHK01:"assets/rooms/dahk.jpg", GNAWA1:"assets/rooms/gnawa.jpg", SAHRA1:"assets/rooms/sahra.jpg", HAKAYA:"assets/rooms/saha.jpg", QUIZ01:"assets/rooms/quiz.jpg" };
 var RI_COVER_IMGS = { atay:"assets/rooms/atay.jpg", dahk:"assets/rooms/dahk.jpg", gnawa:"assets/rooms/gnawa.jpg", sahra:"assets/rooms/sahra.jpg", saha:"assets/rooms/saha.jpg", quiz:"assets/rooms/quiz.jpg", palace:"assets/gifts/palace.webp", zellige:"assets/gifts/zellige.webp" };
 var RI_STYLE_LB = { chat:"دردشة", games:"ألعاب", radio:"موسيقى" };
-var RI_CTRY_FL = { MA:"🇲🇦", DZ:"🇩🇿", TN:"🇹🇳", SA:"🇸🇦", AE:"🇦🇪", QA:"🇶🇦", KW:"🇰🇼", EG:"🇪🇬" };
+var RI_CTRY_FL = { MA:"🇲🇦", DZ:"🇩🇿", TN:"🇹🇳", LY:"🇱🇾", MR:"🇲🇷", EG:"🇪🇬", SD:"🇸🇩", SA:"🇸🇦", AE:"🇦🇪", QA:"🇶🇦", KW:"🇰🇼", BH:"🇧🇭", OM:"🇴🇲", JO:"🇯🇴", LB:"🇱🇧", SY:"🇸🇾", IQ:"🇮🇶", PS:"🇵🇸", YE:"🇾🇪", KM:"🇰🇲", DJ:"🇩🇯", SO:"🇸🇴" };
 function roomCardHtml(r, mine){
   if(mine && app.st && app.st.roomInfo){ var _mr = app.st.roomInfo; r = Object.assign({}, r, { cover:_mr.cover||r.cover||"", style:_mr.style||r.style||"", country:_mr.country||r.country||"", topic:_mr.topic||r.topic||"", priv:_mr.privateRoom?1:0 }); }
   var rImg = (r.cover && RI_COVER_IMGS[r.cover]) || UX_ROOM_IMGS[r.code];
