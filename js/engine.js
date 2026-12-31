@@ -2942,10 +2942,19 @@ function seatTap(i, tappedBtn){
 }
 
 function leaveSeat(){
-  if(mySeatIdx() < 0) return;
-  send({ t:"seatLeave", from:app.peerId });
+  var _leaveIdx = mySeatIdx();
+  if(_leaveIdx < 0) return;
   if(LK_CFG.room && LK_CFG.room.localParticipant && LK_CFG.room.localParticipant.isMicrophoneEnabled){
     LK_CFG.room.localParticipant.setMicrophoneEnabled(false).catch(function(){});
+  }
+  if(app.isHost){
+    /* المضيف ما كتوصلو رسالتو (broadcast self:false) ورسالة seatLeave ديالو
+       ما كتفعلش hostOnSeatLeave عند راسو — خاصو يفرّغ مقعدو محلياً ويبث الحالة،
+       وإلا كيبقى جالس حتى بعد ضغط «اترك المقعد» (مؤكد على هاتف ياسين 31 Dec).
+       غير المضيف كيبقى على نفس المسار: الرسالة للمضيف اللي كيفرّغ ويبث. */
+    hostSeatClear(_leaveIdx);
+  }else{
+    send({ t:"seatLeave", from:app.peerId });
   }
   closeSeatSheet();
 }
@@ -3072,6 +3081,7 @@ function openSeatSheet(i){
   if(app.isHost){
     if(rec && !mine) h += '<button class="btn primary" type="button" data-sh="grant">' + esc(t(rec.mic ? "shRevoke" : "shGrant")) + '</button>';
     if(rec) h += '<button class="btn ghost" type="button" data-sh="love">' + esc(t("shLove")) + '</button>';
+    if(rec && mine) h += '<button class="btn ghost" type="button" data-sh="stand">' + esc(t("leaveSeat")) + '</button>';
     if(rec && !mine) h += '<button class="btn ghost" type="button" data-sh="kick">' + esc(t("shKick")) + '</button>';
     if(rec && !mine && app.st.phase !== "play") h += '<button class="btn ghost" type="button" data-sh="removePlayer">' + esc(t("shRemovePlayer")) + '</button>';
     if(rec) h += seatMoveOptionsHtml(i);
