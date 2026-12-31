@@ -366,6 +366,8 @@ window.BHAdmin = {
   canModerateRoom: adminCanModerateRoom,
   roleLabel: function(r){ return adminRoleValid(r) ? ADMIN_ROLES[r].label : ADMIN_ROLES.member.label; },
   requestRemovePlayer: adminRequestRemovePlayer,
+  requestProof: adminRequestProof,
+  myAuthUid: adminMyAuthUid,
   requestClearSeat: adminRequestClearSeat,
   requestMoveSeat: adminRequestMoveSeat,
   render: adminRender,

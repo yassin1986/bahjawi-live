@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=enter1231">
+<link rel="stylesheet" href="css/ux-simple.css?v=roominfo1231">
 </head>
 <body class="uxs">
 
@@ -411,10 +411,11 @@
         <button class="roundBtn xb" type="button" id="leaveBtn" aria-label="اخرج من الغرفة">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
-        <div class="rwHost">
+        <div class="rwHost" id="rwHost" tabindex="0" role="button" aria-haspopup="true" aria-label="معلومات الغرفة">
           <div class="rwAv" id="rwHostAv">🎙️</div>
           <div class="rwHostTx">
             <b id="rwHostName">الغرفة</b>
+            <span id="rwTopic" class="rwTopic" hidden></span>
             <span><i id="roomCode" dir="ltr">------</i> · <em id="rwListeners">0 سامع</em></span>
           </div>
           <button class="plusMini" type="button" id="copyBtn" title="نسخ الكود">+</button>
@@ -424,6 +425,7 @@
 
       <div class="rwState"><span class="dot warn" id="roomStateDot" aria-hidden="true"></span><span id="roomStateTxt" role="status" aria-live="polite"></span></div>
       <div id="roomBanner"></div>
+      <div class="riAnnounce" id="roomAnnounce" hidden></div>
 
       <div class="rwStage">
         <p class="stageMeta" id="stageMeta"></p>
@@ -559,6 +561,14 @@
       </div>
 
       <div id="seatSheet" hidden></div>
+      <div id="roomInfoView" hidden>
+        <div class="riTop">
+          <button class="btn ghost sm" type="button" id="riBack">‹ رجوع</button>
+          <h2>معلومات الغرفة</h2>
+          <span class="riTopSp"></span>
+        </div>
+        <div id="riBody"></div>
+      </div>
       <div id="toolsSheet" class="toolSheet" hidden>
         <div class="sh">الأدوات</div>
         <button class="btn primary" type="button" id="toolsMicBtn">🎤 <span id="toolsMicTxt">طلب الميكروفون</span></button>
@@ -746,18 +756,19 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=comp1230a"></script>
+<script src="js/engine.js?v=roominfo1231"></script>
 <script src="js/packs.js?v=sw2"></script>
-<script src="js/admin.js?v=admin3comp1230a"></script>
-<script src="js/shell.js?v=comp1229j"></script>
+<script src="js/admin.js?v=roominfo1231"></script>
+<script src="js/shell.js?v=roominfo1231"></script>
 <script src="js/features.js?v=levelrow1231"></script>
-<script src="js/social.js?v=realgifts1"></script>
+<script src="js/social.js?v=roominfo1231"></script>
 <script src="js/auth.js?v=authanagoogle1230e"></script>
 <script src="js/wallet-server.js?v=phase1"></script>
 <script src="js/cp.js?v=cp1230g"></script>
 <script src="js/gems.js?v=gems1231"></script>
 <script src="js/profile-head.js?v=profilehead1231"></script>
 <script src="js/me-picture.js?v=enter1231"></script>
+<script src="js/room-info.js?v=roominfo1231"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>

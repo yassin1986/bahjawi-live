@@ -427,14 +427,18 @@ function lobbySend(obj){
 }
 function lobbyAnnounce(){
   if(!app.code || lobbyHidden()) return;
+  var _ri = (app.st && app.st.roomInfo) || {};
+  if(_ri.privateRoom) return; /* غرفة خاصة: ما كتعلنش فاللوبي، الدخول بالكود فقط */
   var n = players().filter(isOnline).length || 1;
-  lobbySend({ code: app.code, name: app.nick || "", host: app.isHost ? 1 : 0,
-              n: n, game: (app.st && app.st.game) || null, at: now() });
+  lobbySend({ code: app.code, name: _ri.name || app.nick || "", host: app.isHost ? 1 : 0,
+              n: n, game: (app.st && app.st.game) || null, at: now(),
+              cover: _ri.cover || "", decor: _ri.decor || "", style: _ri.style || "chat",
+              country: _ri.country || "MA", topic: _ri.topic || "", priv: _ri.privateRoom ? 1 : 0 });
 }
 function lobbyOnRoom(o){
   if(!o || !o.code) return;
   if(o.code === app.code) return;              /* غرفتك كتتعرض من الحالة الخاص بك */
-  lobby.rooms[o.code] = { code:o.code, name:o.name || "", n:Number(o.n)||1, game:o.game || null, at: now() };
+  lobby.rooms[o.code] = { code:o.code, name:o.name || "", n:Number(o.n)||1, game:o.game || null, at: now(), cover:o.cover||"", style:o.style||"", country:o.country||"", topic:o.topic||"", priv:o.priv?1:0 };
   paintLobbyUi();
 }
 function lobbyAlive(){
@@ -460,13 +464,20 @@ function paintLobbyUi(){
 }
 
 var UX_ROOM_IMGS = { ATAY01:"assets/rooms/atay.jpg", DAHK01:"assets/rooms/dahk.jpg", GNAWA1:"assets/rooms/gnawa.jpg", SAHRA1:"assets/rooms/sahra.jpg", HAKAYA:"assets/rooms/saha.jpg", QUIZ01:"assets/rooms/quiz.jpg" };
+var RI_COVER_IMGS = { atay:"assets/rooms/atay.jpg", dahk:"assets/rooms/dahk.jpg", gnawa:"assets/rooms/gnawa.jpg", sahra:"assets/rooms/sahra.jpg", saha:"assets/rooms/saha.jpg", quiz:"assets/rooms/quiz.jpg", palace:"assets/gifts/palace.webp", zellige:"assets/gifts/zellige.webp" };
+var RI_STYLE_LB = { chat:"دردشة", games:"ألعاب", radio:"موسيقى" };
+var RI_CTRY_FL = { MA:"🇲🇦", DZ:"🇩🇿", TN:"🇹🇳", SA:"🇸🇦", AE:"🇦🇪", QA:"🇶🇦", KW:"🇰🇼", EG:"🇪🇬" };
 function roomCardHtml(r, mine){
-  var rImg = UX_ROOM_IMGS[r.code];
+  if(mine && app.st && app.st.roomInfo){ var _mr = app.st.roomInfo; r = Object.assign({}, r, { cover:_mr.cover||r.cover||"", style:_mr.style||r.style||"", country:_mr.country||r.country||"", topic:_mr.topic||r.topic||"", priv:_mr.privateRoom?1:0 }); }
+  var rImg = (r.cover && RI_COVER_IMGS[r.cover]) || UX_ROOM_IMGS[r.code];
   var rAv = rImg ? '<div class="rAv"><img class="uxRoomImg" src="' + rImg + '" alt="" loading="lazy"></div>' : '<div class="rAv">' + (r.n >= 8 ? "🔒" : (mine ? "🏠" : "🎙️")) + '</div>';
   var gameName = r.game ? t(GAME_NAME_KEY[r.game] || "pickGame") : "";
   var sub = '<span class="code">' + esc(r.code) + '</span>' +
             '<span>' + esc(r.n) + ' ' + esc(t("roomsPlayers")) + '</span>' +
-            (mine ? '<span>· ' + esc(t("roomsMine")) + '</span>' : (gameName ? '<span>· ' + esc(gameName) + '</span>' : ''));
+            (mine ? '<span>· ' + esc(t("roomsMine")) + '</span>' : (gameName ? '<span>· ' + esc(gameName) + '</span>' : '')) +
+            (r.style && RI_STYLE_LB[r.style] ? '<span>· ' + esc(RI_STYLE_LB[r.style]) + '</span>' : '') +
+            (r.country && RI_CTRY_FL[r.country] ? '<span>' + esc(RI_CTRY_FL[r.country]) + '</span>' : '') +
+            (r.priv ? '<span>🔒</span>' : '');
   return '<div class="rCard' + (mine ? " mine" : "") + '">' +
     rAv +
     '<div class="rMeta"><div class="rName">' + esc(r.name || t("roomsFree")) + '</div>' +

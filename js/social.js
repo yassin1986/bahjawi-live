@@ -297,10 +297,11 @@
     if(!app.code) return;
     var nm = $("rwHostName");
     var rdy = READY_ROOMS.filter(function(x){ return x.code === app.code; })[0];
-    if(nm) nm.textContent = rdy ? rdy.title : (app.nick || "غرفتي");
+    if(nm) nm.textContent = (window.BHRoomInfo ? BHRoomInfo.headTitle() : (rdy ? rdy.title : (app.nick || "غرفتي")));
     var lsn = $("rwListeners");
     if(lsn) lsn.innerHTML = "<bdi>" + (online().length || 1) + " في الغرفة</bdi>";
-    var av = $("rwHostAv"); if(av) av.textContent = initial(app.nick || "ب");
+    var av = $("rwHostAv");
+    if(av){ var _ci = window.BHRoomInfo ? BHRoomInfo.coverImg() : ""; if(_ci) av.innerHTML = '<img class="riCoverImg" src="' + E(_ci) + '" alt="">'; else av.textContent = initial(app.nick || "ب"); }
     var cv = $("rwCoinsVal"); if(cv && typeof coinsGet === "function") cv.textContent = coinsGet();
   }
 

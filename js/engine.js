@@ -1057,7 +1057,7 @@ function emptyState(hostId){
     players: [{ id: app.peerId, name: app.nick || "?", joinedAt: app.joinedAt, score: 0, walletUserId: myAuthUid() }],
     order: [], turn: 0, round: 0,
     xo: null, quiz: null, dom: null, draw: null, result: null, scores: {},
-    giftTotals: {}, seatLimit: 20
+    giftTotals: {}, seatLimit: 20, roomInfo: { name: "", topic: "", announce: "", cover: "", decor: "", style: "chat", country: "MA", privateRoom: false }, banned: {}
   };
 }
 
@@ -1065,6 +1065,8 @@ function snapshot(){
   var s = app.st || emptyState(app.peerId);
   s.v = app.version;
   s.hostId = app.peerId;
+  if(!s.roomInfo) s.roomInfo = { name: "", topic: "", announce: "", cover: "", decor: "", style: "chat", country: "MA", privateRoom: false };
+  if(!s.banned) s.banned = {};
   s.players = players().map(function(p){
     return { id:p.id, name:p.name, joinedAt:p.joinedAt, score:p.score||0, online:isOnline(p), walletUserId:p.walletUserId||null };
   });
@@ -1097,6 +1099,12 @@ function persistHost(){
 function onMsg(m){
   if(!m || m.from === app.peerId) return;
   app.seen[m.from] = now();
+  if(app.isHost && app.st && app.st.banned){
+    var _bp = findPlayer(m.from), _bw = _bp && _bp.walletUserId, _bad = !!app.st.banned[m.from];
+    if(!_bad && _bw){ for(var _bk in app.st.banned){ if(app.st.banned[_bk] && app.st.banned[_bk].wallet === _bw){ _bad = true; break; } } }
+    if(_bad) return;
+  }
+  if(m.t === "roomInfoReq"){ if(app.isHost && window.BHRoomInfo && BHRoomInfo.hostOnReq) BHRoomInfo.hostOnReq(m); return; }
   if(m.t === "seatReq"){ if(app.isHost) hostOnSeatReq(m); return; }
   if(m.t === "radio"){
     if(typeof applyRadioRemote === "function") applyRadioRemote(m);
@@ -2826,7 +2834,9 @@ function hostRemovePlayer(id){
   var changed = clearSeatsOf(id, app.st);
   if(app.st.phase !== "play"){
     var before = players().length;
+    var _gone = findIn(players(), id);
     app.st.players = players().filter(function(p){ return p.id !== id; });
+    if(players().length !== before){ (app.st.banned = app.st.banned || {})[id] = { name: (_gone && _gone.name) || "", at: now(), wallet: (_gone && _gone.walletUserId) || null }; }
     if(players().length !== before) changed = true;
     ["order","out","queue"].forEach(function(k){
       if(app.st[k] && app.st[k].indexOf(id) >= 0){ app.st[k] = app.st[k].filter(function(x){ return x !== id; }); changed = true; }

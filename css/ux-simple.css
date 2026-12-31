@@ -1207,3 +1207,39 @@ body.uxs #vMe #meSectionBackBtn { min-height: 44px; padding: 8px 18px; border-ra
 body.uxs #vMe.meEntered .wrap > * { display: none !important; }
 body.uxs #vMe.meEntered .wrap > .meEnteredTarget { display: block !important; }
 body.uxs #vMe.meEntered #meCpBar { display: none !important; }
+
+/* RI1231 room info (supervisor entry from room top bar) */
+body.uxs #vRoom.roomInfoOpen .rwInner > *:not(#roomInfoView){display:none!important}
+#roomInfoView{grid-column:1/-1;min-height:60vh}
+body.uxs .rwHost{cursor:pointer}
+body.uxs .rwHost:focus-visible{outline:2px solid var(--gold,#f5c542);outline-offset:3px;border-radius:12px}
+.riCoverImg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.rwTopic{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+#roomInfoView .riTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
+#roomInfoView .riTop h2{font-size:19px;margin:0}
+.riTopSp{width:66px}
+.riRow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:right;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:13px 14px;margin:0 0 8px;color:inherit;font:inherit;cursor:pointer}
+.riRowStatic{cursor:default}
+.riRow>span:first-child{font-weight:600}
+.riVal{display:flex;align-items:center;gap:8px;color:var(--muted);min-width:0}
+.riArr{font-size:18px;opacity:.7}
+.riThumbImg{width:34px;height:34px;border-radius:8px;object-fit:cover;display:block}
+.riEdit{background:rgba(255,255,255,.03);border:1px solid rgba(245,197,66,.25);border-radius:12px;padding:12px;margin:-2px 0 10px}
+.riEdit input,.riEdit textarea{width:100%;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px;font:inherit}
+.riBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.riGal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.riThumb{background:none;border:2px solid transparent;border-radius:12px;padding:4px;color:inherit;font:inherit;cursor:pointer}
+.riThumb img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:9px;display:block}
+.riThumb .ph{display:grid;place-items:center;aspect-ratio:1/1;border-radius:9px;background:rgba(255,255,255,.08);font-size:22px}
+.riThumb small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.riThumb.on{border-color:var(--gold,#f5c542)}
+.riChips{display:flex;gap:8px;flex-wrap:wrap}
+.riChip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:inherit;border-radius:99px;padding:8px 13px;font:inherit;cursor:pointer}
+.riChip.on{border-color:var(--gold,#f5c542);background:rgba(245,197,66,.16)}
+.riBanRow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.045);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.riAnnounce{margin:0 0 10px;background:rgba(245,197,66,.14);border:1px solid rgba(245,197,66,.4);border-radius:12px;padding:10px 13px;font-size:13.5px;line-height:1.6}
+.riAnnounce.riBanned{background:rgba(220,60,60,.18);border-color:rgba(220,60,60,.5)}
+#vRoom.riHasDecor .rwInner{background-image:linear-gradient(rgba(12,7,26,.80),rgba(12,7,26,.90)),var(--ri-decor)!important;background-size:cover!important;background-position:center!important}
+#roomInfoView .switch{padding:2px 0}
+#vRoom.riHasDecor .rwStage{background-image:linear-gradient(rgba(12,7,26,.52),rgba(12,7,26,.70)),var(--ri-decor)!important;background-size:cover!important;background-position:center!important}
+#roomBanner .riAnnounce{margin:0 0 4px}
