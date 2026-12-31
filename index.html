@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=mepicture1231">
+<link rel="stylesheet" href="css/ux-simple.css?v=mepicture1231b">
 </head>
 <body class="uxs">
 
@@ -248,7 +248,7 @@
   <!-- ===================== حسابي ===================== -->
   <section id="vMe" class="view" hidden>
     <div class="wrap">
-      <div id="bhAuthSlot"></div>
+      <div id="bhAuthSlot" hidden></div>
       <div class="roomsHead"><h2>حسابي</h2></div>
       <div class="card meHead">
         <span class="meAvWrap">
@@ -274,7 +274,7 @@
         <div class="meStat"><span class="si2" aria-hidden="true">🎙️</span><b id="meStatRooms">0</b><span>غرف مباشرة</span></div>
         <div class="meStat"><span class="si2" aria-hidden="true">👥</span><b id="meStatFriends">0</b><span>متصلون</span></div>
       </div>
-      <div class="card" id="cpSpaceCard">
+      <div class="card" id="cpSpaceCard" hidden>
         <span class="label">💞 فضاء CP</span>
         <p class="cpHint" id="cpSpaceStatus" style="margin:8px 0">جارٍ تحميل فضاء CP…</p>
         <p class="cpHint" id="cpMsg" style="margin:0 0 8px" hidden></p>
@@ -286,14 +286,14 @@
         <div id="cpSearchResults"></div>
         <button class="btn ghost sm" type="button" id="cpRefreshBtn" style="margin-top:8px">تحديث فضاء CP</button>
       </div>
-      <div class="card" id="meGemsCard">
+      <div class="card" id="meGemsCard" hidden>
         <span class="label">💎 الجواهر</span>
         <div class="walletRow gemsRow"><span aria-hidden="true">💎</span><span>رصيد الجواهر</span><b id="meGemsVal" style="margin-inline-start:auto">0</b></div>
         <p class="hint" id="meGemsHint" style="margin:4px 0 0">الجواهر كتجي من الهدايا اللي كتوصل بيها — مسودة معاينة، نظام الجواهر مازال ما مطبق فالخادم حتى يفعّلو ياسين.</p>
       </div>
       <div class="card" id="meWalletCard">
         <span class="label">🪙 محفظتي</span>
-        <div class="walletRow"><span aria-hidden="true">👛</span><span>رصيد عملات بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
+        <div class="walletRow"><span aria-hidden="true"><svg width="34" height="27" viewBox="0 0 34 27" fill="none" aria-hidden="true"><rect x="2" y="6" width="30" height="19" rx="4.5" fill="#c98a1e" stroke="#7a4d00" stroke-width="1.6"/><path d="M2 12h30" stroke="#7a4d00" stroke-width="1.6"/><rect x="2" y="6" width="30" height="6" rx="3" fill="#e8ae3a"/><circle cx="27" cy="18" r="2.3" fill="#5f3c00"/></svg></span><span>رصيد عملات بهجاوي</span><b id="meWalletVal" style="margin-inline-start:auto">0</b></div>
         <div class="walletRow"><span aria-hidden="true">🏆</span><span>المستوى ونقاط الخبرة والإنجازات</span><span style="margin-inline-start:auto;text-align:end">فبطاقة «النقط والمستوى» لتحت — محلية على جهازك</span></div>
         <div class="walletRow"><span aria-hidden="true">🎁</span><span>الهدايا والألعاب</span><span style="margin-inline-start:auto">من داخل الغرفة</span></div>
         <p class="hint" style="margin:8px 0 0">عملات افتراضية، ليست نقوداً حقيقية ولا يوجد أي شراء. الرصيد مرتبط بالخادم عند تسجيل الدخول بحسابك.</p>
@@ -307,7 +307,7 @@
         <a class="meRow" href="#meSettingsCard"><span class="mi3" aria-hidden="true">⚙️</span><span>إعدادات الغرفة</span><span class="arr">‹</span></a>
         <a class="meRow" href="#adminCard"><span class="mi3" aria-hidden="true">🛡️</span><span>الإدارة</span><span class="arr">‹</span></a>
       </div>
-            <div class="card" id="meSettingsCard">
+            <div class="card" id="meSettingsCard" hidden>
         <span class="label">إعدادات</span>
         <div class="orgSetRow"><span class="orgSetT">الاسم في الغرف</span></div>
         <div class="joinRow" style="margin-top:8px">
@@ -324,21 +324,21 @@
         <div class="orgSetRow"><span class="mi3" aria-hidden="true">🎙️</span><span class="orgSetT">إعدادات الغرفة</span><span class="orgSetNote">المقاعد واللعبة من داخل الغرفة</span><button class="btn sm ghost" type="button" data-tab="rooms">الغرف</button></div>
         <div class="orgSetRow" id="meSignOutRow" style="display:none"><button class="btn ghost orgSignOut" type="button" id="meSignOutBtn">تسجيل الخروج</button></div>
       </div>
-<div class="card" id="meFriendsCard">
+<div class="card" id="meFriendsCard" hidden>
         <span class="label">👥 الأصدقاء المتصلون الآن</span>
         <div id="meFriendsList" style="margin-top:8px"></div>
         <p class="hint" style="margin:6px 0 0">هؤلاء فقط الأشخاص الموجودون في غرفتك الآن. الأصدقاء الدائمون والرسائل الخاصة بين شخصين لا يزالان لا يعملان — لا نعرض أرقاماً وهمية.</p>
       </div>
-      <div class="card" id="meNotifCard">
+      <div class="card" id="meNotifCard" hidden>
         <span class="label">🔔 الرسائل والإشعارات</span>
         <ul class="notesList" id="notesList2"></ul>
         <p class="hint" style="margin:8px 0 0">المحادثة والرسائل الصوتية تتم داخل الغرفة. الرسائل الخاصة بين شخصين لا تزال لا تعمل.</p>
       </div>
-      <div class="card" id="adminCard">
+      <div class="card" id="adminCard" hidden>
         <span class="label">🛡️ إدارة الموقع</span>
         <p class="hint" style="margin:8px 0 0">نحمّل اللوحة…</p>
       </div>
-      <div class="card" id="meDailyCard">
+      <div class="card" id="meDailyCard" hidden>
         <span class="label">المكافأة اليومية وآخر العمليات</span>
         <p class="hint" id="dailyStatus" style="margin:8px 0">…</p>
         <button class="btn" type="button" id="dailyClaimBtn">خذ مكافأة اليوم</button>
@@ -756,6 +756,7 @@
 <script src="js/cp.js?v=cp1230g"></script>
 <script src="js/gems.js?v=gems1231"></script>
 <script src="js/profile-head.js?v=profilehead1231"></script>
+<script src="js/me-picture.js?v=mepicture1231"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>

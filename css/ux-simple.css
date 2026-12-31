@@ -1123,3 +1123,38 @@ body.uxs #vMe #meSettingsCard .label { display: block !important; }
 body.uxs #vMe #bj3Me { order: 13 !important; }
 body.uxs #vMe #meQuickCard { order: 14 !important; display: none !important; }
 body.uxs #vMe .card { scroll-margin-top: 78px !important; }
+
+/* --- ME-PICTURE2-1231 (preview 31 Dec v2): fixes from side-by-side vs the sent picture ---
+   Hide the app topbar only while Me is the active view (hero then starts at the
+   top like the picture; the wallet pill duplicated the gold bar), force [hidden]
+   on below-fold cards (rows reveal them via me-picture.js), darken the palace
+   hero toward the picture's purple night, de-ellipsis the real ID, subtle pencil,
+   gold-tinted row icons, chevrons flipped to point left like the picture. */
+body:has(#vMe:not([hidden])) #topbar { display: none !important; }
+body.uxs #vMe #cpSpaceCard[hidden],
+body.uxs #vMe #meGemsCard[hidden],
+body.uxs #vMe #bhAuthSlot[hidden],
+body.uxs #vMe #meSettingsCard[hidden],
+body.uxs #vMe #meFriendsCard[hidden],
+body.uxs #vMe #meNotifCard[hidden],
+body.uxs #vMe #meDailyCard[hidden],
+body.uxs #vMe #adminCard[hidden] { display: none !important; }
+body.uxs #vMe #bhAuthSlot { scroll-margin-top: 78px !important; }
+body.uxs #vMe .meHead::before {
+  background:
+    linear-gradient(180deg, rgba(26,8,52,.62), rgba(22,8,38,.50) 48%, rgba(22,8,38,.16) 78%, rgba(22,8,38,0) 100%),
+    linear-gradient(90deg, rgba(26,8,52,.35), rgba(26,8,52,0) 55%, rgba(26,8,52,.30)),
+    url("../assets/gifts/palace.webp") center 12% / cover no-repeat !important;
+}
+body.uxs #vMe .meNickBtn {
+  background: transparent !important; border: none !important; box-shadow: none !important;
+  font-size: 15px !important; opacity: .9 !important;
+}
+body.uxs #vMe #meId {
+  font-size: 10px !important; max-width: none !important; letter-spacing: 0 !important; cursor: pointer !important;
+}
+body.uxs #vMe #mePagesCard .meRow { min-height: 60px !important; font-size: 17.5px !important; }
+body.uxs #vMe #mePagesCard .meRow .mi3,
+body.uxs #vMe #meCpBar .mi3 { filter: sepia(.45) saturate(1.5) hue-rotate(-6deg) brightness(1.06) !important; }
+body.uxs #vMe #mePagesCard .meRow .arr,
+body.uxs #vMe #meCpBar .arr { display: inline-block !important; transform: scaleX(-1) !important; }
