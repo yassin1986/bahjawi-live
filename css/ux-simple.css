@@ -1158,3 +1158,26 @@ body.uxs #vMe #mePagesCard .meRow .mi3,
 body.uxs #vMe #meCpBar .mi3 { filter: sepia(.45) saturate(1.5) hue-rotate(-6deg) brightness(1.06) !important; }
 body.uxs #vMe #mePagesCard .meRow .arr,
 body.uxs #vMe #meCpBar .arr { display: inline-block !important; transform: scaleX(-1) !important; }
+
+/* --- ME-PICTURE3-1231 (preview 31 Dec v3): final polish from side-by-side 2 ---
+   Darker purple hero (target is a purple night, asset sky is sunset), slightly
+   larger avatar, full real ID on one line (9.5px + scaleX), taller gold bar,
+   stronger gold tint on row icons, 44px row icon circles. */
+body.uxs #vMe .meHead::before {
+  background:
+    linear-gradient(180deg, rgba(26,8,52,.78), rgba(22,8,38,.62) 48%, rgba(22,8,38,.30) 78%, rgba(22,8,38,0) 100%),
+    linear-gradient(90deg, rgba(26,8,52,.5), rgba(26,8,52,0) 55%, rgba(26,8,52,.45)),
+    url("../assets/gifts/palace.webp") center 12% / cover no-repeat !important;
+}
+body.uxs #vMe .meAvWrap { flex-basis: 76px !important; width: 76px !important; height: 76px !important; }
+body.uxs #vMe .meAvWrap .meAv,
+body.uxs #vMe .meAvWrap .meAvImg { width: 76px !important; height: 76px !important; font-size: 32px !important; }
+body.uxs #vMe #meId {
+  font-size: 9.5px !important; transform: scaleX(.94) !important; transform-origin: 0 50% !important;
+}
+body.uxs #vMe #meWalletCard .walletRow:first-of-type { padding: 16px 20px !important; }
+body.uxs #vMe #meWalletCard #meWalletVal { font-size: 34px !important; }
+body.uxs #vMe #mePagesCard .meRow .mi3 {
+  width: 44px !important; height: 44px !important; flex-basis: 44px !important;
+  filter: sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(1.12) !important;
+}
