@@ -381,13 +381,23 @@
 
   function ensureDom(){
     var me = document.getElementById("vMe");
-    if(me && !document.getElementById("bj3Me")){
+    if(me && me.querySelector(".wrap") && !document.getElementById("bj3Me")){
       var w1 = me.querySelector(".wrap");
-      if(w1){
-        var c1 = document.createElement("div");
-        c1.className = "card bj3"; c1.id = "bj3Me";
-        w1.insertBefore(c1, w1.firstChild);
+      /* قسم خاص مستقل تحت الإدارة (31 دجنبر): محتوى النقط والمستوى والإنجازات
+         كيسكن فـ section ديالو بعد #adminCard، ماشي مدمج داخل الإدارة نفسها
+         وماشي أول عنصر فالصفحة كيف كان قبل. مخفي حتى يفتح ياسين صف الإدارة. */
+      var sec = document.getElementById("meLevelSection");
+      if(!sec){
+        sec = document.createElement("section");
+        sec.className = "meLevelSection"; sec.id = "meLevelSection"; sec.hidden = true;
+        sec.innerHTML = '<div class="meLevelHead"><span class="meLevelIcon" aria-hidden="true">🏆</span><span class="meLevelHeadTx"><b>النقاط والمستوى والإنجازات</b><small>قسم خاص مستقل تحت الإدارة — محلي على هذا الجهاز</small></span></div>';
       }
+      var c1 = document.createElement("div");
+      c1.className = "card bj3"; c1.id = "bj3Me";
+      sec.appendChild(c1);
+      var adminEl = document.getElementById("adminCard");
+      if(adminEl && adminEl.parentNode === w1) w1.insertBefore(sec, adminEl.nextSibling);
+      else w1.appendChild(sec);
     }
     var rm = document.getElementById("vRoom");
     if(rm && !document.getElementById("bj3Room")){

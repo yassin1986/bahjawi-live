@@ -1181,3 +1181,17 @@ body.uxs #vMe #mePagesCard .meRow .mi3 {
   width: 44px !important; height: 44px !important; flex-basis: 44px !important;
   filter: sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(1.12) !important;
 }
+
+/* --- ME-LEVEL-SECTION-1231 (preview 31 Dec): points/level/achievements as a
+   standalone section under Admin (NOT merged into #adminCard). features.js
+   builds #meLevelSection right after #adminCard, hidden until the Admin row
+   (me-picture.js companion) reveals it. The gold top border + its own heading
+   keep it visually separate from the Admin card above it. --- */
+body.uxs #vMe #meLevelSection { order: 13 !important; margin: 18px 0 0 !important; padding: 0 !important; background: transparent !important; border: none !important; box-shadow: none !important; scroll-margin-top: 78px !important; }
+body.uxs #vMe #meLevelSection[hidden] { display: none !important; }
+body.uxs #vMe .meLevelHead { display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 2px 10px !important; padding: 12px 2px 0 !important; border-top: 1px solid rgba(245,197,66,.4) !important; }
+body.uxs #vMe .meLevelIcon { flex: 0 0 38px !important; width: 38px !important; height: 38px !important; display: grid !important; place-items: center !important; font-size: 19px !important; border-radius: 50% !important; border: 1.5px solid rgba(245,197,66,.85) !important; background: radial-gradient(circle at 35% 30%, #4a2a7a, #241536) !important; }
+body.uxs #vMe .meLevelHeadTx { display: flex !important; flex-direction: column !important; gap: 1px !important; }
+body.uxs #vMe .meLevelHeadTx b { font-size: 16.5px !important; color: #fff8e9 !important; }
+body.uxs #vMe .meLevelHeadTx small { font-size: 11px !important; color: rgba(255,248,233,.62) !important; }
+body.uxs #vMe #meLevelSection #bj3Me { margin: 0 !important; padding: 14px 16px !important; border-radius: 18px !important; border: 1px solid rgba(245,197,66,.24) !important; background: linear-gradient(180deg, #221038, #180826) !important; }

@@ -13,7 +13,7 @@
       catch (e) { el.scrollIntoView(); }
     }, 40);
   }
-  var COMPANIONS = { meWalletCard: ["meGemsCard", "bhAuthSlot", "meDailyCard"] };
+  var COMPANIONS = { meWalletCard: ["meGemsCard", "bhAuthSlot", "meDailyCard"], adminCard: ["meLevelSection"] };
   function init() {
     var bar = $("meCpBar");
     if (bar && !bar._picBound) {
