@@ -8,6 +8,11 @@
     reveal(id);
     var el = $(id);
     if (!el) return;
+    /* Cards near the end of Me cannot scroll to the top: the document is
+       too short below them (max scroll). Add bottom room first so the
+       revealed card can actually reach the top like entering its page. */
+    var vMe = $("vMe");
+    if (vMe) vMe.style.paddingBottom = Math.ceil(window.innerHeight * 0.95) + "px";
     setTimeout(function () {
       try { el.scrollIntoView({ behavior: "smooth", block: "start" }); }
       catch (e) { el.scrollIntoView(); }
