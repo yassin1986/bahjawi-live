@@ -980,3 +980,13 @@ body.uxs #vMe .meAvatarNote[hidden] { display: none !important; }
 body.uxs #vMe .meHeadNickRow input { flex: 1 1 auto; min-width: 0; min-height: 36px; border-radius: 10px; border: 1px solid rgba(255,248,233,.18); background: rgba(255,255,255,.06); color: inherit; padding: 6px 10px; font-size: 14px; }
 body.uxs #vMe .meAvatarNote { font-size: 10.5px; line-height: 1.5; color: rgba(255,248,233,.65); margin-top: 4px; }
 body.uxs #vMe .meAvatarNote button { background: none; border: none; color: #ffe9a8; font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }
+
+/* --- PROFILEHEAD2-1231 (preview fix): gems row must show + nick row buttons fit ---
+   The older shorten rule hides every walletRow after the first, which also
+   hid the gems row; this later, stronger rule restores gems + its short hint.
+   Nick edit buttons stay on one line (no squeeze/wrap inside the labels). */
+body.uxs #vMe #meWalletCard .walletRow.gemsRow { display: flex !important; }
+body.uxs #vMe #meWalletCard #meGemsHint { display: block !important; }
+body.uxs #vMe .meHeadNickRow { flex-wrap: wrap; }
+body.uxs #vMe .meHeadNickRow input { flex: 1 1 120px; min-width: 110px; }
+body.uxs #vMe .meHeadNickRow .btn { flex: 0 0 auto; white-space: nowrap; }
