@@ -13,7 +13,14 @@
       catch (e) { el.scrollIntoView(); }
     }, 40);
   }
-  var COMPANIONS = { meWalletCard: ["meGemsCard", "bhAuthSlot", "meDailyCard"], adminCard: ["meLevelSection"] };
+  /* 31 Dec correction: the points/level section is revealed ONLY by its own
+     named row («النقاط والمستوى») under the Admin row (href=#meLevelSection).
+     Admin no longer companions it — tapping الإدارة must not show it. */
+  var COMPANIONS = { meWalletCard: ["meGemsCard", "bhAuthSlot", "meDailyCard"] };
+  function revealWhenReady(id, tries) {
+    if ($(id)) { go(id); return; }
+    if (tries > 0) setTimeout(function () { revealWhenReady(id, tries - 1); }, 120);
+  }
   function init() {
     var bar = $("meCpBar");
     if (bar && !bar._picBound) {
@@ -28,7 +35,9 @@
         var a = t && t.closest ? t.closest('a[href^="#"]') : null;
         if (!a) return;
         var id = a.getAttribute("href").slice(1);
-        if (!id || !$(id)) return;
+        if (!id) return;
+        if (id === "meLevelSection") { ev.preventDefault(); revealWhenReady(id, 20); return; }
+        if (!$(id)) return;
         ev.preventDefault();
         (COMPANIONS[id] || []).forEach(reveal);
         go(id);

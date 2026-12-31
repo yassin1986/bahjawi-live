@@ -1182,11 +1182,12 @@ body.uxs #vMe #mePagesCard .meRow .mi3 {
   filter: sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(1.12) !important;
 }
 
-/* --- ME-LEVEL-SECTION-1231 (preview 31 Dec): points/level/achievements as a
-   standalone section under Admin (NOT merged into #adminCard). features.js
-   builds #meLevelSection right after #adminCard, hidden until the Admin row
-   (me-picture.js companion) reveals it. The gold top border + its own heading
-   keep it visually separate from the Admin card above it. --- */
+/* --- ME-LEVEL-SECTION-1231 (preview 31 Dec, corrected same day): points/
+   level/achievements as a standalone section (NOT merged into #adminCard).
+   features.js builds #meLevelSection right after #adminCard in stack order,
+   hidden until the named Me row «النقاط والمستوى» (directly under the Admin
+   row in #mePagesCard) is tapped itself. The Admin row must NOT reveal it.
+   The gold top border + its own heading keep it visually separate. --- */
 body.uxs #vMe #meLevelSection { order: 13 !important; margin: 18px 0 0 !important; padding: 0 !important; background: transparent !important; border: none !important; box-shadow: none !important; scroll-margin-top: 78px !important; }
 body.uxs #vMe #meLevelSection[hidden] { display: none !important; }
 body.uxs #vMe .meLevelHead { display: flex !important; align-items: center !important; gap: 10px !important; margin: 0 2px 10px !important; padding: 12px 2px 0 !important; border-top: 1px solid rgba(245,197,66,.4) !important; }

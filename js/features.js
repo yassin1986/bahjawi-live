@@ -383,14 +383,15 @@
     var me = document.getElementById("vMe");
     if(me && me.querySelector(".wrap") && !document.getElementById("bj3Me")){
       var w1 = me.querySelector(".wrap");
-      /* قسم خاص مستقل تحت الإدارة (31 دجنبر): محتوى النقط والمستوى والإنجازات
-         كيسكن فـ section ديالو بعد #adminCard، ماشي مدمج داخل الإدارة نفسها
-         وماشي أول عنصر فالصفحة كيف كان قبل. مخفي حتى يفتح ياسين صف الإدارة. */
+      /* قسم خاص مستقل (31 دجنبر، تصحيح نفس النهار): محتوى النقط والمستوى
+         والإنجازات كيسكن فـ section ديالو بعد #adminCard فالترتيب، مخفي حتى
+         يدوس بنادم على الصف المسمى «النقاط والمستوى» بوحدو تحت صف الإدارة.
+         صف الإدارة ما كيكشفوش (me-picture.js ما بقاش companion ديالو). */
       var sec = document.getElementById("meLevelSection");
       if(!sec){
         sec = document.createElement("section");
         sec.className = "meLevelSection"; sec.id = "meLevelSection"; sec.hidden = true;
-        sec.innerHTML = '<div class="meLevelHead"><span class="meLevelIcon" aria-hidden="true">🏆</span><span class="meLevelHeadTx"><b>النقاط والمستوى والإنجازات</b><small>قسم خاص مستقل تحت الإدارة — محلي على هذا الجهاز</small></span></div>';
+        sec.innerHTML = '<div class="meLevelHead"><span class="meLevelIcon" aria-hidden="true">🏆</span><span class="meLevelHeadTx"><b>النقاط والمستوى والإنجازات</b><small>قسم خاص مستقل — محلي على هذا الجهاز</small></span></div>';
       }
       var c1 = document.createElement("div");
       c1.className = "card bj3"; c1.id = "bj3Me";
