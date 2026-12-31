@@ -52,13 +52,24 @@ function sanitize(p){ var o={}; if(!p||typeof p!=="object") return o;
 function toast(m){ try{ if(typeof showToast==="function") showToast(m); }catch(e){} }
 function applyLocal(patch){ try{ if(typeof app==="undefined"||!app.isHost||!app.st) return false; var p=sanitize(patch),r=ri(); for(var k in p) r[k]=p[k]; app.st.roomInfo=r; if(!app.st.banned) app.st.banned={}; if(typeof broadcastState==="function") broadcastState(); try{ if(typeof lobbyAnnounce==="function") lobbyAnnounce(); }catch(e){} renderHeadBits(); renderPage(); return true; }catch(e){ return false; } }
 function sendReq(patch,unbanId){ try{
-  if(!window.BHAdmin||!BHAdmin.isModeratorRole||!BHAdmin.isModeratorRole(BHAdmin.myRole())){ toast("ليس لديك صلاحية المشرف"); return false; }
+  if(!window.BHAdmin||!BHAdmin.isModeratorRole||!BHAdmin.isModeratorRole(BHAdmin.myRole())){ toast("ليس لديك صلاحية المشرف"); return Promise.resolve(false); }
   var msg={ t:"roomInfoReq", from:app.peerId, patch:sanitize(patch||{}), wu:null, proof:null, proofActor:null };
   if(unbanId) msg.unban=String(unbanId).slice(0,64);
-  var done=function(pr){ msg.proof=(pr&&pr.nonce)?pr.nonce:null; msg.proofActor=(pr&&pr.actor)?pr.actor:null; try{ msg.wu=BHAdmin.myAuthUid?BHAdmin.myAuthUid():myWallet(); }catch(e){} if(typeof send==="function") send(msg); toast("أُرسل الطلب، وسيتحقق المضيف ثم يحفظ."); };
-  if(BHAdmin.requestProof) BHAdmin.requestProof().then(done).catch(function(){ done(null); }); else done(null);
-  return true; }catch(e){ return false; } }
-function submitPatch(patch,unbanId){ if(typeof app!=="undefined"&&app.isHost){ if(unbanId){ var s=st(); if(s&&s.banned&&s.banned[unbanId]){ delete s.banned[unbanId]; if(typeof broadcastState==="function") broadcastState(); renderPage(); toast("تم فك الحظر"); return true; } toast("هذا المحظور لم يعد موجودا."); return false; } return applyLocal(patch); } return sendReq(patch,unbanId); }
+  var finished=false;
+  var done=function(pr){ if(finished) return false; finished=true; msg.proof=(pr&&pr.nonce)?pr.nonce:null; msg.proofActor=(pr&&pr.actor)?pr.actor:null; try{ msg.wu=BHAdmin.myAuthUid?BHAdmin.myAuthUid():myWallet(); }catch(e){}
+    var sent=(typeof send==="function")?send(msg):false;
+    if(sent) toast("أُرسل الطلب إلى المضيف، وسيظهر هنا بعد حفظ المضيف.");
+    else toast("تعذّر إرسال الطلب الآن. النص باقٍ هنا، وحاول مرة أخرى عند عودة الاتصال.");
+    return sent===true; };
+  var prp; try{ prp=BHAdmin.requestProof?BHAdmin.requestProof():Promise.resolve(null); }catch(e){ prp=Promise.resolve(null); }
+  if(!prp||!prp.then) prp=Promise.resolve(prp||null);
+  var proofTimeout=new Promise(function(res){ setTimeout(function(){ res(null); },4000); });
+  return Promise.race([prp,proofTimeout]).then(done).catch(function(){ return done(null); });
+}catch(e){ return Promise.resolve(false); } }
+function submitPatch(patch,unbanId){ if(typeof app!=="undefined"&&app.isHost){ if(unbanId){ var s=st(); if(s&&s.banned&&s.banned[unbanId]){ delete s.banned[unbanId]; if(typeof broadcastState==="function") broadcastState(); renderPage(); toast("تم فك الحظر"); return true; } toast("هذا المحظور لم يعد موجودا."); return false; } return applyLocal(patch); }
+  var req=sendReq(patch,unbanId);
+  if(req&&req.then&&!unbanId){ req.then(function(sent){ if(sent){ riPendingPatch=sanitize(patch||{}); riPendingAt=Date.now(); } }); }
+  return req; }
 function hostOnReq(m){ try{ if(typeof app==="undefined"||!app.isHost||!app.st||!m) return; var from=m.from;
   var verify=(typeof adminVerifySenderRole==="function")?adminVerifySenderRole:null;
   if(!verify){ if(typeof send==="function") send({t:"toast",to:from,msg:"التحقق من المشرف غير متوفر"}); return; }
@@ -99,7 +110,7 @@ function copyCode(){ var code=""; try{ code=app.code||""; }catch(e){} if(!code) 
   var fallback=function(){ try{ var ta=document.createElement("textarea"); ta.value=code; ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); done(); }catch(e){ toast(code); } };
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done,function(){ fallback(); }); else fallback(); }
 
-var riEdit=null, riViewMode="main", riPending=null;
+var riEdit=null, riViewMode="main", riPending=null, riPendingPatch=null, riPendingAt=0;
 function fmtDate(at){ try{ var d=new Date(at); if(isNaN(d.getTime())) return ""; var p=function(n){ return (n<10?"0":"")+n; }; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }catch(e){ return ""; } }
 function galHtml(list,cur,attr){ var h='<div class="riGal">';
   list.forEach(function(x){ var id=x[0],lb=x[1],img=IMG[id],on=(id===cur)?' on':"";
@@ -186,7 +197,7 @@ function openInfo(){ try{ if(typeof app==="undefined"||!app.code) return; riView
   if(vr) vr.classList.add("roomInfoOpen"); if(view) view.hidden=false;
   renderPage(); scrollInfoTop(); }catch(e){} }
 function closeInfo(){ try{ var vr=$("vRoom"),view=$("roomInfoView");
-  if(vr) vr.classList.remove("roomInfoOpen"); if(view) view.hidden=true; riEdit=null; riViewMode="main"; riPending=null; }catch(e){} }
+  if(vr) vr.classList.remove("roomInfoOpen"); if(view) view.hidden=true; riEdit=null; riViewMode="main"; riPending=null; riPendingPatch=null; }catch(e){} }
 
 function onBodyClick(e){ try{
   var t=e.target;
@@ -203,13 +214,17 @@ function onBodyClick(e){ try{
   var cty=closest("[data-ri-country]"); if(cty){ riEdit=null; submitPatch({ country:cty.getAttribute("data-ri-country")||"MA" }); return; }
   if(closest("[data-ri-copy]")){ copyCode(); return; }
   if(closest("[data-ri-share]")){ var sb=$("shareBtn"); if(sb) sb.click(); else copyCode(); return; }
-  var clr=closest("[data-ri-clear]"); if(clr){ riEdit=null; submitPatch({ announce:"" }); return; }
+  var clr=closest("[data-ri-clear]"); if(clr){ var clrRes=submitPatch({ announce:"" }); if(clrRes&&clrRes.then){ return; } if(clrRes===true){ riEdit=null; renderPage(); } else toast("تعذّر الحفظ الآن. حاول مرة أخرى."); return; }
   var sav=closest("[data-ri-save]");
   if(sav){ var k=sav.getAttribute("data-ri-save"),patch={};
     if(k==="name") patch.name=($("riNameIn")||{}).value||"";
     if(k==="topic") patch.topic=($("riTopicIn")||{}).value||"";
     if(k==="announce") patch.announce=($("riAnnIn")||{}).value||"";
-    riEdit=null; submitPatch(patch); return; }
+    var savRes=submitPatch(patch);
+    if(savRes&&savRes.then){ return; }
+    if(savRes===true){ riEdit=null; renderPage(); }
+    else toast("تعذّر الحفظ الآن. النص باقٍ هنا، حاول مرة أخرى.");
+    return; }
   var row=closest("[data-ri-row]");
   if(row){ var key=row.getAttribute("data-ri-row");
     if(key==="ban"){ riViewMode="ban"; renderPage(); scrollInfoTop(); return; }
@@ -232,6 +247,9 @@ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded"
 var _lastSig="";
 setInterval(function(){ try{
   if(typeof app==="undefined"||!app.code) return;
+  if(riPendingPatch){ var _ro=riObj(),_match=!!_ro; if(_match){ for(var _pk in riPendingPatch){ if(_ro[_pk]!==riPendingPatch[_pk]){ _match=false; break; } } }
+    if(_match){ riPendingPatch=null; riEdit=null; var _pv=$("roomInfoView"); if(_pv&&!_pv.hidden) renderPage(); }
+    else if(Date.now()-riPendingAt>30000){ riPendingPatch=null; toast("لم يصل تأكيد من المضيف بعد. النص باقٍ هنا للمراجعة والمحاولة مرة أخرى."); } }
   var sig=JSON.stringify([riObj(),banned(),isSupervisor(),bannedSelf()]);
   renderHeadBits();
   if(sig!==_lastSig){ _lastSig=sig; var v=$("roomInfoView"); if(v&&!v.hidden) renderPage(); }
@@ -240,5 +258,5 @@ setInterval(function(){ try{
 window.BHRoomInfo={ defaults:defaults, ri:ri, title:title, headTitle:headTitle, coverImg:coverImg,
   isSupervisor:isSupervisor, bannedSelf:bannedSelf, submitPatch:submitPatch, applyLocal:applyLocal,
   hostOnReq:hostOnReq, openInfo:openInfo, closeInfo:closeInfo, renderHeadBits:renderHeadBits,
-  renderPage:renderPage, sanitize:sanitize, styleLabel:styleLabel, countries:COUNTRIES, countryOf:countryOf, isUpload:isUpload, imgOf:imgOf };
+  renderPage:renderPage, pendingPatch:function(){ return riPendingPatch; }, sanitize:sanitize, styleLabel:styleLabel, countries:COUNTRIES, countryOf:countryOf, isUpload:isUpload, imgOf:imgOf };
 })();
