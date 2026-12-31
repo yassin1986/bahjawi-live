@@ -2912,35 +2912,35 @@ function lkWarm(){
   }catch(e){}
 }
 
+function seatTapPresent(rec){
+  if(!rec||!rec.id) return false;
+  if(rec.id===app.peerId) return true;
+  var p=findPlayer(rec.id);
+  if(!p) return false;
+  return isOnline(p);
+}
 function seatTap(i, tappedBtn){
   var st = app.st;
   if(!st){ showToast(t("voiceBody")); return; }
   normSeats(st);
   var rec = st.seats[i];
   if(rec && rec.id === app.peerId){ openSeatSheet(i); return; }
-  if(app.isHost || (rec && window.BHAdmin && BHAdmin.canModerateRoom())){ openSeatSheet(i); return; }
-  /* orgseat1229i: كنلقط حالة الرندر من نفس الزر اللي تنقر (b فـ shell.js) وقت النقرة.
-     زر مرسوم خاوي (.free) كيفتح ورقة طلب الميكروفون فوراً بلا انتظار تحكيم وبلا
-     بيانات قديمة؛ «مشغول» غير لزر ظاهر مشغول فديك اللحظة. إلا الزر ناقص كنرجعو
-     لبيانات الحالة، وكنسجلو السياق باش seatAns المتأخر يبقى تابع لنفس القاعدة. */
-  var _sb = (tappedBtn && tappedBtn.classList) ? tappedBtn :
-    document.querySelector('#seatGrid [data-seat="' + i + '"]');
-  var _looksFree = !!(_sb && _sb.classList.contains("free"));
-  var _looksLocked = !!(_sb && _sb.classList.contains("locked"));
-  var _looksOcc = !!(_sb && !_looksFree && !_looksLocked);
-  if(!_sb){
-    _looksLocked = !!st.locked[i];
-    _looksOcc = !!(rec && seatLooksOccupied(rec));
-    _looksFree = !_looksLocked && !_looksOcc;
+  /* fix2168: الشبح (شاغل ما بقاش فبلايرز آخر حالة ولا انقطع النبض ديالو كثر من 12s)
+     كيتعامل كمقعد خاوي وكيفتح ورقة طلب المايك/الجلوس. البروفايل كيفتح غير للمقعد
+     المشغول بلاعب حاضر فعلاً. الترتيب قبل فروع المضيف/المشرف باش المقعد الخاوي
+     بصرياً ما يفتحش ورقة بروفايل شاغل قديم/منقطع. */
+  var present = seatTapPresent(rec);
+  app._seatTapCtx = { idx:i, at:now(), free:!present, locked:!!st.locked[i], occupied:present };
+  if(!present){
+    if(st.locked[i]){
+      if(app.isHost){ openSeatSheet(i); return; }
+      showToast(t("seatLocked")); return;
+    }
+    if(app.isHost && !rec){ openSeatSheet(i); return; }
+    openSeatAskSheet(i); return;
   }
-  app._seatTapCtx = { idx:i, at:now(), free:_looksFree, locked:_looksLocked, occupied:_looksOcc };
-  if(_looksLocked){ showToast(t("seatLocked")); return; }
-  if(_looksOcc){ showToast(t("seatTaken")); return; }
-  /* orgtools1229f: النقر على مقعد فارغ كيوري ورقة فيها «طلب مايك — اجلس على الميك».
-     التأكيد ينشئ نفس seatReq الذي كان يُرسل نيشان قبل هذا التغيير، دون تغيير فالصوت. */
-  openSeatAskSheet(i);
+  openSeatSheet(i); return;
 }
-
 function leaveSeat(){
   if(mySeatIdx() < 0) return;
   send({ t:"seatLeave", from:app.peerId });
@@ -3035,8 +3035,8 @@ function openSeatAskSheet(i){
     if(a === "close"){ closeSeatSheet(); return; }
     if(a === "askSeatMic"){
       lkWarm();
-      send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid() });
-      showToast(t("seatAsked"));
+      if(app.isHost){ hostSeatSet(i, { id:app.peerId, name:(app.nick || "?"), mic:true, hand:false }); showToast(t("micGranted")); }
+      else { send({ t:"seatReq", from:app.peerId, idx:i, name:app.nick, wu:myAuthUid() }); showToast(t("seatAsked")); }
     }
     closeSeatSheet();
   };

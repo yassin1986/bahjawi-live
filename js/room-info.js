@@ -66,10 +66,62 @@ function sendReq(patch,unbanId){ try{
   var proofTimeout=new Promise(function(res){ setTimeout(function(){ res(null); },4000); });
   return Promise.race([prp,proofTimeout]).then(done).catch(function(){ return done(null); });
 }catch(e){ return Promise.resolve(false); } }
-function submitPatch(patch,unbanId){ if(typeof app!=="undefined"&&app.isHost){ if(unbanId){ var s=st(); if(s&&s.banned&&s.banned[unbanId]){ delete s.banned[unbanId]; if(typeof broadcastState==="function") broadcastState(); renderPage(); toast("تم فك الحظر"); return true; } toast("هذا المحظور لم يعد موجودا."); return false; } return applyLocal(patch); }
-  var req=sendReq(patch,unbanId);
-  if(req&&req.then&&!unbanId){ req.then(function(sent){ if(sent){ riPendingPatch=sanitize(patch||{}); riPendingAt=Date.now(); } }); }
-  return req; }
+function hostPresent(){ try{
+  if(typeof app==="undefined"||!app) return false;
+  if(app.isHost) return true;
+  if(!app.hostId||app.hostId===app.peerId) return false;
+  var tnow=Date.now(), hs=0, last=0, stale=12000;
+  try{ hs=app.hostSeen||0; }catch(e){}
+  if(hs&&tnow-hs<4000) return true;
+  try{ last=(app.seen&&app.seen[app.hostId])||0; }catch(e){}
+  try{ if(typeof STALE_MS!=="undefined"&&STALE_MS) stale=STALE_MS; }catch(e){}
+  if(last&&tnow-last<stale) return true;
+  return false;
+}catch(e){ return false; } }
+function submitPatch(patch,unbanId){
+  var hostPath=function(){
+    if(unbanId){ var s=st(); if(s&&s.banned&&s.banned[unbanId]){ delete s.banned[unbanId]; if(typeof broadcastState==="function") broadcastState(); renderPage(); toast("تم فك الحظر"); return true; } toast("هذا المحظور لم يعد موجودا."); return false; }
+    var ok=applyLocal(patch); if(ok) clearDraftsFor(patch); return ok;
+  };
+  var memberReq=function(){
+    var req=sendReq(patch,unbanId);
+    if(req&&req.then&&!unbanId){ req.then(function(sent){ if(sent){ riPendingPatch=sanitize(patch||{}); riPendingAt=Date.now(); } }); }
+    return req;
+  };
+  try{ if(typeof app!=="undefined"&&app&&app.isHost) return hostPath(); }catch(e){}
+  var canTake=false;
+  try{ canTake = isSupervisor() && !hostPresent(); }catch(e){}
+  if(canTake){
+    try{
+      if(typeof app!=="undefined"&&app&&!app.st&&app.joined&&typeof becomeHost==="function"){
+        becomeHost();
+        if(app.isHost) return hostPath();
+        return memberReq();
+      }
+      if(typeof maybeTakeover==="function"){
+        maybeTakeover(true);
+        return new Promise(function(res){
+          setTimeout(function(){
+            try{
+              if(typeof app!=="undefined"&&app&&app.isHost){
+                var ok=hostPath();
+                if(ok===true){ riEdit=null; clearDraftsFor(patch); renderPage(); }
+                else toast("تعذّر الحفظ الآن. النص باقٍ هنا، حاول مرة أخرى.");
+                res(ok===true); return;
+              }
+              if(typeof app!=="undefined"&&app&&!app.st&&app.joined&&typeof becomeHost==="function"){
+                becomeHost();
+                if(app.isHost){ var ok2=hostPath(); if(ok2===true){ riEdit=null; clearDraftsFor(patch); renderPage(); } else toast("تعذّر الحفظ الآن. النص باقٍ هنا، حاول مرة أخرى."); res(ok2===true); return; }
+              }
+            }catch(e){}
+            res(memberReq());
+          },1400);
+        });
+      }
+    }catch(e){}
+  }
+  return memberReq();
+}
 function hostOnReq(m){ try{ if(typeof app==="undefined"||!app.isHost||!app.st||!m) return; var from=m.from;
   var verify=(typeof adminVerifySenderRole==="function")?adminVerifySenderRole:null;
   if(!verify){ if(typeof send==="function") send({t:"toast",to:from,msg:"التحقق من المشرف غير متوفر"}); return; }
@@ -111,6 +163,9 @@ function copyCode(){ var code=""; try{ code=app.code||""; }catch(e){} if(!code) 
   if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done,function(){ fallback(); }); else fallback(); }
 
 var riEdit=null, riViewMode="main", riPending=null, riPendingPatch=null, riPendingAt=0;
+var riDrafts={};
+function draftOf(key,fb){ return (riDrafts&&Object.prototype.hasOwnProperty.call(riDrafts,key))?riDrafts[key]:(fb==null?"":fb); }
+function clearDraftsFor(patch){ try{ if(!patch){ riDrafts={}; return; } for(var dk in patch) delete riDrafts[dk]; }catch(e){} }
 function fmtDate(at){ try{ var d=new Date(at); if(isNaN(d.getTime())) return ""; var p=function(n){ return (n<10?"0":"")+n; }; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }catch(e){ return ""; } }
 function galHtml(list,cur,attr){ var h='<div class="riGal">';
   list.forEach(function(x){ var id=x[0],lb=x[1],img=IMG[id],on=(id===cur)?' on':"";
@@ -150,9 +205,9 @@ function onUploadChange(e){ try{
 function editorHtml(key){ var r=ri();
   if(key==="cover") return '<div class="riEdit">'+(isUpload(r.cover)?customThumb(r.cover):"")+galHtml(COVERS,r.cover,"ri-cover")+uploadHtml("cover")+'</div>';
   if(key==="decor") return '<div class="riEdit"><p class="hint" style="margin:0 0 8px">تتغيّر خلفية الغرفة لجميع الأعضاء فورا.</p>'+(isUpload(r.decor)?customThumb(r.decor):"")+galHtml(DECORS,r.decor,"ri-decor")+uploadHtml("decor")+'</div>';
-  if(key==="name") return '<div class="riEdit"><input type="text" id="riNameIn" maxlength="30" value="'+E(r.name)+'" placeholder="اسم الغرفة" autocomplete="off"><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="name">حفظ</button></div></div>';
-  if(key==="topic") return '<div class="riEdit"><input type="text" id="riTopicIn" maxlength="60" value="'+E(r.topic)+'" placeholder="موضوع الغرفة" autocomplete="off"><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="topic">حفظ</button></div></div>';
-  if(key==="announce") return '<div class="riEdit"><textarea id="riAnnIn" maxlength="300" rows="3" placeholder="إعلان الغرفة…">'+E(r.announce)+'</textarea><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="announce">حفظ</button><button type="button" class="btn sm ghost" data-ri-clear="announce">مسح الإعلان</button></div></div>';
+  if(key==="name") return '<div class="riEdit"><input type="text" id="riNameIn" maxlength="30" value="'+E(draftOf("name",r.name))+'" placeholder="اسم الغرفة" autocomplete="off"><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="name">حفظ</button></div></div>';
+  if(key==="topic") return '<div class="riEdit"><input type="text" id="riTopicIn" maxlength="60" value="'+E(draftOf("topic",r.topic))+'" placeholder="موضوع الغرفة" autocomplete="off"><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="topic">حفظ</button></div></div>';
+  if(key==="announce") return '<div class="riEdit"><textarea id="riAnnIn" maxlength="300" rows="3" placeholder="إعلان الغرفة…">'+E(draftOf("announce",r.announce))+'</textarea><div class="riBtns"><button type="button" class="btn sm primary" data-ri-save="announce">حفظ</button><button type="button" class="btn sm ghost" data-ri-clear="announce">مسح الإعلان</button></div></div>';
   if(key==="style") return '<div class="riEdit"><div class="riChips">'+STYLES.map(function(x){ return '<button type="button" class="riChip'+(x[0]===r.style?" on":"")+'" data-ri-style="'+E(x[0])+'">'+E(x[1])+'</button>'; }).join("")+'</div></div>';
   if(key==="country") return '<div class="riEdit"><div class="riChips">'+COUNTRIES.map(function(x){ return '<button type="button" class="riChip'+(x[0]===r.country?" on":"")+'" data-ri-country="'+E(x[0])+'">'+E(x[2])+" "+E(x[1])+'</button>'; }).join("")+'</div><p class="hint" style="margin:8px 0 0">تحدّد هذه الدولة موضع ظهور الغرفة في شريط الدول العربية. وتُختار صيغة الغرفة (النمط والغطاء والخلفية) من الإعدادات في الأعلى، ولكل غرفة دولتها وصيغتها الخاصة.</p></div>';
   if(key==="rid") return '<div class="riEdit"><div class="riBtns" style="margin-top:0"><button type="button" class="btn sm primary" data-ri-copy>نسخ الرمز</button><button type="button" class="btn sm ghost" data-ri-share>شارك الغرفة</button></div><p class="hint" style="margin:8px 0 0">الدخول بهذا الرمز — حتى الغرفة الخاصة يُدخل إليها بالرمز.</p></div>';
@@ -197,7 +252,7 @@ function openInfo(){ try{ if(typeof app==="undefined"||!app.code) return; riView
   if(vr) vr.classList.add("roomInfoOpen"); if(view) view.hidden=false;
   renderPage(); scrollInfoTop(); }catch(e){} }
 function closeInfo(){ try{ var vr=$("vRoom"),view=$("roomInfoView");
-  if(vr) vr.classList.remove("roomInfoOpen"); if(view) view.hidden=true; riEdit=null; riViewMode="main"; riPending=null; riPendingPatch=null; }catch(e){} }
+  if(vr) vr.classList.remove("roomInfoOpen"); if(view) view.hidden=true; riEdit=null; riViewMode="main"; riPending=null; riPendingPatch=null; riDrafts={}; }catch(e){} }
 
 function onBodyClick(e){ try{
   var t=e.target;
@@ -214,21 +269,22 @@ function onBodyClick(e){ try{
   var cty=closest("[data-ri-country]"); if(cty){ riEdit=null; submitPatch({ country:cty.getAttribute("data-ri-country")||"MA" }); return; }
   if(closest("[data-ri-copy]")){ copyCode(); return; }
   if(closest("[data-ri-share]")){ var sb=$("shareBtn"); if(sb) sb.click(); else copyCode(); return; }
-  var clr=closest("[data-ri-clear]"); if(clr){ var clrRes=submitPatch({ announce:"" }); if(clrRes&&clrRes.then){ return; } if(clrRes===true){ riEdit=null; renderPage(); } else toast("تعذّر الحفظ الآن. حاول مرة أخرى."); return; }
+  var clr=closest("[data-ri-clear]"); if(clr){ riDrafts.announce=""; var clrRes=submitPatch({ announce:"" }); if(clrRes&&clrRes.then){ return; } if(clrRes===true){ clearDraftsFor({announce:""}); riEdit=null; renderPage(); } else toast("تعذّر الحفظ الآن. حاول مرة أخرى."); return; }
   var sav=closest("[data-ri-save]");
   if(sav){ var k=sav.getAttribute("data-ri-save"),patch={};
     if(k==="name") patch.name=($("riNameIn")||{}).value||"";
     if(k==="topic") patch.topic=($("riTopicIn")||{}).value||"";
     if(k==="announce") patch.announce=($("riAnnIn")||{}).value||"";
+    riDrafts[k]=patch[k];
     var savRes=submitPatch(patch);
     if(savRes&&savRes.then){ return; }
-    if(savRes===true){ riEdit=null; renderPage(); }
+    if(savRes===true){ clearDraftsFor(patch); riEdit=null; renderPage(); }
     else toast("تعذّر الحفظ الآن. النص باقٍ هنا، حاول مرة أخرى.");
     return; }
   var row=closest("[data-ri-row]");
   if(row){ var key=row.getAttribute("data-ri-row");
     if(key==="ban"){ riViewMode="ban"; renderPage(); scrollInfoTop(); return; }
-    riEdit=(riEdit===key)?null:key; renderPage(); return; }
+    if(riEdit===key) delete riDrafts[key]; riEdit=(riEdit===key)?null:key; renderPage(); return; }
 }catch(e){} }
 
 function init(){ try{
@@ -241,6 +297,7 @@ function init(){ try{
   var body=$("riBody");
   if(body&&!body._riBound){ body._riBound=true; body.addEventListener("click",onBodyClick); }
   if(!document._riUploadBound){ document._riUploadBound=true; document.addEventListener("change",onUploadChange); }
+  if(!document._riDraftBound){ document._riDraftBound=true; document.addEventListener("input",function(e){ try{ var id=e.target&&e.target.id; if(id==="riAnnIn") riDrafts.announce=e.target.value; else if(id==="riNameIn") riDrafts.name=e.target.value; else if(id==="riTopicIn") riDrafts.topic=e.target.value; }catch(err){} }); }
 }catch(e){} }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
 
@@ -248,7 +305,7 @@ var _lastSig="";
 setInterval(function(){ try{
   if(typeof app==="undefined"||!app.code) return;
   if(riPendingPatch){ var _ro=riObj(),_match=!!_ro; if(_match){ for(var _pk in riPendingPatch){ if(_ro[_pk]!==riPendingPatch[_pk]){ _match=false; break; } } }
-    if(_match){ riPendingPatch=null; riEdit=null; var _pv=$("roomInfoView"); if(_pv&&!_pv.hidden) renderPage(); }
+    if(_match){ clearDraftsFor(riPendingPatch); riPendingPatch=null; riEdit=null; var _pv=$("roomInfoView"); if(_pv&&!_pv.hidden) renderPage(); }
     else if(Date.now()-riPendingAt>30000){ riPendingPatch=null; toast("لم يصل تأكيد من المضيف بعد. النص باقٍ هنا للمراجعة والمحاولة مرة أخرى."); } }
   var sig=JSON.stringify([riObj(),banned(),isSupervisor(),bannedSelf()]);
   renderHeadBits();
