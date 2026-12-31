@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
 <link rel="stylesheet" href="css/ux-simple.css?v=roominfo1231">
+<link rel="stylesheet" href="css/countries-strip.css?v=countries1231">
 </head>
 <body class="uxs">
 
@@ -112,6 +113,7 @@
         <h2><span class="liveDot" aria-hidden="true"></span>غرف مباشرة الآن</h2>
         <button class="linkBtn" type="button" data-tab="rooms" id="homeSeeAll">اعرض الكل</button>
       </div>
+      <div class="bhCountries" id="countriesStripHome" role="group" aria-label="غرف حسب الدولة العربية"></div>
       <div class="liveRail" id="homeRooms"></div>
 
       <div class="secHead">
@@ -191,6 +193,7 @@
         <span class="secPill"><span class="dot live" id="roomsDot"></span><span id="roomsLiveCount">0</span> مفعّلة</span>
       </div>
       <div class="catRow" id="catRowRooms"></div>
+      <div class="bhCountries" id="countriesStripRooms" role="group" aria-label="غرف حسب الدولة العربية"></div>
       <div class="roomsListV4" id="roomsList"></div>
       <div class="card" id="joinCardRooms">
         <span class="label">ادخل بكود</span>
@@ -202,7 +205,7 @@
         <button class="btn ghost sm" type="button" id="roomsRefresh" style="margin-top:8px">حدّث اللائحة</button>
       </div>
       <div class="card firstRoom" id="firstRoom">
-        <span class="label">ما لقيتيش غرفة؟</span>
+        <span class="label">لم تجد غرفة؟</span>
         <p class="hint" style="margin:7px 0 0">أنشئ غرفتك بنفسك، وأرسل الرمز إلى أصدقائك.</p>
         <div class="gap"></div>
         <button class="btn primary" type="button" data-tab="home" id="roomsCreate">🎙️ أنشئ غرفة</button>
@@ -769,6 +772,7 @@
 <script src="js/profile-head.js?v=profilehead1231"></script>
 <script src="js/me-picture.js?v=enter1231"></script>
 <script src="js/room-info.js?v=roominfo1231"></script>
+<script src="js/countries-strip.js?v=countries1231"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>

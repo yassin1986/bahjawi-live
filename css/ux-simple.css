@@ -1211,6 +1211,13 @@ body.uxs #vMe.meEntered #meCpBar { display: none !important; }
 /* RI1231 room info (supervisor entry from room top bar) */
 body.uxs #vRoom.roomInfoOpen .rwInner > *:not(#roomInfoView){display:none!important}
 #roomInfoView{grid-column:1/-1;min-height:60vh}
+/* إصلاح وصول قائمة الحظر (31 ديسمبر): داخل الغرفة .rwInner شبكة مقفولة بارتفاع الشاشة
+   وoverflow:hidden، فمعلومات الغرفة الطويلة كانت تتقص لتحت بلا سكرول. ملي تكون
+   معلومات الغرفة محلولة كنعطيوها تدفق عادي وسكرول داخلي، ومسافة لوطة باش آخر صف
+   (دولة الغرفة ثم قائمة الحظر) ما يتقصش بشريط الهاتف السفلي. */
+body.uxs.inroom #vRoom.roomInfoOpen .rwInner{display:block!important;height:100%!important;max-height:100%!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+#roomInfoView{padding-bottom:96px}
+.riBanShortcut{border-color:rgba(245,197,66,.45)!important;background:rgba(245,197,66,.10)!important}
 body.uxs .rwHost{cursor:pointer}
 body.uxs .rwHost:focus-visible{outline:2px solid var(--gold,#f5c542);outline-offset:3px;border-radius:12px}
 .riCoverImg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
@@ -1233,6 +1240,9 @@ body.uxs .rwHost:focus-visible{outline:2px solid var(--gold,#f5c542);outline-off
 .riThumb .ph{display:grid;place-items:center;aspect-ratio:1/1;border-radius:9px;background:rgba(255,255,255,.08);font-size:22px}
 .riThumb small{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
 .riThumb.on{border-color:var(--gold,#f5c542)}
+.riUpload{margin-top:10px}
+.riUploadPreview{margin-top:10px;background:rgba(255,255,255,.04);border:1px solid rgba(245,197,66,.35);border-radius:12px;padding:10px}
+.riUploadPreview img{width:100%;max-height:240px;object-fit:cover;border-radius:9px;display:block}
 .riChips{display:flex;gap:8px;flex-wrap:wrap}
 .riChip{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:inherit;border-radius:99px;padding:8px 13px;font:inherit;cursor:pointer}
 .riChip.on{border-color:var(--gold,#f5c542);background:rgba(245,197,66,.16)}

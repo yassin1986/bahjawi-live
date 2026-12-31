@@ -1,0 +1,11 @@
+/* countries1231: شريط الدول العربية — بنفسجي بهجاوي وذهبي، فوق اللائحة بلا ما يبدل بطاقات الغرف */
+.bhCountries{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bhCountries::-webkit-scrollbar{display:none}
+.bhCtryChip{flex:0 0 auto;width:66px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;border-radius:16px;border:1.5px solid rgba(233,189,88,.35);background:linear-gradient(180deg,rgba(88,28,135,.45),rgba(26,10,38,.88));color:#f3e9d2;cursor:pointer;font-family:inherit;transition:transform .08s ease}
+.bhCtryChip:active{transform:scale(.95)}
+.bhCtryChip .bhFlag{font-size:25px;line-height:1.15;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(255,248,233,.08);border:1.5px solid rgba(233,189,88,.45)}
+.bhCtryChip .bhNm{font-size:11px;font-weight:800;line-height:1.25;white-space:nowrap}
+.bhCtryChip .bhCt{font-size:10px;color:#e9bd58;font-weight:800;line-height:1.1}
+.bhCtryChip.on{border-color:#e9bd58;background:linear-gradient(180deg,rgba(233,189,88,.30),rgba(88,28,135,.58));box-shadow:0 0 0 2px rgba(233,189,88,.35),0 4px 14px rgba(0,0,0,.35)}
+.bhCtryChip.on .bhFlag{border-color:#ffe9a8;background:rgba(233,189,88,.24)}
+.rCountry{color:#e9bd58;font-weight:800;white-space:nowrap}
