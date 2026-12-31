@@ -1196,3 +1196,14 @@ body.uxs #vMe .meLevelHeadTx { display: flex !important; flex-direction: column 
 body.uxs #vMe .meLevelHeadTx b { font-size: 16.5px !important; color: #fff8e9 !important; }
 body.uxs #vMe .meLevelHeadTx small { font-size: 11px !important; color: rgba(255,248,233,.62) !important; }
 body.uxs #vMe #meLevelSection #bj3Me { margin: 0 !important; padding: 14px 16px !important; border-radius: 18px !important; border: 1px solid rgba(245,197,66,.24) !important; background: linear-gradient(180deg, #221038, #180826) !important; }
+
+/* --- ME-ENTER1231 (preview 31 Dec): tapping a Me row enters its section
+   on its own screen (back bar + only the target card(s) visible), instead
+   of revealing below the fold. me-picture.js toggles .meEntered on #vMe
+   and .meEnteredTarget on the entered card(s). --- */
+body.uxs #vMe #meSectionBack { display: none; }
+body.uxs #vMe.meEntered #meSectionBack { display: block; padding: 10px 14px 0; }
+body.uxs #vMe #meSectionBackBtn { min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1.5px solid rgba(245,197,66,.85); background: rgba(24,8,38,.88); color: #ffe9a8; font-size: 16px; font-weight: 700; cursor: pointer; }
+body.uxs #vMe.meEntered .wrap > * { display: none !important; }
+body.uxs #vMe.meEntered .wrap > .meEnteredTarget { display: block !important; }
+body.uxs #vMe.meEntered #meCpBar { display: none !important; }
