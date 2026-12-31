@@ -962,3 +962,21 @@ body.uxs #vMe #meEmail { font-size: 11px; opacity: .75; }
 body.uxs #vMe #meWalletCard .gemsRow { display: flex !important; }
 body.uxs #vMe #meGemsVal { color: #7dd3fc !important; }
 body.uxs #vMe #meGemsHint { font-size: 11px !important; line-height: 1.5 !important; }
+
+/* --- PROFILEHEAD1231 (preview 31 Dec): edit name + profile picture in the Me head ---
+   Camera badge on the avatar and a small name chip in the head; the name edit
+   row opens only on tap and saves through the existing nickSave flow.
+   Picture upload is local-preview only (downscaled, this device) until a
+   separate server activation; CP/gems/sound/wallet order unchanged. */
+body.uxs #vMe .meAvWrap { position: relative; flex: 0 0 54px; width: 54px; height: 54px; }
+body.uxs #vMe .meAvWrap .meAv,
+body.uxs #vMe .meAvWrap .meAvImg { position: absolute; inset: 0; width: 54px !important; height: 54px !important; }
+body.uxs #vMe .meAvCam { position: absolute; bottom: -5px; inset-inline-end: -7px; width: 25px; height: 25px; border-radius: 50%; border: 1px solid rgba(245,197,66,.75); background: #241536; color: #fff; font-size: 12px; line-height: 1; display: grid; place-items: center; z-index: 3; padding: 0; cursor: pointer; }
+body.uxs #vMe .meNameRow { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+body.uxs #vMe .meNickBtn { font-size: 11px; font-weight: 700; border-radius: 999px; border: 1px solid rgba(245,197,66,.45); background: rgba(245,197,66,.12); color: #ffe9a8; padding: 3px 9px; cursor: pointer; }
+body.uxs #vMe .meHeadNickRow { display: flex; gap: 6px; align-items: center; margin-top: 7px; width: 100%; }
+body.uxs #vMe .meHeadNickRow[hidden],
+body.uxs #vMe .meAvatarNote[hidden] { display: none !important; }
+body.uxs #vMe .meHeadNickRow input { flex: 1 1 auto; min-width: 0; min-height: 36px; border-radius: 10px; border: 1px solid rgba(255,248,233,.18); background: rgba(255,255,255,.06); color: inherit; padding: 6px 10px; font-size: 14px; }
+body.uxs #vMe .meAvatarNote { font-size: 10.5px; line-height: 1.5; color: rgba(255,248,233,.65); margin-top: 4px; }
+body.uxs #vMe .meAvatarNote button { background: none; border: none; color: #ffe9a8; font-size: 10.5px; font-weight: 700; cursor: pointer; padding: 0; text-decoration: underline; }

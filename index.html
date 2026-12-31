@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=gems1231">
+<link rel="stylesheet" href="css/ux-simple.css?v=profilehead1231">
 </head>
 <body class="uxs">
 
@@ -251,9 +251,23 @@
       <div id="bhAuthSlot"></div>
       <div class="roomsHead"><h2>حسابي</h2></div>
       <div class="card meHead">
-        <span class="meAv" id="meAv">ب</span>
-        <img class="meAvImg" id="meAvatarImg" alt="" hidden>
-        <span class="meTx"><b id="meName">ضيف بهجاوي</b><i id="meEmail" dir="ltr"></i><i id="meCoins">🪙 500 عملات بهجاوي</i><i id="meId" dir="ltr" hidden></i></span>
+        <span class="meAvWrap">
+          <span class="meAv" id="meAv">ب</span>
+          <img class="meAvImg" id="meAvatarImg" alt="" hidden>
+          <button class="meAvCam" type="button" id="meAvatarBtn" aria-label="رفع الصورة الشخصية" title="رفع الصورة الشخصية">📷</button>
+          <input type="file" id="meAvatarFile" accept="image/*" hidden>
+        </span>
+        <span class="meTx">
+          <span class="meNameRow"><b id="meName">ضيف بهجاوي</b><button class="meNickBtn" type="button" id="meNickEditBtn">✏️ تعديل الاسم</button></span>
+          <i id="meEmail" dir="ltr"></i>
+          <span class="meHeadNickRow" id="meHeadNickRow" hidden>
+            <input type="text" id="meHeadNickInput" maxlength="16" placeholder="اسمك الجديد" autocomplete="off">
+            <button class="btn sm" type="button" id="meHeadNickSave">حفظ</button>
+            <button class="btn sm ghost" type="button" id="meHeadNickCancel">إلغاء</button>
+          </span>
+          <span class="meAvatarNote" id="meAvatarNote" hidden><span id="meAvatarNoteTx">الصورة محلية فهاد الجهاز (معاينة) — رفع الخادم يحتاج تفعيل منفصل.</span> <button type="button" id="meAvatarRemove">إزالة الصورة</button></span>
+          <i id="meCoins">🪙 500 عملات بهجاوي</i><i id="meId" dir="ltr" hidden></i>
+        </span>
       </div>
       <div class="meStats">
         <div class="meStat"><span class="si2" aria-hidden="true">🪙</span><b id="meStatCoins">0</b><span>عملات</span></div>
@@ -737,8 +751,9 @@
 <script src="js/social.js?v=realgifts1"></script>
 <script src="js/auth.js?v=authanagoogle1230e"></script>
 <script src="js/wallet-server.js?v=phase1"></script>
-<script src="js/cp.js?v=cp1230f"></script>
+<script src="js/cp.js?v=cp1230g"></script>
 <script src="js/gems.js?v=gems1231"></script>
+<script src="js/profile-head.js?v=profilehead1231"></script>
 <script src="js/solo-core.js?v=roomhub1"></script>
 <script src="js/solo-games-a.js?v=solo1"></script>
 <script src="js/solo-games-b.js?v=solo1"></script>

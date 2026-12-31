@@ -92,6 +92,7 @@
       }
       var img = $("meAvatarImg"), av = $("meAv");
       var avUrl = (typeof u.avatar_url === "string" && /^https:\/\//i.test(u.avatar_url)) ? u.avatar_url : "";
+      try{ var localAv = localStorage.getItem("bjmp.avatarLocal") || ""; if(/^data:image\//i.test(localAv)) avUrl = localAv; }catch(e){}
       if(img){
         if(avUrl && img.getAttribute("src") !== avUrl) img.src = avUrl;
         img.hidden = !avUrl;
