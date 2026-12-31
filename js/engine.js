@@ -3192,6 +3192,35 @@ function renderVoice(){
       }
     }
     if(h !== renderVoice._g){ grid.innerHTML = h; renderVoice._g = h; }
+    /* cpheart1231 (معاينة): قلب بين مقعدي شريكي CP ملي يكونو بجوج جالسين.
+       الخريطة __BH_CP_PARTNERS__ كتجي من خادم CP عند المشاهد، فالقلب كيبان
+       بين مقعد المشاهد ومقعد شريكو ملي بجوج يكونو جالسين. بلا بيانات خادم
+       (SQL ديال CP ماشي مفعّل) ما كيبان حتى قلب وبلا بيانات وهمية. */
+    var _oldHeart = grid.querySelector(".cpHeartLink");
+    if(_oldHeart) _oldHeart.remove();
+    var _cpMapH = window.__BH_CP_PARTNERS__ || {};
+    if(mine >= 0){
+      for(var _ci=0; _ci<seats.length; _ci++){
+        var _cr = seats[_ci];
+        if(_cr && _cr.id !== app.peerId && _cr.walletUserId && _cpMapH[_cr.walletUserId] && seatLooksOccupied(_cr)){
+          var _bMine = grid.querySelector('[data-seat="'+mine+'"]');
+          var _bPart = grid.querySelector('[data-seat="'+_ci+'"]');
+          if(_bMine && _bPart){
+            var _gr = grid.getBoundingClientRect(), _r1 = _bMine.getBoundingClientRect(), _r2 = _bPart.getBoundingClientRect();
+            if(_gr.width && _r1.width && _r2.width){
+              var _heart = document.createElement("span");
+              _heart.className = "cpHeartLink";
+              _heart.setAttribute("aria-hidden","true");
+              _heart.textContent = "\u2764\uFE0F";
+              _heart.style.left = ((_r1.left+_r1.width/2 + _r2.left+_r2.width/2)/2 - _gr.left + grid.scrollLeft) + "px";
+              _heart.style.top = ((_r1.top+_r1.height/2 + _r2.top+_r2.height/2)/2 - _gr.top + grid.scrollTop) + "px";
+              grid.appendChild(_heart);
+            }
+          }
+          break;
+        }
+      }
+    }
 
     var meta = $("stageMeta");
     if(meta){
