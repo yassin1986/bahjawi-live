@@ -16,115 +16,219 @@
 <link rel="stylesheet" href="css/admin.css?v=admin1">
 <link rel="stylesheet" href="css/veeki.css?v=veeki1">
 <link rel="stylesheet" href="css/trial-room.css?v=gamesany2">
-<link rel="stylesheet" href="css/ux-simple.css?v=splashroyal0101">
+<link rel="stylesheet" href="css/ux-simple.css?v=splashroyal0102">
 <link rel="stylesheet" href="css/countries-strip.css?v=countries1231">
 </head>
 <body class="uxs">
 
-<!-- ===== المدخل الملكي (splashroyal0101): قوس مغربي وتاج SVG وفوانيس — CSS/SVG فقط، بلا صورة ثابتة وبلا تغيير للدخول ===== -->
+<!-- ===== المدخل الملكي v2 (splashroyal0102): إعادة تركيب أقرب للصورة المرجعية — قوس خارجي كامل، قمر وكتبية، فوانيس، تاج SVG مظلل ومنصة ثلاثية. CSS/SVG فقط، بلا صورة ثابتة وبلا تغيير للدخول ===== -->
 <section id="bhSplash" aria-label="بهجاوي لايف">
   <svg class="bhDefs" aria-hidden="true" focusable="false"><defs>
-    <linearGradient id="bhGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".38" stop-color="#f7cd55"/><stop offset=".72" stop-color="#c98a1e"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient>
-    <radialGradient id="bhLamp" cx=".5" cy=".45" r=".65"><stop offset="0" stop-color="#fff6c9"/><stop offset=".55" stop-color="#ffd968"/><stop offset="1" stop-color="#b8862b"/></radialGradient>
-    <radialGradient id="bhMoonG" cx=".42" cy=".4" r=".75"><stop offset="0" stop-color="#ffeeda"/><stop offset=".7" stop-color="#f7c489"/><stop offset="1" stop-color="#e09a52"/></radialGradient>
+    <linearGradient id="bhGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".35" stop-color="#ffd968"/><stop offset=".68" stop-color="#e3a81f"/><stop offset="1" stop-color="#ffe9a8"/></linearGradient>
+    <linearGradient id="bhGoldV" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset=".28" stop-color="#ffdf75"/><stop offset=".58" stop-color="#f2b63c"/><stop offset=".82" stop-color="#c98a1e"/><stop offset="1" stop-color="#ffdf85"/></linearGradient>
+    <radialGradient id="bhBall" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff8d6"/><stop offset=".55" stop-color="#ffd968"/><stop offset="1" stop-color="#b97e14"/></radialGradient>
+    <radialGradient id="bhLamp" cx=".5" cy=".42" r=".68"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#ffce54"/><stop offset="1" stop-color="#c47f16"/></radialGradient>
+    <radialGradient id="bhGlowL" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffca55" stop-opacity=".5"/><stop offset=".6" stop-color="#ffca55" stop-opacity=".16"/><stop offset="1" stop-color="#ffca55" stop-opacity="0"/></radialGradient>
+    <radialGradient id="bhMoonG" cx=".42" cy=".38" r=".78"><stop offset="0" stop-color="#fff0dd"/><stop offset=".65" stop-color="#f9cd8f"/><stop offset="1" stop-color="#e5a45c"/></radialGradient>
+    <radialGradient id="bhGemG" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#7CF5C4"/><stop offset=".55" stop-color="#0fae8a"/><stop offset="1" stop-color="#065f46"/></radialGradient>
+    <radialGradient id="bhGemR" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#FDA4AF"/><stop offset=".55" stop-color="#e63946"/><stop offset="1" stop-color="#881337"/></radialGradient>
+    <radialGradient id="bhGemB" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#7DD3FC"/><stop offset=".55" stop-color="#2b9be8"/><stop offset="1" stop-color="#075985"/></radialGradient>
+    <radialGradient id="bhPedTop" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#7c3aed"/><stop offset=".55" stop-color="#3b1470"/><stop offset="1" stop-color="#170826"/></radialGradient>
+    <linearGradient id="bhDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a855f7" stop-opacity="0"/><stop offset=".68" stop-color="#9333ea" stop-opacity=".20"/><stop offset="1" stop-color="#f5c542" stop-opacity=".14"/></linearGradient>
     <pattern id="bhZig" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M9 1.5 L11.2 6.8 L16.5 9 L11.2 11.2 L9 16.5 L6.8 11.2 L1.5 9 L6.8 6.8 Z" fill="none" stroke="#f5c542" stroke-width="1"/><circle cx="9" cy="9" r="1.3" fill="#f5c542"/></pattern>
   </defs></svg>
 
-  <svg class="bhSkyTop" aria-hidden="true" focusable="false" viewBox="0 0 400 190" preserveAspectRatio="xMidYMin meet">
-    <circle cx="316" cy="54" r="34" fill="#f7c489" opacity=".18"/>
-    <circle cx="316" cy="54" r="27" fill="url(#bhMoonG)"/>
-    <ellipse cx="70" cy="66" rx="42" ry="9" fill="#a855f7" opacity=".16"/><ellipse cx="330" cy="88" rx="48" ry="10" fill="#a855f7" opacity=".14"/>
-    <g fill="#1d0a36">
-      <path d="M0 150 h400 v40 H0 Z"/>
-      <rect x="8" y="128" width="10" height="24"/><rect x="26" y="128" width="10" height="24"/><rect x="300" y="128" width="10" height="24"/><rect x="350" y="128" width="10" height="24"/><rect x="368" y="128" width="10" height="24"/>
-      <rect x="292" y="140" width="44" height="50"/><rect x="306" y="126" width="16" height="16"/><path d="M302 126 Q314 110 326 126 Z"/>
-      <rect x="118" y="118" width="20" height="32"/><path d="M115 118 Q128 104 141 118 Z"/>
+  <svg class="bhFrame" aria-hidden="true" focusable="false" viewBox="0 0 400 800" preserveAspectRatio="none">
+    <path d="M20 268 C20 132 92 64 200 26 C308 64 380 132 380 268" fill="none" stroke="url(#bhZig)" stroke-width="13" opacity=".5"/>
+    <path d="M20 800 L20 212 C20 112 94 58 200 22 C306 58 380 112 380 212 L380 800" fill="none" stroke="url(#bhGold)" stroke-width="2.6"/>
+    <path d="M33 800 L33 216 C33 124 100 72 200 38 C300 72 367 124 367 216 L367 800" fill="none" stroke="#f5c542" stroke-width="1" opacity=".55"/>
+    <path d="M33 800 C33 716 58 678 102 656" fill="none" stroke="#f5c542" stroke-width="1.6" opacity=".75"/>
+    <path d="M367 800 C367 716 342 678 298 656" fill="none" stroke="#f5c542" stroke-width="1.6" opacity=".75"/>
+  </svg>
+
+  <svg class="bhSkyTop" aria-hidden="true" focusable="false" viewBox="0 0 400 270" preserveAspectRatio="xMidYMin meet">
+    <g fill="#ffe9a8"><circle cx="36" cy="30" r="1.8" opacity=".8"/><circle cx="120" cy="18" r="1.4" opacity=".6"/><circle cx="196" cy="38" r="1.6" opacity=".7"/><circle cx="262" cy="16" r="1.3" opacity=".6"/><circle cx="86" cy="64" r="1.3" opacity=".5"/><circle cx="228" cy="74" r="1.4" opacity=".5"/></g>
+    <circle cx="322" cy="60" r="42" fill="#f7c489" opacity=".20"/>
+    <circle cx="322" cy="60" r="31" fill="url(#bhMoonG)"/>
+    <g fill="#c97e35" opacity=".16"><circle cx="312" cy="50" r="5"/><circle cx="330" cy="68" r="4"/><circle cx="318" cy="74" r="3"/></g>
+    <g fill="#c084fc"><ellipse cx="238" cy="84" rx="42" ry="8" opacity=".20"/><ellipse cx="262" cy="94" rx="34" ry="7" opacity=".16"/><ellipse cx="96" cy="98" rx="46" ry="9" opacity=".15"/></g>
+    <g fill="#220a3e">
+      <rect x="0" y="196" width="400" height="74"/>
+      <rect x="4" y="186" width="9" height="12"/><rect x="28" y="186" width="9" height="12"/><rect x="52" y="186" width="9" height="12"/><rect x="76" y="186" width="9" height="12"/><rect x="100" y="186" width="9" height="12"/><rect x="124" y="186" width="9" height="12"/><rect x="148" y="186" width="9" height="12"/><rect x="172" y="186" width="9" height="12"/><rect x="196" y="186" width="9" height="12"/><rect x="220" y="186" width="9" height="12"/><rect x="244" y="186" width="9" height="12"/><rect x="268" y="186" width="9" height="12"/><rect x="344" y="186" width="9" height="12"/><rect x="368" y="186" width="9" height="12"/><rect x="388" y="186" width="9" height="12"/>
+      <rect x="108" y="168" width="44" height="30"/><path d="M104 168 Q130 146 156 168 Z"/>
     </g>
-    <g fill="#2a1145"><rect x="303" y="72" width="22" height="78"/><rect x="307" y="60" width="14" height="14"/><path d="M306 60 Q314 48 322 60 Z"/></g>
-    <g fill="#ffd968"><circle cx="314" cy="86" r="2.4"/><circle cx="314" cy="102" r="2.4"/><circle cx="314" cy="118" r="2.4"/></g>
-    
+    <g>
+      <rect x="303" y="86" width="36" height="124" fill="#180630"/>
+      <rect x="299" y="72" width="44" height="18" fill="#180630"/>
+      <path d="M297 72 L321 54 L345 72 Z" fill="#180630"/>
+      <line x1="321" y1="54" x2="321" y2="42" stroke="#180630" stroke-width="3"/>
+      <circle cx="321" cy="39" r="3.2" fill="#180630"/>
+      <rect x="299" y="88" width="44" height="3" fill="#3b1470"/>
+      <g fill="#ffb84d">
+        <rect x="315" y="100" width="12" height="17" rx="6" opacity=".95"/>
+        <rect x="315" y="128" width="12" height="17" rx="6" opacity=".9"/>
+        <rect x="315" y="156" width="12" height="17" rx="6" opacity=".9"/>
+        <rect x="315" y="184" width="12" height="15" rx="6" opacity=".85"/>
+      </g>
+    </g>
+    <g fill="none" stroke="#12061f" stroke-linecap="round">
+      <path d="M56 246 C62 204 70 168 84 134" stroke-width="7"/>
+      <path d="M84 134 Q56 108 28 118" stroke-width="4.5"/>
+      <path d="M84 134 Q58 102 34 96" stroke-width="4.5"/>
+      <path d="M84 134 Q76 100 54 84" stroke-width="4.5"/>
+      <path d="M84 134 Q92 102 110 88" stroke-width="4.5"/>
+      <path d="M84 134 Q112 112 134 122" stroke-width="4.5"/>
+      <path d="M84 134 Q112 128 128 142" stroke-width="4"/>
+      <path d="M84 134 Q66 116 42 112" stroke-width="4"/>
+      <path d="M84 134 Q100 116 122 108" stroke-width="4"/>
+      <path d="M84 134 Q88 108 76 88" stroke-width="4"/>
+      <path d="M352 246 C350 222 348 204 346 188" stroke-width="6"/>
+      <path d="M346 188 Q326 168 304 174" stroke-width="4"/>
+      <path d="M346 188 Q330 162 312 158" stroke-width="4"/>
+      <path d="M346 188 Q346 160 332 148" stroke-width="4"/>
+      <path d="M346 188 Q362 164 378 158" stroke-width="4"/>
+      <path d="M346 188 Q364 174 382 182" stroke-width="4"/>
+      <path d="M346 188 Q354 166 368 152" stroke-width="3.6"/>
+    </g>
+    <g fill="#12061f"><circle cx="80" cy="140" r="4"/><circle cx="90" cy="141" r="3.4"/></g>
   </svg>
 
   <div class="bhLantern bhLanternL" aria-hidden="true">
-    <svg viewBox="0 0 60 118" focusable="false">
-      <line x1="30" y1="0" x2="30" y2="20" stroke="#f5c542" stroke-width="1.6" stroke-dasharray="3 3"/>
-      <circle cx="30" cy="24" r="4" fill="none" stroke="#f5c542" stroke-width="2"/>
-      <path d="M18 34 L42 34 L36 44 L24 44 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1"/>
-      <circle cx="30" cy="31" r="3.4" fill="#f7cd55"/>
-      <path d="M24 44 L36 44 L42 62 L38 84 L30 92 L22 84 L18 62 Z" fill="url(#bhLamp)" stroke="#f7cd55" stroke-width="1.6"/>
-      <path d="M30 44 L30 92 M20 62 L40 62 M23 78 L37 78 M24 52 L20 74 M36 52 L40 74" stroke="#8a5a12" stroke-width="1.1" fill="none"/>
-      <path d="M22 98 L38 98 L34 106 L30 114 L26 106 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1"/>
-      <circle cx="30" cy="114" r="2.6" fill="#f7cd55"/>
+    <svg viewBox="0 0 80 164" focusable="false">
+      <ellipse cx="40" cy="92" rx="36" ry="52" fill="url(#bhGlowL)"/>
+      <line x1="40" y1="0" x2="40" y2="28" stroke="#f5c542" stroke-width="1.6" stroke-dasharray="3 3"/>
+      <circle cx="40" cy="33" r="4.5" fill="none" stroke="#f5c542" stroke-width="2"/>
+      <circle cx="40" cy="42" r="3" fill="url(#bhGold)" stroke="#8a5a12" stroke-width=".8"/>
+      <path d="M22 64 Q40 38 58 64 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1.2"/>
+      <path d="M40 44 L28 64 M40 44 L40 64 M40 44 L52 64" stroke="#8a5a12" stroke-width="1" fill="none"/>
+      <rect x="29" y="64" width="22" height="6" fill="#8a5a12"/>
+      <path d="M18 70 L62 70 L70 94 L62 126 L40 136 L18 126 L10 94 Z" fill="url(#bhLamp)" stroke="#7c4d06" stroke-width="1.8"/>
+      <path d="M18 70 L29 70 L25 94 L29 126 L18 126 L10 94 Z" fill="#c47f16" opacity=".5"/>
+      <path d="M62 70 L51 70 L55 94 L51 126 L62 126 L70 94 Z" fill="#c47f16" opacity=".5"/>
+      <path d="M31 70 L31 128 M40 70 L40 134 M49 70 L49 128 M16 88 L64 88 M14 108 L66 108 M40 79 L51 97 L40 115 L29 97 Z" stroke="#7c4d06" stroke-width="1.2" fill="none"/>
+      <path d="M20 126 L60 126 L52 136 L28 136 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1"/>
+      <line x1="40" y1="136" x2="40" y2="143" stroke="#f5c542" stroke-width="1.6"/>
+      <path d="M40 143 C47 151 47 158 40 163 C33 158 33 151 40 143 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width=".9"/>
     </svg>
   </div>
   <div class="bhLantern bhLanternR" aria-hidden="true">
-    <svg viewBox="0 0 60 118" focusable="false">
-      <line x1="30" y1="0" x2="30" y2="20" stroke="#f5c542" stroke-width="1.6" stroke-dasharray="3 3"/>
-      <circle cx="30" cy="24" r="4" fill="none" stroke="#f5c542" stroke-width="2"/>
-      <path d="M18 34 L42 34 L36 44 L24 44 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1"/>
-      <circle cx="30" cy="31" r="3.4" fill="#f7cd55"/>
-      <path d="M24 44 L36 44 L42 62 L38 84 L30 92 L22 84 L18 62 Z" fill="url(#bhLamp)" stroke="#f7cd55" stroke-width="1.6"/>
-      <path d="M30 44 L30 92 M20 62 L40 62 M23 78 L37 78 M24 52 L20 74 M36 52 L40 74" stroke="#8a5a12" stroke-width="1.1" fill="none"/>
-      <path d="M22 98 L38 98 L34 106 L30 114 L26 106 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1"/>
-      <circle cx="30" cy="114" r="2.6" fill="#f7cd55"/>
+    <svg viewBox="0 0 80 164" focusable="false">
+      <ellipse cx="40" cy="92" rx="36" ry="52" fill="url(#bhGlowL)"/>
+      <line x1="40" y1="0" x2="40" y2="28" stroke="#f5c542" stroke-width="1.6" stroke-dasharray="3 3"/>
+      <circle cx="40" cy="33" r="4.5" fill="none" stroke="#f5c542" stroke-width="2"/>
+      <circle cx="40" cy="42" r="3" fill="url(#bhGold)" stroke="#8a5a12" stroke-width=".8"/>
+      <path d="M22 64 Q40 38 58 64 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1.2"/>
+      <path d="M40 44 L28 64 M40 44 L40 64 M40 44 L52 64" stroke="#8a5a12" stroke-width="1" fill="none"/>
+      <rect x="29" y="64" width="22" height="6" fill="#8a5a12"/>
+      <path d="M18 70 L62 70 L70 94 L62 126 L40 136 L18 126 L10 94 Z" fill="url(#bhLamp)" stroke="#7c4d06" stroke-width="1.8"/>
+      <path d="M18 70 L29 70 L25 94 L29 126 L18 126 L10 94 Z" fill="#c47f16" opacity=".5"/>
+      <path d="M62 70 L51 70 L55 94 L51 126 L62 126 L70 94 Z" fill="#c47f16" opacity=".5"/>
+      <path d="M31 70 L31 128 M40 70 L40 134 M49 70 L49 128 M16 88 L64 88 M14 108 L66 108 M40 79 L51 97 L40 115 L29 97 Z" stroke="#7c4d06" stroke-width="1.2" fill="none"/>
+      <path d="M20 126 L60 126 L52 136 L28 136 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1"/>
+      <line x1="40" y1="136" x2="40" y2="143" stroke="#f5c542" stroke-width="1.6"/>
+      <path d="M40 143 C47 151 47 158 40 163 C33 158 33 151 40 143 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width=".9"/>
     </svg>
   </div>
 
   <span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span><span class="bhParticle" aria-hidden="true"></span>
 
-  <svg class="bhSkyBottom" aria-hidden="true" focusable="false" viewBox="0 0 400 92" preserveAspectRatio="xMidYMax meet">
-    <rect x="0" y="86" width="400" height="2" fill="#f5c542" opacity=".55"/>
-    <g fill="#12061f">
-      <path d="M0 62 h400 v30 H0 Z"/>
-      <rect x="14" y="46" width="9" height="18"/><rect x="30" y="46" width="9" height="18"/><rect x="360" y="46" width="9" height="18"/><rect x="376" y="46" width="9" height="18"/>
-      <rect x="186" y="34" width="28" height="30"/><rect x="193" y="30" width="14" height="8"/><rect x="196" y="44" width="8" height="10" fill="#ffd968" opacity=".85"/>
-      <rect x="96" y="50" width="34" height="14"/><rect x="270" y="50" width="34" height="14"/>
+  <svg class="bhSkyBottom" aria-hidden="true" focusable="false" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax meet">
+    <rect x="0" y="0" width="400" height="120" fill="url(#bhDusk)"/>
+    <g fill="#0d0418">
+      <rect x="0" y="88" width="400" height="32"/>
+      <rect x="6" y="78" width="9" height="12"/><rect x="30" y="78" width="9" height="12"/><rect x="54" y="78" width="9" height="12"/><rect x="78" y="78" width="9" height="12"/><rect x="102" y="78" width="9" height="12"/><rect x="126" y="78" width="9" height="12"/><rect x="150" y="78" width="9" height="12"/><rect x="234" y="78" width="9" height="12"/><rect x="258" y="78" width="9" height="12"/><rect x="282" y="78" width="9" height="12"/><rect x="306" y="78" width="9" height="12"/><rect x="330" y="78" width="9" height="12"/><rect x="354" y="78" width="9" height="12"/><rect x="378" y="78" width="9" height="12"/>
+      <rect x="60" y="66" width="52" height="24"/><rect x="288" y="66" width="52" height="24"/>
+      <rect x="182" y="40" width="36" height="50"/>
+      <rect x="178" y="32" width="44" height="10"/>
+      <rect x="182" y="24" width="8" height="9"/><rect x="196" y="24" width="8" height="9"/><rect x="210" y="24" width="8" height="9"/>
     </g>
-    <g stroke="#12061f" stroke-width="4" stroke-linecap="round" fill="none">
-      <path d="M64 66 Q60 44 64 30"/><path d="M64 30 Q52 20 42 24"/><path d="M64 30 Q62 16 52 12"/><path d="M64 30 Q72 16 82 14"/><path d="M64 30 Q76 22 84 28"/>
-      <path d="M336 66 Q332 46 336 34"/><path d="M336 34 Q326 24 318 28"/><path d="M336 34 Q338 20 328 16"/><path d="M336 34 Q346 22 354 22"/>
+    <path d="M195 58 v16 a5 5 0 0 1 10 0 v-16 Z" fill="#ffcf6e"/>
+    <g fill="#ffcf6e"><circle cx="86" cy="78" r="2" opacity=".9"/><circle cx="314" cy="78" r="2" opacity=".9"/><circle cx="140" cy="82" r="1.7" opacity=".8"/></g>
+    <g fill="none" stroke="#0d0418" stroke-linecap="round">
+      <path d="M34 104 C38 84 42 68 48 54" stroke-width="5"/>
+      <path d="M48 54 Q30 38 14 44" stroke-width="3.2"/>
+      <path d="M48 54 Q32 30 18 26" stroke-width="3.2"/>
+      <path d="M48 54 Q46 28 36 18" stroke-width="3.2"/>
+      <path d="M48 54 Q60 32 72 24" stroke-width="3.2"/>
+      <path d="M48 54 Q66 42 80 48" stroke-width="3.2"/>
+      <path d="M366 104 C364 88 362 74 360 62" stroke-width="5"/>
+      <path d="M360 62 Q344 46 330 50" stroke-width="3.2"/>
+      <path d="M360 62 Q348 40 336 34" stroke-width="3.2"/>
+      <path d="M360 62 Q362 38 354 28" stroke-width="3.2"/>
+      <path d="M360 62 Q372 42 384 36" stroke-width="3.2"/>
     </g>
+    <rect x="0" y="118" width="400" height="2" fill="url(#bhGold)" opacity=".75"/>
   </svg>
 
   <div class="bhSplashWrap">
     <div class="bhSplashArch" aria-hidden="true">
-      <svg class="bhArchFrame" focusable="false" viewBox="0 0 300 330" preserveAspectRatio="none">
-        <path d="M18 330 L18 152 C18 82 80 42 150 14 C220 42 282 82 282 152 L282 330" fill="rgba(245,197,66,.05)" stroke="url(#bhGold)" stroke-width="3"/>
-        <path d="M18 330 L18 152 C18 82 80 42 150 14 C220 42 282 82 282 152 L282 330 L256 330 L256 156 C256 96 204 58 150 34 C96 58 44 96 44 156 L44 330 Z" fill="url(#bhZig)" opacity=".42"/>
-        <path d="M44 330 L44 156 C44 96 96 58 150 34 C204 58 256 96 256 156 L256 330" fill="none" stroke="#f5c542" stroke-width="1.1" opacity=".6"/>
+      <svg class="bhDome" focusable="false" viewBox="0 0 320 300" preserveAspectRatio="none">
+        <path d="M20 300 L20 152 C20 82 80 44 160 10 C240 44 300 82 300 152 L300 300" fill="rgba(245,197,66,.045)" stroke="url(#bhGold)" stroke-width="2.6"/>
+        <path d="M34 300 L34 154 C34 92 88 58 160 26 C232 58 286 92 286 154 L286 300" fill="none" stroke="#f5c542" stroke-width="1" opacity=".55"/>
+        <circle cx="160" cy="10" r="4" fill="#ffe9a8"/>
       </svg>
+      <div class="bhCloud bhCloudL"></div>
+      <div class="bhCloud bhCloudR"></div>
       <div class="bhHalo"></div>
       <span class="bhSplashCrown">
-        <svg viewBox="0 0 200 142" focusable="false">
-          <path d="M12 120 L20 56 L40 84 L60 38 L80 72 L100 28 L120 72 L140 38 L160 84 L180 56 L188 120 Q188 132 174 132 L26 132 Q12 132 12 120 Z" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M40 84 L60 38 L80 72 L100 28 L120 72 L140 38 L160 84 L146 84 L132 52 L114 88 L100 44 L86 88 L68 52 L54 84 Z" fill="#fff3b0" opacity=".28"/>
-          <path d="M14 104 L186 104 L188 120 Q188 132 174 132 L26 132 Q12 132 12 120 Z" fill="#8a5a12" opacity=".22"/>
-          <path d="M24 64 L42 88 L62 48" fill="none" stroke="#fff8d6" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-          <circle cx="20" cy="50" r="7.5" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1.5"/>
-          <circle cx="60" cy="32" r="8" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1.5"/>
-          <circle cx="100" cy="21" r="8.5" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1.5"/>
-          <circle cx="140" cy="32" r="8" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1.5"/>
-          <circle cx="180" cy="50" r="7.5" fill="url(#bhGold)" stroke="#8a5a12" stroke-width="1.5"/>
-          <circle cx="100" cy="116" r="10" fill="#0fae8a" stroke="#064e3b" stroke-width="1.6"/>
-          <circle cx="63" cy="117" r="7" fill="#e63946" stroke="#7f1d1d" stroke-width="1.4"/>
-          <circle cx="137" cy="117" r="7" fill="#e63946" stroke="#7f1d1d" stroke-width="1.4"/>
-          <circle cx="30" cy="118" r="5.5" fill="#3aa7e8" stroke="#0c4a6e" stroke-width="1.3"/>
-          <circle cx="170" cy="118" r="5.5" fill="#3aa7e8" stroke="#0c4a6e" stroke-width="1.3"/>
+        <svg viewBox="0 0 240 158" focusable="false">
+          <path d="M18 118 L26 58 L48 88 L72 40 L96 76 L120 30 L144 76 L168 40 L192 88 L214 58 L222 118 Q222 130 208 130 L32 130 Q18 130 18 118 Z" fill="url(#bhGoldV)" stroke="#7c4d06" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M48 88 L72 40 L88 72 L74 100 Z" fill="#fff3b0" opacity=".38"/>
+          <path d="M96 76 L120 30 L136 68 L122 102 Z" fill="#fff3b0" opacity=".42"/>
+          <path d="M144 76 L168 40 L184 88 L168 100 Z" fill="#fff3b0" opacity=".30"/>
+          <path d="M72 40 L96 76 L84 102 L88 72 Z" fill="#8a5a12" opacity=".20"/>
+          <path d="M120 30 L144 76 L132 102 L136 68 Z" fill="#8a5a12" opacity=".18"/>
+          <path d="M26 58 L48 88 L36 104 L24 84 Z" fill="#fff3b0" opacity=".28"/>
+          <path d="M192 88 L214 58 L218 88 L204 104 Z" fill="#8a5a12" opacity=".22"/>
+          <path d="M22 76 L44 98 L64 56" fill="none" stroke="#fff8d6" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+          <path d="M104 52 L120 36 L134 60" fill="none" stroke="#fff8d6" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>
+          <path d="M18 104 L222 104 L222 118 Q222 130 208 130 L32 130 Q18 130 18 118 Z" fill="#8a5a12" opacity=".28"/>
+          <line x1="22" y1="105" x2="218" y2="105" stroke="#ffe9a8" stroke-width="2" opacity=".8"/>
+          <circle cx="26" cy="50" r="8.5" fill="url(#bhBall)" stroke="#8a5a12" stroke-width="1.5"/>
+          <circle cx="72" cy="32" r="9" fill="url(#bhBall)" stroke="#8a5a12" stroke-width="1.5"/>
+          <circle cx="120" cy="21" r="9.5" fill="url(#bhBall)" stroke="#8a5a12" stroke-width="1.5"/>
+          <circle cx="168" cy="32" r="9" fill="url(#bhBall)" stroke="#8a5a12" stroke-width="1.5"/>
+          <circle cx="214" cy="50" r="8.5" fill="url(#bhBall)" stroke="#8a5a12" stroke-width="1.5"/>
+          <g fill="#fffbe8"><circle cx="23" cy="47" r="2.6"/><circle cx="69" cy="29" r="2.8"/><circle cx="117" cy="18" r="3"/><circle cx="165" cy="29" r="2.8"/><circle cx="211" cy="47" r="2.6"/></g>
+          <ellipse cx="120" cy="117" rx="12" ry="10" fill="url(#bhGemG)" stroke="#04543f" stroke-width="1.6"/>
+          <ellipse cx="82" cy="118" rx="8.5" ry="7.5" fill="url(#bhGemR)" stroke="#6d0f14" stroke-width="1.4"/>
+          <ellipse cx="158" cy="118" rx="8.5" ry="7.5" fill="url(#bhGemR)" stroke="#6d0f14" stroke-width="1.4"/>
+          <ellipse cx="44" cy="119" rx="6.5" ry="6" fill="url(#bhGemB)" stroke="#07304d" stroke-width="1.3"/>
+          <ellipse cx="196" cy="119" rx="6.5" ry="6" fill="url(#bhGemB)" stroke="#07304d" stroke-width="1.3"/>
+          <g fill="#fffbe8"><circle cx="116" cy="113" r="3"/><circle cx="79" cy="115" r="2.2"/><circle cx="155" cy="115" r="2.2"/><circle cx="42" cy="117" r="1.8"/><circle cx="194" cy="117" r="1.8"/></g>
+          <path d="M38 36 l1.8 4.6 L44.5 42.4 l-4.7 1.8 L38 48.8 l-1.8-4.6 L31.5 42.4 l4.7-1.8 Z" fill="#fff6c9" opacity=".9"/>
+          <path d="M204 30 l1.6 4.2 L210 35.8 l-4.4 1.6 L204 41.6 l-1.6-4.2 L198 35.8 l4.4-1.6 Z" fill="#fff6c9" opacity=".85"/>
         </svg>
       </span>
       <span class="bhOrbit" aria-hidden="true"></span>
-      <div class="bhPedestal" aria-hidden="true"><i></i><b></b></div>
+      <div class="bhPedestal" aria-hidden="true">
+        <svg viewBox="0 0 320 98" focusable="false">
+          <ellipse cx="160" cy="90" rx="142" ry="9" fill="#f5c542" opacity=".16"/>
+          <ellipse cx="160" cy="70" rx="138" ry="18" fill="#12061f" stroke="#c98a1e" stroke-width="1.6"/>
+          <path d="M22 46 L22 62 A138 19 0 0 0 298 62 L298 46 A138 19 0 0 1 22 46 Z" fill="#241040"/>
+          <path d="M22 46 L22 62 A138 19 0 0 0 298 62 L298 46 A138 19 0 0 1 22 46 Z" fill="url(#bhZig)" opacity=".55"/>
+          <ellipse cx="160" cy="46" rx="138" ry="19" fill="#2a1150" stroke="#f5c542" stroke-width="1.8"/>
+          <path d="M60 28 L60 40 A100 15 0 0 0 260 40 L260 28 A100 15 0 0 1 60 28 Z" fill="#1d0a38"/>
+          <path d="M60 28 L60 40 A100 15 0 0 0 260 40 L260 28 A100 15 0 0 1 60 28 Z" fill="url(#bhZig)" opacity=".4"/>
+          <ellipse cx="160" cy="28" rx="100" ry="15" fill="url(#bhPedTop)" stroke="#f5c542" stroke-width="1.8"/>
+          <ellipse cx="160" cy="28" rx="68" ry="8" fill="#f5c542" opacity=".16"/>
+          <ellipse cx="160" cy="46" rx="138" ry="19" fill="none" stroke="#ffe9a8" stroke-width="1" opacity=".5"/>
+        </svg>
+      </div>
     </div>
 
     <h1 class="bhSplashTitle">بهجاوي لايف</h1>
-    <div class="bhFlourish" aria-hidden="true"><i></i></div>
+    <div class="bhFlourish" aria-hidden="true">
+      <svg viewBox="0 0 260 16" preserveAspectRatio="none" focusable="false"><path d="M4 12 Q130 -4 256 8" fill="none" stroke="url(#bhGold)" stroke-width="2.6" stroke-linecap="round"/><path d="M130 3 L136 9 L130 15 L124 9 Z" fill="url(#bhGold)"/></svg>
+    </div>
     <p class="bhSplashSub">من قلب المغرب... إلى كل القلوب</p>
-    <div class="bhLoader" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="bhLoader" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="bhSplashMsgs" aria-hidden="true">
       <span class="bhSplashMsg">مرحباً بك في دارك الثانية</span>
       <span class="bhSplashMsg">غرف صوتية مغربية تجمعنا</span>
       <span class="bhSplashMsg">ادخل... الصوت لك واللمة تنتظرك</span>
     </div>
+    <div class="bhHeartRow" aria-hidden="true"><i></i><svg viewBox="0 0 24 22" focusable="false"><path d="M12 21 C5 16 2 12.5 2 8.8 C2 5.4 4.6 3 7.8 3 C9.7 3 11.3 4 12 5.2 C12.7 4 14.3 3 16.2 3 C19.4 3 22 5.4 22 8.8 C22 12.5 19 16 12 21 Z" fill="url(#bhGold)"/></svg><i></i></div>
     <p class="bhSplashFoot">Bahjawi Live • Maroc</p>
   </div>
 </section>
