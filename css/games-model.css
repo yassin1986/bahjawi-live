@@ -462,3 +462,71 @@
 @media (prefers-reduced-motion:reduce){
   .bjTileArt,.csSlotCabinet.win::before{animation:none}
 }
+
+/* ===== v8 MOVING GRAPHICS (CSS-only, transform/opacity/filter) ===== */
+@media (prefers-reduced-motion:no-preference){
+  /* tiles: shine sweep + emoji bob, staggered */
+  .bjTileArt::after{animation:bjShineSweep 3.2s ease-in-out infinite}
+  @keyframes bjShineSweep{0%,55%{transform:translateX(-120%);opacity:0}65%{opacity:1}90%,100%{transform:translateX(120%);opacity:0}}
+  .bjTileEmoji{animation:bjEmojiBob 2.6s ease-in-out infinite alternate}
+  .csGrid .bjTile:nth-child(2n) .bjTileEmoji,.soloGrid .bjTile:nth-child(2n) .bjTileEmoji,#gamesSheetGrid .bjTile:nth-child(2n) .bjTileEmoji{animation-delay:-1.3s}
+  .csGrid .bjTile:nth-child(3n) .bjTileEmoji,.soloGrid .bjTile:nth-child(3n) .bjTileEmoji,#gamesSheetGrid .bjTile:nth-child(3n) .bjTileEmoji{animation-duration:3.1s}
+  @keyframes bjEmojiBob{from{transform:translateY(-2px) rotate(-2deg)}to{transform:translateY(3px) rotate(2deg)}}
+  /* wheel: glow pulse only (canvas draws rim/spin; idle pin sway loses to spinning tick) */
+  .csWheelWrap{animation:bjWheelGlow 3s ease-in-out infinite alternate}
+  @keyframes bjWheelGlow{from{filter:drop-shadow(0 0 3px rgba(255,210,58,.25))}to{filter:drop-shadow(0 0 12px rgba(255,210,58,.55))}}
+  .csWheelPin{animation:bjPinSway 2.4s ease-in-out infinite alternate}
+  @keyframes bjPinSway{from{transform:translateX(-50%) rotate(-4deg)}to{transform:translateX(-50%) rotate(4deg)}}
+  .csWheelCore{animation:bjCorePulse 2.2s ease-in-out infinite alternate}
+  @keyframes bjCorePulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.06)}}
+  /* slot: idle bulbs, marquee shimmer, reel bob, lever sway, tray coins on win */
+  .csSlotCabinet::before{animation:bjBulbIdle 1.4s ease-in-out infinite alternate}
+  @keyframes bjBulbIdle{from{opacity:.75}to{opacity:1}}
+  .csSlotMarquee{animation:bjMarqueeShine 2s ease-in-out infinite alternate}
+  @keyframes bjMarqueeShine{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+  .csReel b{animation:bjReelBob 2s ease-in-out infinite alternate}
+  .csReel:nth-child(2) b{animation-delay:-.65s}.csReel:nth-child(3) b{animation-delay:-1.3s}
+  @keyframes bjReelBob{from{transform:translateY(-1px)}to{transform:translateY(2px)}}
+  .csReel.rolling b{animation:none}
+  .csSlotLever:not(.pull){animation:bjLeverSway 2.8s ease-in-out infinite alternate}
+  @keyframes bjLeverSway{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
+  .csSlotCabinet.win .csSlotTray i{animation:bjCoinBounce .5s ease-in-out infinite alternate}
+  @keyframes bjCoinBounce{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+  /* dice: idle rock (roll animation wins while rolling), shadow breathing */
+  .csDie:not(.roll){animation:bjDieIdle 2.4s ease-in-out infinite alternate}
+  .csDieCell:nth-child(2) .csDie:not(.roll){animation-delay:-1.2s}
+  @keyframes bjDieIdle{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(2deg) translateY(-2px)}}
+  .csDieShadow{animation:bjShadowBreathe 2.4s ease-in-out infinite alternate}
+  @keyframes bjShadowBreathe{from{opacity:.55;transform:scaleX(.94)}to{opacity:1;transform:scaleX(1.05)}}
+  /* blackjack: flip-in deal (overrides .28s slide), staggered */
+  .csCardFace.deal{animation:bjCardFlip .55s ease-out both}
+  .csBJHand .csCardFace.deal:nth-child(2){animation-delay:.12s}
+  .csBJHand .csCardFace.deal:nth-child(3){animation-delay:.24s}
+  .csBJHand .csCardFace.deal:nth-child(4){animation-delay:.36s}
+  @keyframes bjCardFlip{from{transform:perspective(500px) rotateY(82deg) translateY(-10px);opacity:0}to{transform:perspective(500px) rotateY(0deg) translateY(0);opacity:1}}
+  /* bingo: idle bob staggered (.latest pop keeps higher specificity) */
+  .csBingoBall{animation:bjBallBob 2.2s ease-in-out infinite alternate}
+  .csBingoBall:nth-child(2){animation-delay:-.55s}.csBingoBall:nth-child(3){animation-delay:-1.1s}.csBingoBall:nth-child(4){animation-delay:-1.65s}
+  @keyframes bjBallBob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+  /* roulette: glow + history pop */
+  .csRouletteWrap,.csRouWheel{animation:bjWheelGlow 3s ease-in-out infinite alternate}
+  .csHist .csRouHistBall,.csHistBall{animation:bjPopIn .35s ease-out both}
+  @keyframes bjPopIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  /* fruitwheel: drifting clouds, bobbing food, medal/pin/hot pulses (keep translateX(-50%)) */
+  .fwCloud.c1{animation:bjCloudDrift 9s ease-in-out infinite alternate}
+  .fwCloud.c2{animation:bjCloudDrift 13s ease-in-out infinite alternate-reverse}
+  @keyframes bjCloudDrift{from{transform:translateX(-8px)}to{transform:translateX(14px)}}
+  .fwFood{animation:bjFoodBob 2s ease-in-out infinite alternate}
+  .fwFood:nth-child(2n){animation-delay:-1s}
+  .fwFood:nth-child(3n){animation-duration:2.6s}
+  @keyframes bjFoodBob{from{transform:translateX(-50%) translateY(0) rotate(-3deg)}to{transform:translateX(-50%) translateY(-4px) rotate(3deg)}}
+  .fwMedal{animation:bjMedalPulse 2.4s ease-in-out infinite alternate}
+  @keyframes bjMedalPulse{from{filter:brightness(1)}to{filter:brightness(1.22)}}
+  .fwPin{animation:bjFwPinSway 1.8s ease-in-out infinite alternate}
+  @keyframes bjFwPinSway{from{transform:translateX(-50%) rotate(-5deg)}to{transform:translateX(-50%) rotate(5deg)}}
+  .fwHot{animation:bjHotPulse 1.2s ease-in-out infinite alternate}
+  @keyframes bjHotPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+  /* chips: selected chip gentle bob (keeps scale 1.1) */
+  .csChip.on{animation:bjChipBob 1.8s ease-in-out infinite alternate}
+  @keyframes bjChipBob{from{transform:scale(1.06)}to{transform:scale(1.14)}}
+}
