@@ -50,7 +50,6 @@
 #soloHub .soloCard{background:none;border:0;padding:0;min-height:0;align-items:center;text-align:center;gap:4px}
 #soloHub .soloCard .si{width:100%}
 #soloHub .soloCard b{font-size:10.5px;color:#f6ecd9;text-align:center}
-#soloHub .soloCard>span:not(.sb){display:none}
 #soloHub .soloCard .sb{font-size:8.5px;margin-top:0;text-align:center}
 @media (max-width:360px){#soloHub .soloGrid{gap:10px 8px}}
 
