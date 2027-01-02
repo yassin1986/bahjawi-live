@@ -67,3 +67,18 @@ Browser simulation on exact sha a9aa318 (login gate hidden locally in-browser on
 Phone-size screenshots (390x844, headless Chromium, local preview files): grid, wheel, slot, roulette, bj, dice, bingo, fw saved under v7shots/ on the working computer (not committed).
 Preview link verified: sha-pinned raw.githack index+css sha256 exactly match git show a9aa318; markers allreal0102v7/real0102v7 present. Main/live remained f90666e throughout (verified after push: origin/main=f90666e).
 Real-phone verdict by Yassine still pending; publishing needs his separate approval.
+
+## v8 moving-graphics round (2027-01-02) — preview only, code 979543f
+Base: v7 preview a9aa318 on branch preview/games0102-v7better (live/main f90666e unchanged). No live publish, no production SQL, no sound/wallet/price/balance/stake/payout changes.
+Change: CSS-only layer appended to css/games-model.css (index version allreal0102v8), all inside @media (prefers-reduced-motion:no-preference), animating only transform/opacity/filter. Zero JS/logic changes. Motion: tile shine sweep + emoji bob staggered; wheel glow/pin sway/core pulse (spinning tick still wins); slot idle bulbs/marquee/reel bob/lever sway/tray coins on win; dice idle rock + shadow breathing (roll still wins); blackjack card flip-in .55s staggered (overrides .28s slide); bingo balls bob staggered (.latest pop still wins); roulette glow + history pop; fruitwheel cloud drift/food bob/medal/pin/HOT pulses; selected chip bob. JS-transformed elements (roulette ball, fruitwheel ring) deliberately not CSS-rotated.
+Browser simulation on sha-pinned preview 979543f (login gate hidden locally in-browser only, no credentials/product change; fresh profile balance 500):
+- wheel PASS: 500->513, x1.5 win 38 net +13 stake 25. Anim computed: bjWheelGlow/bjPinSway/bjCorePulse.
+- slot PASS: 513->613, coffee x3 win 125 net +100 stake 25. Anim: bjReelBob/bjLeverSway, win marquee/bulbs keep faster pulse.
+- dice PASS: 613->588, over-7 lost 2+4=6, -25. Anim: bjDieIdle/bjShadowBreathe.
+- blackjack PASS: 588->613, stood 17, dealer bust 25, +25. Card anim bjCardFlip/0.55s computed at deal.
+- roulette PASS round: red->7 win 50 recorded +25 in history; header/server balance stayed 613 in this offline sim (server credit not reflected; logic untouched by CSS diff).
+- bingo PASS round: 50/50 draws no line, -25 (613->588). Ball anim bjBallBob.
+- fruitwheel PASS: round 1 honey x5, -25 (588->563). Anim: bjCloudDrift/bjFoodBob/bjMedalPulse/bjFwPinSway/bjHotPulse all computed.
+Phone-size screenshots 390x844 headless Chromium local preview copy: grid, wheel, slot, roulette, bj (settled + mid-flip frame), dice, bingo, fw.
+Preview verified: sha-pinned raw.githack 979543f index/css sha256 exactly match git show; v8 marker present. origin/main still f90666e after push.
+Real-phone verdict by Yassine still pending; publishing needs his separate approval.
