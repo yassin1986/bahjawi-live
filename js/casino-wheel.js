@@ -107,6 +107,21 @@
         ctx.beginPath(); ctx.arc(cx, cy, R - 2, 0, Math.PI * 2);
         ctx.strokeStyle = "rgba(255,230,171,.55)"; ctx.lineWidth = 3; ctx.stroke();
 
+        /* v7: مصابيح حافة العجلة (زينة فقط، بلا تغيير منطق) */
+        var bulbPulse = spinning ? (Math.floor(Date.now() / 180) % 2) : 2;
+        for(var b = 0; b < 24; b++){
+          var ba = (b / 24) * Math.PI * 2;
+          var bx = cx + Math.cos(ba) * (R - 4), by = cy + Math.sin(ba) * (R - 4);
+          var lit = (bulbPulse === 2 || (b % 2) === bulbPulse);
+          var bg = ctx.createRadialGradient(bx - 1, by - 1, 0.5, bx, by, 5);
+          if(lit){ bg.addColorStop(0, "#fff7d6"); bg.addColorStop(0.55, "#ffd23a"); bg.addColorStop(1, "#8a6420"); }
+          else { bg.addColorStop(0, "#e9bd58"); bg.addColorStop(1, "#5a3d10"); }
+          ctx.beginPath(); ctx.arc(bx, by, lit ? 5 : 4, 0, Math.PI * 2);
+          ctx.fillStyle = bg; ctx.fill();
+          ctx.beginPath(); ctx.arc(bx - 1.2, by - 1.2, 1.4, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
+        }
+
         for(var i = 0; i < n; i++){
           var a0 = ang + i * step - Math.PI / 2 - step / 2;
           var a1 = a0 + step;

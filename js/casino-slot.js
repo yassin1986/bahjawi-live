@@ -74,6 +74,7 @@
           '<div class="csReel" data-reel="1"><span class="csReelSpin">⭐🧿🌙🫖☕</span><b data-face>⭐</b></div>' +
           '<div class="csReel" data-reel="2"><span class="csReelSpin">🌙☕🧿⭐🫖</span><b data-face>🌙</b></div>' +
           '</div>' +
+          '<div class="csSlotTray" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>' +
         '</div>' +
         '<div class="csRow between" style="margin-top:11px">' +
           '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
