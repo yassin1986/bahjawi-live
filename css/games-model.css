@@ -217,3 +217,11 @@
 .fwFood{top:-34%}
 .fwCore{width:35%}
 .fwMedal{width:40%;bottom:-3%}
+/* v4 (0102): بيوت مربعة مقببة + ميدالية أصغر تحت الذقن */
+.fwHouse{width:24%}
+.fwHouseBody{aspect-ratio:1/1.08;padding:0;border-radius:999px 999px 14px 14px/46% 46% 14px 14px}
+.fwHouseBody::before{left:18%;right:18%;top:40%;height:32%}
+.fwPaws{bottom:7%;font-size:4cqw}
+.fwFood{top:-24%;font-size:13cqw}
+.fwMult{bottom:16%}
+.fwMedal{width:34%;bottom:-9%}
