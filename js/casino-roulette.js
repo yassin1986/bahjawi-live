@@ -65,15 +65,42 @@
 
       var S = 250, C = 125;
       var wheel = '<svg class="csRouWheel" viewBox="0 0 250 250" aria-hidden="true">' +
-        '<circle cx="125" cy="125" r="122" fill="#160a10"/>' +
-        '<circle cx="125" cy="125" r="120" fill="none" stroke="rgba(233,189,88,.55)" stroke-width="3"/>';
+        '<defs>' +
+        '<radialGradient id="rouWood" cx="50%" cy="42%" r="68%"><stop offset="0%" stop-color="#8a5a33"/><stop offset="55%" stop-color="#6b3d20"/><stop offset="85%" stop-color="#4a2812"/><stop offset="100%" stop-color="#2e1709"/></radialGradient>' +
+        '<radialGradient id="rouCone" cx="50%" cy="38%" r="72%"><stop offset="0%" stop-color="#4a2c39"/><stop offset="60%" stop-color="#241119"/><stop offset="100%" stop-color="#0d0509"/></radialGradient>' +
+        '<linearGradient id="rouMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f6e9c6"/><stop offset="38%" stop-color="#c39a47"/><stop offset="72%" stop-color="#7a5c22"/><stop offset="100%" stop-color="#e9bd58"/></linearGradient>' +
+        '<radialGradient id="rouBallGrad" cx="35%" cy="30%" r="82%"><stop offset="0%" stop-color="#ffffff"/><stop offset="35%" stop-color="#e8edf2"/><stop offset="75%" stop-color="#9aa5b1"/><stop offset="100%" stop-color="#5b6672"/></radialGradient>' +
+        '</defs>' +
+        '<circle cx="125" cy="125" r="124" fill="url(#rouWood)"/>' +
+        '<circle cx="125" cy="125" r="121" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="2"/>' +
+        '<circle cx="125" cy="125" r="113" fill="none" stroke="url(#rouMetal)" stroke-width="7" opacity=".95"/>' +
+        '<path d="M 38 68 A 113 113 0 0 1 108 15" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M 212 182 A 113 113 0 0 1 142 235" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="3" stroke-linecap="round"/>' +
+        '<g id="rouRot">' +
+        '<circle cx="125" cy="125" r="79" fill="url(#rouCone)" stroke="rgba(233,189,88,.45)" stroke-width="1.5"/>';
       ORDER.forEach(function(n, i){
-        wheel += '<path d="' + sectorPath(i, 37, 118, 84, C, C) + '" fill="' +
-          (n === 0 ? "#1e8c5a" : (RED[n] ? "#a8222f" : "#14090d")) + '" stroke="rgba(0,0,0,.35)" stroke-width=".6"/>';
+        wheel += '<path class="rouPocket" data-pocket="' + n + '" d="' + sectorPath(i, 37, 104, 80, C, C) + '" fill="' +
+          (n === 0 ? "#149a63" : (RED[n] ? "#b01e2e" : "#171016")) + '" stroke="rgba(0,0,0,.4)" stroke-width=".6"/>';
       });
-      wheel += '<circle cx="125" cy="125" r="82" fill="#0b0608" stroke="rgba(233,189,88,.4)" stroke-width="1.5"/>' +
-        '<text x="125" y="125" fill="#e9bd58" font-size="13" font-weight="800" text-anchor="middle" dominant-baseline="central" id="rouWin" font-family="Tajawal,Segoe UI,sans-serif">·</text>' +
-        '<circle cx="125" cy="125" r="8" fill="rgba(233,189,88,.35)"/>' +
+      for(var fi = 0; fi < 37; fi++){
+        var fa = fi * (Math.PI * 2 / 37) - Math.PI / 2 - (Math.PI / 37);
+        wheel += '<line x1="' + (C + Math.cos(fa) * 80).toFixed(1) + '" y1="' + (C + Math.sin(fa) * 80).toFixed(1) +
+          '" x2="' + (C + Math.cos(fa) * 104).toFixed(1) + '" y2="' + (C + Math.sin(fa) * 104).toFixed(1) +
+          '" stroke="rgba(232,226,210,.8)" stroke-width="1.1"/>';
+      }
+      ORDER.forEach(function(n, i){
+        var na = i * (Math.PI * 2 / 37) - Math.PI / 2;
+        var nx = C + Math.cos(na) * 92, ny = C + Math.sin(na) * 92;
+        wheel += '<text x="' + nx.toFixed(1) + '" y="' + ny.toFixed(1) + '" fill="#fff" font-size="8" font-weight="800" text-anchor="middle" dominant-baseline="central" transform="rotate(' + (na * 180 / Math.PI + 90).toFixed(1) + ' ' + nx.toFixed(1) + ' ' + ny.toFixed(1) + ')" font-family="Tajawal,Segoe UI,sans-serif">' + n + '</text>';
+      });
+      [[0],[90],[180],[270]].forEach(function(rot){
+        wheel += '<g transform="rotate(' + rot[0] + ' 125 125)"><rect x="121" y="58" width="8" height="58" rx="4" fill="url(#rouMetal)" stroke="rgba(0,0,0,.35)" stroke-width=".6"/><circle cx="125" cy="57" r="6" fill="url(#rouMetal)" stroke="rgba(0,0,0,.4)" stroke-width=".6"/></g>';
+      });
+      wheel += '</g>' +
+        '<circle cx="125" cy="125" r="18" fill="url(#rouMetal)" stroke="#6b4d18" stroke-width="1.2"/>' +
+        '<circle cx="125" cy="125" r="14.5" fill="#160a10" stroke="rgba(255,255,255,.18)" stroke-width=".8"/>' +
+        '<text x="125" y="125.5" fill="#e9bd58" font-size="12" font-weight="800" text-anchor="middle" dominant-baseline="central" id="rouWin" font-family="Tajawal,Segoe UI,sans-serif">·</text>' +
+        '<g id="rouBallG" transform="translate(125 13)"><ellipse cx="2.5" cy="3" rx="6" ry="3" fill="rgba(0,0,0,.45)"/><circle r="6.2" fill="url(#rouBallGrad)" stroke="rgba(20,24,30,.35)" stroke-width=".6"/><circle cx="-2" cy="-2.2" r="1.8" fill="#fff" opacity=".95"/></g>' +
         '</svg>';
 
       var nums = "";
@@ -82,12 +109,13 @@
       }
 
       stage.innerHTML =
-        '<div class="csRouWrap">' + wheel + '<div class="csRouBall" data-ui="ball"></div></div>' +
+        '<div class="csRouWrap">' + wheel + '</div>' +
+        '<div class="csRouHist"><span class="csRouHistLbl">' + api.esc(api.tr({ar:"آخر الأرقام",fr:"Derniers numéros",en:"Last numbers"})) + '</span><span data-ui="histNums"></span></div>' +
         '<div class="csRow between" style="margin:8px 0 2px">' +
           '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
           '<span class="csP" style="margin:0">🪙 <b data-ui="stake">25</b></span>' +
         '</div>' +
-        '<div class="csChips" data-ui="chips"></div>' +
+        '<div class="csChips csRouChips" data-ui="chips"></div>' +
         '<div class="csRouTable">' +
           '<div class="csRouEven" data-ui="even">' +
             '<button type="button" data-bet="red" class="red">' + api.esc(api.tr({ar:"أحمر",fr:"Rouge",en:"Red"})) + '</button>' +
@@ -108,7 +136,30 @@
         '<button class="csBtn primary block" type="button" data-ui="spin">' +
           api.esc(api.tr({ar:"أدر الروليت",fr:"Lancer",en:"Spin"})) + '</button>';
 
-      var ball = stage.querySelector("[data-ui=ball]");
+      var ballG = stage.querySelector("#rouBallG");
+      var rotG = stage.querySelector("#rouRot");
+      var histNums = stage.querySelector("[data-ui=histNums]");
+      var histArr = [], rafId = null, curWheel = 0, curPhi = 0;
+      function setBall(phiDeg, radius){
+        if(!ballG) return;
+        var rad = phiDeg * Math.PI / 180;
+        ballG.setAttribute("transform", "translate(" + (C + Math.sin(rad) * radius).toFixed(1) + " " + (C - Math.cos(rad) * radius).toFixed(1) + ")");
+      }
+      function setWheel(rot){ if(rotG) rotG.setAttribute("transform", "rotate(" + rot.toFixed(2) + " 125 125)"); }
+      function paintHist(){
+        if(!histNums) return;
+        histNums.innerHTML = histArr.slice(0, 12).map(function(n){
+          return '<span class="rouHistBall ' + color(n) + '">' + n + '</span>';
+        }).join("");
+      }
+      function markWinCell(win){
+        Array.prototype.forEach.call(stage.querySelectorAll(".csRouNum button"), function(el){
+          el.classList.toggle("winCell", el.dataset.num === String(win));
+        });
+        Array.prototype.forEach.call(stage.querySelectorAll(".rouPocket"), function(el){
+          el.classList.toggle("win", Number(el.getAttribute("data-pocket")) === win);
+        });
+      }
       var msg = stage.querySelector("[data-ui=msg]");
       var spinBtn = stage.querySelector("[data-ui=spin]");
       var chipsBox = stage.querySelector("[data-ui=chips]");
@@ -161,24 +212,37 @@
         }
         spinBtn.disabled = true;
         Array.prototype.forEach.call(chipsBox.querySelectorAll("button"), function(b){ b.disabled = true; });
-        setMsg(""); winTx.textContent = "·";
+        Array.prototype.forEach.call(stage.querySelectorAll(".winCell"), function(el){ el.classList.remove("winCell"); });
+        Array.prototype.forEach.call(stage.querySelectorAll(".rouPocket.win"), function(el){ el.classList.remove("win"); });
+        setMsg(api.tr({ar:"الكرة تدور…",fr:"La bille tourne…",en:"Ball rolling…"})); winTx.textContent = "·";
         api.sfx("spin");
 
         var win = (srv && srv.win != null) ? Math.max(0, Math.min(36, Number(srv.win) || 0)) : Math.floor(Math.random() * 37);
         var idx = posOnWheel(win);
         var stepDeg = 360 / 37;
-        var endAngle = idx * stepDeg;
-        var turns = 4 + Math.floor(Math.random() * 3);
-        var total = 360 * turns + endAngle;
-
-        ball.style.transition = "none";
-        ball.style.transform = "rotate(0deg) translateY(-104px)";
-        void ball.offsetWidth;
-        ball.style.transition = "transform 2.9s cubic-bezier(.15,.62,.22,1)";
-        ball.style.transform = "rotate(" + total + "deg) translateY(-88px)";
+        var wheelStart = curWheel, wheelTarget = wheelStart - (360 + 180);
+        var desired = idx * stepDeg + wheelTarget;
+        var ballTotal = 360 * 4 + (((desired - curPhi) % 360) + 360) % 360;
+        var phiStart = curPhi;
+        var dur = 4800, t0 = null, dropped = false;
         api.sfx("ball");
-
-        timers.push(setTimeout(function(){ settle(win, myBet, srv); }, 2950));
+        function frame(ts){
+          if(t0 === null) t0 = ts;
+          var p = Math.min(1, (ts - t0) / dur);
+          var wheelRot = wheelStart + (wheelTarget - wheelStart) * (1 - Math.pow(1 - p, 3));
+          var phi = phiStart + ballTotal * (1 - Math.pow(1 - p, 4)), radius;
+          if(p < 0.70){ radius = 113; }
+          else{
+            if(!dropped){ dropped = true; api.sfx("ball"); }
+            var q = (p - 0.70) / 0.30;
+            radius = 113 - (113 - 92) * (1 - Math.pow(1 - q, 2)) + Math.sin(q * Math.PI * 3) * (1 - q) * 3.5;
+            if(q < 0.7) phi += Math.sin(q * 40) * 1.8 * (1 - q);
+          }
+          setWheel(wheelRot); setBall(phi, radius);
+          if(p < 1){ rafId = requestAnimationFrame(frame); }
+          else{ rafId = null; curWheel = wheelTarget; curPhi = desired; setWheel(curWheel); setBall(curPhi, 92); settle(win, myBet, srv); }
+        }
+        rafId = requestAnimationFrame(frame);
       }
 
       function settle(win, b, srv){
@@ -186,6 +250,8 @@
         Array.prototype.forEach.call(chipsBox.querySelectorAll("button"), function(b2){ b2.disabled = false; });
         winTx.textContent = String(win);
         winTx.setAttribute("fill", win === 0 ? "#8ff0dd" : (RED[win] ? "#ff9aab" : "#fff7ef"));
+        markWinCell(win);
+        histArr.unshift(win); if(histArr.length > 14) histArr.length = 14; paintHist();
 
         var payout = 0, won = false;
         if(b.k === "num"){
@@ -247,7 +313,7 @@
 
       paintChips();
 
-      return { destroy: function(){ busy = false; timers.forEach(clearTimeout); timers.length = 0; } };
+      return { destroy: function(){ busy = false; if(rafId) cancelAnimationFrame(rafId); rafId = null; timers.forEach(clearTimeout); timers.length = 0; } };
     }
   });
 })();
