@@ -73,11 +73,11 @@
   border-radius:999px;padding:4px 11px}
 .fwHot{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:#5b1602;
   background:linear-gradient(160deg,#ffb03a,#ff7a1a);border-radius:999px;padding:4px 10px}
-.fwWheel{position:relative;width:min(350px,88vw);aspect-ratio:1/1;margin:2px auto 0}
+.fwWheel{position:relative;width:min(350px,88vw);aspect-ratio:1/1;margin:16px auto 0}
 .fwRing{position:absolute;inset:0;transition:transform 3.6s cubic-bezier(.12,.72,.08,1);will-change:transform}
 .fwHouse{position:absolute;width:31%;transform:translate(-50%,-50%);text-align:center;cursor:pointer;
   -webkit-tap-highlight-color:transparent;background:none;border:0;padding:0;font-family:inherit}
-.fwHouseBody{position:relative;border-radius:999px 999px 14px 14px/46% 46% 14px 14px;
+.fwHouseBody{display:block;position:relative;border-radius:999px 999px 14px 14px/46% 46% 14px 14px;
   background:linear-gradient(180deg,#f3dfba,#d9b77e 55%,#b98d52);
   border:2px solid rgba(90,55,15,.55);padding:15% 4% 9%;
   box-shadow:0 6px 12px rgba(10,50,80,.35),inset 0 2px 0 rgba(255,255,255,.6)}

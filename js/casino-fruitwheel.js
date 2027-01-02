@@ -73,7 +73,7 @@
       }
       function houseHtml(s, i){
         var ang = (-90 + i * 45) * Math.PI / 180;
-        var x = 50 + 36 * Math.cos(ang), y = 50 + 36 * Math.sin(ang);
+        var x = 50 + 34 * Math.cos(ang), y = 50 + 34 * Math.sin(ang);
         return '<button class="fwHouse" type="button" data-fw="' + s.id + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%" aria-label="' + api.esc(api.tr(s.name)) + '">' +
           '<span class="fwFood" aria-hidden="true">' + s.e + '</span>' +
           (s.hot ? '<span class="fwHotTag">HOT</span>' : '') +
