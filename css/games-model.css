@@ -206,3 +206,14 @@
   box-shadow:0 6px 0 #8f1626,0 9px 15px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.45)}
 .fwChip.on{box-shadow:0 6px 0 #8f5a10,0 9px 15px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.6)}
 .fwChip small{font-size:17px}
+/* v3 fixes (0102): clouds لا تغطي، بيوت أطول، الماسكوت يبان */
+.fwCloud{height:30px;opacity:.7}
+.fwCloud.c3{display:none}
+.fwPanel{position:relative;z-index:2}
+.fwTop{position:relative;z-index:3}
+.fwWheel{margin-top:30px}
+.fwHouseBody{padding:34% 5% 26%}
+.fwMult{bottom:22%}
+.fwFood{top:-34%}
+.fwCore{width:35%}
+.fwMedal{width:40%;bottom:-3%}
