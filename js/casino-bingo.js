@@ -85,7 +85,7 @@
       var card = makeCard(), drawn = [], marked = {}, started = false, done = false;
 
       stage.innerHTML =
-        '<div class="csBingoTop" data-ui="balls"></div>' +
+        '<div class="csBingoMachine"><div class="csBingoTop" data-ui="balls"></div></div>' +
         '<div class="csRow between" style="margin:2px 0 8px">' +
           '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
           '<span class="csP" style="margin:0">🪙 <b data-ui="stake">25</b></span>' +
@@ -95,6 +95,7 @@
         '<div class="csChips" data-ui="goals"></div>' +
         '<div class="csBingoCard" data-ui="card" style="margin-top:11px"></div>' +
         '<div class="csBingoDraw" data-ui="draw"></div>' +
+        '<div class="csBingoProg"><i data-ui="prog" style="width:0%"></i></div>' +
         '<p class="csMsg" data-ui="msg"></p>' +
         '<div class="csRow" style="gap:7px">' +
           '<button class="csBtn primary" type="button" data-ui="next" style="flex:1">' +
@@ -111,6 +112,8 @@
       var msg = stage.querySelector("[data-ui=msg]");
       var nextBtn = stage.querySelector("[data-ui=next]");
       var newBtn = stage.querySelector("[data-ui=new]");
+      var progEl = stage.querySelector("[data-ui=prog]");
+      function rangeOf(n){ return n <= 15 ? 1 : (n <= 30 ? 2 : (n <= 45 ? 3 : (n <= 60 ? 4 : 5))); }
 
       function goal(){ return GOALS.filter(function(g){ return g.id === goalId; })[0]; }
 
@@ -157,12 +160,13 @@
         drawBox.innerHTML = '<span>' + api.esc(api.tr({ar:"آخر الأرقام",fr:"Derniers",en:"Last"})) + ':</span>' +
           (last.length ? last.map(function(n){ return '<b>' + n + '</b>'; }).join(" · ") : "·") +
           ' <span style="margin-inline-start:auto">' + drawn.length + "/" + g.balls + '</span>';
+        if(progEl) progEl.style.width = Math.round(100 * drawn.length / Math.max(1, g.balls)) + "%";
       }
       function paintBalls(){
         var last = drawn.slice(-5).reverse();
         var h = "";
         for(var i = 0; i < 5; i++){
-          h += '<div class="csBingoBall' + (last[i] ? "" : " miss") + '">' + (last[i] || "·") + '</div>';
+          h += '<div class="csBingoBall' + (last[i] ? (" rng" + rangeOf(last[i]) + (i === 0 ? " latest" : "")) : " miss") + '">' + (last[i] || "·") + '</div>';
         }
         ballsBox.innerHTML = h;
       }

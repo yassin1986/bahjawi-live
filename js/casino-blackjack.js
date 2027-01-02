@@ -74,6 +74,7 @@
 
       stage.innerHTML =
         '<div class="csBJTable">' +
+          '<div class="csBJDeco"><div class="csBJShoe"></div><div class="csBJStack"><i></i><i></i><i></i></div></div>' +
           '<div class="csBJLb"><span>' + api.esc(api.tr({ar:"الديلر",fr:"Croupier",en:"Dealer"})) + '</span><b data-ui="dtot">·</b></div>' +
           '<div class="csBJHand" data-ui="dhand"></div>' +
           '<div class="csBJLb"><span>' + api.esc(api.tr({ar:"أنت",fr:"Vous",en:"You"})) + '</span><b data-ui="ptot">·</b></div>' +
@@ -111,7 +112,7 @@
       function cardFace(c, hidden){
         if(hidden) return '<div class="csCardFace back deal"></div>';
         return '<div class="csCardFace deal' + (c.red ? " red" : "") + '">' +
-          '<i>' + c.r + '</i>' + c.s + '<u>' + c.r + '</u></div>';
+          '<i>' + c.r + '</i><b class="csCardSuit">' + c.s + '</b><u>' + c.r + '</u></div>';
       }
       function paintHands(reveal){
         dHand.innerHTML = dealer.map(function(c, i){ return cardFace(c, !reveal && i === 1); }).join("");
@@ -136,6 +137,7 @@
 
       function deal(){
         if(phase === "player") return;
+        var tbl0 = stage.querySelector(".csBJTable"); if(tbl0) tbl0.classList.remove("win","lose","push");
         if(api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
         player = []; dealer = []; doubled = false;
         player.push(draw()); dealer.push(draw()); player.push(draw()); dealer.push(draw());
@@ -212,6 +214,8 @@
           txt = api.tr({ar:"تعادل · الرهان رجع",fr:"Égalité · mise rendue",en:"Push · stake returned"});
         }
 
+        var tbl = stage.querySelector(".csBJTable");
+        if(tbl){ tbl.classList.remove("win","lose","push"); tbl.classList.add(profit > 0 ? "win" : (profit < 0 ? "lose" : "push")); }
         if(profit > 0){ api.pay(profit + bet); api.sfx("win"); out = "win"; }
         else if(profit < 0){ api.sfx("lose"); out = "loss"; }
         else { api.pay(bet); api.sfx("tick"); out = "push"; }

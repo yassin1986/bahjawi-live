@@ -270,3 +270,132 @@
 .csChips .csChip:nth-child(3){background:radial-gradient(circle at 38% 32%,#e0485c,#8e1424)}
 .csChips .csChip:nth-child(4){background:radial-gradient(circle at 38% 32%,#4d3d48,#140a10)}
 .csChips .csChip.on{transform:scale(1.1);box-shadow:0 0 0 2px var(--gold),0 6px 14px rgba(0,0,0,.5),inset 0 2px 4px rgba(255,255,255,.4)}
+
+/* ---------- واقعية جميع الألعاب (0102 v6): نفس مستوى الروليت ---------- */
+/* عجلة الحظ: مؤشر يتحرك، شريط مضاعفات، قلب دهبي */
+.csWheelCanvas{filter:drop-shadow(0 16px 28px rgba(0,0,0,.6))}
+.csWheelPin{transform-origin:top center}
+.csWheelWrap.spinning .csWheelPin{animation:wheelPinTick .16s ease-in-out infinite alternate}
+@keyframes wheelPinTick{from{transform:translateX(-50%) rotate(-14deg)}to{transform:translateX(-50%) rotate(14deg)}}
+.csWheelCore{background:radial-gradient(circle at 35% 28%,#fff3cf,#e9bd58 58%,#8a6420);border:3px solid #fff3cf;
+  box-shadow:0 0 0 5px rgba(233,189,88,.18),0 10px 18px rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.6)}
+.csWheelHist{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:8px;min-height:26px}
+.csWheelHistLbl{font-size:10.5px;font-weight:800;color:var(--muted)}
+.wheelHistBall{min-width:26px;height:26px;padding:0 5px;border-radius:999px;display:inline-grid;place-items:center;font-size:10.5px;font-weight:900;color:#2a1305;
+  background:radial-gradient(circle at 35% 30%,#fff3cf,#e9bd58 70%);border:2px dashed rgba(255,255,255,.7);
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.5),0 2px 5px rgba(0,0,0,.45)}
+.wheelHistBall.x{background:radial-gradient(circle at 35% 30%,#5a3d48,#180509);color:#f7dfb4}
+
+/* سلوت: كابينة بماركيز مضيء، رافعة، خط دفع، بكرات غائرة */
+.csSlotCabinet{position:relative;border-radius:22px;padding:40px 12px 12px;border:4px solid #6b3a1f;
+  background:linear-gradient(180deg,#331527,#150a12 70%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.14),inset 0 -12px 22px rgba(0,0,0,.5),0 10px 22px rgba(0,0,0,.5)}
+.csSlotMarquee{position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font-size:12px;font-weight:900;letter-spacing:2.5px;color:#3a2104;padding:5px 16px;border-radius:999px;
+  background:linear-gradient(160deg,#ffe6ab,#e9bd58);border:2px solid #fff3cf;box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 14px rgba(233,189,88,.35)}
+.csSlotCabinet.win .csSlotMarquee{animation:slotMarquee .45s ease-in-out infinite alternate}
+@keyframes slotMarquee{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+.csSlotLever{position:absolute;inset-inline-end:3px;top:58px;width:24px;height:104px;z-index:4;transition:transform .18s ease-out;pointer-events:none}
+.csSlotLever::before{content:"";position:absolute;left:50%;top:16px;bottom:6px;width:6px;transform:translateX(-50%);border-radius:999px;
+  background:linear-gradient(90deg,#8a6420,#ffe9ad,#8a6420);box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.csSlotLever i{position:absolute;left:50%;top:0;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;display:block;
+  background:radial-gradient(circle at 35% 30%,#ff9aa8,#c1273a 70%);border:2px solid #fff3cf;box-shadow:0 4px 8px rgba(0,0,0,.5)}
+.csSlotLever.pull{transform:translateY(16px)}
+.csReels{position:relative;padding:14px 26px 14px 12px;background:linear-gradient(180deg,#241119,#0c0609);
+  border-radius:16px;border:2px solid rgba(255,255,255,.08);box-shadow:inset 0 6px 18px rgba(0,0,0,.75),inset 0 -4px 10px rgba(0,0,0,.6)}
+.csSlotPayline{position:absolute;left:6px;right:6px;top:50%;height:2px;background:rgba(255,217,90,.5);
+  box-shadow:0 0 8px rgba(255,217,90,.55);pointer-events:none;z-index:2}
+.csReel{height:92px;background:linear-gradient(180deg,#3a2330,#170c13 55%,#241119);
+  box-shadow:inset 0 10px 16px rgba(0,0,0,.65),inset 0 -10px 16px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.06)}
+.csReel b{font-size:46px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+.csReel.rolling b{filter:blur(1.6px);opacity:.5}
+.csReel.hit{animation:slotReelWin .55s ease-in-out infinite alternate}
+@keyframes slotReelWin{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+
+/* النرد: طاولة فيلتر، مكعبات عاجية لامعة بظلال، مجموع واضح، خيارات أزرار */
+.csDiceTable{background:radial-gradient(125% 90% at 50% 0%,#187a57,#0d543a 58%,#083d29);
+  border:5px solid #6b3a1f;border-radius:18px;padding:12px 10px 10px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -10px 18px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4)}
+.csDieCell{display:flex;flex-direction:column;align-items:center}
+.csDie.realDie{border-radius:18px;border:2px solid rgba(90,55,15,.35);
+  background:radial-gradient(120% 90% at 32% 22%,#ffffff,#f3ead2 55%,#d9c9a3);
+  box-shadow:0 16px 24px rgba(0,0,0,.55),inset 0 3px 0 #fff,inset 0 -6px 10px rgba(90,55,15,.28),inset 3px 0 6px rgba(255,255,255,.5)}
+.csDie.realDie span{background:radial-gradient(circle at 35% 30%,#7a4a5e,#170a10 72%);
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.6)}
+.csDieShadow{width:72%;height:10px;border-radius:50%;background:rgba(0,0,0,.42);filter:blur(3px);margin-top:9px}
+.csDie.roll{animation:diceTumble .55s ease-in-out}
+.csDieCell .csDie.roll + .csDieShadow{animation:diceShadowKick .55s ease-in-out}
+@keyframes diceTumble{0%{transform:rotate(0) translateY(0) scale(1)}25%{transform:rotate(130deg) translateY(-16px) scale(1.06)}55%{transform:rotate(235deg) translateY(-5px) scale(.97)}80%{transform:rotate(325deg) translateY(-11px) scale(1.03)}100%{transform:rotate(360deg) translateY(0) scale(1)}}
+@keyframes diceShadowKick{0%,100%{transform:scaleX(1);opacity:1}40%{transform:scaleX(.72);opacity:.6}}
+.csDiceSum{text-align:center;margin-top:10px;font-size:13px;font-weight:900;color:#ffe9ad;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,233,173,.35);border-radius:999px;padding:6px 14px}
+.csChips .csChip.csBetOpt{width:auto;min-width:0;height:auto;border-radius:999px;border-style:solid;border-width:2px;
+  padding:9px 16px;font-size:11.5px;color:#fff6e2;background:linear-gradient(180deg,#3a2b33,#180a12)}
+.csChips .csChip.csBetOpt.on{color:#251704;background:linear-gradient(160deg,#ffe6ab,#e9bd58)}
+
+/* بلاك جاك: طاولة فيلتر خشبية، ورق كبير، ظهر زليج، توهج نتيجة */
+.csBJTable{background:radial-gradient(125% 90% at 50% 0%,#187a57,#0d543a 58%,#083d29);
+  border:5px solid #6b3a1f;border-radius:20px;padding:12px 12px 14px;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -10px 18px rgba(0,0,0,.35),0 8px 18px rgba(0,0,0,.4);
+  transition:box-shadow .3s}
+.csBJTable.win{box-shadow:0 0 0 3px rgba(255,226,122,.8),0 0 26px rgba(255,210,58,.55),inset 0 2px 0 rgba(255,255,255,.18)}
+.csBJTable.lose{box-shadow:0 0 0 3px rgba(255,77,109,.55),0 0 20px rgba(255,77,109,.3),inset 0 -10px 18px rgba(0,0,0,.35)}
+.csBJDeco{display:flex;justify-content:space-between;align-items:flex-end;height:36px;margin-bottom:6px;pointer-events:none}
+.csBJShoe{width:64px;height:30px;border-radius:8px 8px 4px 4px;position:relative;
+  background:linear-gradient(180deg,#2a1450,#120826);border:2px solid rgba(233,189,88,.55);
+  box-shadow:0 5px 10px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.25)}
+.csBJShoe::after{content:"";position:absolute;top:-7px;left:8px;right:8px;height:9px;border-radius:3px;
+  background:repeating-linear-gradient(90deg,#fffaf0 0 4px,#d9cdb2 4px 8px);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.csBJStack{display:flex;flex-direction:column-reverse;align-items:center;width:44px}
+.csBJStack i{width:42px;height:13px;border-radius:50%;margin-top:-6px;display:block;border:2px dashed rgba(255,255,255,.8);
+  box-shadow:0 2px 4px rgba(0,0,0,.45)}
+.csBJStack i:nth-child(1){background:radial-gradient(circle at 40% 35%,#ff8fa0,#b01e2e)}
+.csBJStack i:nth-child(2){background:radial-gradient(circle at 40% 35%,#7db4ff,#1d4fa3)}
+.csBJStack i:nth-child(3){background:radial-gradient(circle at 40% 35%,#ffe9ad,#c39a47)}
+.csBJLb{color:#cdeeda}
+.csBJLb b{color:#251704;background:linear-gradient(160deg,#ffe6ab,#e9bd58);border:2px solid #fff3cf;
+  border-radius:999px;padding:2px 11px;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.csBJHand{min-height:96px}
+.csCardFace{width:64px;height:90px;border-radius:11px;font-size:21px;
+  background:radial-gradient(120% 90% at 32% 20%,#ffffff,#fff6e2 55%,#e3d3ae);
+  box-shadow:0 10px 18px rgba(0,0,0,.55),inset 0 2px 0 #fff,inset 0 -5px 8px rgba(90,55,15,.18)}
+.csCardSuit{font-size:38px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18))}
+.csCardFace.back{background:
+  repeating-linear-gradient(45deg,rgba(233,189,88,.28) 0 5px,transparent 5px 11px),
+  repeating-linear-gradient(-45deg,rgba(233,189,88,.18) 0 5px,transparent 5px 11px),
+  radial-gradient(circle at 50% 42%,#4a2140,#1c0a18 75%);
+  border:3px solid rgba(233,189,88,.75)}
+.csCardFace.back::after{content:"✦";color:#ffe9ad;font-size:26px;text-shadow:0 0 10px rgba(255,226,122,.8)}
+
+/* بينغو: آلة كرات زجاجية، كرات ملونة بالأعمدة، بطاقة مخرومة، شريط تقدم */
+.csBingoMachine{position:relative;border-radius:20px;padding:16px 10px 12px;overflow:hidden;
+  background:radial-gradient(90% 130% at 50% 0%,rgba(170,225,255,.34),rgba(170,225,255,0) 55%),
+    linear-gradient(180deg,#2b3d5c,#101b2e);
+  border:3px solid rgba(170,225,255,.35);box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -12px 20px rgba(0,0,0,.45),0 8px 18px rgba(0,0,0,.45)}
+.csBingoMachine::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(255,255,255,.06) 26px 28px)}
+.csBingoBall{position:relative;z-index:1;width:38px;height:38px;color:#fff;font-size:13px;
+  background:radial-gradient(circle at 32% 27%,rgba(255,255,255,.95),rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 50% 68%,var(--ballc,#b8862d),rgba(0,0,0,.35) 135%);
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:0 6px 12px rgba(0,0,0,.5),inset 0 -4px 6px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.csBingoBall.rng1{--ballc:#2b6fd6}
+.csBingoBall.rng2{--ballc:#d63a4f}
+.csBingoBall.rng3{--ballc:#e8eef7;color:#20304a;text-shadow:none}
+.csBingoBall.rng4{--ballc:#22a35f}
+.csBingoBall.rng5{--ballc:#8b4fd6}
+.csBingoBall.latest{animation:bingoBallPop .45s ease-out}
+@keyframes bingoBallPop{0%{transform:scale(.4) translateY(-10px)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.csBingoCard{background:linear-gradient(180deg,#263650,#141f33);border:2px dashed rgba(255,255,255,.35);
+  outline:3px solid rgba(0,0,0,.35);box-shadow:0 10px 20px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.12)}
+.csBCell{position:relative}
+.csBCell.hit{animation:bingoCellHit .4s ease-out}
+.csBCell.hit::after{content:"✓";position:absolute;top:1px;inset-inline-end:4px;font-size:10px;font-weight:900;color:#8ff0dd}
+@keyframes bingoCellHit{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.csBingoProg{height:9px;border-radius:999px;background:rgba(255,255,255,.10);margin-top:10px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.12)}
+.csBingoProg i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#37c81e,#ffd23a);
+  transition:width .35s ease-out;box-shadow:0 0 8px rgba(255,210,58,.5)}
+@media (prefers-reduced-motion:reduce){
+  .csWheelWrap.spinning .csWheelPin,.csSlotCabinet.win .csSlotMarquee,.csReel.hit,.csDie.roll,.csBingoBall.latest,.csBCell.hit{animation:none}
+}

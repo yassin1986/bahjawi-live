@@ -59,7 +59,7 @@
       ]
     },
     mount: function(stage, api){
-      var stake = 25, spinning = false, ang = 0, raf = 0, vis = {};
+      var stake = 25, spinning = false, ang = 0, raf = 0, vis = {}, winIdx = -1, histArr = [];
 
       stage.innerHTML =
         '<div class="csWheelWrap">' +
@@ -67,6 +67,7 @@
           '<canvas class="csWheelCanvas" width="660" height="660"></canvas>' +
           '<div class="csWheelCore">🎡</div>' +
         '</div>' +
+        '<div class="csWheelHist"><span class="csWheelHistLbl">' + api.esc(api.tr({ar:"آخر المضاعفات",fr:"Derniers multiplicateurs",en:"Last multipliers"})) + '</span><span data-ui="whist"></span></div>' +
         '<div class="csRow between" style="margin-top:10px">' +
           '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
           '<span class="csP" style="margin:0">🪙 <b data-ui="stake">25</b></span>' +
@@ -80,6 +81,11 @@
       var chipsBox = stage.querySelector("[data-ui=chips]");
       var msg = stage.querySelector("[data-ui=msg]");
       var spinBtn = stage.querySelector("[data-ui=spin]");
+      var whist = stage.querySelector("[data-ui=whist]");
+      function paintHist(){
+        if(!whist) return;
+        whist.innerHTML = histArr.map(function(m){ return '<span class="wheelHistBall ' + (m > 0 ? "w" : "x") + '">' + (m === 0 ? "✕" : "×" + m) + '</span>'; }).join("");
+      }
 
       function paintChips(){
         chipsBox.innerHTML = STAKES.map(function(v){
@@ -93,9 +99,13 @@
         ctx.clearRect(0, 0, 660, 660);
         var step = (Math.PI * 2) / n;
 
-        /* حافة */
+        /* حافة خشبية */
+        var wood = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R);
+        wood.addColorStop(0, "#8a5a33"); wood.addColorStop(0.55, "#603a1c"); wood.addColorStop(0.85, "#3d2310"); wood.addColorStop(1, "#241105");
         ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.fillStyle = "#0b0607"; ctx.fill();
+        ctx.fillStyle = wood; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, R - 2, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,230,171,.55)"; ctx.lineWidth = 3; ctx.stroke();
 
         for(var i = 0; i < n; i++){
           var a0 = ang + i * step - Math.PI / 2 - step / 2;
@@ -105,6 +115,10 @@
           ctx.arc(cx, cy, R - 8, a0, a1);
           ctx.closePath();
           ctx.fillStyle = SEG[i].fill; ctx.fill();
+          var gg = ctx.createRadialGradient(cx, cy, R * 0.28, cx, cy, R - 8);
+          gg.addColorStop(0, "rgba(255,255,255,.20)"); gg.addColorStop(0.55, "rgba(255,255,255,0)"); gg.addColorStop(1, "rgba(0,0,0,.32)");
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R - 8, a0, a1); ctx.closePath();
+          ctx.fillStyle = gg; ctx.fill();
           ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 2; ctx.stroke();
 
           /* النص = المضاعف */
@@ -119,6 +133,15 @@
           ctx.restore();
         }
 
+        /* توهج القطاع الفائز */
+        if(winIdx >= 0){
+          var wa0 = ang + winIdx * step - Math.PI / 2 - step / 2, wa1 = wa0 + step;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R - 8, wa0, wa1); ctx.closePath();
+          ctx.fillStyle = "rgba(255,210,58,.20)"; ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, R - 10, wa0, wa1);
+          ctx.strokeStyle = "#ffe27a"; ctx.lineWidth = 7; ctx.stroke();
+        }
+
         /* حلقات زليج */
         ctx.beginPath(); ctx.arc(cx, cy, R - 8, 0, Math.PI * 2);
         ctx.strokeStyle = "rgba(233,189,88,.85)"; ctx.lineWidth = 5; ctx.stroke();
@@ -126,9 +149,15 @@
         ctx.strokeStyle = "rgba(233,189,88,.55)"; ctx.lineWidth = 2; ctx.stroke();
         for(var k = 0; k < n; k++){
           var ad = ang + k * step - Math.PI / 2 - step / 2;
-          ctx.beginPath();
-          ctx.arc(cx + Math.cos(ad) * (R - 8), cy + Math.sin(ad) * (R - 8), 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = "#fff6e2"; ctx.fill();
+          var px = cx + Math.cos(ad) * (R - 8), py = cy + Math.sin(ad) * (R - 8);
+          ctx.beginPath(); ctx.arc(px + 2, py + 3, 6, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fill();
+          var mg = ctx.createRadialGradient(px - 2, py - 2, 1, px, py, 6.5);
+          mg.addColorStop(0, "#fff3cf"); mg.addColorStop(0.55, "#e9bd58"); mg.addColorStop(1, "#8a6420");
+          ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2);
+          ctx.fillStyle = mg; ctx.fill();
+          ctx.beginPath(); ctx.arc(px - 2, py - 2, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fill();
         }
       }
 
@@ -165,6 +194,8 @@
         }
         spinning = true; spinBtn.disabled = true;
         chipBtns(true);
+        winIdx = -1;
+        var wrapEl = stage.querySelector(".csWheelWrap"); if(wrapEl) wrapEl.classList.add("spinning");
         setMsg("");
         api.sfx("spin");
 
@@ -186,13 +217,15 @@
           var tickIdx = Math.floor(ang / step);
           if(tickIdx !== lastTick){ lastTick = tickIdx; api.sfx("tick"); }
           if(p < 1){ raf = requestAnimationFrame(fr); }
-          else { ang = to % (Math.PI * 2); draw(); done(target, cost, srv); }
+          else { ang = to % (Math.PI * 2); winIdx = target; draw(); done(target, cost, srv); }
         }
         raf = requestAnimationFrame(fr);
       }
 
       function done(idx, cost, srv){
         spinning = false; spinBtn.disabled = false; chipBtns(false);
+        var wrapEl2 = stage.querySelector(".csWheelWrap"); if(wrapEl2) wrapEl2.classList.remove("spinning");
+        histArr.unshift(SEG[idx].m); if(histArr.length > 10) histArr.length = 10; paintHist();
         var m = SEG[idx].m;
         var payout = (srv && srv.payout != null) ? Math.round(Number(srv.payout) || 0) : Math.round(stake * m);
         if(m > 0){

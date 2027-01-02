@@ -60,9 +60,12 @@
       var stake = 25, betId = "over", busy = false, timers = [];
 
       stage.innerHTML =
-        '<div class="csDiceWrap">' +
-          '<div class="csDie" data-die="0">' + faceHtml(6) + '</div>' +
-          '<div class="csDie" data-die="1">' + faceHtml(3) + '</div>' +
+        '<div class="csDiceTable">' +
+          '<div class="csDiceWrap">' +
+            '<div class="csDieCell"><div class="csDie realDie" data-die="0">' + faceHtml(6) + '</div><div class="csDieShadow"></div></div>' +
+            '<div class="csDieCell"><div class="csDie realDie" data-die="1">' + faceHtml(3) + '</div><div class="csDieShadow"></div></div>' +
+          '</div>' +
+          '<div class="csDiceSum" data-ui="sum">' + api.esc(api.tr({ar:"المجموع: —",fr:"Total : —",en:"Total: —"})) + '</div>' +
         '</div>' +
         '<div class="csRow between" style="margin:10px 0 3px">' +
           '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
@@ -80,6 +83,7 @@
       var betsBox = stage.querySelector("[data-ui=bets]");
       var msg = stage.querySelector("[data-ui=msg]");
       var rollBtn = stage.querySelector("[data-ui=roll]");
+      var sumEl = stage.querySelector("[data-ui=sum]");
 
       function paintChips(){
         chipsBox.innerHTML = STAKES.map(function(v){
@@ -89,7 +93,7 @@
       }
       function paintBets(){
         betsBox.innerHTML = BETS.map(function(b){
-          return '<button class="csChip' + (b.id === betId ? " on" : "") + '" type="button" data-bet="' + b.id + '">' +
+          return '<button class="csChip csBetOpt' + (b.id === betId ? " on" : "") + '" type="button" data-bet="' + b.id + '">' +
             api.esc(api.tr(b.name)) + ' ×' + b.pay + '</button>';
         }).join("");
       }
@@ -113,6 +117,7 @@
         }
         rollBtn.disabled = true;
         Array.prototype.forEach.call(stage.querySelectorAll(".csChip"), function(b){ b.disabled = true; });
+        if(sumEl) sumEl.textContent = api.tr({ar:"الزهر يدور…",fr:"Les dés roulent…",en:"Dice rolling…"});
         setMsg("");
         api.sfx("dice");
 
@@ -142,6 +147,7 @@
         busy = false; rollBtn.disabled = false;
         Array.prototype.forEach.call(stage.querySelectorAll(".csChip"), function(b){ b.disabled = false; });
         var sum = d1 + d2, isDbl = d1 === d2;
+        if(sumEl) sumEl.textContent = api.tr({ar:"المجموع",fr:"Total",en:"Total"}) + " " + sum + (isDbl ? " · " + api.tr({ar:"جوج بحال بحال",fr:"Double",en:"Doubles"}) : "");
         var def = BETS.filter(function(b){ return b.id === betId; })[0];
         var won = false;
         if(betId === "over") won = sum > 7;

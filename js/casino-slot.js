@@ -66,10 +66,14 @@
       }).join("");
 
       stage.innerHTML =
-        '<div class="csReels">' +
+        '<div class="csSlotCabinet" data-ui="cabinet">' +
+          '<div class="csSlotMarquee">• BAHJAWI SLOT •</div>' +
+          '<div class="csSlotLever" data-ui="lever"><i></i></div>' +
+          '<div class="csReels"><div class="csSlotPayline"></div>' +
           '<div class="csReel" data-reel="0"><span class="csReelSpin">🫖☕⭐🧿🌙</span><b data-face>☕</b></div>' +
           '<div class="csReel" data-reel="1"><span class="csReelSpin">⭐🧿🌙🫖☕</span><b data-face>⭐</b></div>' +
           '<div class="csReel" data-reel="2"><span class="csReelSpin">🌙☕🧿⭐🫖</span><b data-face>🌙</b></div>' +
+          '</div>' +
         '</div>' +
         '<div class="csRow between" style="margin-top:11px">' +
           '<span class="csP" style="margin:0">' + api.esc(api.t("bet")) + '</span>' +
@@ -87,6 +91,8 @@
       var chipsBox = stage.querySelector("[data-ui=chips]");
       var msg = stage.querySelector("[data-ui=msg]");
       var spinBtn = stage.querySelector("[data-ui=spin]");
+      var cabinet = stage.querySelector("[data-ui=cabinet]");
+      var lever = stage.querySelector("[data-ui=lever]");
 
       function paintChips(){
         chipsBox.innerHTML = STAKES.map(function(v){
@@ -113,6 +119,8 @@
         }
         if(!srv && api.stake(stake) === -1){ setMsg(api.t("stakeErr"), "bad"); return; }
         busy = true; spinBtn.disabled = true; clearHit(); setMsg("");
+        if(cabinet) cabinet.classList.remove("win");
+        if(lever){ lever.classList.add("pull"); timers.push(setTimeout(function(){ lever.classList.remove("pull"); }, 520)); }
         chipsBusy(true);
         api.sfx("spin");
 
@@ -146,12 +154,14 @@
         if(a.id === b.id && b.id === c.id){
           profit = Math.round(stake * a.p3);
           tag = "×" + a.p3;
+          if(cabinet) cabinet.classList.add("win");
           reels.forEach(function(r){ r.classList.add("hit"); });
         }else{
           var pair = (a.id === b.id) ? a : (b.id === c.id) ? b : (a.id === c.id) ? a : null;
           if(pair && pair.p2 > 0){
             profit = Math.round(stake * pair.p2);
             tag = "×" + pair.p2;
+            if(cabinet) cabinet.classList.add("win");
             reels.forEach(function(r, i){
               var f = out[i];
               if(f.id === pair.id) r.classList.add("hit");
