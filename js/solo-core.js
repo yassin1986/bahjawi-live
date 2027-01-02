@@ -298,11 +298,21 @@
 
   function paintHub(){
     var box = $("soloHub"); if(!box) return;
-    var cards = order.map(function(id){
+    var GRADS = [
+      ["#7b2ff7","#2a1450"],["#00b39b","#063a4a"],["#ff5c8a","#5c1030"],["#e9bd58","#9c2b3a"],
+      ["#3a6ea5","#14284a"],["#37c978","#0b4a34"],["#ff7a1a","#8f2d5c"],["#ffb03a","#7a3a06"]
+    ];
+    var ENS = {
+      escape:"Escape Run", fruit:"Fruit Slice", colors:"Color Match", parking:"Parking King",
+      bubbles:"Magic Bubbles", treasure:"Treasure Quest", basket:"Basket King", kingdom:"Kingdom Guard"
+    };
+    var cards = order.map(function(id, ci){
       var m = registry[id];
-      return '<button class="soloCard" type="button" data-solo-open="' + esc(id) + '">' +
-        '<span class="si" aria-hidden="true">' + m.ico + '</span><b>' + esc(m.name) + '</b>' +
-        '<span>' + esc(m.desc) + '</span>' +
+      var gr = GRADS[ci % GRADS.length];
+      return '<button class="soloCard bjTile" type="button" data-solo-open="' + esc(id) + '">' +
+        '<span class="si bjTileArt" style="--t1:' + gr[0] + ';--t2:' + gr[1] + '" aria-hidden="true"><span class="bjTileEmoji">' + m.ico + '</span></span>' +
+        '<b class="bjTileName" dir="ltr">' + esc(ENS[id] || id) + '</b>' +
+        '<span class="bjTileSub">' + esc(m.name) + '</span>' +
         '<span class="sb">🏆 ' + bestOf(id) + ' · مرحلة ' + lvlOf(id) + '</span></button>';
     }).join("");
     box.innerHTML = '<div class="soloHubHead"><h3>🎮 ألعاب فردية</h3><span class="soloFree">دون عملات · دون انتظار</span></div>' +

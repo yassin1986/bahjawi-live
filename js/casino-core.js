@@ -85,7 +85,7 @@ window.CasinoCore = (function(){
     localNote:  { ar:"الرصيد واحد مع الغرفة والهدايا، والرهان والربح يتغيرو فنفس المحفظة. عملات افتراضية فهذا المتصفح، دون شراء وبلا نقود حقيقية.", fr:"Solde unique avec les salles et cadeaux : mises et gains modifient le même portefeuille. Jetons virtuels dans ce navigateur, sans achat ni argent réel.", en:"One balance shared with rooms and gifts: stakes and wins change the same wallet. Virtual coins in this browser, no purchases, no real money." },
     serverTag:  { ar:"خادم ✓", fr:"serveur ✓", en:"server ✓" },
     localTag:   { ar:"محلي تجريبي", fr:"local démo", en:"local demo" },
-    serverNote: { ar:"محفظة الخادم مفعّلة: العجلة والسلوت والروليت والنرد تُسجَّل في الخادم. أما بلاك جاك وبينغو فتبقى في الوضع المحلي التجريبي في هذه المرحلة.", fr:"Portefeuille serveur actif : roue, slot, roulette et dés sont enregistrés côté serveur. Blackjack et bingo restent en mode local démo à ce stade.", en:"Server wallet active: wheel, slot, roulette and dice settle on the server. Blackjack and bingo stay in local demo mode at this stage." },
+    serverNote: { ar:"محفظة الخادم مفعّلة: العجلة والسلوت والروليت والنرد تُسجَّل في الخادم. أما بلاك جاك وبينغو فتبقى في الوضع المحلي التجريبي في هذه المرحلة.", fr:"Portefeuille serveur actif : roue, slot, roulette et dés sont enregistrés côté serveur. Blackjack et bingo restent en mode local démo à ce stade.", en:"Server wallet active: wheel, slot, roulette and dice settle on the server. Blackjack, bingo and Bahjawi Table stay in local demo mode at this stage." },
     serverErr:  { ar:"تعذر الاتصال بالخادم، ما تلعبات حتى جولة وما تقطع والو. أعد المحاولة.", fr:"Serveur injoignable : la manche n'a pas été jouée et rien n'a été débité. Réessaie.", en:"Couldn't reach the server — no round was played and nothing was charged. Try again." },
     bjLocal:    { ar:"تُلعب هذه اللعبة محلياً في المتصفح في هذه المرحلة (تجريبي)، دون تسجيل في الخادم.", fr:"Ce jeu reste local dans le navigateur à ce stade (démo), sans enregistrement serveur.", en:"This game stays local in the browser at this stage (demo), with no server settlement." },
     balance:    { ar:"رصيد بهجاوي", fr:"Solde Bahjawi", en:"Bahjawi balance" },
@@ -288,8 +288,8 @@ window.CasinoCore = (function(){
       '<ul class="csRules">';
     arr.forEach(function(line){ h += '<li>' + esc(line) + '</li>'; });
     h += '</ul><p class="csSheetNote">' + esc(t("coinsNote")) + '</p>' +
-      (((cur.id === "blackjack" || cur.id === "bingo")) ? '<p class="csSheetNote">' + esc(t("bjLocal")) + '</p>' : '') +
-      ((srvMode() && cur.id !== "blackjack" && cur.id !== "bingo") ? '<p class="csSheetNote">' + esc(t("serverNote")) + '</p>' : '') +
+      (((cur.id === "blackjack" || cur.id === "bingo" || cur.id === "fruitwheel")) ? '<p class="csSheetNote">' + esc(t("bjLocal")) + '</p>' : '') +
+      ((srvMode() && cur.id !== "blackjack" && cur.id !== "bingo" && cur.id !== "fruitwheel") ? '<p class="csSheetNote">' + esc(t("serverNote")) + '</p>' : '') +
       '<button class="csBtn primary" type="button" data-cs="sheetStart">' + esc(t("start")) + '</button>' +
       '</div></div>';
     return h;
@@ -309,16 +309,26 @@ window.CasinoCore = (function(){
   }
 
   /* ---------- الرسم ---------- */
+  var TILE_GRADS = {
+    wheel:["#7b2ff7","#2a1450"], fruitwheel:["#ff7a1a","#8f2d5c"], slot:["#e9bd58","#9c2b3a"],
+    roulette:["#00b39b","#063a4a"], blackjack:["#3a6ea5","#14284a"], dice:["#ff5c8a","#5c1030"],
+    bingo:["#37c978","#0b4a34"]
+  };
+  var TILE_EN = {
+    wheel:"Lucky Wheel", fruitwheel:"Bahjawi Table", slot:"Bahjawi Slot",
+    roulette:"Roulette", blackjack:"Blackjack", dice:"Dice", bingo:"Bingo"
+  };
   function gameCard(g){
     var badge = g.type === "group"
       ? '<span class="csBadge group">👥 ' + esc(t("group")) + '</span>'
       : '<span class="csBadge solo">👤 ' + esc(t("solo")) + '</span>';
-    return '<button class="csCard" type="button" data-cs="open" data-g="' + esc(g.id) + '">' +
-      '<span class="csCardArt" aria-hidden="true">' + (g.art || g.ico || "🎲") + '</span>' +
-      '<span class="csCardTx"><b>' + esc(tr(g.name)) + '</b>' +
-        '<i>' + esc(tr(g.tag || "")) + '</i></span>' +
+    var gr = TILE_GRADS[g.id] || ["#5b2a86","#2a1450"];
+    var en = TILE_EN[g.id] || g.id;
+    return '<button class="csCard bjTile" type="button" data-cs="open" data-g="' + esc(g.id) + '">' +
+      '<span class="csCardArt bjTileArt" style="--t1:' + gr[0] + ';--t2:' + gr[1] + '" aria-hidden="true"><span class="bjTileEmoji">' + (g.art || g.ico || "🎲") + '</span></span>' +
+      '<span class="csCardTx bjTileName" dir="ltr">' + esc(en) + '</span>' +
+      '<span class="bjTileSub">' + esc(tr(g.name)) + '</span>' +
       badge +
-      '<span class="csCardGo">' + esc(t("play")) + ' ›</span>' +
     '</button>';
   }
 

@@ -446,10 +446,24 @@
     return '<div class="rhSec"><span class="rhSecIco" aria-hidden="true">' + ico + '</span><b>' + E(title) +
       '</b><span>' + E(sub) + '</span></div>';
   }
-  function rhTile(cls, ico, name, sub, attrs, on){
-    return '<button class="gamesItem' + (on ? " on" : "") + '" type="button" ' + attrs + '>' +
-      '<span class="gi rhIco ' + cls + '" aria-hidden="true">' + ico + '</span>' +
-      '<span class="gn">' + E(name) + '</span><span class="gc">' + E(sub || "") + '</span></button>';
+  var RH_GRADS = [
+    ["#7b2ff7","#2a1450"],["#00b39b","#063a4a"],["#e9bd58","#9c2b3a"],["#ff7a1a","#8f2d5c"],
+    ["#3a6ea5","#14284a"],["#37c978","#0b4a34"],["#ff5c8a","#5c1030"],["#ffb03a","#7a3a06"]
+  ];
+  var RH_EN = {
+    xo:"XO Game", quiz:"Quiz", dom:"Domino", draw:"Drawing", ludo:"Ludo", hc:"Cards", sp:"Speed",
+    escape:"Escape Run", fruit:"Fruit Slice", colors:"Color Match", parking:"Parking King",
+    bubbles:"Magic Bubbles", treasure:"Treasure Quest", basket:"Basket King", kingdom:"Kingdom Guard"
+  };
+  var rhGradIdx = 0;
+  function rhTile(cls, ico, name, sub, attrs, on, enName){
+    rhGradIdx = (rhGradIdx + 1) % RH_GRADS.length;
+    var gr = RH_GRADS[rhGradIdx];
+    var en = enName || name;
+    return '<button class="gamesItem bjTile' + (on ? " on" : "") + '" type="button" ' + attrs + '>' +
+      '<span class="bjTileArt" style="--t1:' + gr[0] + ';--t2:' + gr[1] + '" aria-hidden="true"><span class="bjTileEmoji">' + ico + '</span></span>' +
+      '<span class="bjTileName" dir="ltr">' + E(en) + '</span>' +
+      '<span class="bjTileSub">' + E(name) + '</span></button>';
   }
   function paintRoomRadios(body, hint){
     var radios = (typeof APP_RADIOS !== "undefined" && APP_RADIOS) ? APP_RADIOS : [];
@@ -480,10 +494,11 @@
     });
     if(roomHubTab === "radio"){ paintRoomRadios(body, hint); return; }
     var list = (typeof APP_GAMES !== "undefined" && APP_GAMES) ? APP_GAMES : [];
+    rhGradIdx = -1;
     var h = rhSec("👥", "ألعاب الغرفة", "مع الأصدقاء · أي واحد يستطيع يبدا");
     h += '<div class="rhGrid">' + list.map(function(g){
       return rhTile("grp", g.ico, TT(g.nameKey, GAME_AR[g.key] || g.key), TT(g.subKey, ""),
-        'data-gamespick="' + E(g.key) + '"', app.selGame === g.key);
+        'data-gamespick="' + E(g.key) + '"', app.selGame === g.key, RH_EN[g.key] || g.key);
     }).join("") + '</div>';
     /* الألعاب الفردية: نفس الريجستري ديال solo-core */
     var soloIds = (window.BJSolo && BJSolo.ids) ? BJSolo.ids() : [];
@@ -493,7 +508,7 @@
         var m = BJSolo.meta ? BJSolo.meta(id) : null; if(!m) return "";
         var sub = m.desc || "";
         try{ if(BJSolo.best) sub = "🏆 " + BJSolo.best(id); }catch(e){}
-        return rhTile("solo", m.ico, m.name, sub, 'data-roomhub-solo="' + E(id) + '"', false);
+        return rhTile("solo", m.ico, m.name, sub, 'data-roomhub-solo="' + E(id) + '"', false, RH_EN[id] || id);
       }).join("") + '</div>';
     }
     /* الكازينو: نفس الريجستري ديال CasinoCore (نفس كوينز بهجاوي الموحدة) */
@@ -504,7 +519,8 @@
         h += '<div class="rhGrid">' + cs.map(function(g){
           var nm = g.id, tg = "";
           try{ nm = CasinoCore.tr(g.name) || g.id; tg = CasinoCore.tr(g.tag || ""); }catch(e){}
-          return rhTile("cas", g.art || g.ico || "🎲", nm, tg, 'data-roomhub-casino="' + E(g.id) + '"', false);
+          var enNm = ""; try{ enNm = (g.name && (g.name.en || "")) || g.id; }catch(e){ enNm = g.id; }
+          return rhTile("cas", g.art || g.ico || "🎲", nm, tg, 'data-roomhub-casino="' + E(g.id) + '"', false, enNm);
         }).join("") + '</div>';
       }
     }

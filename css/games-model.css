@@ -1,0 +1,157 @@
+/* =============================================================
+   BAHJAWI GAMES · شبكة الألعاب بنموذج «ألعاب ترفيهية»
+   بلاطات مربعة ملونة بهوية بهجاوي (بنفسجي/دهبي)، اسم اللعبة
+   تحت البلاطة، 4 أعمدة فالهاتف بحال النموذج. طبقة إضافة فقط:
+   ما كتمسّش منطق اللعب ولا الصوت ولا المحفظة.
+   ============================================================= */
+
+/* ---------- بلاطة مشتركة ---------- */
+.bjTile{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;margin:0;
+  font-family:inherit;color:inherit;cursor:pointer;text-align:center;min-width:0}
+.bjTile:active .bjTileArt{transform:scale(.94)}
+.bjTileArt{position:relative;width:100%;aspect-ratio:1/1;border-radius:20px;overflow:hidden;
+  display:grid;place-items:center;font-size:clamp(28px,9vw,40px);line-height:1;
+  border:2px solid rgba(243,201,105,.75);
+  background:linear-gradient(155deg,var(--t1,#5b2a86),var(--t2,#2a1450));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -10px 18px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.45);
+  transition:transform .12s}
+.bjTileArt::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.38),transparent 60%)}
+.bjTileArt .bjTileEmoji{filter:drop-shadow(0 5px 8px rgba(0,0,0,.55));transform:translateY(-2px)}
+.bjTileName{display:block;width:100%;font-size:10.5px;font-weight:800;line-height:1.25;color:#f6ecd9;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bjTileSub{display:block;width:100%;font-size:8.5px;line-height:1.3;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bjTile.on .bjTileArt{border-color:#ffe9ad;box-shadow:0 0 0 3px rgba(233,189,88,.35),0 6px 16px rgba(0,0,0,.45)}
+
+/* ---------- ورقة الألعاب داخل الغرفة (النموذج) ---------- */
+#gamesSheet .gsTop{background:rgba(255,255,255,.03)}
+#gamesSheetGrid .rhGrid{grid-template-columns:repeat(4,1fr);gap:12px 10px}
+#gamesSheetGrid .rhSec{margin:16px 2px 10px}
+#gamesSheetGrid .rhSec:first-child{margin-top:4px}
+#gamesSheetGrid .rhSec b{font-size:14px;color:#fff3d2}
+#gamesSheetGrid .gamesItem{background:none;border:0;padding:0}
+#gamesSheetGrid .gamesItem .gn{display:none}
+#gamesSheetGrid .gamesItem .gc{display:none}
+
+/* ---------- مركز الكازينو ---------- */
+#vCasino .csGrid{grid-template-columns:repeat(4,1fr);gap:12px 10px}
+#vCasino .csCard{background:none;border:0;padding:0;overflow:visible;align-items:center;text-align:center;gap:4px}
+#vCasino .csCard::before{display:none}
+#vCasino .csCardArt{width:100%}
+#vCasino .csCardTx{align-items:center}
+#vCasino .csCardTx i{font-size:8.5px}
+#vCasino .csBadge{align-self:center}
+#vCasino .csCardGo{display:none}
+@media (max-width:360px){#vCasino .csGrid{grid-template-columns:repeat(4,1fr);gap:10px 8px}}
+
+/* ---------- الألعاب الفردية ---------- */
+#soloHub .soloGrid{grid-template-columns:repeat(4,1fr);gap:12px 10px}
+#soloHub .soloCard{background:none;border:0;padding:0;min-height:0;align-items:center;text-align:center;gap:4px}
+#soloHub .soloCard .si{width:100%}
+#soloHub .soloCard b{font-size:10.5px;color:#f6ecd9;text-align:center}
+#soloHub .soloCard>span:not(.sb){display:none}
+#soloHub .soloCard .sb{font-size:8.5px;margin-top:0;text-align:center}
+@media (max-width:360px){#soloHub .soloGrid{gap:10px 8px}}
+
+/* ---------- قائمة ألعاب الغرف (صفحة الألعاب) ---------- */
+#gamesList .glIco{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:30px;flex:none;
+  border:2px solid rgba(243,201,105,.65);
+  background:linear-gradient(155deg,var(--t1,#5b2a86),var(--t2,#2a1450));
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 6px 14px rgba(0,0,0,.4)}
+
+/* =============================================================
+   لعبة «طاولة بهجاوي» (عجلة الأكل) — نفس روح النموذج:
+   مشهد سماوي، بيوت حول العجلة بمضاعفات، عدّاد فالوسط،
+   لوحة حمراء سفلية: نتيجة، شرائح رهان، رصيد، زر تلقائي.
+   ============================================================= */
+.fwScene{border-radius:20px;overflow:hidden;border:1px solid rgba(243,201,105,.5);
+  background:linear-gradient(180deg,#57b7e8 0%,#8fd0f2 45%,#cdeffd 78%,#fff3cf 130%);
+  position:relative}
+.fwTop{display:flex;align-items:center;justify-content:space-between;padding:9px 12px 0}
+.fwRound{font-size:12px;font-weight:800;color:#123a52;background:rgba(255,255,255,.75);
+  border-radius:999px;padding:4px 11px}
+.fwHot{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;color:#5b1602;
+  background:linear-gradient(160deg,#ffb03a,#ff7a1a);border-radius:999px;padding:4px 10px}
+.fwWheel{position:relative;width:min(350px,88vw);aspect-ratio:1/1;margin:2px auto 0}
+.fwRing{position:absolute;inset:0;transition:transform 3.6s cubic-bezier(.12,.72,.08,1);will-change:transform}
+.fwHouse{position:absolute;width:31%;transform:translate(-50%,-50%);text-align:center;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;background:none;border:0;padding:0;font-family:inherit}
+.fwHouseBody{position:relative;border-radius:999px 999px 14px 14px/46% 46% 14px 14px;
+  background:linear-gradient(180deg,#f3dfba,#d9b77e 55%,#b98d52);
+  border:2px solid rgba(90,55,15,.55);padding:15% 4% 9%;
+  box-shadow:0 6px 12px rgba(10,50,80,.35),inset 0 2px 0 rgba(255,255,255,.6)}
+.fwHouseBody::after{content:"";display:block;margin:4% auto 0;width:52%;height:.32em;border-radius:0 0 999px 999px;
+  background:rgba(90,55,15,.28)}
+.fwHouse.sel .fwHouseBody{border-color:#ff7a1a;box-shadow:0 0 0 3px rgba(255,160,60,.55),0 6px 12px rgba(10,50,80,.35)}
+.fwFood{position:absolute;top:-34%;left:50%;transform:translateX(-50%);font-size:clamp(24px,8vw,36px);line-height:1;
+  filter:drop-shadow(0 4px 5px rgba(0,0,0,.35));z-index:2}
+.fwMult{display:block;font-size:clamp(11px,3.4vw,15px);font-weight:900;color:#8a5a00;letter-spacing:.2px}
+.fwName{display:block;font-size:8.5px;font-weight:800;color:#5b3a12;white-space:nowrap}
+.fwBet{position:absolute;top:-14%;inset-inline-end:-8%;z-index:3;min-width:30px;height:30px;padding:0 6px;
+  border-radius:999px;display:grid;place-items:center;font-size:10.5px;font-weight:900;color:#251704;
+  background:linear-gradient(160deg,#ffe6ab,#e9bd58);border:2px solid #fff3cf;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.fwHotTag{position:absolute;top:-16%;left:52%;z-index:3;background:#e0342b;color:#fff;font-size:9px;font-weight:900;
+  border-radius:6px;padding:2px 6px;transform:rotate(6deg);box-shadow:0 3px 7px rgba(0,0,0,.3)}
+.fwCore{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26%;aspect-ratio:1/1;
+  border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:radial-gradient(circle at 35% 28%,#fff6dd,#e9bd58 58%,#a97b1e);border:3px solid #fff3cf;
+  box-shadow:0 8px 18px rgba(10,50,80,.4);z-index:4;pointer-events:none}
+.fwCoreEmoji{font-size:clamp(20px,6.5vw,30px);line-height:1}
+.fwCoreCount{font-size:clamp(13px,4vw,18px);font-weight:900;color:#5b1602;line-height:1}
+.fwPin{position:absolute;top:-1%;left:50%;transform:translateX(-50%);z-index:5;width:0;height:0;
+  border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid #e0342b;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+/* اللوحة السفلية الحمراء */
+.fwPanel{background:linear-gradient(180deg,#cf2b3d,#9c1626);border-radius:20px 20px 0 0;margin-top:8px;
+  padding:12px 12px calc(14px + env(safe-area-inset-bottom))}
+.fwCards{display:flex;gap:8px}
+.fwCard{flex:1;min-width:0;background:linear-gradient(180deg,#fff8ea,#f3e2bd);border-radius:14px;
+  padding:8px 10px;display:flex;align-items:center;gap:8px;color:#4a1608}
+.fwCard .fwCardIco{font-size:20px;flex:none}
+.fwCard b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fwCard span{display:block;font-size:10px;color:#7a4a22;font-weight:700}
+.fwDots{flex:none;font-size:16px;color:#b98d52}
+.fwResultHead{display:flex;align-items:center;gap:6px;margin:12px 2px 7px;color:#ffe9ec;font-size:11px;font-weight:800}
+.fwNew{font-size:8px;font-weight:900;background:#ffd23a;color:#5b1602;border-radius:5px;padding:2px 6px}
+.fwResults{display:flex;gap:6px;flex-wrap:wrap;min-height:36px}
+.fwRes{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;
+  background:radial-gradient(circle at 35% 30%,#fff8ea,#ecd9ae);border:2px solid rgba(255,255,255,.7);
+  box-shadow:inset 0 2px 4px rgba(255,255,255,.8)}
+.fwResEmpty{color:rgba(255,255,255,.55);font-size:11px;font-weight:700;align-self:center}
+.fwChipsRow{display:flex;gap:8px;margin-top:12px}
+.fwChip{flex:1;font-family:inherit;cursor:pointer;border:2px solid rgba(255,190,205,.85);color:#fff;
+  background:linear-gradient(180deg,#ff7d9c,#e0345e);border-radius:16px 16px 20px 20px;padding:8px 2px 9px;
+  font-size:13px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:1px;
+  box-shadow:0 5px 0 #8f1626,0 8px 14px rgba(0,0,0,.3)}
+.fwChip small{font-size:13px;line-height:1}
+.fwChip.on{border-color:#ffe9ad;background:linear-gradient(180deg,#ffd23a,#e9a33a);color:#4a1602;
+  box-shadow:0 5px 0 #8f5a10,0 8px 14px rgba(0,0,0,.3)}
+.fwChip:active{transform:translateY(2px)}
+.fwBottom{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+.fwBal{flex:1.2;display:flex;align-items:center;gap:7px;background:rgba(255,248,234,.95);color:#4a1608;
+  border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;min-width:0}
+.fwBal b{font-variant-numeric:tabular-nums}
+.fwProfit{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,248,234,.95);
+  color:#4a1608;border-radius:999px;padding:7px 10px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.fwAuto{flex:1;font-family:inherit;cursor:pointer;border:0;border-radius:999px;font-size:15px;font-weight:900;color:#0d3d12;
+  background:linear-gradient(180deg,#9dff57,#37c81e);box-shadow:0 5px 0 #177a0c,0 8px 14px rgba(0,0,0,.3);min-height:46px}
+.fwAuto.on{background:linear-gradient(180deg,#ffd23a,#e9a33a);color:#4a1602;box-shadow:0 5px 0 #8f5a10}
+.fwAuto:active{transform:translateY(2px)}
+.fwActions{display:flex;gap:8px;margin-top:11px}
+.fwAct{flex:1;font-family:inherit;cursor:pointer;border-radius:14px;min-height:44px;font-size:13px;font-weight:900;
+  border:2px solid rgba(255,233,236,.7);background:rgba(255,255,255,.14);color:#fff}
+.fwAct.primary{background:linear-gradient(180deg,#ffe6ab,#e9bd58);color:#251704;border-color:#ffe9ad;
+  box-shadow:0 5px 0 #8f5a10}
+.fwAct:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.fwMsg{min-height:22px;text-align:center;font-size:13px;font-weight:900;color:#ffe9ad;padding-top:9px}
+.fwMsg.good{color:#b6ff9e}
+.fwMsg.bad{color:#ffc2cd}
+.fwNote{font-size:10px;color:rgba(255,255,255,.75);text-align:center;line-height:1.7;margin-top:8px}
+@media (max-width:360px){
+  #gamesSheetGrid .rhGrid{gap:10px 8px}
+  .fwChip{font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fwRing{transition-duration:.8s}
+}

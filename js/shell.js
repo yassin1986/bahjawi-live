@@ -359,8 +359,11 @@ function renderGamesTab(){
           '<p class="hint" style="margin:5px 0 0">' + esc(t("gamesLibSub")) + '</p></div><div class="gLib">';
   APP_GAMES.forEach(function(g){
     var m = meta[g.key] || { p:"2-4", chip:"glParty", ico:g.ico };
+    var GL_GRADS = [["#7b2ff7","#2a1450"],["#00b39b","#063a4a"],["#e9bd58","#9c2b3a"],["#ff7a1a","#8f2d5c"],["#3a6ea5","#14284a"],["#37c978","#0b4a34"],["#ff5c8a","#5c1030"]];
+    var _gi = APP_GAMES.indexOf(g);
+    var _gr = GL_GRADS[(_gi < 0 ? 0 : _gi) % GL_GRADS.length];
     h += '<div class="glCard">' +
-      '<div class="glIco" aria-hidden="true">' + m.ico + '</div>' +
+      '<div class="glIco" style="--t1:' + _gr[0] + ';--t2:' + _gr[1] + '" aria-hidden="true">' + m.ico + '</div>' +
       '<div class="glBody"><p class="glName">' + esc(t(g.nameKey)) + '</p>' +
         '<p class="glDesc">' + esc(t(g.subKey)) + '</p>' +
         '<div class="glMeta"><span class="chip">' + esc(t("glPlayers", { n:m.p })) + '</span>' +
@@ -375,6 +378,20 @@ function renderGamesTab(){
   });
   h += '</div>';
   box.innerHTML = h;
+  /* بلاطات الكازينو بنفس شبكة النموذج */
+  var ch = $("casinoHub");
+  if(ch && window.CasinoCore && CasinoCore.list){
+    var GR = { wheel:["#7b2ff7","#2a1450"], fruitwheel:["#ff7a1a","#8f2d5c"], slot:["#e9bd58","#9c2b3a"], roulette:["#00b39b","#063a4a"], blackjack:["#3a6ea5","#14284a"], dice:["#ff5c8a","#5c1030"], bingo:["#37c978","#0b4a34"] };
+    ch.innerHTML = CasinoCore.list().map(function(g){
+      var gr = GR[g.id] || ["#5b2a86","#2a1450"];
+      var en = (g.name && g.name.en) || g.id;
+      var nm = ""; try{ nm = CasinoCore.tr(g.name) || g.id; }catch(e){ nm = g.id; }
+      return '<button class="bjTile" type="button" data-casino-open="' + esc(g.id) + '">' +
+        '<span class="bjTileArt" style="--t1:' + gr[0] + ';--t2:' + gr[1] + '" aria-hidden="true"><span class="bjTileEmoji">' + (g.art || g.ico || "🎲") + '</span></span>' +
+        '<span class="bjTileName" dir="ltr">' + esc(en) + '</span>' +
+        '<span class="bjTileSub">' + esc(nm) + '</span></button>';
+    }).join("");
+  }
 }
 
 /* ---------- لائحة الغرف الحقيقية ----------
@@ -593,6 +610,15 @@ function paintNav(){
   var um = $("uxMsgBtn");
   if(um) um.classList.toggle("on", app.screen === "msgs");
 }
+document.addEventListener("click", function(ev){
+  var el = ev.target && ev.target.closest ? ev.target.closest("[data-casino-open]") : null;
+  if(!el) return;
+  var id = el.getAttribute("data-casino-open");
+  try{ goTab("casino"); }catch(e){}
+  setTimeout(function(){
+    try{ if(window.CasinoCore && CasinoCore.open) CasinoCore.open(id); }catch(e){}
+  }, 60);
+});
 function goTab(tab){
   if(TABS.indexOf(tab) === -1) return;
   if(app.code){ /* داخل غرفة: أرجعو إلى الغرفة، ما كنخلطوش الحالات */
