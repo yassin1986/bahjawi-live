@@ -225,3 +225,10 @@
 .fwFood{top:-24%;font-size:13cqw}
 .fwMult{bottom:16%}
 .fwMedal{width:34%;bottom:-9%}
+/* v5 (0102): عجلة أكبر وبيوت بفراغات + باب مقوس */
+.fwWheel{width:min(430px,97vw);margin-top:44px}
+.fwHouse{width:21%}
+.fwHouseBody::before{left:33%;right:33%;top:42%;height:38%;border-radius:999px 999px 4px 4px;background:rgba(90,55,15,.3);box-shadow:inset 0 0 0 2px rgba(90,55,15,.25)}
+.fwPaws{bottom:5%}
+.fwFood{top:-16%;font-size:11cqw}
+.fwMult{bottom:12%}
