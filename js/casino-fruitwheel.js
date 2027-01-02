@@ -18,7 +18,7 @@
     { id:"tajine",   e:"🥘", mult:45, w:2,  hot:true,  name:{ar:"طاجين",fr:"Tajine",en:"Tajine"} },
     { id:"couscous", e:"🍛", mult:25, w:3,  name:{ar:"كسكس",fr:"Couscous",en:"Couscous"} },
     { id:"harira",   e:"🍲", mult:15, w:6,  name:{ar:"حريرة",fr:"Harira",en:"Harira"} },
-    { id:"tea",      e:"🫖", mult:10, w:9,  name:{ar:"أتاي بالنعناع",fr:"Thé à la menthe",en:"Mint Tea"} },
+    { id:"tea",      e:"🍵", mult:10, w:9,  name:{ar:"أتاي بالنعناع",fr:"Thé à la menthe",en:"Mint Tea"} },
     { id:"dates",    e:"🌰", mult:5,  w:16, name:{ar:"تمر",fr:"Dattes",en:"Dates"} },
     { id:"orange",   e:"🍊", mult:5,  w:16, name:{ar:"برتقال",fr:"Orange",en:"Orange"} },
     { id:"olives",   e:"🫒", mult:5,  w:16, name:{ar:"زيتون",fr:"Olives",en:"Olives"} },
@@ -28,6 +28,8 @@
   SECTORS.forEach(function(s, i){ for(var k = 0; k < s.w; k++) BAG.push(i); });
   function pickSector(){ return BAG[Math.floor(Math.random() * BAG.length)]; }
   var STAKES = [10, 25, 50, 100];
+
+  var LION_SVG = "<svg class='fwLion' viewBox='0 0 100 100' aria-hidden='true'><circle cx='50' cy='52' r='45' fill='#c97a26'/><circle cx='50' cy='10' r='10' fill='#c97a26'/><circle cx='82' cy='22' r='10' fill='#e09a3a'/><circle cx='90' cy='50' r='10' fill='#c97a26'/><circle cx='82' cy='80' r='10' fill='#e09a3a'/><circle cx='62' cy='93' r='10' fill='#c97a26'/><circle cx='38' cy='93' r='10' fill='#e09a3a'/><circle cx='18' cy='80' r='10' fill='#c97a26'/><circle cx='10' cy='50' r='10' fill='#e09a3a'/><circle cx='18' cy='22' r='10' fill='#c97a26'/><circle cx='27' cy='36' r='9' fill='#e8a94e'/><circle cx='73' cy='36' r='9' fill='#e8a94e'/><ellipse cx='50' cy='56' rx='28' ry='26' fill='#f4c98b'/><ellipse cx='50' cy='70' rx='13' ry='9' fill='#ffe3b3'/><ellipse cx='33' cy='65' rx='5' ry='3' fill='#f2a18a' opacity='.55'/><ellipse cx='67' cy='65' rx='5' ry='3' fill='#f2a18a' opacity='.55'/><path d='M21 47 Q23 15 50 13 Q77 15 79 47 L72 60 Q50 39 28 60 Z' fill='#ffffff' opacity='.97'/><path d='M25 33 Q50 19 75 33' stroke='#1c1c1c' stroke-width='5' fill='none' stroke-linecap='round'/><path d='M34 49 Q40 46 46 49' stroke='#34200e' stroke-width='2' fill='none'/><path d='M54 49 Q60 46 66 49' stroke='#34200e' stroke-width='2' fill='none'/><circle cx='40' cy='57' r='3.2' fill='#34200e'/><circle cx='60' cy='57' r='3.2' fill='#34200e'/><ellipse cx='50' cy='67' rx='5' ry='3.6' fill='#8a4b2a'/><path d='M50 70 Q50 76 43 77 M50 70 Q50 76 57 77' stroke='#34200e' stroke-width='2' fill='none' stroke-linecap='round'/></svg>";
 
   CasinoCore.register({
     id: "fruitwheel",
@@ -78,9 +80,16 @@
           '<span class="fwFood" aria-hidden="true">' + s.e + '</span>' +
           (s.hot ? '<span class="fwHotTag">HOT</span>' : '') +
           '<span class="fwBet" data-fwb="' + s.id + '" hidden></span>' +
-          '<span class="fwHouseBody"><span class="fwMult">×' + s.mult + '</span>' +
-          '<span class="fwName">' + api.esc(api.tr(s.name)) + '</span></span></button>';
+          '<span class="fwHouseBody"><span class="fwPaws" aria-hidden="true">🐾🐾</span></span>' +
+          '<span class="fwMult">×' + s.mult + '</span>' +
+          '<span class="fwName">' + api.esc(api.tr(s.name)) + '</span></button>';
       }
+      var spokes = SECTORS.map(function(s, i){
+        var a2 = (-90 + i * 45) * Math.PI / 180;
+        var sx = (50 + 36 * Math.cos(a2)).toFixed(1), sy = (50 + 36 * Math.sin(a2)).toFixed(1);
+        var mx = (50 + 20 * Math.cos(a2)).toFixed(1), my = (50 + 20 * Math.sin(a2)).toFixed(1);
+        return '<line x1="50" y1="50" x2="' + sx + '" y2="' + sy + '" stroke="#a8732f" stroke-width="3.2" stroke-linecap="round"/><circle cx="' + mx + '" cy="' + my + '" r="1.8" fill="#7a4a12"/>';
+      }).join("");
       var houses = SECTORS.map(houseHtml).join("");
       var chips = STAKES.map(function(v){
         return '<button class="fwChip' + (v === chip ? " on" : "") + '" type="button" data-chip="' + v + '">' +
@@ -89,11 +98,12 @@
 
       stage.innerHTML =
         '<div class="fwScene">' +
+          '<span class="fwCloud c1" aria-hidden="true"></span><span class="fwCloud c2" aria-hidden="true"></span><span class="fwCloud c3" aria-hidden="true"></span>' +
           '<div class="fwTop"><span class="fwRound" data-ui="round">الجولة: 0</span>' +
           '<span class="fwHot">🔥 طاجين ×45 HOT</span></div>' +
           '<div class="fwWheel"><div class="fwPin"></div>' +
-            '<div class="fwRing" data-ui="ring">' + houses + '</div>' +
-            '<div class="fwCore"><span class="fwCoreEmoji">🦁</span><span class="fwCoreCount" data-ui="count"></span></div>' +
+            '<div class="fwRing" data-ui="ring"><svg class="fwSpokes" viewBox="0 0 100 100" aria-hidden="true">' + spokes + '</svg>' + houses + '</div>' +
+            '<div class="fwCore">' + LION_SVG + '<span class="fwMedal"><span class="fwCoreCount" data-ui="count"></span></span></div>' +
           '</div>' +
           '<div class="fwPanel">' +
             '<div class="fwCards">' +
