@@ -26,3 +26,12 @@ Bahjawi adaptation (original assets only, no third-party art/names copied):
 
 Checks: node --check on all edited JS. Browser simulation screenshots pending in
 the task report (hub + fruitwheel). Real-phone verdict remains Yassine's.
+
+## تحقق المتصفح (محاكاة فقط) — 2 Jan 2027
+- المعاينة تفتح على sha 9691975 (branch preview/games0102-model): CasinoCore يسجل [wheel, fruitwheel, slot, roulette, blackjack, dice, bingo].
+- مركز الكازينو: 7 بلاطات بنفس شكل النموذج (مربعة ملونة، اسم EN تحتها + اسم عربي) — لقطة games0102-casino-hub.png.
+- طاولة بهجاوي: 8 بيوت مغربية ×45/×25/×15/×10/×5 (طاجين HOT، كسكس، حريرة، أتاي، تمر، برتقال، زيتون، عسل) — لقطة games0102-fruitwheel.png.
+- جولة محاكاة كاملة: رهانات tajine 50 + tea 50 + dates 25 = 125، دوّر → زيتون ×5 خسارة −125، الرصيد 500→375 مرة وحدة، أربح اليوم −125، السجل تسجل الجولة. PASS في المحاكاة.
+- صفحة الألعاب: 8 ألعاب فردية ببلاطات ظاهرة (بعد إصلاح قاعدة CSS كانت تخفيها)، 7 ألعاب جماعية، قسم كازينو 7 بلاطات قابل للفتح — لقطة games0102-games-tab2.png.
+- ملحوظة كاش: روابط githack بالفرع قد تعرض نسخة قديمة مدة؛ الرابط المثبّت بالـ SHA هو المضمون.
+- الدخول الحقيقي بحساب وتلفون ياسين لم يُجرَّب هنا (بوابة الدخول)؛ الحكم النهائي بتلفونه. طاولة بهجاوي تسوّى محلياً فالمتصفح بحال blackjack/bingo فهاد المرحلة.
