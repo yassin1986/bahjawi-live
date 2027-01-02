@@ -52,3 +52,18 @@ the task report (hub + fruitwheel). Real-phone verdict remains Yassine's.
 - الشرائح على مستوى الكازينو كامل ولات شرائح بوكر دائرية بحواف بيضاء متقطعة بألوان (زرقاء/خضراء/حمراء/كحلة)، والزر المختار عندو حلقة ذهبية.
 - منطق اللعب ما تبدلش: نفس الدفعات (×36 رقم، ×3 دزينة، ×2 خارجي)، نفس الشرائح 10/25/50/100، نفس التسوية فالخادم/التجريبي. التحقق فالمتصفح (محاكاة، بوابة الدخول مخفية محليا للتصوير فقط): لقطة خاملة rou0102real-idle.png (37 جيبا + 37 رقم + كرة على المسار)؛ جولة أولى رهان أحمر 25 → 34 ربح +25 (500→525)؛ جولة ثانية من نفس الجلسة رهان أسود 25 → 31 ربح +25 (525→550)، الكرة استقرت فجيب 31 المتلألئ والخلية 31 تلألات وشريط آخر الأرقام فيه 31 — لقطة rou0102real-settled31.png. السجل (bj_casino_v1) سجل الجولتين بخصم/دفع مرة وحدة لكل جولة.
 - الدخول الحقيقي بحساب وتلفون ياسين ما تجربوش هنا؛ الحكم النهائي بتلفونه.
+
+## v7 better-graphics round (2027-01-02) — preview only, code a9aa318e19ea5210820f70c739eaf1c0f8e8c7ae
+Base: live f90666e. Branch: preview/games0102-v7better. No live publish, no production SQL, no sound/wallet/price/balance changes. Stakes/payouts unchanged.
+Changes: games-model.css v7 layer (felt texture + gold centre ring on dice/blackjack/roulette tables, tile float/glow, slot bulb row ::before); casino-wheel.js rim bulbs in draw(); casino-slot.js coin tray markup; index cache versions real0102v7/allreal0102v7 for changed files only.
+Browser simulation on exact sha a9aa318 (login gate hidden locally in-browser only for screenshots, no product change; local/demo balance chain in one fresh browser profile, carried from earlier same-origin rounds):
+- wheel PASS sim: 600->575, stake 25 lost (X), history shows X, one record.
+- slot PASS sim: 575->560, pair x0.4 returned 10, net -15, tray+bulbs visible.
+- dice PASS sim: 560->585, over-7 3+5=8 won +25 net, centre ring visible.
+- blackjack PASS sim: 585->560, hit to 26 bust vs dealer 13, -25, emblem ellipse visible.
+- bingo PASS sim: 560->605, full line at 34/50 draws, +45 net.
+- roulette PASS sim (completed round): 560->585, red bet -> 9, win 50, net +25, history 9. (An earlier spin attempt was interrupted by navigating away mid-spin and is not counted as a completed round.)
+- fruitwheel (Bahjawi Table) PASS sim: 585->560, tajine bet 25, orange x5 won, -25, round 1 recorded.
+Phone-size screenshots (390x844, headless Chromium, local preview files): grid, wheel, slot, roulette, bj, dice, bingo, fw saved under v7shots/ on the working computer (not committed).
+Preview link verified: sha-pinned raw.githack index+css sha256 exactly match git show a9aa318; markers allreal0102v7/real0102v7 present. Main/live remained f90666e throughout (verified after push: origin/main=f90666e).
+Real-phone verdict by Yassine still pending; publishing needs his separate approval.
